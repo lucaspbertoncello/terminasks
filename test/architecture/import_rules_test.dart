@@ -10,6 +10,7 @@ const Map<String, List<String>> _forbidden = {
     'package:flutter/widgets.dart',
     'package:flutter_riverpod/flutter_riverpod.dart',
     'package:drift/drift.dart',
+    'package:sqlite3/sqlite3.dart',
     'package:riverpod/riverpod.dart',
     'dart:ui',
     'dart:io',
@@ -26,6 +27,9 @@ const Map<String, List<String>> _forbidden = {
   'lib/ui/tasks/task_card.dart': [
     'package:terminasks/app/terminasks_app.dart',
     'package:drift/drift.dart',
+    'package:sqlite3/sqlite3.dart',
+    'dart:io',
+    'dart:ffi',
     'package:window_manager/window_manager.dart',
     'package:terminasks/data/tasks/task_repository.dart',
     'package:terminasks/data/tasks/tasks_provider_row.dart',
@@ -50,6 +54,7 @@ const Map<String, List<String>> _allowed = {
   'lib/data/tasks/task_repository.dart': [
     'package:flutter_riverpod/flutter_riverpod.dart',
     'package:drift/drift.dart',
+    'package:sqlite3/sqlite3.dart',
     'dart:io',
     'package:terminasks/domain/tasks/task.dart',
   ],

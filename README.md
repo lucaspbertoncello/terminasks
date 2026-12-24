@@ -19,6 +19,15 @@ flutter analyze
 flutter test
 ```
 
+After changing a table, these write the generated files again. The checks fail when one of them is out of date:
+
+```
+dart run build_runner build
+dart run drift_dev schema dump lib/data/database/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/data/database/generated/
+dart format .
+```
+
 On Windows, this opens the built app, checks its window, saves a photo of it and closes it:
 
 ```
