@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -8,6 +7,7 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 
 import '../../support/ground_of.dart';
 import '../../support/pump_bar_part.dart';
+import '../../support/style_of.dart';
 
 final Finder _mode = find.byKey(const ValueKey('mode'));
 
@@ -19,10 +19,7 @@ void main() {
       final colors = clayPalette(tone);
       await pumpBarPart(tester, _block, tone: tone);
 
-      final style = tester
-          .renderObject<RenderParagraph>(find.text('NORMAL'))
-          .text
-          .style;
+      final style = styleOf(tester, 'NORMAL');
       expect(style?.color, colors.onAccent);
       expect(style?.fontSize, 13);
       expect(style?.fontWeight, FontWeight.w700);

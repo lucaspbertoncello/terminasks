@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -6,6 +5,7 @@ import 'package:terminasks/ui/status_bar/clock_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../support/pump_bar_part.dart';
+import '../../support/style_of.dart';
 
 const Widget _clock = Align(alignment: Alignment.topLeft, child: ClockText());
 
@@ -16,10 +16,7 @@ void main() {
     ) async {
       await pumpBarPart(tester, _clock, tone: tone);
 
-      final style = tester
-          .renderObject<RenderParagraph>(find.text('qui 24 dez 14:36'))
-          .text
-          .style;
+      final style = styleOf(tester, 'qui 24 dez 14:36');
       expect(style?.color, clayPalette(tone).fg3);
       expect(style?.fontSize, 13);
     });

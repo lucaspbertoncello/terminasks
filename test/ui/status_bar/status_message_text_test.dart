@@ -8,6 +8,7 @@ import 'package:terminasks/ui/status_bar/status_message_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../support/pump_bar_part.dart';
+import '../../support/style_of.dart';
 
 const Widget _text = Align(
   alignment: Alignment.topLeft,
@@ -36,7 +37,7 @@ void main() {
         messages.show(kind.name, kind: kind, duration: null);
         await tester.pump();
 
-        final style = _paragraph(tester, kind.name).text.style;
+        final style = styleOf(tester, kind.name);
         expect(style?.color, color, reason: kind.name);
         expect(style?.fontSize, 13);
       }
@@ -52,7 +53,7 @@ void main() {
     container.read(statusMessageProvider.notifier).show(long, duration: null);
     await tester.pump();
 
-    final paragraph = _paragraph(tester, long);
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(long));
     expect(paragraph.size, const Size(200, 20));
     expect(paragraph.maxLines, 1);
     expect(paragraph.softWrap, isFalse);
@@ -76,8 +77,4 @@ void main() {
     expect(find.byType(RichText), findsNothing);
     expect(tester.takeAnnouncements(), isEmpty);
   });
-}
-
-RenderParagraph _paragraph(WidgetTester tester, String text) {
-  return tester.renderObject<RenderParagraph>(find.text(text));
 }

@@ -14,6 +14,7 @@ import '../../support/ground_of.dart';
 import '../../support/layout_expectations.dart';
 import '../../support/pressable_subject.dart';
 import '../../support/pump_bar_part.dart';
+import '../../support/style_of.dart';
 
 final Finder _button = find.byKey(const ValueKey('toneButton'));
 final Finder _name = find.byKey(const ValueKey('toneName'));
@@ -95,17 +96,20 @@ void main() {
       await mouse.moveTo(const Offset(960, 540));
       await tester.pumpAndSettle();
       expect(groundOf(tester, _button), isNull);
-      expect(_ink(tester, tone.label), colors.fg2);
+      expect(styleOf(tester, tone.label)?.color, colors.fg2);
 
       await mouse.moveTo(tester.getCenter(_button));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 70));
       expect(groundOf(tester, _button), isNot(colors.bg3));
-      expect(_ink(tester, tone.label), isNot(anyOf(colors.fg2, colors.fg)));
+      expect(
+        styleOf(tester, tone.label)?.color,
+        isNot(anyOf(colors.fg2, colors.fg)),
+      );
       await tester.pump(const Duration(milliseconds: 70));
 
       expect(groundOf(tester, _button), colors.bg3);
-      expect(_ink(tester, tone.label), colors.fg);
+      expect(styleOf(tester, tone.label)?.color, colors.fg);
     });
   }
 
@@ -114,12 +118,4 @@ void main() {
 
     expectWholePixels([tester.getRect(_button), tester.getRect(_name)], 1.25);
   });
-}
-
-Color? _ink(WidgetTester tester, String text) {
-  return tester
-      .renderObject<RenderParagraph>(find.text(text))
-      .text
-      .style
-      ?.color;
 }
