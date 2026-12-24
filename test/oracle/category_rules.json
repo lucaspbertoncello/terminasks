@@ -1,0 +1,59 @@
+{
+  "categories": [
+    {"id":"c1","name":"Casa","color":"blue"},
+    {"id":"c2","name":"Horta  Comunitária","color":"green"},
+    {"id":"c3","name":"Estudo","color":"violet"}
+  ],
+  "defaults": [
+    {"name":"Clientes","color":"blue"},
+    {"name":"Trabalho","color":"cyan"},
+    {"name":"Estudo","color":"violet"},
+    {"name":"Saúde","color":"green"},
+    {"name":"Pessoal","color":"pink"}
+  ],
+  "add": [
+    {"name":"Casa","error":"já existe uma categoria com esse nome","added":null},
+    {"name":"casa","error":"já existe uma categoria com esse nome","added":null},
+    {"name":" Casa ","error":"já existe uma categoria com esse nome","added":null},
+    {"name":"CASÁ","error":"já existe uma categoria com esse nome","added":null},
+    {"name":"Çasa","error":"já existe uma categoria com esse nome","added":null},
+    {"name":"","error":"dê um nome à categoria","added":null},
+    {"name":"   ","error":"dê um nome à categoria","added":null},
+    {"name":"aaaaaaaaaaaaaaaaaaaaaaaa","error":null,"added":{"id":"novo","name":"aaaaaaaaaaaaaaaaaaaaaaaa","color":"cyan"}},
+    {"name":"aaaaaaaaaaaaaaaaaaaaaaaaa","error":"use até 24 letras","added":null},
+    {"name":"Horta  Comunitária","error":"já existe uma categoria com esse nome","added":null},
+    {"name":"Saúde & Bem-estar","error":null,"added":{"id":"novo","name":"Saúde & Bem-estar","color":"cyan"}},
+    {"name":"ÀÉÎÕÜ ñ","error":null,"added":{"id":"novo","name":"ÀÉÎÕÜ ñ","color":"cyan"}},
+    {"name":"Ano 2027","error":null,"added":{"id":"novo","name":"Ano 2027","color":"cyan"}},
+    {"name":"São João","error":null,"added":{"id":"novo","name":"São João","color":"cyan"}}
+  ],
+  "nextColor": [
+    {"count":0,"color":"blue"},
+    {"count":1,"color":"cyan"},
+    {"count":2,"color":"green"},
+    {"count":3,"color":"yellow"},
+    {"count":4,"color":"orange"},
+    {"count":5,"color":"red"},
+    {"count":6,"color":"violet"},
+    {"count":7,"color":"pink"},
+    {"count":8,"color":"blue"},
+    {"count":9,"color":"blue"}
+  ],
+  "keys": [
+    {"name":"Casa","key":"casa","tag":"+casa"},
+    {"name":"casa","key":"casa","tag":"+casa"},
+    {"name":" Casa ","key":"casa","tag":"+casa"},
+    {"name":"CASÁ","key":"casa","tag":"+casá"},
+    {"name":"Çasa","key":"casa","tag":"+çasa"},
+    {"name":"aaaaaaaaaaaaaaaaaaaaaaaa","key":"aaaaaaaaaaaaaaaaaaaaaaaa","tag":"+aaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"name":"aaaaaaaaaaaaaaaaaaaaaaaaa","key":"aaaaaaaaaaaaaaaaaaaaaaaaa","tag":"+aaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"name":"Horta  Comunitária","key":"horta  comunitaria","tag":"+horta-comunitária"},
+    {"name":"Saúde & Bem-estar","key":"saude & bem-estar","tag":"+saúde-&-bem-estar"},
+    {"name":"ÀÉÎÕÜ ñ","key":"aeiou n","tag":"+àéîõü-ñ"},
+    {"name":"Ano 2027","key":"ano 2027","tag":"+ano-2027"},
+    {"name":"São João","key":"sao joao","tag":"+são-joão"}
+  ],
+  "letters": [
+    {"from":"ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſ","to":"a|a|a|a|a|a|æ|c|e|e|e|e|i|i|i|i|ð|n|o|o|o|o|o|×|ø|u|u|u|u|y|þ|ß|a|a|a|a|a|a|æ|c|e|e|e|e|i|i|i|i|ð|n|o|o|o|o|o|÷|ø|u|u|u|u|y|þ|y|a|a|a|a|a|a|c|c|c|c|c|c|c|c|d|d|đ|đ|e|e|e|e|e|e|e|e|e|e|g|g|g|g|g|g|g|g|h|h|ħ|ħ|i|i|i|i|i|i|i|i|i|ı|ĳ|ĳ|j|j|k|k|ĸ|l|l|l|l|l|l|ŀ|ŀ|ł|ł|n|n|n|n|n|n|ŉ|ŋ|ŋ|o|o|o|o|o|o|œ|œ|r|r|r|r|r|r|s|s|s|s|s|s|s|s|t|t|t|t|ŧ|ŧ|u|u|u|u|u|u|u|u|u|u|u|u|w|w|y|y|y|z|z|z|z|z|z|ſ"}
+  ]
+}
