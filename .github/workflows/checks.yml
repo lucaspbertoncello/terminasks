@@ -70,6 +70,12 @@ jobs:
           bash tool/ci/report.sh "outdated generated files" \
             bash -c 'git status --porcelain; test -z "$(git status --porcelain)"'
 
+      # GitHub runs in UTC, where a day read in the wrong zone still looks
+      # right. New York is behind it and has daylight saving time.
+      - name: Set the time zone of the tests
+        if: matrix.system == 'linux'
+        run: echo "TZ=America/New_York" >> "$GITHUB_ENV"
+
       - name: Test
         run: >-
           bash tool/ci/report.sh "test (${{ matrix.system }})"
