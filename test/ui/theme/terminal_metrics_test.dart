@@ -1,0 +1,57 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
+
+/// How many physical pixels Chrome gives to a border of 1, 1.5 and 2 px, at
+/// each scale of the screen.
+final Map<double, ({int one, int oneAndHalf, int two})> _strokes = {
+  1: (one: 1, oneAndHalf: 1, two: 2),
+  1.25: (one: 1, oneAndHalf: 1, two: 2),
+  1.5: (one: 1, oneAndHalf: 2, two: 3),
+  1.75: (one: 1, oneAndHalf: 2, two: 3),
+  2: (one: 2, oneAndHalf: 3, two: 4),
+};
+
+void main() {
+  group('stroke', () {
+    for (final MapEntry(key: scale, value: pixels) in _strokes.entries) {
+      test('is a whole number of pixels at a scale of $scale', () {
+        final metrics = _metricsAt(scale);
+
+        expect(metrics.stroke(1) * scale, closeTo(pixels.one, 1e-9));
+        expect(metrics.stroke(1.5) * scale, closeTo(pixels.oneAndHalf, 1e-9));
+        expect(metrics.stroke(2) * scale, closeTo(pixels.two, 1e-9));
+        expect(metrics.hairline, metrics.stroke(1));
+      });
+    }
+
+    test('is never thinner than one pixel', () {
+      expect(_metricsAt(1).stroke(0.4), 1);
+    });
+  });
+
+  group('snap', () {
+    test('keeps what already falls on a pixel', () {
+      expect(_metricsAt(1).snap(34), 34);
+      expect(_metricsAt(1).snap(40), 40);
+      expect(_metricsAt(1.25).snap(40), 40);
+    });
+
+    test('moves to the nearest pixel, up or down', () {
+      expect(_metricsAt(1.25).snap(34), closeTo(34.4, 1e-9));
+      expect(_metricsAt(1.25).snap(33), closeTo(32.8, 1e-9));
+    });
+  });
+
+  test('knows the width of a character in the two sizes of text', () {
+    expect(_metricsAt(1).bodyCharacter, closeTo(9, 0.05));
+    expect(_metricsAt(1).smallCharacter, closeTo(7.8, 0.05));
+  });
+}
+
+TerminalMetrics _metricsAt(double scale) {
+  return TerminalMetrics(
+    pixelRatio: scale,
+    typography: const TerminalTypography(),
+  );
+}

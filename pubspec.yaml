@@ -23,3 +23,11 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  assets:
+    - assets/fonts/geist_mono/OFL.txt
+  fonts:
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/geist_mono/GeistMono-Variable.ttf
