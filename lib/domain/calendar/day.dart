@@ -15,16 +15,21 @@ final class Day implements Comparable<Day> {
     return Day(moment.year, moment.month, moment.day);
   }
 
-  const Day._(this._year, this._month, this._day);
+  const Day._(this.year, this.month, this.dayOfMonth);
 
   static final RegExp _format = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   /// The last year that fits in the four digits of the [code].
   static const int _lastYear = 9999;
 
-  final int _year;
-  final int _month;
-  final int _day;
+  /// From 0 to 9999.
+  final int year;
+
+  /// From 1, January, to 12.
+  final int month;
+
+  /// From 1 to the length of the month.
+  final int dayOfMonth;
 
   /// Reads a [code], or returns null when [text] is not one.
   static Day? tryParse(String text) {
@@ -46,11 +51,44 @@ final class Day implements Comparable<Day> {
 
   /// The day as `YYYY-MM-DD`, the form in which it is saved.
   String get code {
-    final year = '$_year'.padLeft(4, '0');
-    final month = '$_month'.padLeft(2, '0');
-    final day = '$_day'.padLeft(2, '0');
-    return '$year-$month-$day';
+    final yearCode = '$year'.padLeft(4, '0');
+    final monthCode = '$month'.padLeft(2, '0');
+    final dayCode = '$dayOfMonth'.padLeft(2, '0');
+    return '$yearCode-$monthCode-$dayCode';
   }
+
+  // In UTC, where no day has 23 or 25 hours: a change of the local clock would
+  // eat a day or repeat one.
+  DateTime get _atUtc => DateTime.utc(year, month, dayOfMonth);
+
+  /// From 1, Monday, to 7, Sunday.
+  int get weekday => _atUtc.weekday;
+
+  /// The day that comes [count] days later, or earlier when it is negative.
+  ///
+  /// Throws an [ArgumentError] past the year 9999 or before the year 0.
+  Day addDays(int count) {
+    return Day.of(DateTime.utc(year, month, dayOfMonth + count));
+  }
+
+  /// How many days there are up to [other], negative when it is earlier.
+  int daysUntil(Day other) => other._atUtc.difference(_atUtc).inDays;
+
+  /// Whether this day comes before [other].
+  bool isBefore(Day other) => compareTo(other) < 0;
+
+  /// Whether this day comes after [other].
+  bool isAfter(Day other) => compareTo(other) > 0;
+
+  /// The Monday of the week of this day.
+  Day get weekStart => addDays(DateTime.monday - weekday);
+
+  /// The first day of the month of this day.
+  Day get monthStart => Day(year, month, 1);
+
+  /// The last day of the month of this day.
+  // The day 0 of a month is the last one of the month before it.
+  Day get monthEnd => Day.of(DateTime.utc(year, month + 1, 0));
 
   @override
   int compareTo(Day other) => code.compareTo(other.code);
