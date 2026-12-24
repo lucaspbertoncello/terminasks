@@ -1,0 +1,83 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
+import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message_text.dart';
+import 'package:terminasks/ui/theme/clay_palette.dart';
+
+import '../../support/pump_bar_part.dart';
+
+const Widget _text = Align(
+  alignment: Alignment.topLeft,
+  child: SizedBox(width: 200, child: StatusMessageText()),
+);
+
+void main() {
+  testWidgets('writes nothing while there is no message', (tester) async {
+    await pumpBarPart(tester, _text);
+
+    expect(find.byType(RichText), findsNothing);
+    expect(tester.takeAnnouncements(), isEmpty);
+  });
+
+  for (final tone in Tone.values) {
+    testWidgets('each kind has its color, in ${tone.code}', (tester) async {
+      final colors = clayPalette(tone);
+      final container = await pumpBarPart(tester, _text, tone: tone);
+      final messages = container.read(statusMessageProvider.notifier);
+
+      for (final (kind, color) in [
+        (StatusMessageKind.info, colors.fg),
+        (StatusMessageKind.success, colors.green),
+        (StatusMessageKind.failure, colors.red),
+      ]) {
+        messages.show(kind.name, kind: kind, duration: null);
+        await tester.pump();
+
+        final style = _paragraph(tester, kind.name).text.style;
+        expect(style?.color, color, reason: kind.name);
+        expect(style?.fontSize, 13);
+      }
+    });
+  }
+
+  testWidgets('a long one is cut with an ellipsis, on one line', (
+    tester,
+  ) async {
+    final container = await pumpBarPart(tester, _text);
+    final long = 'uma mensagem comprida demais ' * 4;
+
+    container.read(statusMessageProvider.notifier).show(long, duration: null);
+    await tester.pump();
+
+    final paragraph = _paragraph(tester, long);
+    expect(paragraph.size, const Size(200, 20));
+    expect(paragraph.maxLines, 1);
+    expect(paragraph.softWrap, isFalse);
+    expect(paragraph.overflow, TextOverflow.ellipsis);
+  });
+
+  testWidgets('each new message is announced, even with the same words', (
+    tester,
+  ) async {
+    final container = await pumpBarPart(tester, _text);
+    final messages = container.read(statusMessageProvider.notifier);
+
+    for (final text in ['modo claro', 'modo claro', 'modo escuro']) {
+      messages.show(text);
+      await tester.pump();
+
+      expect(tester.takeAnnouncements().map((said) => said.message), [text]);
+    }
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.byType(RichText), findsNothing);
+    expect(tester.takeAnnouncements(), isEmpty);
+  });
+}
+
+RenderParagraph _paragraph(WidgetTester tester, String text) {
+  return tester.renderObject<RenderParagraph>(find.text(text));
+}

@@ -9,6 +9,7 @@ import 'package:terminasks/ui/window/window_buttons.dart';
 import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
 import '../../support/fake_app_window.dart';
+import '../../support/ground_of.dart';
 import '../../support/pressable_subject.dart';
 
 final Finder _minimize = find.byType(WindowButton).at(0);
@@ -82,12 +83,12 @@ void main() {
       ]) {
         await mouse.moveTo(const Offset(960, 540));
         await tester.pump();
-        expect(_groundOf(tester, button), isNull);
+        expect(groundOf(tester, button), isNull);
         expect(_painterOf(tester, button).color, colors.fg2);
 
         await mouse.moveTo(tester.getCenter(button));
         await tester.pump();
-        expect(_groundOf(tester, button), ground);
+        expect(groundOf(tester, button), ground);
         expect(_painterOf(tester, button).color, ink);
       }
     });
@@ -122,11 +123,4 @@ List<WindowGlyph> _glyphsOf(WidgetTester tester) {
     for (final button in [_minimize, _maximize, _close])
       _painterOf(tester, button).glyph,
   ];
-}
-
-Color? _groundOf(WidgetTester tester, Finder button) {
-  final box = tester.widget<DecoratedBox>(
-    find.descendant(of: button, matching: find.byType(DecoratedBox)),
-  );
-  return (box.decoration as BoxDecoration).color;
 }

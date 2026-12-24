@@ -8,7 +8,7 @@ import 'package:terminasks/ui/window/window_button.dart';
 import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
 import '../../support/fake_app_window.dart';
-import '../../support/oracle.dart';
+import '../../support/layout_expectations.dart';
 
 const List<String> _pieces = ['titleBar', 'brand', 'brandMark', 'brandName'];
 
@@ -21,16 +21,9 @@ void main() {
     testWidgets('each piece is where it is today, in ${tone.code}', (
       tester,
     ) async {
-      final today = oracleLayout(tone);
       await pumpInWindow(tester, const TitleBar(), tone: tone);
 
-      for (final name in _pieces) {
-        expect(
-          tester.getRect(_piece(name)),
-          rectMoreOrLessEquals(today[name] ?? Rect.zero, epsilon: 1),
-          reason: name,
-        );
-      }
+      expectWhereItIsToday(tester, tone, _pieces);
     });
 
     testWidgets('it has the ground and the line of ${tone.code}', (
@@ -82,12 +75,7 @@ void main() {
           tester.getRect(find.byWidget(glyph.widget)),
       ];
       expect(boxes, hasLength(8));
-      for (final box in boxes) {
-        for (final side in [box.left, box.top, box.right, box.bottom]) {
-          final physical = side * pixelRatio;
-          expect(physical, moreOrLessEquals(physical.roundToDouble()));
-        }
-      }
+      expectWholePixels(boxes, pixelRatio);
     });
   }
 
