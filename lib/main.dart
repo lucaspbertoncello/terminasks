@@ -1,7 +1,52 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/app/terminasks_app.dart';
+import 'dart:io';
 
-void main() {
-  runApp(const ProviderScope(child: TerminasksApp()));
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/app/startup/load_startup.dart';
+import 'package:terminasks/app/startup/startup_gate.dart';
+import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/app/window/window_manager_app_window.dart';
+import 'package:terminasks/data/database/app_database_file.dart';
+import 'package:terminasks/ui/window/app_window.dart';
+
+/// Opens the window and the data, and only then draws: the first frame is
+/// already in the saved tone.
+///
+/// An error that nobody handles, such as a window that refuses to close, is
+/// left to Flutter, which writes it to the console and keeps the app open.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final window = await _openWindow();
+  final first = await _load();
+  // The gate makes a ProviderScope for each load. One out here would silence
+  // the warning and break the app: the providers would not see the database.
+  // ignore: riverpod_lint/missing_provider_scope
+  runApp(StartupGate(first: first, load: _load, window: window));
+}
+
+/// Opens the window, or ends the app: there is nowhere else to show a failure,
+/// and a process with no window would keep the next one from opening.
+Future<AppWindow> _openWindow() async {
+  try {
+    return await WindowManagerAppWindow.open();
+  } on Object catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'terminasks',
+        context: ErrorDescription('while opening the window'),
+      ),
+    );
+    exit(1);
+  }
+}
+
+Future<StartupResult> _load() {
+  return loadStartup(
+    databaseFile: () => appDatabaseFile(
+      operatingSystem: Platform.operatingSystem,
+      environment: Platform.environment,
+    ),
+    now: DateTime.now,
+  );
 }

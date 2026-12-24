@@ -50,11 +50,19 @@ class _PressableState extends State<Pressable> {
   static const double _ringWidth = 1.5;
   static const double _ringGap = 2;
 
+  final FocusNode _focus = FocusNode();
+
   bool _isHovered = false;
 
   // The focus is here and the last input was not a finger. A click never brings
   // the focus, so it never brings the ring.
   bool _hasRing = false;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,28 +88,33 @@ class _PressableState extends State<Pressable> {
       toggled: widget.isToggled,
       enabled: isEnabled,
       onTap: widget.onPressed,
-      child: FocusableActionDetector(
-        enabled: isEnabled && widget.isFocusable,
-        autofocus: widget.hasInitialFocus,
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
-        },
-        onShowFocusHighlight: (isShown) => setState(() => _hasRing = isShown),
-        // The hover of FocusableActionDetector goes quiet after a touch, so
-        // the mouse is followed here.
-        child: MouseRegion(
-          cursor: isEnabled
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          onEnter: (_) => setState(() => _isHovered = true),
-          onExit: (_) => setState(() => _isHovered = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: widget.onPressed,
-            child: CustomPaint(
-              foregroundPainter: _hasRing ? ring : null,
-              child: ExcludeSemantics(child: widget.builder(context, states)),
+      child: TapRegion(
+        // As in a browser: a click anywhere else takes the focus away.
+        onTapOutside: (_) => _focus.unfocus(),
+        child: FocusableActionDetector(
+          focusNode: _focus,
+          enabled: isEnabled && widget.isFocusable,
+          autofocus: widget.hasInitialFocus,
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
+          },
+          onShowFocusHighlight: (isShown) => setState(() => _hasRing = isShown),
+          // The hover of FocusableActionDetector goes quiet after a touch, so
+          // the mouse is followed here.
+          child: MouseRegion(
+            cursor: isEnabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onEnter: (_) => setState(() => _isHovered = true),
+            onExit: (_) => setState(() => _isHovered = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: widget.onPressed,
+              child: CustomPaint(
+                foregroundPainter: _hasRing ? ring : null,
+                child: ExcludeSemantics(child: widget.builder(context, states)),
+              ),
             ),
           ),
         ),

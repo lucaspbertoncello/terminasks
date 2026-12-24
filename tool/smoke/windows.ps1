@@ -4,9 +4,10 @@ person would.
 
 Usage: powershell -File tool/smoke/windows.ps1 -Exe <app> -Shots <folder>
 
-It starts by forgetting where this person left the window. The photos go to
-<folder>\opened.png and <folder>\reopened.png. What the script saw is written as
-a notice of the checks, and each thing that is not as expected as an error.
+It starts by forgetting where this person left the window, and expects the app in
+the dark. The photos go to <folder>\opened.png and <folder>\reopened.png. What
+the script saw is written as a notice of the checks, and each thing that is not
+as expected as an error.
 Exit code: 0 when everything is as expected, 1 otherwise.
 #>
 param(
@@ -17,9 +18,9 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$GroundColor = '#1F1E1D'
 $TopBarHeight = 40
 $ReactLimitMs = 3000
+$DatabaseFile = Join-Path $env:APPDATA 'terminasks\terminasks.sqlite'
 $PlacementKey = 'HKCU:\Software\terminasks'
 $PlacementValue = 'WindowPlacement'
 # Where rcNormalPosition starts inside WINDOWPLACEMENT.
@@ -46,9 +47,16 @@ function Confirm-State([string]$What, $App, [string]$Expected) {
   Confirm-Equal $What $Expected (Get-WindowState $App.Window)
 }
 
-function Confirm-Photo($App, [string]$Name) {
-  $color = Save-WindowPhoto $App.Window (Join-Path $script:Folder $Name)
-  Confirm-Equal "color at the center of $Name" $GroundColor $color
+# The title bar of the system is gone: the app starts where the window does or,
+# maximized, where the work area does.
+function Confirm-AppTop([string]$Case, $App) {
+  $area = Get-AppArea $App.Window
+  $window = Get-WindowArea $App.Window
+  if ((Get-WindowState $App.Window) -ceq 'maximized') {
+    Confirm-Equal "${Case}, top of the app" (Get-WorkArea $window).Top $area.Top
+  } elseif ([Math]::Abs($area.Top - $window.Top) -gt 1) {
+    Confirm-Equal "${Case}, top of the app" "at most 1 px from $($window.Top)" $area.Top
+  }
 }
 
 # Opens the app, runs $Look on it, closes it and writes down what was seen.
@@ -57,7 +65,8 @@ function Invoke-Opening([string]$Case, [scriptblock]$Look) {
   try {
     $state = Get-WindowState $app.Window
     $area = Get-WindowArea $app.Window
-    $script:Seen += "${Case}: window in $($app.OpenedInMs) ms, $state at $area, scale $($app.Scale * 100)%"
+    $script:Seen += "${Case}: window in $($app.OpenedInMs) ms, $state at $area, app at $(Get-AppArea $app.Window), scale $($app.Scale * 100)%"
+    Confirm-AppTop $Case $app
     & $Look $app
     $closing = Close-App $app
     Confirm-Equal "${Case}, closing" 'exit code 0' "exit code $($closing.Code)"
@@ -71,16 +80,6 @@ function Set-Minimized($App) {
   [void][Smoke.Native]::ShowWindow($App.Window, [Smoke.Native]::Minimize)
   [void](Wait-Until $ReactLimitMs { [Smoke.Native]::IsIconic($App.Window) })
   Confirm-State 'minimizing' $App 'minimized'
-}
-
-# The name of the program whose window is in front of the others.
-function Get-FrontProgram {
-  $front = [Smoke.Native]::GetForegroundWindow()
-  $owner = Get-Process | Where-Object { $_.MainWindowHandle -eq $front }
-  if ($front -eq [IntPtr]::Zero -or -not $owner) {
-    return "window $front"
-  }
-  return @($owner)[0].ProcessName
 }
 
 # Opens the app again while it is minimized: the second one has to end by itself
@@ -108,10 +107,11 @@ function Confirm-SecondOpening($App) {
   $script:Seen += "second opening: $found in $endedIn ms, $front in front"
 }
 
-# Puts the window in a place of its own and returns where it ended up.
+# Puts the window in a place of its own and returns where it ended up. All of it
+# fits the screen of GitHub, 1024 x 768 with a taskbar, for the photo.
 function Move-ToOwnPlace($App) {
   [void][Smoke.Native]::ShowWindow($App.Window, [Smoke.Native]::Restore)
-  $left, $top, $width, $height = 120, 90, 1000, 700 | ForEach-Object { [int]($_ * $App.Scale) }
+  $left, $top, $width, $height = 20, 30, 1000, 660 | ForEach-Object { [int]($_ * $App.Scale) }
   if (-not [Smoke.Native]::MoveWindow($App.Window, $left, $top, $width, $height, $true)) {
     throw (New-Object System.ComponentModel.Win32Exception)
   }
@@ -149,7 +149,8 @@ function Test-Window {
   Invoke-Opening 'first opening' {
     param($App)
     Confirm-State 'first opening' $App 'maximized'
-    Confirm-Photo $App 'opened.png'
+    Confirm-Photo $App $script:Folder 'opened.png'
+    Confirm-Equal "$DatabaseFile exists" 'True' (Test-Path -LiteralPath $DatabaseFile)
     Set-Minimized $App
     Confirm-SecondOpening $App
   }
@@ -167,11 +168,13 @@ function Test-Window {
     param($App)
     Confirm-State 'reopening in its own place' $App 'normal'
     Confirm-Equal 'reopening in its own place' $script:OwnPlace (Get-WindowArea $App.Window)
-    Confirm-Photo $App 'reopened.png'
+    Confirm-Photo $App $script:Folder 'reopened.png'
+    Set-Minimized $App
   }
   Set-MissingMonitor
   Invoke-Opening 'missing monitor' {
     param($App)
+    # It was also closed minimized, this time from its normal size.
     Confirm-State 'missing monitor' $App 'normal'
     Confirm-Reachable $App
   }
@@ -179,6 +182,7 @@ function Test-Window {
 
 try {
   . "$PSScriptRoot/window_api.ps1"
+  . "$PSScriptRoot/app_photo.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.
   [void][Smoke.Native]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
   $script:Folder = (New-Item -ItemType Directory -Force -Path $Shots).FullName

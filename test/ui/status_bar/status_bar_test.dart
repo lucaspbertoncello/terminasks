@@ -9,6 +9,7 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 import '../../support/ground_of.dart';
 import '../../support/layout_expectations.dart';
 import '../../support/pump_bar_part.dart';
+import '../../support/style_of.dart';
 
 const List<String> _pieces = [
   'statusBar',
@@ -121,6 +122,20 @@ void main() {
     expect(groundOf(tester, _piece('statusBar')), isNot(to));
     await tester.pump(const Duration(milliseconds: 50));
     expect(groundOf(tester, _piece('statusBar')), to);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the whole bar is in the new tone at once when motion is '
+      'reduced', (tester) async {
+    final to = clayPalette(Tone.light);
+    final container = await pumpBarPart(tester, _bar, isMotionReduced: true);
+
+    await container.read(toneProvider.notifier).toggle();
+    await tester.pump();
+
+    expect(groundOf(tester, _piece('statusBar')), to.bg1);
+    expect(groundOf(tester, _piece('mode')), to.accent);
+    expect(styleOf(tester, 'claro')?.color, to.fg2);
     await tester.pump(const Duration(seconds: 2));
   });
 }

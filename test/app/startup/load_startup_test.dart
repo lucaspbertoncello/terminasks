@@ -113,11 +113,11 @@ void main() {
 
     expect(failed.location, file.path);
     expect(failed.reason, 'outro programa está usando o arquivo');
-    // One wait of the database, and not a second one to find the reason.
+    // The whole failure, closing the database included, fits in one wait of 2 s.
     expect(waited.elapsed, lessThan(const Duration(milliseconds: 3800)));
 
     other.close();
-    file.deleteSync();
+    // A result that is not ready stops the test here.
     expect((await loadReady()).tone, Tone.dark);
   });
 

@@ -8,6 +8,7 @@ import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
+import '../../../support/ground_of.dart';
 import '../../../support/layout_expectations.dart';
 import '../../../support/pressable_subject.dart';
 import '../../../support/pump_themed.dart';
@@ -101,18 +102,18 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
       final halfway = Curves.ease.transform(0.5);
-      expect(_box(tester).color, Color.lerp(null, colors.bg3, halfway));
+      expect(groundOf(tester, _button), Color.lerp(null, colors.bg3, halfway));
       expect(
         _borderColor(tester),
         Color.lerp(colors.line2, colors.fg3, halfway),
       );
 
       await tester.pump(const Duration(milliseconds: 70));
-      expect(_box(tester).color, isNot(anyOf(isNull, colors.bg3)));
+      expect(groundOf(tester, _button), isNot(anyOf(isNull, colors.bg3)));
       expect(_borderColor(tester), isNot(anyOf(colors.line2, colors.fg3)));
 
       await tester.pump(const Duration(milliseconds: 10));
-      expect(_box(tester).color, colors.bg3);
+      expect(groundOf(tester, _button), colors.bg3);
       expect(_borderColor(tester), colors.fg3);
       expect(styleOf(tester, 'fechar')?.color, colors.fg);
 
@@ -133,7 +134,7 @@ void main() {
     await mouse.moveTo(tester.getCenter(_button));
     await tester.pump();
 
-    expect(_box(tester).color, colors.bg3);
+    expect(groundOf(tester, _button), colors.bg3);
     expect(_borderColor(tester), colors.fg3);
   });
 
@@ -174,7 +175,7 @@ void main() {
 }
 
 void _expectAtRest(WidgetTester tester, TerminalColors colors) {
-  expect(_box(tester).color, isNull);
+  expect(groundOf(tester, _button), isNull);
   expect(_borderColor(tester), colors.line2);
   final style = styleOf(tester, 'fechar');
   expect(style?.color, colors.fg);

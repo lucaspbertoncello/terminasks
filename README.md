@@ -2,7 +2,7 @@
 
 Day-by-day kanban dressed as a terminal session. Native desktop app for Windows, Linux and macOS, built with Flutter.
 
-Status: skeleton. The app opens an empty window.
+Status: the shell. The app opens its window, with the bar at the top, the status bar and the switch between dark and light, which it remembers. There are no tasks yet.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ dart run drift_dev schema generate drift_schemas/ test/data/database/generated/
 dart format .
 ```
 
-On Windows, this opens the built app, checks its window, saves a photo of it and closes it:
+On Windows, this opens and closes the built app several times, checks its window and saves two photos of it. It forgets where the window was left, and expects the app in the dark:
 
 ```
 flutter build windows --release

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -55,6 +56,12 @@ Future<void> pumpPressables(
     tone: tone,
     pixelRatio: pixelRatio,
   );
+}
+
+/// Moves the focus with Tab, until the ring is drawn.
+Future<void> pressTab(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.pump();
 }
 
 /// A mouse that is over the corner of the screen, away from everything.

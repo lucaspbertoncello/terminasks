@@ -12,7 +12,6 @@ $SettleMs = 2000
 $CloseLimitMs = 10000
 $PollMs = 10
 
-Add-Type -AssemblyName System.Drawing
 Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 public const int Minimize = 6;
 public const int Restore = 9;
@@ -25,6 +24,9 @@ public struct Rect {
     return Left + "," + Top + " " + (Right - Left) + "x" + (Bottom - Top);
   }
 }
+
+[StructLayout(LayoutKind.Sequential)]
+public struct Point { public int X, Y; }
 
 [StructLayout(LayoutKind.Sequential)]
 public struct MonitorInfo { public int Size; public Rect Full, Work; public uint Flags; }
@@ -40,6 +42,8 @@ public struct MonitorInfo { public int Size; public Rect Full, Work; public uint
 public static extern bool MoveWindow(IntPtr window, int x, int y, int width, int height, bool repaint);
 [DllImport("user32.dll", SetLastError = true)]
 public static extern bool GetWindowRect(IntPtr window, out Rect area);
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect area);
+[DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr window, ref Point corner);
 [DllImport("user32.dll")] public static extern IntPtr MonitorFromRect(ref Rect area, uint fallback);
 [DllImport("user32.dll", CharSet = CharSet.Unicode)]
 public static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
@@ -159,25 +163,28 @@ function Get-WorkArea($Area) {
   return $info.Work
 }
 
-# Photographs the area of the window and returns the color at its center.
-function Save-WindowPhoto([IntPtr]$Window, [string]$Path) {
-  $area = Get-WindowArea $Window
-  $width = $area.Right - $area.Left
-  $height = $area.Bottom - $area.Top
-  $photo = New-Object System.Drawing.Bitmap $width, $height
-  try {
-    $canvas = [System.Drawing.Graphics]::FromImage($photo)
-    try {
-      $canvas.CopyFromScreen($area.Left, $area.Top, 0, 0, $photo.Size)
-    } finally {
-      $canvas.Dispose()
-    }
-    $photo.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-    $x = [int][Math]::Floor($width / 2)
-    $y = [int][Math]::Floor($height / 2)
-    $center = $photo.GetPixel($x, $y)
-    return '#{0:X2}{1:X2}{2:X2}' -f $center.R, $center.G, $center.B
-  } finally {
-    $photo.Dispose()
+# The part of the window that the app draws, in pixels of the screen.
+function Get-AppArea([IntPtr]$Window) {
+  $area = New-Object Smoke.Native+Rect
+  $corner = New-Object Smoke.Native+Point
+  if (-not [Smoke.Native]::GetClientRect($Window, [ref]$area) -or
+      -not [Smoke.Native]::ClientToScreen($Window, [ref]$corner)) {
+    throw "no app area in window $Window"
   }
+  # It comes measured from its own corner.
+  $area.Left = $corner.X
+  $area.Top = $corner.Y
+  $area.Right += $corner.X
+  $area.Bottom += $corner.Y
+  return $area
+}
+
+# The name of the program whose window is in front of the others.
+function Get-FrontProgram {
+  $front = [Smoke.Native]::GetForegroundWindow()
+  $owner = Get-Process | Where-Object { $_.MainWindowHandle -eq $front }
+  if ($front -eq [IntPtr]::Zero -or -not $owner) {
+    return "window $front"
+  }
+  return @($owner)[0].ProcessName
 }

@@ -4,6 +4,19 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
+/// Gives the screen [physicalSize], with [pixelRatio] physical pixels in each
+/// logical one, until the test ends.
+void useScreen(
+  WidgetTester tester, {
+  Size physicalSize = const Size(1920, 1080),
+  double pixelRatio = 1,
+}) {
+  tester.view
+    ..physicalSize = physicalSize
+    ..devicePixelRatio = pixelRatio;
+  addTearDown(tester.view.reset);
+}
+
 /// Shows [child] alone on a screen, inside the theme and with the keys of an
 /// app (Tab, Enter, Space).
 ///
@@ -17,10 +30,7 @@ Future<void> pumpThemed(
   double pixelRatio = 1,
   bool isMotionReduced = false,
 }) async {
-  tester.view
-    ..physicalSize = physicalSize
-    ..devicePixelRatio = pixelRatio;
-  addTearDown(tester.view.reset);
+  useScreen(tester, physicalSize: physicalSize, pixelRatio: pixelRatio);
 
   final theme = TerminalThemeData(
     tone: tone,
