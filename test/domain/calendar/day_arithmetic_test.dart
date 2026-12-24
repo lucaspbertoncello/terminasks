@@ -4,16 +4,10 @@ import 'package:terminasks/domain/calendar/day.dart';
 
 import '../../support/oracle_file.dart';
 
-List<Map<String, Object?>> _entries(Object? list) {
-  return (list as List<Object?>).cast<Map<String, Object?>>();
-}
-
-Day _day(Object? code) => Day.tryParse(code as String)!;
-
 void main() {
   final rules = readOracleFile('day_rules.json') as Map<String, Object?>;
-  final names = _entries(rules['names']);
-  final additions = _entries(rules['addDays']);
+  final names = oracleEntries(rules['names']);
+  final additions = oracleEntries(rules['addDays']);
 
   test('there are 14 days and 98 sums of today app to compare with', () {
     expect(names, hasLength(14));
@@ -22,7 +16,7 @@ void main() {
 
   for (final entry in names) {
     test('names of ${entry['day']}', () {
-      final day = _day(entry['day']);
+      final day = oracleDay(entry['day']);
 
       expect(day.weekday, entry['weekday']);
       expect(weekdayShort(day.weekday), entry['short']);
@@ -41,12 +35,12 @@ void main() {
     final count = entry['count'] as int;
 
     test('addDays $index: ${entry['day']} by $count', () {
-      expect(_day(entry['day']).addDays(count).code, entry['result']);
+      expect(oracleDay(entry['day']).addDays(count).code, entry['result']);
     });
 
     test('daysUntil $index: ${entry['day']} to ${entry['result']}', () {
-      final from = _day(entry['day']);
-      final to = _day(entry['result']);
+      final from = oracleDay(entry['day']);
+      final to = oracleDay(entry['result']);
 
       expect(from.daysUntil(to), count);
       expect(to.daysUntil(from), -count);

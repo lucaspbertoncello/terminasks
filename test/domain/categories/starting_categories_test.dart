@@ -5,8 +5,7 @@ import '../../support/oracle_file.dart';
 
 void main() {
   final rules = readOracleFile('category_rules.json') as Map<String, Object?>;
-  final defaults = (rules['defaults'] as List<Object?>)
-      .cast<Map<String, Object?>>();
+  final defaults = oracleEntries(rules['defaults']);
 
   test('there are as many starting categories as in today app', () {
     expect(defaults, hasLength(5));

@@ -20,8 +20,7 @@ List<Category> _listOf(int count) {
 
 void main() {
   final rules = readOracleFile('category_rules.json') as Map<String, Object?>;
-  final cases = (rules['nextColor'] as List<Object?>)
-      .cast<Map<String, Object?>>();
+  final cases = oracleEntries(rules['nextColor']);
 
   test('there are 10 lists of today app to compare with', () {
     expect(cases, hasLength(10));

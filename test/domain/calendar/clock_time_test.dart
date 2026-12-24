@@ -38,6 +38,34 @@ void main() {
     });
   });
 
+  group('ClockTime.isBefore', () {
+    test('follows the clock', () {
+      expect(ClockTime(9, 59).isBefore(ClockTime(10, 0)), isTrue);
+      expect(ClockTime(10, 0).isBefore(ClockTime(9, 59)), isFalse);
+      expect(ClockTime(10, 0).isBefore(ClockTime(10, 0)), isFalse);
+    });
+  });
+
+  group('ClockTime.ofMinute', () {
+    for (final (code, minute) in [
+      ('00:00', 0),
+      ('01:00', 60),
+      ('14:36', 876),
+      ('23:59', 1439),
+    ]) {
+      test('$code is the minute $minute of the day', () {
+        expect(ClockTime.ofMinute(minute).code, code);
+        expect(ClockTime.ofMinute(minute).minuteOfDay, minute);
+      });
+    }
+
+    for (final minute in [-1, 1440]) {
+      test('refuses $minute, which is out of the day', () {
+        expect(() => ClockTime.ofMinute(minute), throwsRangeError);
+      });
+    }
+  });
+
   group('ClockTime.tryParse', () {
     for (final code in ['00:00', '08:05', '19:30', '23:59']) {
       test('reads $code', () {

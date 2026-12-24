@@ -6,15 +6,11 @@ import 'package:terminasks/domain/categories/next_category_color.dart';
 import '../../support/oracle_categories.dart';
 import '../../support/oracle_file.dart';
 
-List<Map<String, Object?>> _entries(Object? list) {
-  return (list as List<Object?>).cast<Map<String, Object?>>();
-}
-
 void main() {
   final rules = readOracleFile('category_rules.json') as Map<String, Object?>;
   final existing = oracleCategories(rules['categories']);
-  final additions = _entries(rules['add']);
-  final keys = _entries(rules['keys']);
+  final additions = oracleEntries(rules['add']);
+  final keys = oracleEntries(rules['keys']);
 
   test('there are 14 names to add and 12 keys to compare with', () {
     expect(additions, hasLength(14));
