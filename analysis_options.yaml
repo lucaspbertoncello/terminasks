@@ -1,5 +1,8 @@
 include: package:flutter_lints/flutter.yaml
 
+plugins:
+  riverpod_lint: 3.2.0
+
 analyzer:
   language:
     strict-casts: true
@@ -13,10 +16,12 @@ analyzer:
     - macos/**
     - linux/**
     - "**/*.g.dart"
+    - test/data/database/generated/**
 
 linter:
   rules:
     always_declare_return_types: true
+    always_use_package_imports: true
     avoid_dynamic_calls: true
     avoid_positional_boolean_parameters: true
     directives_ordering: true
