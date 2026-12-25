@@ -75,6 +75,21 @@ void main() {
     expect(controller.offset, 175);
   });
 
+  testWidgets('with Shift, a key other than Space is left alone', (
+    tester,
+  ) async {
+    final (:controller, :answers) = await pumpScrollKeys(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await pressAndRest(tester, _down);
+    await pressAndRest(tester, LogicalKeyboardKey.pageDown);
+    await pressAndRest(tester, LogicalKeyboardKey.end);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+
+    expect(controller.offset, 0);
+    expect(answers, everyElement(isFalse));
+  });
+
   testWidgets('any other key is left alone', (tester) async {
     final (:controller, :answers) = await pumpScrollKeys(
       tester,

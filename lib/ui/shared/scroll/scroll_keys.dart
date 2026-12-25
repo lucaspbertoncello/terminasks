@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 
 /// Scrolls [controller] with the keys, as the browser does: the arrows, Page Up
-/// and Page Down, Home and End, and Space when it is asked.
+/// and Page Down, Home and End, and Space when it is asked. With Shift, only
+/// Space scrolls, backwards.
 ///
 /// It rests where the physics of the area lets it, which is on a whole pixel in
 /// a `TerminalScrollArea`.
@@ -56,14 +57,15 @@ class ScrollKeys {
     final from = _target ?? position.pixels;
     final page = position.viewportDimension * _page;
     return switch (key) {
+      LogicalKeyboardKey.space when takesSpace =>
+        isShift ? from - page : from + page,
+      _ when isShift => null,
       LogicalKeyboardKey.arrowUp => from - _line,
       LogicalKeyboardKey.arrowDown => from + _line,
       LogicalKeyboardKey.pageUp => from - page,
       LogicalKeyboardKey.pageDown => from + page,
       LogicalKeyboardKey.home => position.minScrollExtent,
       LogicalKeyboardKey.end => position.maxScrollExtent,
-      LogicalKeyboardKey.space when takesSpace =>
-        isShift ? from - page : from + page,
       _ => null,
     };
   }

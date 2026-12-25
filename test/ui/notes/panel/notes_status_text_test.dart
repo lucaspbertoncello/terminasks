@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/panel/notes_status_text.dart';
+import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/style_of.dart';
@@ -42,6 +43,21 @@ void main() {
 
       await _pumpStatus(tester, NoteSaveStatus.failed, tone: tone);
       expect(styleOf(tester, NoteSaveStatus.failed.text)?.color, colors.red);
+    });
+  }
+
+  for (final status in NoteSaveStatus.values) {
+    final isCut = status == NoteSaveStatus.failed;
+    testWidgets('${status.name} has ${isCut ? 'the whole' : 'no'} text in a '
+        'tooltip', (tester) async {
+      await _pumpStatus(tester, status);
+
+      expect(
+        tester
+            .widgetList<TerminalTooltip>(find.byType(TerminalTooltip))
+            .map((tooltip) => tooltip.text),
+        [if (isCut) status.text],
+      );
     });
   }
 
