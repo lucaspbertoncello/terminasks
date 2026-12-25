@@ -21,7 +21,7 @@ List<RoutinePart> editedParts(
 }) {
   return [
     for (final part in parts)
-      if (_isOver(part, cut))
+      if (part.endsBefore(cut))
         part
       else if (!part.sinceDay.isBefore(cut))
         part.copyWith(content: content)
@@ -45,7 +45,7 @@ List<RoutinePart> editedParts(
 List<RoutinePart> stoppedParts(List<RoutinePart> parts, {required Day cut}) {
   return [
     for (final part in parts)
-      if (_isOver(part, cut))
+      if (part.endsBefore(cut))
         part
       else if (part.sinceDay.isBefore(cut))
         _endedBefore(part, cut),
@@ -55,12 +55,7 @@ List<RoutinePart> stoppedParts(List<RoutinePart> parts, {required Day cut}) {
 /// Whether some of the [parts] of a routine ends on [cut] or after it, or never
 /// ends.
 bool routineGoesOn(List<RoutinePart> parts, {required Day cut}) {
-  return parts.any((part) => !_isOver(part, cut));
-}
-
-bool _isOver(RoutinePart part, Day cut) {
-  final last = part.untilDay;
-  return last != null && last.isBefore(cut);
+  return parts.any((part) => !part.endsBefore(cut));
 }
 
 RoutinePart _endedBefore(RoutinePart part, Day cut) {

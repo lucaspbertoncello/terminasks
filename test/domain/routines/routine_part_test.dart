@@ -27,6 +27,15 @@ void main() {
     expect(endless.covers(Day(2026, 12, 14)), isFalse);
   });
 
+  test('ends before a day only when its last day is an earlier one', () {
+    expect(part.endsBefore(Day(2026, 12, 24)), isFalse);
+    expect(part.endsBefore(Day(2026, 12, 25)), isTrue);
+    expect(
+      part.copyWith(untilDay: () => null).endsBefore(Day(2030, 1, 1)),
+      isFalse,
+    );
+  });
+
   test('falls on its weekdays, both ends counting', () {
     expect(part.fallsOn(Day(2026, 12, 15)), isTrue);
     expect(part.fallsOn(Day(2026, 12, 24)), isTrue);
