@@ -1,0 +1,35 @@
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/tasks/task_priority.dart';
+import 'package:terminasks/domain/tasks/task_times.dart';
+
+/// What the form gives when a task is created or edited.
+final class TaskDraft {
+  /// Creates the draft, with no space at the ends of [title] and [description].
+  TaskDraft({
+    required String title,
+    required String description,
+    required this.day,
+    required this.times,
+    required this.priority,
+    required this.categoryId,
+  }) : title = title.trim(),
+       description = description.trim();
+
+  /// What is to be done. A draft with an empty one becomes no task.
+  final String title;
+
+  /// More about it, or empty.
+  final String description;
+
+  /// The day of the deadline.
+  final Day day;
+
+  /// The hours on [day].
+  final TaskTimes times;
+
+  /// How much it matters.
+  final TaskPriority priority;
+
+  /// The category, or null.
+  final String? categoryId;
+}
