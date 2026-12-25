@@ -61,9 +61,18 @@ void main() {
   testWidgets('is not known when no row loses more ink than the others', (
     tester,
   ) async {
-    // The leg of the first one hides the row; the second one is far from it.
-    expect(await _rowOf(tester, const Text('g')), isNull);
+    // A line in the middle, and then ink that falls the same on every row.
     expect(await _rowOf(tester, const Text('─')), isNull);
+    expect(
+      await _rowOf(
+        tester,
+        const CustomPaint(
+          foregroundPainter: _Stairs(),
+          child: Text('passo', style: TextStyle(color: Color(0x00000000))),
+        ),
+      ),
+      isNull,
+    );
   });
 
   testWidgets('is not known when something hides the foot of the letters', (
@@ -102,4 +111,23 @@ Future<int?> _rowOf(WidgetTester tester, Widget child) async {
     photo,
     writtenRuns(tester.element(find.byType(Align))).first,
   );
+}
+
+/// Each row has one pixel less than the one above it.
+class _Stairs extends CustomPainter {
+  const _Stairs();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = clayPalette(Tone.dark).fg;
+    for (var row = 0; row < size.height; row++) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, row.toDouble(), size.height - row, 1),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Stairs old) => false;
 }

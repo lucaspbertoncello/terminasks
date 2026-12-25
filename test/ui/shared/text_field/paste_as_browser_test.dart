@@ -77,8 +77,9 @@ void main() {
     final position = tester
         .state<ScrollableState>(find.byType(Scrollable))
         .position;
-    // After the cursor there is 1 px more.
-    expect(position.pixels, closeTo(position.maxScrollExtent, 1));
+    // After the cursor there is 1 px more, and the letters are not of whole
+    // pixels.
+    expect(position.pixels, closeTo(position.maxScrollExtent, 1.5));
     expect(position.pixels, greaterThan(0));
   }, variant: onWindows);
 
