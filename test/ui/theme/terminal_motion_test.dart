@@ -48,6 +48,8 @@ void main() {
     expect(motion.dateTextIn, const Duration(milliseconds: 300));
     expect(motion.tabPulse, const Duration(milliseconds: 460));
     expect(motion.flyAway, const Duration(milliseconds: 660));
+    expect(motion.cellLight, const Duration(milliseconds: 250));
+    expect(motion.cellLine, const Duration(milliseconds: 160));
     expect(motion.isReduced, isFalse);
     expect(motion.backdropIn, const Duration(milliseconds: 260));
     expect(motion.backdropOut, const Duration(milliseconds: 220));
@@ -100,6 +102,8 @@ void main() {
     expect(motion.dateTextIn, Duration.zero);
     expect(motion.tabPulse, Duration.zero);
     expect(motion.flyAway, Duration.zero);
+    expect(motion.cellLight, Duration.zero);
+    expect(motion.cellLine, Duration.zero);
     expect(motion.isReduced, isTrue);
     expect(motion.backdropIn, Duration.zero);
     expect(motion.backdropOut, Duration.zero);

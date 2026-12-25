@@ -1,11 +1,10 @@
-import 'dart:ui' show PictureRecorder;
-
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../support/pixels/ink.dart';
+import '../../support/pixels/text_baselines.dart';
 
 void main() {
   const typography = TerminalTypography();
@@ -68,7 +67,7 @@ void main() {
       });
 
       test('stands where a browser puts it, on every line', () async {
-        expect(await _baselines(style, 'H\nH\nH'), [
+        expect(await textBaselines(style, 'H\nH\nH'), [
           for (var top = 0; top < 3 * line; top += line) top + baseline,
         ]);
       });
@@ -120,31 +119,6 @@ void main() {
 
 Future<int> _inkAt(FontWeight weight) {
   return inkOf(const TerminalTypography().body.copyWith(fontWeight: weight));
-}
-
-/// The first row of pixels without ink under each line of [text].
-Future<List<int>> _baselines(TextStyle style, String text) async {
-  final recorder = PictureRecorder();
-  final size = _layout(style, text: text, (painter) {
-    painter.paint(Canvas(recorder), Offset.zero);
-    return painter.size;
-  });
-  final picture = recorder.endRecording();
-  final image = await picture.toImage(size.width.ceil(), size.height.ceil());
-  final pixels = await image.toByteData();
-  final (width, height) = (image.width, image.height);
-  image.dispose();
-  picture.dispose();
-  if (pixels == null) {
-    throw StateError('The engine returned no pixels.');
-  }
-  bool hasInk(int row) =>
-      Iterable<int>.generate(width)
-          .any((x) => pixels.getUint8((row * width + x) * 4 + 3) > 127);
-  return [
-    for (var row = 1; row < height; row++)
-      if (hasInk(row - 1) && !hasInk(row)) row,
-  ];
 }
 
 T _layout<T>(

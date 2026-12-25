@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
+import '../routines/days_taken.dart';
 import 'oracle_file.dart';
 import 'oracle_routines.dart';
 import 'oracle_tasks.dart';
@@ -21,11 +22,7 @@ List<Task> oracleWeekTasks(Map<String, Object?> week) {
     oracleEntries(week['parts']).map(oraclePart),
     monday,
     monday.addDays(DateTime.daysPerWeek - 1),
-    taken: {
-      for (final task in rows.map(oracleTask))
-        if (task.routineId case final routineId?)
-          (routineId: routineId, day: task.day),
-    },
+    taken: daysTakenBy(rows.map(oracleTask)),
   );
   return [
     for (final row in rows)

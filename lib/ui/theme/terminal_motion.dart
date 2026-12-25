@@ -148,6 +148,12 @@ final class TerminalMotion {
   /// The panel of the notes that opens.
   Duration get panelIn => _milliseconds(260);
 
+  /// A day of the heatmap that is lit, from half seen to whole.
+  Duration get cellLight => _milliseconds(250);
+
+  /// The line inside a day of the heatmap that is lit.
+  Duration get cellLine => _milliseconds(160);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

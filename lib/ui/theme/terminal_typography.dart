@@ -77,4 +77,33 @@ final class TerminalTypography {
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
   );
+
+  /// A number of the summary of the heatmap: 18 px on a line of 24, semibold,
+  /// with digits of the same width.
+  TextStyle get figure {
+    return title.copyWith(
+      fontSize: 18,
+      height: (bodyLine - _browserRounding) / 18,
+      fontFeatures: _numberFeatures,
+    );
+  }
+
+  /// The year in the bar of the heatmap: [title] on a line of 20 px, with digits
+  /// of the same width.
+  TextStyle get compactTitle {
+    return title.copyWith(
+      height: (smallLine - _browserRounding) / 16,
+      fontFeatures: _numberFeatures,
+    );
+  }
+
+  /// Text of the size of [small] on a line of 24 px.
+  TextStyle get spacedSmall {
+    return small.copyWith(height: (bodyLine - _browserRounding) / 13);
+  }
+
+  static const List<FontFeature> _numberFeatures = [
+    ..._features,
+    FontFeature.tabularFigures(),
+  ];
 }
