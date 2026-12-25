@@ -57,6 +57,8 @@ class _TerminalScrollAreaState extends State<TerminalScrollArea> {
   @override
   Widget build(BuildContext context) {
     final TerminalScrollArea(:child, :axis, :padding, :header) = widget;
+    // Above a header, what scrolls would be seen in the room of the padding.
+    assert(header == null || padding.top == 0, 'the header is at the top');
     final controller = widget.controller ?? _ownController;
     // Scrolling moves the drawing, without making it again.
     final drawn = RepaintBoundary(child: child);

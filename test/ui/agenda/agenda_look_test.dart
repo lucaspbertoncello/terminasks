@@ -26,6 +26,13 @@ bool _isOfThePane(String path) {
       !path.contains('chip:');
 }
 
+/// Two that start and end together: today puts first the one that the list has
+/// first, and the app, the one of the first id. Each is where the other was.
+const Map<String, String> _swapped = {
+  'agendaHours/block:dinner': 'block:class@2026-12-24',
+  'agendaHours/block:class@2026-12-24': 'block:dinner',
+};
+
 /// A block or a chip, and not what is inside it.
 bool _isAnItem(String path) {
   final names = path.split('/');
@@ -70,19 +77,13 @@ void main() {
         'today in $name', (tester) async {
       final state = agendaState(name);
       await pumpAgenda(tester, state);
-      final items = state.look.parts.entries.where((e) => _isAnItem(e.key));
-      // Of two that start and end together, today puts first the one that the
-      // list has first, and the app the one of the first id: the places are the
-      // same, and not always whose they are.
-      final found = [
-        for (final MapEntry(key: path) in items)
-          tester.getRect(find.byKey(ValueKey(path.split('/').last))),
-      ];
+      final parts = state.look.parts;
 
-      for (final MapEntry(key: path, value: part) in items) {
-        final place = found.indexWhere((rect) => _isAt(rect, part.rect));
-        expect(place, isNot(-1), reason: '$path at ${part.rect}: $found');
-        found.removeAt(place);
+      for (final path in parts.keys.where(_isAnItem)) {
+        final item = path.split('/').last;
+        final found = tester.getRect(find.byKey(ValueKey(item)));
+        final today = parts[_swapped['$name/$path'] ?? path]!.rect;
+        expect(_isAt(found, today), isTrue, reason: '$path: $found, $today');
       }
     });
   }

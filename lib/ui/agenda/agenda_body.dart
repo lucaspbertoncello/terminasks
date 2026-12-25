@@ -42,8 +42,11 @@ class AgendaBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (week.hasAnyTime) _Strip(pane: pane, isLate: false),
-          if (week.hasLate) _Strip(pane: pane, isLate: true),
+          // Not a text: a part of the gabarito has no key around it.
+          if (week.hasAnyTime)
+            _Strip(key: const ValueKey(false), pane: pane, isLate: false),
+          if (week.hasLate)
+            _Strip(key: const ValueKey(true), pane: pane, isLate: true),
           SizedBox(
             height: metrics.snap(hours.toDouble()),
             child: AgendaGrid(
@@ -64,7 +67,7 @@ class AgendaBody extends StatelessWidget {
 
 // One of the two strips, as high as its fullest day.
 class _Strip extends StatelessWidget {
-  const _Strip({required this.pane, required this.isLate});
+  const _Strip({required this.pane, required this.isLate, super.key});
 
   static const String _anyTimeLabel = 'qualquer hora';
   static const String _lateLabel = 'atraso';

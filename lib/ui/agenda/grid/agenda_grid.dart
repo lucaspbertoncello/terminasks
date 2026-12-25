@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/agenda/agenda_block.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
+import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
@@ -72,7 +73,7 @@ class _Day extends StatelessWidget {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final AgendaGrid(:week, :now, :hourHeight) = grid;
     final scale = (firstHour: week.firstHour, hourHeight: hourHeight);
-    final minute = now.hour * Duration.minutesPerHour + now.minute;
+    final minute = ClockTime(now.hour, now.minute).minuteOfDay;
     final hasLine =
         day.day == grid.today &&
         minute >= week.firstHour * Duration.minutesPerHour;

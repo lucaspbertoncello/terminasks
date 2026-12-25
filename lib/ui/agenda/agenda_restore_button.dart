@@ -17,6 +17,7 @@ class AgendaRestoreButton extends StatelessWidget {
   static const double height = 26;
 
   static const double _disabledOpacity = 0.4;
+  static const String _label = 'restaurar';
 
   /// What a click, Enter or Space does; null disables it.
   final VoidCallback? onPressed;
@@ -29,7 +30,7 @@ class AgendaRestoreButton extends StatelessWidget {
         opacity: onPressed == null ? _disabledOpacity : 1,
         child: Pressable(
           onPressed: onPressed,
-          semanticLabel: 'restaurar',
+          semanticLabel: _label,
           cornerRadius: TerminalCorners.control,
           builder: (_, states) =>
               _Face(isHovered: states.contains(WidgetState.hovered)),
@@ -72,7 +73,9 @@ class _Face extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const WholeWidth(child: Text('restaurar', softWrap: false)),
+            const WholeWidth(
+              child: Text(AgendaRestoreButton._label, softWrap: false),
+            ),
             SizedBox(width: metrics.snap(metrics.smallCharacter + _keyMargin)),
             const KeyCap('0', key: ValueKey('key')),
           ],

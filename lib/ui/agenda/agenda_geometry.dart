@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/agenda/day_span.dart';
 import 'package:terminasks/domain/agenda/lane_share.dart';
+import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -112,20 +113,25 @@ double headerHeight(TerminalMetrics metrics) {
 
 /// The height of the strip of any time of [week], 0 when it has none.
 double anyTimeHeight(AgendaWeek week, TerminalMetrics metrics) {
-  if (!week.hasAnyTime) {
-    return 0;
-  }
   final most = week.days.map((day) => day.anyTime.length).reduce(max);
-  return metrics.snap(stripHeight(most, labelLines: anyTimeLabelLines));
+  return _heightOf(most, labelLines: anyTimeLabelLines, metrics: metrics);
 }
 
 /// The height of the strip of late tasks of [week], 0 when it has none.
 double lateHeight(AgendaWeek week, TerminalMetrics metrics) {
-  if (!week.hasLate) {
-    return 0;
-  }
   final most = week.days.map((day) => day.late.length).reduce(max);
-  return metrics.snap(stripHeight(most, labelLines: lateLabelLines));
+  return _heightOf(most, labelLines: lateLabelLines, metrics: metrics);
+}
+
+// A strip without chips is not there.
+double _heightOf(
+  int mostChips, {
+  required int labelLines,
+  required TerminalMetrics metrics,
+}) {
+  return mostChips == 0
+      ? 0
+      : metrics.snap(stripHeight(mostChips, labelLines: labelLines));
 }
 
 /// Where the hours start in what scrolls: below the header and the strips.
@@ -169,7 +175,7 @@ double openingOffset(
     return 0;
   }
   final minute = week.days.any((day) => day.day == today)
-      ? now.hour * Duration.minutesPerHour + now.minute - _beforeNow
+      ? ClockTime(now.hour, now.minute).minuteOfDay - _beforeNow
       : _openingMinute;
   return max(0, minuteTop(minute.toDouble(), scale));
 }

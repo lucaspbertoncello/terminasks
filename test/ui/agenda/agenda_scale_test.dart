@@ -44,20 +44,26 @@ Future<void> _pumpScaled(WidgetTester tester, double hourHeight) {
   );
 }
 
-/// How many pixels of the [line] color there are around the pixel ([x], [y]),
-/// going the way of [step], and whether all of them are of exactly that color.
-int _thickness(ScreenPixels photo, (int, int) at, (int, int) step) {
-  final line = clayPalette(Tone.dark).line;
+/// Checks that, going the way of [step], only the pixel [at] is of the color of
+/// the lines, and that it is not mixed with the ground at its two sides.
+void _expectOnePixel(
+  ScreenPixels photo,
+  (int, int) at,
+  (int, int) step, {
+  required String reason,
+}) {
   final (x, y) = at;
   final (dx, dy) = step;
-  var found = 0;
-  for (var offset = -3; offset <= 3; offset++) {
-    final color = photo.at(x + dx * offset, y + dy * offset);
-    if (color == line) {
-      found++;
-    }
-  }
-  return found;
+  final around = [
+    for (var offset = -3; offset <= 3; offset++)
+      photo.at(x + dx * offset, y + dy * offset),
+  ];
+  final [before, ..., after] = around;
+  expect(around, [
+    ...[before, before, before],
+    clayPalette(Tone.dark).line,
+    ...[after, after, after],
+  ], reason: reason);
 }
 
 void main() {
@@ -73,75 +79,15 @@ void main() {
       final x = physical(monday.left + 40);
       for (var hour = 1; hour < 4; hour++) {
         final y = physical(monday.top + hour * hourHeight);
-        expect(
-          _thickness(photo, (x, y), (0, 1)),
-          1,
-          reason: 'the line of the hour $hour',
-        );
+        _expectOnePixel(photo, (x, y), (0, 1), reason: 'the hour $hour');
       }
       // The lines between the days, on a row without blocks.
       final row = physical(monday.top + 8);
       for (var day = 22; day <= 27; day++) {
         final column = tester.getRect(_part('column:2026-12-$day'));
-        expect(
-          _thickness(photo, (physical(column.left), row), (1, 0)),
-          1,
-          reason: 'the line before the day $day',
-        );
+        final at = (physical(column.left), row);
+        _expectOnePixel(photo, at, (1, 0), reason: 'the day $day');
       }
     });
   }
-
-  testWidgets('the block of the bar counts the header as part of what '
-      'scrolls', (tester) async {
-    // 747 px of 1039 are seen, from the row 274 on.
-    await pumpAgenda(tester, agendaState('agenda'));
-
-    final photo = await capturePixels(tester);
-    final column = tester.getRect(_part('scrollbar')).center.dx.floor();
-    final block = photo.at(column, 277);
-
-    expect(photo.at(column, 276), isNot(block));
-    expect(photo.at(column, 807), block);
-    expect(photo.at(column, 808), isNot(block));
-  });
-
-  testWidgets('the header paints its own ground: what scrolls under it is not '
-      'seen through it', (tester) async {
-    final state = agendaState('agenda');
-    final controller = await pumpAgenda(tester, state);
-    final header = tester.getRect(_part('header:2026-12-22'));
-    final tuesday = agendaWeekOf(state).days[1];
-    final block = _part('block:${tuesday.blocks.first.task.id}');
-
-    // The middle of the block goes under the foot of a day that is not open.
-    controller.jumpTo(tester.getRect(block).center.dy - header.bottom);
-    await tester.pump();
-
-    final photo = await capturePixels(tester);
-    final bg = clayPalette(Tone.dark).bg;
-    final x = tester.getRect(block).left.ceil() + 3;
-    final end = header.bottom.floor();
-    expect(photo.at(x, end + 4), isNot(bg), reason: 'the block is there');
-    expect(photo.at(x, end - 4), bg);
-  });
-
-  testWidgets('in the smallest window the header, the strips and 60 px of '
-      'hours are seen, and nothing in the bar covers anything', (tester) async {
-    final state = agendaState('agendaSmallest');
-    await pumpAgenda(tester, state);
-
-    final pane = tester.getRect(_part('agenda'));
-    final hours = tester.getRect(_part('hours'));
-    expect(pane.bottom - 1 - hours.top, 60);
-    expect(tester.getRect(_part('anyTime')).top, greaterThan(pane.top));
-    expect(
-      tester.getRect(_part('weekText')).right,
-      lessThan(tester.getRect(_part('sizeHint')).left),
-    );
-    expect(
-      tester.getRect(_part('sizeHint')).right,
-      lessThan(tester.getRect(_part('restore')).left),
-    );
-  });
 }

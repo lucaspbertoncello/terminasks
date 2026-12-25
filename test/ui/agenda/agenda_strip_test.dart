@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
+import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_strip.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
+import '../../support/look/agenda_state.dart';
+import '../../support/pump/pump_agenda.dart';
 import '../../support/pump/pump_themed.dart';
 import '../../support/tasks/sample_task.dart';
 import '../../support/tasks/untimed.dart';
@@ -44,7 +47,35 @@ Future<void> _pumpFullStrip(WidgetTester tester, int count, double ratio) {
   );
 }
 
+/// The [week] without what may be done at any time.
+AgendaWeek _withoutAnyTime(AgendaWeek week) {
+  return AgendaWeek(
+    firstHour: week.firstHour,
+    days: [
+      for (final AgendaDay(:day, :blocks, :late) in week.days)
+        AgendaDay(day: day, blocks: blocks, anyTime: const [], late: late),
+    ],
+  );
+}
+
 void main() {
+  testWidgets('a late chip is the same one when the strip above it goes and '
+      'comes back', (tester) async {
+    final state = agendaState('agenda');
+    final week = agendaWeekOf(state);
+    final late = week.days.expand((day) => day.late).first;
+    Element chip() => tester.element(find.byKey(ValueKey('chip:${late.id}')));
+    await pumpAgenda(tester, state);
+    final before = chip();
+
+    await pumpAgenda(tester, state, week: _withoutAnyTime(week));
+    expect(find.byKey(const ValueKey('anyTime')), findsNothing);
+    expect(chip(), same(before));
+
+    await pumpAgenda(tester, state);
+    expect(chip(), same(before));
+  });
+
   for (final ratio in [1.25, 1.5]) {
     for (final count in [22, 40]) {
       testWidgets('at ${ratio * 100}% the last of $count chips stays 6 px '
