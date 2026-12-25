@@ -10,6 +10,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
 import '../../../support/fakes/watched_tasks_repository.dart';
+import '../../../support/pump/pump_columns.dart';
 import '../../../support/pump/pump_day.dart';
 
 final Finder _note = find.byKey(const ValueKey('empty'));
@@ -22,12 +23,8 @@ final BoardFilter _onlyDoing = BoardFilter.empty.toggled(
 /// The columns on the screen.
 List<TaskStatus> _columns() => [
   for (final status in TaskStatus.values)
-    if (_column(status).evaluate().isNotEmpty) status,
+    if (columnOf(status).evaluate().isNotEmpty) status,
 ];
-
-Finder _column(TaskStatus status) {
-  return find.byKey(ValueKey('column:${status.code}'));
-}
 
 /// The board of tasks that never come.
 Future<void> _pumpLoading(
@@ -78,7 +75,7 @@ void main() {
       for (final status in _columns()) {
         expect(
           find.descendant(
-            of: _column(status),
+            of: columnOf(status),
             matching: find.textContaining(readFailureText),
           ),
           findsOneWidget,
@@ -102,7 +99,7 @@ void main() {
         final text = emptyColumnText(status, isFiltered: filter.isActive);
         expect(
           find.descendant(
-            of: _column(status),
+            of: columnOf(status),
             matching: find.textContaining(text),
           ),
           findsOneWidget,
