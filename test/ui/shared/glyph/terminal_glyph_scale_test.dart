@@ -6,32 +6,32 @@ import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pump/pump_glyph.dart';
 
 /// Where the ink of each glyph is, in physical pixels, by the scale of the
-/// screen: 5 x 4 in the middle, 8 x 10 on the left and 7 x 5 on the left, all
-/// rounded. The arrow is as high above its line as below it.
+/// screen: 5 x 4 in the middle, 7 x 5 on the left, both rounded, and the check
+/// at the same parts of its box as at 1. The arrow is as high above its line as below it.
 const List<({double pixelRatio, Rect expand, Rect check, Rect forward})>
 _inkAt = [
   (
     pixelRatio: 1.25,
     expand: Rect.fromLTWH(2, 10, 6, 5),
-    check: Rect.fromLTWH(0, 5, 10, 13),
+    check: Rect.fromLTWH(0, 3, 12, 13),
     forward: Rect.fromLTWH(0, 9, 9, 7),
   ),
   (
     pixelRatio: 1.5,
     expand: Rect.fromLTWH(2, 12, 8, 6),
-    check: Rect.fromLTWH(0, 5, 12, 15),
+    check: Rect.fromLTWH(0, 4, 15, 15),
     forward: Rect.fromLTWH(0, 12, 11, 7),
   ),
   (
     pixelRatio: 1.75,
     expand: Rect.fromLTWH(2, 14, 9, 7),
-    check: Rect.fromLTWH(0, 7, 14, 18),
+    check: Rect.fromLTWH(1, 5, 16, 18),
     forward: Rect.fromLTWH(0, 13, 12, 9),
   ),
   (
     pixelRatio: 2,
     expand: Rect.fromLTWH(2, 16, 10, 8),
-    check: Rect.fromLTWH(0, 8, 16, 20),
+    check: Rect.fromLTWH(1, 5, 18, 20),
     forward: Rect.fromLTWH(0, 15, 14, 10),
   ),
 ];

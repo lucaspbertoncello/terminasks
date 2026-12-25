@@ -29,7 +29,7 @@ void main() {
 
       expect(find.text(tone.label), findsOneWidget);
       expect(
-        tester.getSemantics(find.byType(ToneButton)),
+        tester.getSemantics(_button),
         isSemantics(
           label: 'modo claro ou escuro',
           hasToggledState: true,
@@ -128,6 +128,27 @@ void main() {
       expect(styleOf(tester, tone.label)?.color, colors.fg);
     });
   }
+
+  testWidgets('its tooltip tells the key, above it at the foot of the window', (
+    tester,
+  ) async {
+    await pumpBarPart(
+      tester,
+      const Align(alignment: Alignment.bottomRight, child: ToneButton()),
+    );
+    final mouse = await addMouse(tester);
+
+    await mouse.moveTo(tester.getCenter(_button));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    final tip = find.ancestor(
+      of: find.text('modo claro ou escuro (c)'),
+      matching: find.byType(Container),
+    );
+    expect(tester.getRect(tip.first).bottom, tester.getRect(_button).top - 6);
+    expect(tester.getRect(tip.first).right, 1920 - 8);
+  });
 
   testWidgets('its boxes fill whole pixels at 1.25', (tester) async {
     await pumpBarPart(tester, _corner, pixelRatio: 1.25);

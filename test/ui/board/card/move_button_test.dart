@@ -36,6 +36,18 @@ void main() {
     });
   }
 
+  for (final to in [TaskStatus.doing, TaskStatus.done]) {
+    testWidgets('its tooltip tells the key: ${to.label}', (tester) async {
+      await _pump(tester, to: to);
+
+      await (await addMouse(tester)).moveTo(tester.getCenter(_button));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(find.text('mover para ${to.label} (shift + →)'), findsOneWidget);
+    });
+  }
+
   testWidgets('it has corners of 4, which the focus ring follows', (
     tester,
   ) async {

@@ -28,21 +28,19 @@ class GlyphPainter extends CustomPainter {
 
   // The room that the ink of each one takes.
   static const Size _triangle = Size(5, 4);
-  static const Size _check = Size(8, 10);
   static const double _arrowWidth = 7;
 
   // How far the head of the arrow goes above its line, and below it.
   static const double _wing = 2;
 
-  // As heavy as the letters beside it, which no whole pixel is.
-  static const double _checkLine = 1.2;
-
-  // The ends of the check, from 0 to 1 of the room it takes: the drawing
-  // `M5 12.5l4.2 4.2L19 7` of today's app.
+  // Where the line of the check goes through, in a box of 10 x 18, and how thick
+  // it is: measured in the photo of today's app.
+  static const Size _checkBox = Size(10, 18);
+  static const double _checkLine = 1.3;
   static const List<Offset> _checkEnds = [
-    Offset(0, 5.5 / 9.7),
-    Offset(4.2 / 14, 1),
-    Offset(1, 0),
+    Offset(1.3, 9.2),
+    Offset(3.9, 12.2),
+    Offset(8.9, 3.7),
   ];
 
   /// What is drawn.
@@ -77,15 +75,13 @@ class GlyphPainter extends CustomPainter {
   }
 
   void _drawCheck(Canvas canvas, Size size) {
-    final room = _snapped(_check);
-    // The line goes half of its thickness beyond its ends.
-    final ends = (Offset(0, _middleOf(size, room)) & room).deflate(
-      _checkLine / 2,
+    final scale = Offset(
+      size.width / _checkBox.width,
+      size.height / _checkBox.height,
     );
     canvas.drawPath(
       Path()..addPolygon([
-        for (final end in _checkEnds)
-          ends.topLeft + end.scale(ends.width, ends.height),
+        for (final end in _checkEnds) end.scale(scale.dx, scale.dy),
       ], false),
       Paint()
         ..color = color

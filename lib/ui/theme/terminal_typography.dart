@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// The three sizes of text of the app, in its monospaced font.
+/// The sizes of text of the app, in its monospaced font.
 ///
 /// The styles bring no color. The weight changes with `copyWith(fontWeight:)`;
 /// a `fontVariations` here would override it.
@@ -13,6 +13,9 @@ final class TerminalTypography {
 
   /// The line of [small].
   static const double smallLine = 20;
+
+  // The line of [notice].
+  static const double _noticeLine = 17.55;
 
   // A browser rounds the height of the letters before it puts them in the middle
   // of the line, and Flutter only rounds at the end: at the full height of the
@@ -49,6 +52,17 @@ final class TerminalTypography {
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
+
+  /// What is written in a field, at the size of [small].
+  ///
+  /// A browser lets the letters of such a field stand 1 px lower than those of
+  /// a line of [small]: nothing is taken from its line.
+  TextStyle get smallField => small.copyWith(height: smallLine / 13);
+
+  /// A notice that floats over the app: [small] on a line of 17.55.
+  TextStyle get notice {
+    return small.copyWith(height: (_noticeLine - _browserRounding) / 13);
+  }
 
   /// The title of a card or of a screen: 16 px on a line of 24, semibold.
   TextStyle get title => const TextStyle(

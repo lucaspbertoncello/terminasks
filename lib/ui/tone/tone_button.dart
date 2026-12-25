@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -16,17 +17,22 @@ class ToneButton extends ConsumerWidget {
   /// The height of the button.
   static const double height = 24;
 
+  static const String _label = 'modo claro ou escuro';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tone = ref.watch(toneProvider);
-    return Pressable(
-      key: const ValueKey('toneButton'),
-      onPressed: () => ref.read(toneProvider.notifier).toggle(),
-      semanticLabel: 'modo claro ou escuro',
-      isToggled: tone == Tone.light,
-      cornerRadius: _Face._radius,
-      builder: (_, states) =>
-          _Face(tone: tone, isHovered: states.contains(WidgetState.hovered)),
+    return TerminalTooltip(
+      text: '$_label (c)',
+      child: Pressable(
+        key: const ValueKey('toneButton'),
+        onPressed: () => ref.read(toneProvider.notifier).toggle(),
+        semanticLabel: _label,
+        isToggled: tone == Tone.light,
+        cornerRadius: _Face._radius,
+        builder: (_, states) =>
+            _Face(tone: tone, isHovered: states.contains(WidgetState.hovered)),
+      ),
     );
   }
 }

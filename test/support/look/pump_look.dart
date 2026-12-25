@@ -12,7 +12,8 @@ import 'today_look.dart';
 ///
 /// Its top left corner is the one of [at], moved to the nearest whole pixel, as
 /// Chrome paints it. With [fills], the child gets the exact size of [at];
-/// without it, the child decides its own.
+/// without it, the child decides its own. What the child opens over itself is
+/// also in the photo.
 Future<void> pumpLook(
   WidgetTester tester,
   TodayLook look,
@@ -27,16 +28,18 @@ Future<void> pumpLook(
       key: capturedKey,
       child: ColoredBox(
         color: clayPalette(tone).bg,
-        child: Stack(
-          children: [
-            Positioned(
-              left: at.left.roundToDouble(),
-              top: at.top.roundToDouble(),
-              width: fills ? at.width : null,
-              height: fills ? at.height : null,
-              child: child,
-            ),
-          ],
+        child: Overlay.wrap(
+          child: Stack(
+            children: [
+              Positioned(
+                left: at.left.roundToDouble(),
+                top: at.top.roundToDouble(),
+                width: fills ? at.width : null,
+                height: fills ? at.height : null,
+                child: child,
+              ),
+            ],
+          ),
         ),
       ),
     ),

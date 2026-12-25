@@ -1,13 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
-/// The app once its data opened: the frame of the window, the status bar and
-/// the keys.
+/// The app once its data opened: the frame of the window, the status bar, the
+/// keys and the notices that float over everything.
 class AppShell extends ConsumerStatefulWidget {
   /// Creates the shell, which tells the [unknownTone] when there is one.
   const AppShell({this.unknownTone, super.key});
@@ -32,7 +33,13 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     return const ShellKeys(
-      child: WindowFrame(body: SizedBox.expand(), footer: StatusBar()),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          WindowFrame(body: SizedBox.expand(), footer: StatusBar()),
+          ToastStackView(),
+        ],
+      ),
     );
   }
 

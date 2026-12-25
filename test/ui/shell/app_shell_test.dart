@@ -1,13 +1,17 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../support/input/press_tone_key.dart';
+import '../../support/pixels/capture_pixels.dart';
 import '../../support/pixels/ground_of.dart';
 import '../../support/pixels/style_of.dart';
 import '../../support/pump/pump_shell.dart';
+import '../../support/pump/pump_toasts.dart';
 
 const String _unknown = 'E187: modo desconhecido: sepia · use claro ou escuro';
 
@@ -34,6 +38,40 @@ void main() {
 
     expect(find.textContaining('modo desconhecido'), findsNothing);
     expect(tester.takeAnnouncements(), isEmpty);
+  });
+
+  testWidgets('a toast floats over the foot of the window for 3 s', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    tester.container().read(toastProvider.notifier).show('tarefa criada');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 280));
+
+    expect(tester.getRect(shownToasts).bottom, 1080 - 48);
+    expect(tester.getRect(shownToasts).center.dx, closeTo(960, 0.5));
+
+    await tester.pump(const Duration(milliseconds: 2720));
+    await tester.pumpAndSettle();
+    expect(shownToasts, findsNothing);
+  });
+
+  testWidgets('a toast is painted over the window', (tester) async {
+    final colors = clayPalette(Tone.dark);
+    await pumpShell(tester);
+    tester.container().read(toastProvider.notifier).show('tarefa criada');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 280));
+
+    final toast = tester.getRect(shownToasts);
+    final (x, y) = (toast.left.round(), toast.center.dy.round());
+    final pixels = await capturePixels(tester);
+    expect(pixels.at(x - 1, y), colors.bg);
+    expect(pixels.at(x, y), colors.line2);
+    expect(pixels.at(x + 4, y), colors.bg1);
+
+    await tester.pump(const Duration(milliseconds: 2720));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a new tone changes the bar at the top at once and the ground '

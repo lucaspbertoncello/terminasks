@@ -17,16 +17,22 @@ Pressable testPressable({
   VoidCallback? onPressed = _ignore,
   List<Set<WidgetState>>? seen,
   bool? isToggled,
+  bool? isExpanded,
   bool isFocusable = true,
   bool hasInitialFocus = false,
+  bool hasFocusRing = true,
+  FocusNode? focusNode,
   double cornerRadius = 3,
 }) {
   return Pressable(
     onPressed: onPressed,
     semanticLabel: 'modo',
     isToggled: isToggled,
+    isExpanded: isExpanded,
     isFocusable: isFocusable,
     hasInitialFocus: hasInitialFocus,
+    hasFocusRing: hasFocusRing,
+    focusNode: focusNode,
     cornerRadius: cornerRadius,
     builder: (_, states) {
       seen?.add(states);

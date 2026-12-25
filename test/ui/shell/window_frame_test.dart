@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -59,6 +61,44 @@ void main() {
       );
     });
   }
+
+  testWidgets('a list of the body opens over the bar at the top', (
+    tester,
+  ) async {
+    const list = ValueKey('list');
+    await pumpInWindow(
+      tester,
+      WindowFrame(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: Popover(
+            isOpen: true,
+            onClose: () {},
+            mayOpenUpwards: true,
+            builder: (_) => const ColoredBox(
+              key: list,
+              color: Color(0xFF000000),
+              child: SizedBox(width: 50, height: 30),
+            ),
+            child: const SizedBox(width: 60, height: 1000),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(list).hitTestable(), findsOneWidget);
+    expect(tester.getRect(find.byKey(list)).top, lessThan(41));
+  });
+
+  testWidgets('the ring goes when the mouse is pressed', (tester) async {
+    await pumpInWindow(tester, const WindowFrame(body: SizedBox()));
+
+    await tester.tapAt(const Offset(960, 540), kind: PointerDeviceKind.mouse);
+    expect(FocusManager.instance.highlightMode, FocusHighlightMode.touch);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    expect(FocusManager.instance.highlightMode, FocusHighlightMode.traditional);
+  });
 
   testWidgets('the edges that resize come over the bar, and the body under '
       'them is still pressed', (tester) async {

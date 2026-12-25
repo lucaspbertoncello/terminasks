@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The base of everything that is pressed: buttons, tabs, cards and options.
@@ -14,8 +15,11 @@ class Pressable extends StatefulWidget {
     required this.semanticLabel,
     required this.builder,
     this.isToggled,
+    this.isExpanded,
     this.isFocusable = true,
     this.hasInitialFocus = false,
+    this.hasFocusRing = true,
+    this.focusNode,
     this.cornerRadius = 3,
     super.key,
   });
@@ -26,18 +30,29 @@ class Pressable extends StatefulWidget {
   /// The only name the screen reader says.
   final String semanticLabel;
 
-  /// Draws the control. The states hold [WidgetState.hovered],
-  /// [WidgetState.disabled] or nothing.
+  /// Draws the control. The states hold [WidgetState.disabled] alone, or
+  /// [WidgetState.hovered] and [WidgetState.focused], each one when it is so.
+  /// The focus counts only when it came from a key.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   /// Whether what it switches is on; null when it is not a toggle.
   final bool? isToggled;
+
+  /// Whether what it opens is open; null when it opens nothing.
+  final bool? isExpanded;
 
   /// Whether the keyboard reaches it.
   final bool isFocusable;
 
   /// Whether it takes the focus when it first appears.
   final bool hasInitialFocus;
+
+  /// Whether the ring is drawn around it when the focus comes from a key.
+  /// Without it, [builder] shows where the focus is.
+  final bool hasFocusRing;
+
+  /// The focus of the control, when somebody else needs to give it.
+  final FocusNode? focusNode;
 
   /// The radius of the corners of what [builder] draws, which the focus ring
   /// follows.
@@ -48,45 +63,40 @@ class Pressable extends StatefulWidget {
 }
 
 class _PressableState extends State<Pressable> {
-  // The focus ring of today's app: its thickness and how far it stays.
-  static const double _ringWidth = 1.5;
-  static const double _ringGap = 2;
-
   static final Set<LogicalKeyboardKey> _pressKeys = {
     LogicalKeyboardKey.enter,
     LogicalKeyboardKey.numpadEnter,
     LogicalKeyboardKey.space,
   };
 
-  final FocusNode _focus = FocusNode();
+  final FocusNode _ownFocus = FocusNode();
   bool _isHovered = false;
 
-  // The focus is here and the last input was not a finger. A click never brings
-  // the focus, so it never brings the ring.
-  bool _hasRing = false;
+  // The focus is here and the last input was a key.
+  bool _isFocusShown = false;
+
+  FocusNode get _focus => widget.focusNode ?? _ownFocus;
 
   @override
   void dispose() {
-    _focus.dispose();
+    _ownFocus.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = TerminalTheme.of(context);
     final isEnabled = widget.onPressed != null;
-    final ring = _FocusRingPainter(
-      color: theme.colors.accent,
-      gap: theme.metrics.stroke(_ringGap),
-      width: theme.metrics.stroke(_ringWidth),
-      cornerRadius: widget.cornerRadius,
-    );
+    final theme = TerminalTheme.of(context);
+    final ring = _isFocusShown && widget.hasFocusRing
+        ? FocusRingPainter(theme, cornerRadius: widget.cornerRadius)
+        : null;
     return Semantics(
       container: true,
       label: widget.semanticLabel,
       // Windows reads a button that is also a toggle as a plain button.
       button: widget.isToggled == null,
       toggled: widget.isToggled,
+      expanded: widget.isExpanded,
       enabled: isEnabled,
       onTap: widget.onPressed,
       child: TapRegion(
@@ -106,7 +116,8 @@ class _PressableState extends State<Pressable> {
                 onInvoke: (_) => widget.onPressed?.call(),
               ),
             },
-            onShowFocusHighlight: (isOn) => setState(() => _hasRing = isOn),
+            onShowFocusHighlight: (isOn) =>
+                setState(() => _isFocusShown = isOn),
             // The hover of FocusableActionDetector goes quiet after a touch, so
             // the mouse is followed here.
             child: MouseRegion(
@@ -120,7 +131,7 @@ class _PressableState extends State<Pressable> {
                 excludeFromSemantics: true,
                 gestures: {if (isEnabled) TapGestureRecognizer: _click},
                 child: CustomPaint(
-                  foregroundPainter: _hasRing ? ring : null,
+                  foregroundPainter: ring,
                   child: ExcludeSemantics(
                     child: widget.builder(context, _states),
                   ),
@@ -136,8 +147,10 @@ class _PressableState extends State<Pressable> {
   Set<WidgetState> get _states => {
     if (widget.onPressed == null)
       WidgetState.disabled
-    else if (_isHovered)
-      WidgetState.hovered,
+    else ...{
+      if (_isHovered) WidgetState.hovered,
+      if (_isFocusShown) WidgetState.focused,
+    },
   };
 
   /// A tap that no distance cancels: a GestureDetector gives up after 18 px.
@@ -165,36 +178,4 @@ class _PressableState extends State<Pressable> {
       event is KeyRepeatEvent && _pressKeys.contains(event.logicalKey)
       ? KeyEventResult.handled
       : KeyEventResult.ignored;
-}
-
-/// Draws the focus ring outside the box, so that nothing moves.
-class _FocusRingPainter extends CustomPainter {
-  const _FocusRingPainter({
-    required this.color,
-    required this.gap,
-    required this.width,
-    required this.cornerRadius,
-  });
-
-  final Color color;
-  final double gap;
-  final double width;
-  final double cornerRadius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final inner = RRect.fromRectAndRadius(
-      (Offset.zero & size).inflate(gap),
-      Radius.circular(cornerRadius + gap),
-    );
-    canvas.drawDRRect(inner.inflate(width), inner, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_FocusRingPainter oldDelegate) {
-    return color != oldDelegate.color ||
-        gap != oldDelegate.gap ||
-        width != oldDelegate.width ||
-        cornerRadius != oldDelegate.cornerRadius;
-  }
 }

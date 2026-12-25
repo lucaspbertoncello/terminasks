@@ -3,6 +3,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -40,47 +41,51 @@ class MoveButton extends StatelessWidget {
     // Inside the border.
     final side = metrics.snap(isNarrow ? _narrowPadding : _padding);
     final top = _contentTop(metrics);
-    return Pressable(
-      onPressed: onPressed,
-      semanticLabel: 'mover para ${to.label}',
-      cornerRadius: _radius,
-      builder: (_, states) {
-        final isHovered = states.contains(WidgetState.hovered);
-        return AnimatedContainer(
-          duration: motion.hover,
-          curve: motion.soft,
-          height: metrics.snap(_height),
-          decoration: BoxDecoration(
-            color: isHovered ? colors.accent : null,
-            border: Border.all(
-              color: isHovered ? colors.accent : colors.line2,
-              width: metrics.hairline,
-            ),
-            borderRadius: BorderRadius.circular(_radius),
-          ),
-          child: AnimatedDefaultTextStyle(
+    final label = 'mover para ${to.label}';
+    return TerminalTooltip(
+      text: '$label (shift + →)',
+      child: Pressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        cornerRadius: _radius,
+        builder: (_, states) {
+          final isHovered = states.contains(WidgetState.hovered);
+          return AnimatedContainer(
             duration: motion.hover,
             curve: motion.soft,
-            style: typography.small.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isHovered ? colors.onAccent : colors.fg2,
+            height: metrics.snap(_height),
+            decoration: BoxDecoration(
+              color: isHovered ? colors.accent : null,
+              border: Border.all(
+                color: isHovered ? colors.accent : colors.line2,
+                width: metrics.hairline,
+              ),
+              borderRadius: BorderRadius.circular(_radius),
             ),
-            // Outside of the container, which would make it slide when the card
-            // gets narrow.
-            child: Padding(
-              padding: EdgeInsets.only(left: side, right: side, top: top),
-              child: _MoveContent(
-                name: switch (to) {
-                  _ when isNarrow => null,
-                  TaskStatus.done => 'concluir',
-                  _ => 'iniciar',
-                },
-                isHovered: isHovered,
+            child: AnimatedDefaultTextStyle(
+              duration: motion.hover,
+              curve: motion.soft,
+              style: typography.small.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isHovered ? colors.onAccent : colors.fg2,
+              ),
+              // Outside of the container, which would make it slide when the
+              // card gets narrow.
+              child: Padding(
+                padding: EdgeInsets.only(left: side, right: side, top: top),
+                child: _MoveContent(
+                  name: switch (to) {
+                    _ when isNarrow => null,
+                    TaskStatus.done => 'concluir',
+                    _ => 'iniciar',
+                  },
+                  isHovered: isHovered,
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

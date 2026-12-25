@@ -28,7 +28,7 @@ void main() {
     expect(ink.keys, isNot(contains((5, 11))));
   });
 
-  testWidgets('check is a line of 1.2 px in 8 x 10, on the left', (
+  testWidgets('check is a line of 1.3 px, as in the photo of today', (
     tester,
   ) async {
     await pumpGlyph(tester, TerminalGlyphShape.check);
@@ -36,15 +36,18 @@ void main() {
     // Today it has 9.73 x 17.55, of another font.
     expect(tester.getSize(shownGlyph), const Size(10, 18));
     final ink = await glyphInk(tester);
-    expect(boundsOf(ink), const Rect.fromLTWH(0, 4, 8, 10));
+    // No ink in the first three rows nor in the last five.
+    expect(boundsOf(ink), const Rect.fromLTWH(0, 3, 10, 10));
     // Its three ends: the short arm, the bottom and the long arm.
-    expect(ink.keys, containsAll(const [(0, 9), (2, 13), (7, 4)]));
+    for (final end in const [(1, 9), (3, 12), (8, 3)]) {
+      expect(ink[end], greaterThan(0.3), reason: '$end');
+    }
     // Nothing between the arms, nor under them.
-    expect(ink.keys, isNot(contains((2, 8))));
-    expect(ink.keys, isNot(contains((7, 13))));
+    expect(ink.keys, isNot(contains((3, 8))));
+    expect(ink.keys, isNot(contains((8, 12))));
     // The two arms have some 14 px of length: this is how thick they are.
     final area = ink.values.fold<double>(0, (sum, part) => sum + part);
-    expect(area, inInclusiveRange(14, 19));
+    expect(area, inInclusiveRange(17, 21));
   });
 
   testWidgets('forward is an arrow of 7 x 5 with a line of 1 px', (
