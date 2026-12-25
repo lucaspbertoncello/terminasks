@@ -15,8 +15,15 @@ void main() {
     expect(look.parts['card:run/title']?.isStruck, isTrue);
   });
 
+  test('a state is read from the file it is in', () {
+    final look = TodayLook.read('pastDay', file: 'routine_look.json');
+
+    expect(look.parts['card:gym@2026-12-23/due']?.text, 'pulada');
+  });
+
   test('a state that was not measured is told', () {
     expect(() => TodayLook.read('nowhere'), throwsArgumentError);
+    expect(() => TodayLook.read('pastDay'), throwsArgumentError);
   });
 
   test('a part keeps everything that was measured of it', () {

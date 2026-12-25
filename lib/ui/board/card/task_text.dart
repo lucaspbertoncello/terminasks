@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/card/skipped_fade.dart';
 import 'package:terminasks/ui/board/card/task_card_colors.dart';
 import 'package:terminasks/ui/shared/single_spaces/single_spaces.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
@@ -26,6 +27,7 @@ class TaskText extends StatelessWidget {
     final TerminalThemeData(:colors, :tints, :metrics, :typography) =
         TerminalTheme.of(context);
     final kind = dueKind(task, now: now);
+    final isSkipped = kind == DueKind.skipped;
     final cardColors = TaskCardColors(colors, kind);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,6 +38,7 @@ class TaskText extends StatelessWidget {
           key: const ValueKey('title'),
           style: typography.title.copyWith(
             color: cardColors.title,
+            fontWeight: isSkipped ? FontWeight.w500 : null,
             decoration: kind == DueKind.done
                 ? TextDecoration.lineThrough
                 : null,
@@ -45,9 +48,12 @@ class TaskText extends StatelessWidget {
         if (task.description.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(top: metrics.snap(_descriptionTop)),
-            child: _Description(
-              task.description,
-              color: cardColors.description,
+            child: SkippedFade(
+              isSkipped: isSkipped,
+              child: _Description(
+                task.description,
+                color: cardColors.description,
+              ),
             ),
           ),
       ],

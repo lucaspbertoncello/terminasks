@@ -7,12 +7,12 @@ import 'look_part.dart';
 final class TodayLook {
   TodayLook._({required this.window, required this.parts});
 
-  /// Reads the [state] of `board_look.json`, such as `board` or `filters`.
+  /// Reads the [state] of [file], such as `board` or `filters`.
   ///
   /// Throws an [ArgumentError] when it was not measured.
-  factory TodayLook.read(String state) {
-    final file = readOracleFile('board_look.json') as Map<String, Object?>;
-    final look = (file['states'] as Map<String, Object?>)[state];
+  factory TodayLook.read(String state, {String file = 'board_look.json'}) {
+    final measured = readOracleFile(file) as Map<String, Object?>;
+    final look = (measured['states'] as Map<String, Object?>)[state];
     if (look == null) {
       throw ArgumentError.value(state, 'state', 'It was not measured');
     }
