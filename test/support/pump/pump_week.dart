@@ -1,0 +1,46 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/board/day_marks.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/ui/board/week/week_strip.dart';
+
+import '../look/today_scene.dart';
+import 'pump_themed.dart';
+
+/// The day on which today's app was measured, a Thursday.
+final Day measuredDay = Day(2026, 12, 24);
+
+/// The marks of the week that was measured.
+Map<Day, DayMark> measuredMarks() => dayMarks(todayScene().tasks);
+
+/// The strip as it was measured, with [openDay] open.
+WeekStrip measuredWeek({
+  Day? openDay,
+  Day? today,
+  Map<Day, DayMark>? marks,
+  bool isCompact = false,
+  ValueChanged<Day>? onOpen,
+}) {
+  return WeekStrip(
+    openDay: openDay ?? measuredDay,
+    today: today ?? measuredDay,
+    marks: marks ?? measuredMarks(),
+    isCompact: isCompact,
+    onOpen: onOpen ?? (_) {},
+  );
+}
+
+/// Shows [strip] in the corner of the screen.
+Future<void> pumpWeek(
+  WidgetTester tester,
+  Widget strip, {
+  double pixelRatio = 1,
+  bool isMotionReduced = false,
+}) {
+  return pumpThemed(
+    tester,
+    Align(alignment: Alignment.topLeft, child: strip),
+    pixelRatio: pixelRatio,
+    isMotionReduced: isMotionReduced,
+  );
+}
