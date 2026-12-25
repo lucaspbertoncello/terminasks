@@ -110,6 +110,9 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.expand => '▾',
     TerminalGlyphShape.check => '✓',
     TerminalGlyphShape.forward => '→',
+    TerminalGlyphShape.close => '×',
+    // Today's app draws its triangles too.
+    TerminalGlyphShape.previous || TerminalGlyphShape.next => '',
   };
 }
 

@@ -4,8 +4,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_tints.dart';
 
-// One of the 255 of each channel.
-const double _slack = 1.01 / 255;
+import '../../support/pixels/color_slack.dart';
 
 /// The derived colors of the browser: the opaque ones, already mixed.
 Map<String, Color> _today(Tone tone) {
@@ -25,6 +24,10 @@ Map<String, Color> _today(Tone tone) {
     'activeFilterBorder': Color(isDark ? 0xFF95614E : 0xFFCA9076),
     'activeFilterGround': accent.withValues(alpha: 0.09),
     'lateDotOnAccent': Color(isDark ? 0xFFB4322F : 0xFFFFD9D4),
+    'chosenPreset': accent.withValues(alpha: 0.14),
+    'chosenLength': onAccent.withValues(alpha: 0.7),
+    'createBorder': accent.withValues(alpha: 0.55),
+    'createGround': accent.withValues(alpha: 0.13),
   };
 }
 
@@ -35,7 +38,7 @@ void main() {
 
       for (final MapEntry(key: name, value: color) in _today(tone).entries) {
         test('$name is the one of today', () {
-          expect(tints[name], isSameColorAs(color, threshold: _slack));
+          expect(tints[name], isSameColorAs(color, threshold: colorSlack));
         });
       }
     });
@@ -55,5 +58,9 @@ Map<String, Color> _byName(TerminalTints tints) {
     'activeFilterBorder': tints.activeFilterBorder,
     'activeFilterGround': tints.activeFilterGround,
     'lateDotOnAccent': tints.lateDotOnAccent,
+    'chosenPreset': tints.chosenPreset,
+    'chosenLength': tints.chosenLength,
+    'createBorder': tints.createBorder,
+    'createGround': tints.createGround,
   };
 }

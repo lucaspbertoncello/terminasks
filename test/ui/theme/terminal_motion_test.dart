@@ -20,8 +20,14 @@ void main() {
     expect(motion.sparkStep, const Duration(milliseconds: 40));
     expect(motion.option, const Duration(milliseconds: 120));
     expect(motion.popover, const Duration(milliseconds: 160));
+    expect(motion.calendarIn, const Duration(milliseconds: 240));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
+    expect(motion.backdropIn, const Duration(milliseconds: 260));
+    expect(motion.backdropOut, const Duration(milliseconds: 220));
+    expect(motion.dialogIn, const Duration(milliseconds: 280));
+    expect(motion.dialogOut, const Duration(milliseconds: 170));
+    expect(motion.helpIn, const Duration(milliseconds: 260));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -41,21 +47,29 @@ void main() {
     expect(motion.sparkStep, Duration.zero);
     expect(motion.option, Duration.zero);
     expect(motion.popover, Duration.zero);
+    expect(motion.calendarIn, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
+    expect(motion.backdropIn, Duration.zero);
+    expect(motion.backdropOut, Duration.zero);
+    expect(motion.dialogIn, Duration.zero);
+    expect(motion.dialogOut, Duration.zero);
+    expect(motion.helpIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {
     const motion = TerminalMotion(isReduced: false);
 
     expect(motion.soft, Curves.ease);
-    expect(
-      motion.glide,
-      isA<Cubic>()
-          .having((curve) => curve.a, 'a', 0.16)
-          .having((curve) => curve.b, 'b', 1)
-          .having((curve) => curve.c, 'c', 0.3)
-          .having((curve) => curve.d, 'd', 1),
-    );
+    expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
+    expect(motion.leave, _isCubic(0.4, 0, 1, 1));
   });
+}
+
+Matcher _isCubic(double a, double b, double c, double d) {
+  return isA<Cubic>()
+      .having((curve) => curve.a, 'a', a)
+      .having((curve) => curve.b, 'b', b)
+      .having((curve) => curve.c, 'c', c)
+      .having((curve) => curve.d, 'd', d);
 }

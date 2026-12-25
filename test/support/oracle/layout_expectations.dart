@@ -28,13 +28,16 @@ void expectWhereItIsToday(WidgetTester tester, Tone tone, List<String> pieces) {
 
 /// Expects every side of [boxes] to fall on a whole physical pixel of a screen
 /// with [pixelRatio] of them in each logical one.
+///
+/// A box with the width of its letters is not the same in every system: each
+/// letter may be 0.0002 px wider or narrower.
 void expectWholePixels(List<Rect> boxes, double pixelRatio) {
   for (final box in boxes) {
     for (final side in [box.left, box.top, box.right, box.bottom]) {
       final physical = side * pixelRatio;
       expect(
         physical,
-        moreOrLessEquals(physical.roundToDouble()),
+        moreOrLessEquals(physical.roundToDouble(), epsilon: 0.02),
         reason: '$box',
       );
     }

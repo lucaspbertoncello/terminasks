@@ -10,9 +10,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
-import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
 import '../../../support/database/board_container.dart';
@@ -34,12 +32,6 @@ final BoardFilter _onlyToDo = BoardFilter.empty.toggled(
 
 extension on ActionsScene {
   String? get selected => container.read(selectedTaskProvider);
-
-  StatusMessage? get message => container.read(statusMessageProvider);
-
-  List<String> get toasts => [
-    for (final toast in container.read(toastProvider)) toast.text,
-  ];
 
   void select(String id) {
     container.read(selectedTaskProvider.notifier).select(id);

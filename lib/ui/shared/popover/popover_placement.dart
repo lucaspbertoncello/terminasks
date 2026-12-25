@@ -6,10 +6,13 @@ import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Where a list that hangs from [anchor] goes in a window of the size [window].
 ///
-/// It starts [gap] below the anchor, at its left side, and is as wide as the
-/// widest of its [content], the anchor and [minWidth]. It stays inside the
-/// window. With [mayOpenUpwards], it goes above the anchor when it does not fit
-/// below and there is more room there. It is never higher than its room.
+/// It starts [gap] below the anchor, [indent] inside its left side, and is as
+/// wide as the widest of its [content], the anchor and [minWidth]. It stays
+/// inside the window, and is never higher than its room.
+///
+/// With [mayOpenUpwards], it goes above the anchor, and ends [gap] from it, when
+/// there is more room there and less below than [roomNeeded], or than its
+/// content without it. A list that is open has its side already: [isAbove].
 Rect popoverRect({
   required Rect anchor,
   required Size content,
@@ -17,19 +20,26 @@ Rect popoverRect({
   required double gap,
   required double minWidth,
   required bool mayOpenUpwards,
+  double indent = 0,
+  double? roomNeeded,
+  bool? isAbove,
 }) {
   const edge = TerminalMetrics.floatingEdge;
   final width = min(
     max(content.width, max(anchor.width, minWidth)),
     max(0.0, window.width - 2 * edge),
   );
-  final left = max(edge, min(anchor.left, window.width - edge - width));
+  final left = max(
+    edge,
+    min(anchor.left + indent, window.width - edge - width),
+  );
   final below = max(0.0, window.height - edge - anchor.bottom - gap);
   final above = max(0.0, anchor.top - gap - edge);
   final opensUpwards =
-      mayOpenUpwards &&
-      content.height > below + precisionErrorTolerance &&
-      above > below;
+      isAbove ??
+      (mayOpenUpwards &&
+          (roomNeeded ?? content.height) > below + precisionErrorTolerance &&
+          above > below);
   final height = min(content.height, opensUpwards ? above : below);
   final top = opensUpwards ? anchor.top - gap - height : anchor.bottom + gap;
   return Rect.fromLTWH(left, top, width, height);

@@ -27,6 +27,10 @@ final class TerminalTints {
         Tone.dark => const Color(0xFFB4322F),
         Tone.light => const Color(0xFFFFD9D4),
       },
+      chosenPreset: fadeColor(accent, 0.14),
+      chosenLength: fadeColor(onAccent, 0.7),
+      createBorder: fadeColor(accent, 0.55),
+      createGround: fadeColor(accent, 0.13),
     );
   }
 
@@ -42,6 +46,10 @@ final class TerminalTints {
     required this.activeFilterBorder,
     required this.activeFilterGround,
     required this.lateDotOnAccent,
+    required this.chosenPreset,
+    required this.chosenLength,
+    required this.createBorder,
+    required this.createGround,
   });
 
   static const Color _white = Color(0xFFFFFFFF);
@@ -79,4 +87,16 @@ final class TerminalTints {
 
   /// The dot of late tasks on the day that is open.
   final Color lateDotOnAccent;
+
+  /// The ground of the ready-made stretch of hours that is chosen.
+  final Color chosenPreset;
+
+  /// How long the block is, beside the hour that is chosen in a list.
+  final Color chosenLength;
+
+  /// The border of the `+` of the line that creates something in a list.
+  final Color createBorder;
+
+  /// The ground of the same line, when it is the marked one.
+  final Color createGround;
 }

@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
+import 'package:terminasks/ui/shared/popover/popover_close.dart';
+import 'package:terminasks/ui/shared/popover/popover_entrance.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -21,13 +23,19 @@ const Key _panelKey = ValueKey('panel');
 const Key _ownerKey = ValueKey('owner');
 
 /// Shows a button that opens and closes the list [content], over a ground that
-/// counts its presses in [onGround], ready to be captured.
+/// counts its presses in [onGround], ready to be captured. What closes the list
+/// is told to [onClose].
 Future<void> pumpPopover(
   WidgetTester tester,
   Widget content, {
   Rect ownerAt = popoverOwnerAt,
   double minWidth = 0,
   bool mayOpenUpwards = false,
+  double? roomNeeded,
+  double indent = 0,
+  EdgeInsets? padding,
+  PopoverEntrance? entrance,
+  ValueChanged<PopoverClose>? onClose,
   VoidCallback? onGround,
   FocusNode? ownerFocus,
   Tone tone = Tone.dark,
@@ -42,10 +50,24 @@ Future<void> pumpPopover(
       onPressed: onGround,
       ownerAt: ownerAt,
       owner: _Owner(
-        content: content,
-        minWidth: minWidth,
-        mayOpenUpwards: mayOpenUpwards,
         focus: ownerFocus,
+        popover: (isOpen, close, owner) => Popover(
+          isOpen: isOpen,
+          onClose: (reason) {
+            onClose?.call(reason);
+            close();
+          },
+          gap: 6,
+          indent: indent,
+          minWidth: minWidth,
+          mayOpenUpwards: mayOpenUpwards,
+          roomNeeded: roomNeeded,
+          padding: padding ?? const EdgeInsets.all(4),
+          entrance: entrance,
+          panelKey: _panelKey,
+          builder: (_) => content,
+          child: owner,
+        ),
       ),
     ),
     tone: tone,
@@ -93,16 +115,11 @@ class _Ground extends StatelessWidget {
 }
 
 class _Owner extends StatefulWidget {
-  const _Owner({
-    required this.content,
-    required this.minWidth,
-    required this.mayOpenUpwards,
-    required this.focus,
-  });
+  const _Owner({required this.popover, required this.focus});
 
-  final Widget content;
-  final double minWidth;
-  final bool mayOpenUpwards;
+  /// Hangs the list from the button that it is given.
+  final Widget Function(bool isOpen, VoidCallback close, Widget owner) popover;
+
   final FocusNode? focus;
 
   @override
@@ -114,15 +131,10 @@ class _OwnerState extends State<_Owner> {
 
   @override
   Widget build(BuildContext context) {
-    return Popover(
-      isOpen: _isOpen,
-      onClose: () => setState(() => _isOpen = false),
-      gap: 6,
-      minWidth: widget.minWidth,
-      mayOpenUpwards: widget.mayOpenUpwards,
-      panelKey: _panelKey,
-      builder: (_) => widget.content,
-      child: Pressable(
+    return widget.popover(
+      _isOpen,
+      () => setState(() => _isOpen = false),
+      Pressable(
         key: _ownerKey,
         onPressed: () => setState(() => _isOpen = !_isOpen),
         semanticLabel: 'categoria',

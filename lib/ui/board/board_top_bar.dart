@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
@@ -24,38 +25,45 @@ class BoardTopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final metrics = TerminalTheme.of(context).metrics;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Expanded(child: _Week()),
-        SizedBox(width: metrics.snap(_weekGap * metrics.bodyCharacter)),
-        Padding(
-          padding: EdgeInsets.only(top: metrics.snap(_buttonTop)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: metrics.snap(metrics.bodyCharacter),
-            children: [
-              TerminalButton(
-                key: const ValueKey('todayButton'),
-                label: 'hoje',
-                keyName: 't',
-                onPressed: () => ref
-                    .read(openDayProvider.notifier)
-                    .open(ref.read(todayProvider)),
-              ),
-              TerminalButton(
-                key: const ValueKey('newTaskButton'),
-                label: '+ nova tarefa',
-                keyName: 'n',
-                isPrimary: true,
-                onPressed: () => ref
-                    .read(openLayerProvider.notifier)
-                    .open(const TaskFormLayer()),
-              ),
-            ],
+    return IgnorePointer(
+      // Under the dark ground, it only moves the window.
+      ignoring: ref.watch(
+        openLayerProvider.select((layer) => layer?.coversWindow ?? false),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Expanded(child: _Week()),
+          SizedBox(width: metrics.snap(_weekGap * metrics.bodyCharacter)),
+          Padding(
+            padding: EdgeInsets.only(top: metrics.snap(_buttonTop)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: metrics.snap(metrics.bodyCharacter),
+              children: [
+                TerminalButton(
+                  key: const ValueKey('todayButton'),
+                  label: 'hoje',
+                  keyName: 't',
+                  onPressed: () => ref
+                      .read(openDayProvider.notifier)
+                      .open(ref.read(todayProvider)),
+                ),
+                TerminalButton(
+                  key: const ValueKey('newTaskButton'),
+                  label: '+ nova tarefa',
+                  keyName: 'n',
+                  kind: TerminalButtonKind.primary,
+                  focusNode: ref.watch(newTaskFocusProvider),
+                  onPressed: () => ref
+                      .read(openLayerProvider.notifier)
+                      .open(const TaskFormLayer()),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

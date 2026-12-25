@@ -16,6 +16,7 @@ class WindowFrame extends StatelessWidget {
     required this.body,
     this.titleContent,
     this.footer,
+    this.layers = const [],
     super.key,
   });
 
@@ -27,6 +28,10 @@ class WindowFrame extends StatelessWidget {
 
   /// The bar at the bottom, when there is one.
   final Widget? footer;
+
+  /// What goes over the whole window, bars too, from the bottom to the top. Only
+  /// the edges that resize are above.
+  final List<Widget> layers;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +58,7 @@ class WindowFrame extends StatelessWidget {
                   ?footer,
                 ],
               ),
+              ...layers,
               const Positioned.fill(child: WindowResizeEdges()),
             ],
           ),

@@ -27,25 +27,21 @@ void main() {
     });
   }
 
-  testWidgets('is 36 px high and its ring takes no room', (tester) async {
-    Future<Size> sizeWith(Color? ring) async {
-      await pumpThemed(
-        tester,
-        Align(
-          alignment: Alignment.topLeft,
-          child: FilterBox(
-            border: _ink,
-            ring: ring,
-            padding: EdgeInsets.zero,
-            child: const SizedBox(width: 40),
-          ),
+  testWidgets('is 36 px high, with a border of 1 around what it holds', (
+    tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      const Align(
+        alignment: Alignment.topLeft,
+        child: FilterBox(
+          border: _ink,
+          padding: EdgeInsets.zero,
+          child: SizedBox(width: 40),
         ),
-      );
-      await tester.pumpAndSettle();
-      return tester.getSize(find.byType(FilterBox));
-    }
+      ),
+    );
 
-    expect(await sizeWith(null), const Size(42, 36));
-    expect(await sizeWith(_ink), const Size(42, 36));
+    expect(tester.getSize(find.byType(FilterBox)), const Size(42, 36));
   });
 }

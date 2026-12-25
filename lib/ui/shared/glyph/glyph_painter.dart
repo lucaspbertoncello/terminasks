@@ -14,6 +14,15 @@ enum TerminalGlyphShape {
 
   /// An arrow to the right: this goes on.
   forward,
+
+  /// A cross: this closes.
+  close,
+
+  /// A full triangle that points to the left: the month before.
+  previous,
+
+  /// A full triangle that points to the right: the month after.
+  next,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -43,6 +52,20 @@ class GlyphPainter extends CustomPainter {
     Offset(8.9, 3.7),
   ];
 
+  // The cross of today's icon: two lines of a box of 24, with round ends. It
+  // says no color of its own there, so its thickness is that of the other
+  // icons drawn by hand.
+  static const double _crossBox = 24;
+  static const double _crossLine = 1.6;
+  static const List<(Offset, Offset)> _crossArms = [
+    (Offset(6.5, 6.5), Offset(17.5, 17.5)),
+    (Offset(17.5, 6.5), Offset(6.5, 17.5)),
+  ];
+
+  // The triangles of the months: how far past the middle of the box they point.
+  static const Size _pointer = Size(4, 8);
+  static const double _tip = 7 / 3;
+
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -61,7 +84,23 @@ class GlyphPainter extends CustomPainter {
         _drawCheck(canvas, size);
       case TerminalGlyphShape.forward:
         _drawArrow(canvas, size);
+      case TerminalGlyphShape.close:
+        _drawCross(canvas, size);
+      case TerminalGlyphShape.previous:
+        _drawPointer(canvas, size, side: -1);
+      case TerminalGlyphShape.next:
+        _drawPointer(canvas, size, side: 1);
     }
+  }
+
+  /// [side] is where it points: -1 to the left, 1 to the right.
+  void _drawPointer(Canvas canvas, Size size, {required int side}) {
+    final Offset(:dx, :dy) = size.center(Offset.zero);
+    final tip = Offset(dx + side * _tip, dy);
+    final base = tip.dx - side * _pointer.width;
+    final half = Offset(0, _pointer.height / 2);
+    final ends = [Offset(base, dy) - half, tip, Offset(base, dy) + half];
+    canvas.drawPath(Path()..addPolygon(ends, true), Paint()..color = color);
   }
 
   void _drawTriangle(Canvas canvas, Size size) {
@@ -90,6 +129,17 @@ class GlyphPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+  }
+
+  void _drawCross(Canvas canvas, Size size) {
+    final scale = size.width / _crossBox;
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = _crossLine
+      ..strokeCap = StrokeCap.round;
+    for (final (from, to) in _crossArms) {
+      canvas.drawLine(from * scale, to * scale, line);
+    }
   }
 
   void _drawArrow(Canvas canvas, Size size) {
