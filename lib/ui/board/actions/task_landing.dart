@@ -1,13 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
-import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
-import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
-import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/board/filters/filter_match_provider.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
@@ -25,8 +22,9 @@ class TaskLanding {
 
   final Ref _ref;
 
-  /// Tells where the move from [before] to [after] took the task, and selects
-  /// it when it is still in sight.
+  /// Tells the column where the move from [before] to [after] took the task,
+  /// and its day when it is not [openDay]. What the board shows of it is for
+  /// `CardLanding`.
   void ofMove(Task before, Task after, {required Day openDay}) {
     _ref.read(announceProvider)(movedAnnouncement(after));
     final notice = landingNotice(
@@ -37,20 +35,7 @@ class TaskLanding {
     );
     if (notice != null) {
       _ref.read(toastProvider.notifier).show(notice);
-      return;
     }
-    if (!_isDayOpen(after)) {
-      return; // Another day was opened before the write ended.
-    }
-    final selection = _ref.read(selectedTaskProvider.notifier);
-    if (_isShown(after)) {
-      selection.select(after.id);
-      return;
-    }
-    if (_ref.read(selectedTaskProvider) == after.id) {
-      selection.clear();
-    }
-    _ref.read(statusMessageProvider.notifier).show(leftFilterText);
   }
 
   /// Tells the day of the new [task] when it is not [openDay], or that the
@@ -58,7 +43,7 @@ class TaskLanding {
   void ofCreation(Task task, Day openDay) {
     if (task.day != openDay) {
       _tellDay(task.day, createdNotice(task.day));
-    } else if (_isDayOpen(task) && !_isShown(task)) {
+    } else if (_isDayOpen(task) && !_ref.read(filterMatchProvider)(task)) {
       _ref
           .read(statusMessageProvider.notifier)
           .show(createdOutsideFilterText, duration: _outsideFilterNotice);
@@ -78,11 +63,4 @@ class TaskLanding {
   }
 
   bool _isDayOpen(Task task) => _ref.read(openDayProvider) == task.day;
-
-  bool _isShown(Task task) {
-    final categories = _ref.read(categoriesProvider).value ?? const [];
-    return _ref
-        .read(boardFilterProvider)
-        .matches(task, categoryIds: categoryIds(categories));
-  }
 }

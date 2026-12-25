@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
-import 'package:terminasks/domain/board/board_filter.dart';
-import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
@@ -59,23 +57,6 @@ void main() {
       expect(container.read(statusMessageProvider), isNull);
     });
   }
-
-  testWidgets('a task out of the filter is told for 2,6 s', (tester) async {
-    final scene = await pumpUntilDone(
-      tester,
-      () => ActionsScene.of([
-        sampleTask(),
-      ], filter: BoardFilter.empty.toggled(FilterFacet.status, 'todo')),
-    );
-    final container = scene.container;
-
-    await pumpUntilDone(tester, () => scene.actions.toggle('t1'));
-
-    await tester.pump(const Duration(milliseconds: 2599));
-    expect(container.read(statusMessageProvider), isNotNull);
-    await tester.pump(const Duration(milliseconds: 1));
-    expect(container.read(statusMessageProvider), isNull);
-  });
 
   test('a refused task stays as it was, and the next action is done', () async {
     final scene = await ActionsScene.of([sampleTask(), sampleTask(id: 't2')]);

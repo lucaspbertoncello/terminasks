@@ -143,6 +143,8 @@ void main() {
         );
         container.read(openDayProvider.notifier).open(monday);
         await waitForDatabase(tester);
+        // The days of another week come in from its side.
+        await tester.pump(const Duration(seconds: 1));
 
         expect(_isCompact(tester), isTrue);
         final strip = find.byType(WeekStrip);

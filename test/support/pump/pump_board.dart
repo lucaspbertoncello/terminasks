@@ -44,6 +44,9 @@ Future<ProviderContainer> pumpBoard(
   switch (state) {
     case 'emptyDay':
       container.read(openDayProvider.notifier).open(Day(2026, 12, 27));
+      await tester.pump();
+      // The cards of before go away, and then the new day comes in.
+      await tester.pump(_stillness);
     case 'filters':
       container.read(openFacetProvider.notifier).open(FilterFacet.category);
       await tester.pump(_stillness);

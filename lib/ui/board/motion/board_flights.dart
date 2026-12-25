@@ -1,0 +1,144 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/board_columns.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/card/box_pops_provider.dart';
+import 'package:terminasks/ui/board/columns/board_columns.dart';
+import 'package:terminasks/ui/board/columns/column_widths.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
+import 'package:terminasks/ui/board/motion/card_flight.dart';
+import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
+import 'package:terminasks/ui/board/week/week_places.dart';
+import 'package:terminasks/ui/shared/motion/motion_places.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// The copies of the cards that the stage of the board sends over it: to
+/// another column, or to another day.
+class BoardFlights {
+  /// Creates them for the stage of [_ref]. It tells [_onLanded] the id of each
+  /// task whose copy got there.
+  BoardFlights(this._ref, this._onLanded)
+    : _flights = _ref.read(cardFlightsProvider.notifier);
+
+  final WidgetRef _ref;
+  final ValueChanged<String> _onLanded;
+  final CardFlightsNotifier _flights;
+
+  /// The ids of the tasks whose copies are in the air.
+  Set<String> get inTheAir {
+    return {
+      for (final flight in _ref.read(cardFlightsProvider)) flight.task.id,
+    };
+  }
+
+  /// Takes off the cards of the tasks [ids], from where they are seen to their
+  /// places in the next [columns].
+  void takeOff(Set<String> ids, List<BoardColumn> columns) {
+    for (final task in _tasksOf(ids, columns)) {
+      _fly(
+        task,
+        isNarrow: _hasNarrowCards(columns.length),
+        onLanded: () {
+          if (task.status == TaskStatus.done) {
+            _ref.read(boxPopsProvider.notifier).pop(task.id);
+          }
+        },
+      );
+    }
+  }
+
+  /// Takes off the cards of the tasks [ids] as they are in [columns], to the
+  /// tabs of the days where their trips take them or, when the week of
+  /// [openDay] does not have the day, to the arrow of its side.
+  ///
+  /// Gives the ids of the ones that took off.
+  Set<String> sendAway(
+    Set<String> ids,
+    List<BoardColumn> columns, {
+    required Day openDay,
+  }) {
+    final trips = _ref.read(taskTripsProvider);
+    final flown = <String>{};
+    for (final task in _tasksOf(ids, columns)) {
+      final day = trips[task.id]?.after.day ?? openDay;
+      final hasTakenOff = _fly(
+        task,
+        isNarrow: _hasNarrowCards(columns.length),
+        target: placeTowards(day, openDay: openDay),
+        onLanded: () => _ref.read(dayPulseProvider.notifier).pulse(day),
+      );
+      if (hasTakenOff) {
+        flown.add(task.id);
+      }
+    }
+    return flown;
+  }
+
+  /// The copies of the tasks [ids] go away.
+  void drop(Set<String> ids) => ids.forEach(_flights.drop);
+
+  /// Every copy goes away.
+  void dropAll() => _flights.dropAll();
+
+  Iterable<Task> _tasksOf(Set<String> ids, List<BoardColumn> columns) {
+    return columns
+        .expand((column) => column.tasks)
+        .where((task) => ids.contains(task.id));
+  }
+
+  /// Sends a copy of the card of [task] to [target], or to its place in the
+  /// next columns. Gives whether it took off: nothing leaves from a place that
+  /// is not known.
+  bool _fly(
+    Task task, {
+    required bool isNarrow,
+    required VoidCallback onLanded,
+    String? target,
+  }) {
+    final places = MotionPlaces.maybeOf(_ref.context);
+    final from =
+        places?.shownOf(placeOfFlight(task.id)) ??
+        places?.shownOf(placeOfCard(task.id));
+    if (from == null) {
+      return false;
+    }
+    final landing = _flights.fly(
+      task: task,
+      isNarrow: isNarrow,
+      from: from,
+      kind: target == null ? FlightKind.toColumn : FlightKind.toDay,
+      target: target,
+    );
+    unawaited(_waitFor(landing, task.id, onLanded));
+    return true;
+  }
+
+  Future<void> _waitFor(
+    Future<bool> landing,
+    String id,
+    VoidCallback onLanded,
+  ) async {
+    if (await landing && _ref.context.mounted) {
+      onLanded();
+      _onLanded(id);
+    }
+  }
+
+  bool _hasNarrowCards(int count) {
+    final stage = _ref.context.findRenderObject();
+    if (stage is! RenderBox) {
+      return false;
+    }
+    final metrics = TerminalTheme.of(_ref.context).metrics;
+    return hasNarrowCards(
+      available: BoardColumns.availableIn(stage.size.width, metrics),
+      count: count,
+    );
+  }
+}

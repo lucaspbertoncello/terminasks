@@ -10,14 +10,11 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/status_bar/status_message.dart';
 
 import '../../../support/database/actions_scene.dart';
 import '../../../support/database/board_container.dart';
 import '../../../support/look/today_scene.dart';
 import '../../../support/tasks/sample_task.dart';
-
-const String _outOfSight = 'fora do filtro: a tarefa saiu da vista';
 
 final Day _saturday = Day(2026, 12, 26);
 final Task _onSaturday = sampleTask().copyWith(
@@ -52,9 +49,10 @@ void main() {
           .toggled(FilterFacet.status, 'doing')
           .toggled(FilterFacet.category, category.id),
     ),
+    ('and leaves the filter', _onlyToDo),
   ]) {
-    test('a task that stays in the day $name becomes the selected '
-        'one', () async {
+    test('a task that stays in the day $name is only announced: what is seen '
+        'of it is for the board', () async {
       final scene = await ActionsScene.of(
         [task, sampleTask(id: 't2')],
         categories: [category],
@@ -65,30 +63,10 @@ void main() {
 
       await scene.actions.move('t1', TaskStatus.doing);
 
-      expect(scene.selected, 't1');
+      expect(scene.selected, 't2');
       expect(scene.message, isNull);
       expect(scene.toasts, isEmpty);
       expect(scene.announced, ['Regar as plantas: Fazendo.']);
-    });
-  }
-
-  for (final (selected, left) in [('t1', null), ('t2', 't2')]) {
-    test('a task that leaves the filter, with $selected selected, leaves '
-        '$left', () async {
-      final scene = await ActionsScene.of([
-        sampleTask(),
-        sampleTask(id: 't2'),
-      ], filter: _onlyToDo);
-      await boardLoaded(scene.container);
-      scene.select(selected);
-
-      await scene.actions.toggle('t1');
-
-      expect(scene.selected, left);
-      expect(scene.message?.text, _outOfSight);
-      expect(scene.message?.kind, StatusMessageKind.info);
-      expect(scene.toasts, isEmpty);
-      expect(scene.announced, ['Regar as plantas: Feito.', _outOfSight]);
     });
   }
 

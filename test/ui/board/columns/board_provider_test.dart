@@ -12,6 +12,7 @@ import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_progress_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
@@ -173,5 +174,25 @@ void main() {
     expect(found?.isFiltered, isTrue);
     expect(found?.shownCount, 2);
     expect(found?.dayCount, 12);
+  });
+
+  test('a task on a trip passes the filter until the trip ends', () async {
+    final task = sampleTask();
+    final container = await boardContainer(
+      tasks: [task],
+      filter: BoardFilter.empty.withText('nada disso'),
+    );
+    await boardLoaded(container);
+    expect(_idsOn(container)[TaskStatus.todo], isEmpty);
+    final trips = container.read(taskTripsProvider.notifier);
+
+    final number = trips.start(
+      task.copyWith(status: TaskStatus.done),
+      before: task,
+    );
+    expect(_idsOn(container)[TaskStatus.todo], ['t1']);
+
+    trips.end('t1', number);
+    expect(_idsOn(container)[TaskStatus.todo], isEmpty);
   });
 }

@@ -5,24 +5,11 @@ import 'package:terminasks/domain/board/cursor_moves.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
 import '../../support/oracle/oracle_file.dart';
-import '../../support/tasks/sample_task.dart';
-
-/// The columns of [board], in which each status has the ids of its tasks.
-List<BoardColumn> _columnsOf(Map<TaskStatus, List<String>> board) {
-  return [
-    for (final MapEntry(key: status, value: ids) in board.entries)
-      (
-        status: status,
-        tasks: [
-          for (final id in ids) sampleTask(id: id).copyWith(status: status),
-        ],
-      ),
-  ];
-}
+import '../../support/tasks/columns_of.dart';
 
 List<BoardColumn> _oracleColumns(Object? json) {
   final board = json as Map<String, Object?>;
-  return _columnsOf({
+  return columnsOf({
     for (final status in TaskStatus.values)
       status: (board[status.code] as List<Object?>).cast<String>(),
   });
@@ -51,7 +38,7 @@ void main() {
 
   test('without the late column, the first and the last with nothing selected '
       'are still the ones to do', () {
-    final columns = _columnsOf({
+    final columns = columnsOf({
       TaskStatus.todo: ['b1', 'b2'],
       TaskStatus.doing: ['c1'],
       TaskStatus.done: [],
@@ -62,7 +49,7 @@ void main() {
   });
 
   test('with the ones to do out of the filter, they go nowhere', () {
-    final columns = _columnsOf({
+    final columns = columnsOf({
       TaskStatus.doing: ['c1'],
     });
 

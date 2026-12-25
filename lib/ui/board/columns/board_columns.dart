@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/columns/board_column_panel.dart';
 import 'package:terminasks/ui/board/columns/column_widths.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The columns of the board, side by side. They fill their room, and scroll
@@ -15,6 +16,7 @@ class BoardColumns extends StatelessWidget {
     required this.columns,
     required this.emptyText,
     required this.cardBuilder,
+    this.dressNote,
     this.above,
     super.key,
   });
@@ -34,9 +36,17 @@ class BoardColumns extends StatelessWidget {
   /// Draws the card of a task. Its key keeps its state when others come and go.
   final Widget Function(Task task, {required bool isNarrow}) cardBuilder;
 
+  /// Moves what the empty column of a status says; null leaves it still.
+  final Widget Function(TaskStatus status, Widget note)? dressNote;
+
   /// Drawn over the columns, from the first to the last one. It goes sideways
   /// with them, and no list cuts it.
   final Widget? above;
+
+  /// What the columns of a board of [width] divide.
+  static double availableIn(double width, TerminalMetrics metrics) {
+    return width - 2 * metrics.snap(_side);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +65,7 @@ class BoardColumns extends StatelessWidget {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
-            _ColumnRow(this, available: room.maxWidth - padding.horizontal),
+            _ColumnRow(this, available: availableIn(room.maxWidth, metrics)),
             if (above case final above?) Positioned.fill(child: above),
           ],
         ),
@@ -68,18 +78,14 @@ class BoardColumns extends StatelessWidget {
 class _ColumnRow extends StatelessWidget {
   const _ColumnRow(this.board, {required this.available});
 
-  // The widest column whose cards have only the arrow on their button.
-  static const double _narrow = 356;
-
   final BoardColumns board;
   final double available;
 
   @override
   Widget build(BuildContext context) {
-    final BoardColumns(:columns, :emptyText, :cardBuilder) = board;
+    final BoardColumns(:columns, :emptyText, :cardBuilder, :dressNote) = board;
     final count = columns.length;
-    // Whatever the scrollbar takes from the cards, as in today's app.
-    final isNarrow = columnWidth(available: available, count: count) <= _narrow;
+    final isNarrow = hasNarrowCards(available: available, count: count);
     final places = columnPlaces(
       available: available,
       count: count,
@@ -99,6 +105,7 @@ class _ColumnRow extends StatelessWidget {
               column: column,
               emptyText: emptyText(column.status),
               cardBuilder: (task) => cardBuilder(task, isNarrow: isNarrow),
+              dressNote: (note) => dressNote?.call(column.status, note) ?? note,
             ),
           ),
         ],

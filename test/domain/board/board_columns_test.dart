@@ -14,12 +14,14 @@ import '../../support/tasks/sample_task.dart';
 List<BoardColumn> _columns(
   Iterable<Task> tasks, {
   BoardFilter filter = BoardFilter.empty,
+  Set<String> alwaysKept = const {},
   bool showsEmptyLate = false,
 }) {
   return boardColumns(
     tasks,
     filter,
     categoryIds: const {},
+    alwaysKept: alwaysKept,
     showsEmptyLate: showsEmptyLate,
   );
 }
@@ -165,6 +167,23 @@ void main() {
     test('the filter of no category keeps only the tasks without one', () {
       expect(keptBy(noCategoryCode), [loose]);
     });
+  });
+
+  test('a task to keep always is shown whatever the filter says, unless it has '
+      'no column', () {
+    final other = sampleTask(id: 't2').copyWith(title: 'Lavar a louça');
+    final done = other.copyWith(status: TaskStatus.done);
+    final words = BoardFilter.empty.withText('plantas');
+
+    for (final (task, filter, kept) in [
+      (other, words, [other]),
+      (done, words, [done]),
+      (done, words.toggled(FilterFacet.status, 'todo'), isEmpty),
+    ]) {
+      final columns = _columns([task], filter: filter, alwaysKept: {'t2'});
+
+      expect(columns.expand((column) => column.tasks), kept);
+    }
   });
 
   test('only the tasks that the filter keeps are in the columns', () {

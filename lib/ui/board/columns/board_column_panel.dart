@@ -19,6 +19,7 @@ class BoardColumnPanel extends StatelessWidget {
     required this.column,
     required this.emptyText,
     required this.cardBuilder,
+    required this.dressNote,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class BoardColumnPanel extends StatelessWidget {
 
   /// Draws the card of a task.
   final Widget Function(Task task) cardBuilder;
+
+  /// Moves what it says without any task.
+  final Widget Function(Widget note) dressNote;
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +114,11 @@ class _ColumnContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final BoardColumnPanel(:column, :emptyText, :cardBuilder) = panel;
     if (column.tasks.isNotEmpty) {
-      return CardList(
-        cards: [for (final task in column.tasks) cardBuilder(task)],
+      // A card that comes from beside or from above is seen only in here.
+      return ClipRect(
+        child: CardList(
+          cards: [for (final task in column.tasks) cardBuilder(task)],
+        ),
       );
     }
     if (emptyText == null) {
@@ -122,7 +129,7 @@ class _ColumnContent extends StatelessWidget {
       alignment: Alignment.topLeft,
       child: Padding(
         padding: EdgeInsets.only(top: reach),
-        child: EmptyColumnNote(emptyText),
+        child: panel.dressNote(EmptyColumnNote(emptyText)),
       ),
     );
   }
