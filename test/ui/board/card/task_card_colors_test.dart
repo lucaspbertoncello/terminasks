@@ -18,6 +18,7 @@ void main() {
     ('an open task', openTask, '[ ]', _colors.fg3, _colors.fg),
     ('a task that is over', overTask, '[!]', _colors.red, _colors.red),
     ('a late task', lateTask, '[!]', _colors.red, _colors.red),
+    ('a skipped task', skippedTask, '[-]', _colors.fg3, _colors.fg3),
     ('a done task', doneTask, '[x]', _colors.green, _colors.green),
   ]) {
     testWidgets('the box of $name has its color, also under the mouse', (
@@ -38,6 +39,7 @@ void main() {
     ('an open task', openTask, _colors.fg, _colors.fg2),
     ('a task that is over', overTask, _colors.fg, _colors.fg2),
     ('a late task', lateTask, _colors.fg, _colors.fg2),
+    ('a skipped task', skippedTask, _colors.fg2, _colors.fg2),
     ('a done task', doneTask, _colors.fg3, _colors.fg3),
   ]) {
     testWidgets('the title and the description of $name have their colors', (

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
@@ -17,13 +18,15 @@ import 'pump_shell.dart';
 const int _manyTurns = 20;
 
 /// Shows the whole app on the day of [readNow], which is [measuredMoment] when
-/// it is not given, with [tasks] in the database, and waits for the board.
+/// it is not given, with [tasks] in the database and the routines that have
+/// [parts], and waits for the board.
 ///
 /// The [categories] take the place of the five that a new database has. Gives
 /// the providers of the app.
 Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
+  List<RoutinePart> parts = const [],
   List<Category>? categories,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
@@ -36,7 +39,13 @@ Future<ProviderContainer> pumpDay(
   final database = AppDatabase(screenConnection(), now: now);
   // In real time: many tasks would take as many turns of the false one.
   await tester.runAsync(
-    () => fillBoard(database, tasks: tasks, categories: categories, now: now),
+    () => fillBoard(
+      database,
+      tasks: tasks,
+      parts: parts,
+      categories: categories,
+      now: now,
+    ),
   );
   await pumpShell(
     tester,

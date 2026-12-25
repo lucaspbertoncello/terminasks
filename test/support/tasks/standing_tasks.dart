@@ -26,6 +26,13 @@ final Task lateTask = openTask.copyWith(
   lateFromDay: () => Day(2026, 12, 22),
 );
 
+/// [openTask] as the day of a routine that went by without it.
+final Task skippedTask = openTask.copyWith(
+  day: Day(2026, 12, 23),
+  dueDay: Day(2026, 12, 23),
+  routineId: () => 'r1',
+);
+
 /// [openTask] once it was done.
 final Task doneTask = openTask.copyWith(
   status: TaskStatus.done,
