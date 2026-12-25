@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
+import 'package:terminasks/ui/board/card/box_pops_provider.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
 import 'package:terminasks/ui/board/categories/category_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
@@ -20,13 +21,29 @@ import 'package:terminasks/ui/clock/second_provider.dart';
 /// Only a card with a count to its deadline is drawn at each second.
 class TaskCardView extends ConsumerWidget {
   /// Creates the card of [task].
-  const TaskCardView(this.task, {required this.isNarrow, super.key});
+  const TaskCardView(this.task, {required this.isNarrow, super.key})
+    : isLifted = false,
+      _isCopy = false;
+
+  /// Creates a copy of the card of [task], to be only seen: the focus of the
+  /// task stays with its card.
+  const TaskCardView.copy(
+    this.task, {
+    required this.isNarrow,
+    required this.isLifted,
+    super.key,
+  }) : _isCopy = true;
 
   /// What is on the card.
   final Task task;
 
   /// Whether the column is narrow.
   final bool isNarrow;
+
+  /// Whether the card is lifted from the board.
+  final bool isLifted;
+
+  final bool _isCopy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,6 +57,8 @@ class TaskCardView extends ConsumerWidget {
       category: ref.watch(categoryProvider(task.categoryId)),
       now: hasCount ? ref.watch(secondProvider) : minute,
       isNarrow: isNarrow,
+      isLifted: isLifted,
+      boxPops: ref.watch(boxPopsProvider.select((pops) => pops[task.id] ?? 0)),
       onToggle: () => unawaited(ref.read(taskActionsProvider).toggle(task.id)),
       onMoveOn: next == null
           ? null
@@ -48,7 +67,7 @@ class TaskCardView extends ConsumerWidget {
       onEdit: () => ref
           .read(openLayerProvider.notifier)
           .open(TaskFormLayer(taskId: task.id)),
-      focusNode: ref.watch(cardFocusProvider(task.id)),
+      focusNode: _isCopy ? null : ref.watch(cardFocusProvider(task.id)),
     );
   }
 }

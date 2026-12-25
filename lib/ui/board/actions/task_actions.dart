@@ -16,6 +16,7 @@ import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -28,7 +29,8 @@ typedef _TaskRule = Task? Function(Task task, Day today);
 /// Does what the person asks of a task, and tells how it went.
 ///
 /// The screen follows the database: an action only saves, one after the other
-/// in the queue of writes.
+/// in the queue of writes. A task that changes its column or its day begins its
+/// trip before that, and the board ends it.
 class TaskActions {
   /// Creates the actions over the providers of the app.
   const TaskActions(this._ref);
@@ -119,8 +121,21 @@ class TaskActions {
       return null;
     }
     final after = placeOnTop(changed, await tasks.ofDay(changed.day));
-    await tasks.save(after);
+    await _saveOnTrip(after);
     return (before: before, after: after);
+  }
+
+  /// Saves [after], which begins its trip. A write that is refused ends it.
+  Future<void> _saveOnTrip(Task after) async {
+    final trips = _ref.read(taskTripsProvider.notifier);
+    final tasks = _ref.read(tasksRepositoryProvider);
+    final number = trips.start(after);
+    try {
+      await tasks.save(after);
+    } on Object {
+      trips.end(after.id, number);
+      rethrow;
+    }
   }
 
   Future<Task?> _createAndSave(TaskDraft draft) async {

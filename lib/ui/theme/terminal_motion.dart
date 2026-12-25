@@ -74,9 +74,6 @@ final class TerminalMotion {
   /// The marker of the view switcher, from one view to another.
   Duration get viewSlide => _milliseconds(340);
 
-  /// The box that pops when a task is completed.
-  Duration get checkPop => _milliseconds(300);
-
   /// The agenda that takes the place of the board.
   Duration get agendaIn => _milliseconds(300);
 
@@ -85,6 +82,24 @@ final class TerminalMotion {
 
   /// The cursor of the keyboard, when it goes away.
   Duration get cursorFade => _milliseconds(160);
+
+  /// The cards that make room for another one, or close the room it left.
+  Duration get makeRoom => _milliseconds(320);
+
+  /// What a card that comes in waits, while the others make room for it.
+  Duration get cardInDelay => _milliseconds(140);
+
+  /// A card that comes in, after [cardInDelay].
+  Duration get cardIn => _milliseconds(440);
+
+  /// A card that goes away.
+  Duration get cardOut => _milliseconds(200);
+
+  /// The look of a card that is lifted from the board, or put back on it.
+  Duration get lift => _milliseconds(240);
+
+  /// The box of a task that was just done.
+  Duration get checkPop => _milliseconds(300);
 
   /// The dark ground behind a form that opens.
   Duration get backdropIn => _milliseconds(260);
@@ -107,14 +122,14 @@ final class TerminalMotion {
   /// The curve of what changes place: leaves fast and lands slowly.
   Curve get glide => const Cubic(0.16, 1, 0.3, 1);
 
-  /// The curve of what goes a little past its place and comes back.
+  /// The curve of what goes away: starts slowly and leaves fast.
+  Curve get leave => const Cubic(0.4, 0, 1, 1);
+
+  /// The curve of what jumps: goes a little past the end and comes back.
   Curve get back => const Cubic(0.34, 1.42, 0.64, 1);
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);
-
-  /// The curve of what goes away: leaves slowly and ends fast.
-  Curve get leave => const Cubic(0.4, 0, 1, 1);
 
   Duration _milliseconds(int milliseconds) {
     return isReduced ? Duration.zero : Duration(milliseconds: milliseconds);

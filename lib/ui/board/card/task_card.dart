@@ -26,6 +26,8 @@ class TaskCard extends StatefulWidget {
     required this.onMoveOn,
     required this.onSelect,
     required this.onEdit,
+    this.isLifted = false,
+    this.boxPops = 0,
     this.focusNode,
     super.key,
   });
@@ -41,6 +43,12 @@ class TaskCard extends StatefulWidget {
 
   /// Whether the column is narrow, which leaves only the arrow on the button.
   final bool isNarrow;
+
+  /// Whether the card is lifted from the board.
+  final bool isLifted;
+
+  /// How many times its box popped: one more makes it pop.
+  final int boxPops;
 
   /// Completes the task, or reopens it.
   final VoidCallback onToggle;
@@ -116,12 +124,14 @@ class _TaskCardState extends State<TaskCard> {
                   child: CardFrame(
                     isHovered: _isHovered,
                     isSkipped: dueKind(task, now: now) == DueKind.skipped,
+                    isLifted: widget.isLifted,
                     fuse: Fuse.of(task, now: now),
                     child: TaskCardBody(
                       task: task,
                       category: category,
                       now: now,
                       isNarrow: isNarrow,
+                      boxPops: widget.boxPops,
                       onToggle: () => _act(widget.onToggle),
                       onMoveOn: onMoveOn == null ? null : () => _act(onMoveOn),
                       onReach: widget.onSelect,

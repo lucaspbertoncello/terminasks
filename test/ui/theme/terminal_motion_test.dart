@@ -2,6 +2,8 @@ import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 
+import '../../support/oracle/oracle_file.dart';
+
 void main() {
   test('each movement has its duration', () {
     const motion = TerminalMotion(isReduced: false);
@@ -28,10 +30,15 @@ void main() {
     expect(motion.boxFill, const Duration(milliseconds: 180));
     expect(motion.gripIn, const Duration(milliseconds: 140));
     expect(motion.viewSlide, const Duration(milliseconds: 340));
-    expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.agendaIn, const Duration(milliseconds: 300));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
+    expect(motion.makeRoom, const Duration(milliseconds: 320));
+    expect(motion.cardInDelay, const Duration(milliseconds: 140));
+    expect(motion.cardIn, const Duration(milliseconds: 440));
+    expect(motion.cardOut, const Duration(milliseconds: 200));
+    expect(motion.lift, const Duration(milliseconds: 240));
+    expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.isReduced, isFalse);
     expect(motion.backdropIn, const Duration(milliseconds: 260));
     expect(motion.backdropOut, const Duration(milliseconds: 220));
@@ -65,10 +72,15 @@ void main() {
     expect(motion.boxFill, Duration.zero);
     expect(motion.gripIn, Duration.zero);
     expect(motion.viewSlide, Duration.zero);
-    expect(motion.checkPop, Duration.zero);
     expect(motion.agendaIn, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
+    expect(motion.makeRoom, Duration.zero);
+    expect(motion.cardInDelay, Duration.zero);
+    expect(motion.cardIn, Duration.zero);
+    expect(motion.cardOut, Duration.zero);
+    expect(motion.lift, Duration.zero);
+    expect(motion.checkPop, Duration.zero);
     expect(motion.isReduced, isTrue);
     expect(motion.backdropIn, Duration.zero);
     expect(motion.backdropOut, Duration.zero);
@@ -100,6 +112,29 @@ void main() {
     expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
     expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
     expect(motion.leave, _isCubic(0.4, 0, 1, 1));
+    expect(motion.back, _isCubic(0.34, 1.42, 0.64, 1));
+  });
+
+  test('what glides, what leaves and what jumps back goes along the way as in '
+      'the browser', () {
+    const motion = TerminalMotion(isReduced: false);
+    final file = readOracleFile('motion.json') as Map<String, Object?>;
+    final measured = {
+      for (final curve in oracleEntries(file['curves']))
+        curve['name']: (curve['values'] as List<Object?>).cast<num>(),
+    };
+
+    for (final (name, curve) in [
+      ('out', motion.glide),
+      ('in', motion.leave),
+      ('back', motion.back),
+    ]) {
+      final values = measured[name]!;
+      expect(values, hasLength(11));
+      for (final (tenth, value) in values.indexed) {
+        expect(curve.transform(tenth / 10), closeTo(value, 0.002));
+      }
+    }
   });
 }
 

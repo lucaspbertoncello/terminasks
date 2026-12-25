@@ -12,6 +12,7 @@ import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
@@ -117,11 +118,7 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
 
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.
-  bool _isListening() {
-    // In a text field every key is text.
-    final focused = FocusManager.instance.primaryFocus?.context;
-    return focused?.findAncestorWidgetOfExactType<EditableText>() == null;
-  }
+  bool _isListening() => !isWriting();
 
   /// Whether the keys are of the board now, and not of what is open over it.
   bool _isBoardListening() {

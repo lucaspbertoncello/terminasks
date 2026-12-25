@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -9,7 +10,8 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 ///
 /// The [margin] is what must be in sight around the card: in the agenda, the
 /// header that is over what scrolls, and the room of the ring. Of a card that
-/// does not fit, the start is what is seen.
+/// does not fit, the start is what is seen. One that is on its way to another
+/// place is shown there.
 Future<void> revealCard(
   BuildContext card, {
   required Duration duration,
@@ -17,7 +19,7 @@ Future<void> revealCard(
 }) async {
   final TerminalThemeData(:metrics, :motion) = TerminalTheme.of(card);
   final arrivals = <Future<void>>[];
-  final target = card.findRenderObject();
+  final target = _placeOf(card).findRenderObject();
   BuildContext inside = card;
   while (target != null) {
     final area = Scrollable.maybeOf(inside);
@@ -42,6 +44,23 @@ Future<void> revealCard(
     inside = area.context;
   }
   await Future.wait(arrivals);
+}
+
+/// The place of [card], which the layout knows: a movement only draws the card
+/// away from it.
+BuildContext _placeOf(BuildContext card) {
+  var place = card;
+  if (card.widget is! MotionPlace) {
+    card.visitAncestorElements((above) {
+      final isPlace = above.widget is MotionPlace;
+      if (isPlace) {
+        place = above;
+      }
+      // The column has a place too, outside of what scrolls.
+      return !isPlace && above.widget is! Scrollable;
+    });
+  }
+  return place;
 }
 
 /// The least scroll from [pixels] that shows [target] and its [margin] whole in

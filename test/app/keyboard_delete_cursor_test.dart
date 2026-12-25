@@ -62,6 +62,8 @@ void main() {
     await pressCharacter(tester, 'd');
     await pressCharacter(tester, 's');
     await settleLayer(tester);
+    // The column only scrolls once the card is gone.
+    await settleLayer(tester);
 
     expect(_selected(tester), 'task1');
     expect(column.pixels, lessThan(5));

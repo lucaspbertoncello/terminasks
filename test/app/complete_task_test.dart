@@ -11,6 +11,7 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import '../support/database/refused_writes.dart';
 import '../support/input/click_on.dart';
 import '../support/look/today_scene.dart';
+import '../support/motion/flying_cards.dart';
 import '../support/pixels/ground_of.dart';
 import '../support/pixels/style_of.dart';
 import '../support/pump/pump_cards.dart';
@@ -55,6 +56,11 @@ void main() {
     expect(find.text('1 de 1'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
     expect(_dot, findsNothing);
+
+    await tester.pump(wholeFlight);
+    expect(_inColumn(TaskStatus.done, cardPart('t1')), findsOneWidget);
+    expect(flyingCopy('t1'), findsNothing);
+    expect(isVeiled(tester, cardPart('t1')), isFalse);
   });
 
   testWidgets('completing the late tasks leaves the dot of an ordinary day', (
@@ -73,6 +79,7 @@ void main() {
       expect(groundOf(tester, _dot), theme.tints.lateDotOnAccent);
       await clickOn(tester, cardPart(id, 'box'));
       await waitForDatabase(tester);
+      await tester.pump(wholeFlight);
     }
 
     expect(groundOf(tester, _dot), theme.colors.onAccent);

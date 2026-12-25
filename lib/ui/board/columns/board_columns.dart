@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/columns/board_column_panel.dart';
 import 'package:terminasks/ui/board/columns/column_widths.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The columns of the board, side by side. They fill their room, and scroll
@@ -38,6 +39,11 @@ class BoardColumns extends StatelessWidget {
   /// with them, and no list cuts it.
   final Widget? above;
 
+  /// What the columns of a board of [width] divide.
+  static double availableIn(double width, TerminalMetrics metrics) {
+    return width - 2 * metrics.snap(_side);
+  }
+
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
@@ -55,7 +61,7 @@ class BoardColumns extends StatelessWidget {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
-            _ColumnRow(this, available: room.maxWidth - padding.horizontal),
+            _ColumnRow(this, available: availableIn(room.maxWidth, metrics)),
             if (above case final above?) Positioned.fill(child: above),
           ],
         ),
@@ -68,9 +74,6 @@ class BoardColumns extends StatelessWidget {
 class _ColumnRow extends StatelessWidget {
   const _ColumnRow(this.board, {required this.available});
 
-  // The widest column whose cards have only the arrow on their button.
-  static const double _narrow = 356;
-
   final BoardColumns board;
   final double available;
 
@@ -78,8 +81,7 @@ class _ColumnRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final BoardColumns(:columns, :emptyText, :cardBuilder) = board;
     final count = columns.length;
-    // Whatever the scrollbar takes from the cards, as in today's app.
-    final isNarrow = columnWidth(available: available, count: count) <= _narrow;
+    final isNarrow = hasNarrowCards(available: available, count: count);
     final places = columnPlaces(
       available: available,
       count: count,
