@@ -91,6 +91,26 @@ void main() {
     });
   });
 
+  test('createdNotice always tells the date, today too', () {
+    expect(createdNotice(_today), 'tarefa marcada para qui, 24 de dezembro');
+    expect(
+      createdNotice(Day(2026, 12, 28)),
+      'tarefa marcada para seg, 28 de dezembro',
+    );
+  });
+
+  test('movedByEditNotice tells the date', () {
+    expect(
+      movedByEditNotice(Day(2026, 12, 25)),
+      'tarefa movida para sex, 25 de dezembro',
+    );
+  });
+
+  test('what the form did is told in the words of today', () {
+    expect(createdOutsideFilterText, 'criada, mas fora do filtro de agora');
+    expect(deletedText, 'tarefa excluída');
+  });
+
   test('rolloverNotice counts one or many', () {
     expect(rolloverNotice(1), 'virou o dia: 1 tarefa foi para atrasado');
     expect(rolloverNotice(3), 'virou o dia: 3 tarefas foram para atrasado');

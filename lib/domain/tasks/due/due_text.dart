@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/calendar/elapsed_text.dart';
 import 'package:terminasks/domain/calendar/length_text.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
@@ -68,9 +69,8 @@ String _hours(Task task) {
 }
 
 String _dueMoment(Task task) {
-  final day = '${task.dueDay.dayOfMonth}'.padLeft(2, '0');
-  final month = '${task.dueDay.month}'.padLeft(2, '0');
-  return task.hasNoTime ? '$day/$month' : '$day/$month ${task.endTime}';
+  final day = dayMonthDigits(task.dueDay);
+  return task.hasNoTime ? day : '$day ${task.endTime}';
 }
 
 // To the start or, when there is none, to the deadline.

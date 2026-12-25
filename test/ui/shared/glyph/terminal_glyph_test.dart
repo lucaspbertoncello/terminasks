@@ -72,6 +72,27 @@ void main() {
     }
   });
 
+  testWidgets('close is a cross of two lines in a box of 16 x 16', (
+    tester,
+  ) async {
+    await pumpGlyph(tester, TerminalGlyphShape.close);
+
+    expect(tester.getSize(shownGlyph), const Size(16, 16));
+    final ink = await glyphInk(tester);
+    // The lines go from 4.33 to 11.67, and their ends are round.
+    expect(boundsOf(ink), const Rect.fromLTWH(3, 3, 10, 10));
+    // The same to the left and to the right, above and below, but for how the
+    // edge of each pixel is smoothed.
+    for (final MapEntry(key: (x, y), value: part) in ink.entries) {
+      expect(ink[(15 - x, y)], closeTo(part, 0.1), reason: 'x of $x,$y');
+      expect(ink[(x, 15 - y)], closeTo(part, 0.1), reason: 'y of $x,$y');
+    }
+    // Nothing between the arms.
+    expect(ink.keys, isNot(contains((8, 4))));
+    expect(ink.keys, isNot(contains((4, 8))));
+    expect(ink[(7, 7)], greaterThan(0.9));
+  });
+
   testWidgets('without a color of its own, it takes the one of the text '
       'around it', (tester) async {
     await pumpGlyph(

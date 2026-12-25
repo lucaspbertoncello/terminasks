@@ -15,6 +15,7 @@ class TerminalGlyph extends StatelessWidget {
   static const Size _expand = Size(7.16, 20);
   static const Size _check = Size(9.73, 17.55);
   static const Size _forward = Size(7.16, 20);
+  static const Size _close = Size(16, 16);
 
   /// What is drawn.
   final TerminalGlyphShape shape;
@@ -29,6 +30,7 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.expand => _expand,
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
+      TerminalGlyphShape.close => _close,
     };
     return CustomPaint(
       size: Size(metrics.snap(size.width), metrics.snap(size.height)),

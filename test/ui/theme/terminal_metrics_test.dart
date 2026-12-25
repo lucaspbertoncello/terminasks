@@ -43,6 +43,17 @@ void main() {
     });
   });
 
+  test(
+    'insetIn is the room above what is in the middle, inside the border',
+    () {
+      expect(_metricsAt(1).insetIn(36, size: 20), 7);
+      // 3.5 pixels, which become 4.
+      expect(_metricsAt(1).insetIn(35, size: 28), 3);
+      // 45 and 25 pixels: 10 above, and one is the border.
+      expect(_metricsAt(1.25).insetIn(36, size: 20) * 1.25, closeTo(9, 1e-9));
+    },
+  );
+
   group('wholeWithin', () {
     test('keeps a room of whole pixels, also one that comes a hair short', () {
       expect(_metricsAt(1).wholeWithin(80), 80);

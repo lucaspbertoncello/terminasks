@@ -88,39 +88,43 @@ class _FilterListState extends State<FilterList> {
       for (final option in options)
         _focusNodes.putIfAbsent(option.code, FocusNode.new),
     ];
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (_, event) => _walk(nodes, event),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilterOptionRow(
-            key: const ValueKey('option:0'),
-            name: Text(widget.facet.allLabel, softWrap: false),
-            spokenName: widget.facet.allLabel,
-            isChosen: widget.chosen.isEmpty,
-            focusNode: widget.firstFocusNode,
-            onPressed: widget.onClear,
-          ),
-          const _Divider(),
-          for (final (index, option) in options.indexed)
+    return Semantics(
+      container: true,
+      label: widget.facet.label,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: (_, event) => _walk(nodes, event),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             FilterOptionRow(
-              key: ValueKey('option:${index + 1}'),
-              name: FilterOptionName(
-                facet: widget.facet,
-                option: option,
-                categories: widget.categories,
-              ),
-              spokenName: option.name,
-              count: widget.counts[option.code] ?? 0,
-              isChosen: widget.chosen.contains(option.code),
-              focusNode: nodes[index + 1],
-              onPressed: () => widget.onToggle(option.code),
+              key: const ValueKey('option:0'),
+              name: Text(widget.facet.allLabel, softWrap: false),
+              spokenName: widget.facet.allLabel,
+              isChosen: widget.chosen.isEmpty,
+              focusNode: widget.firstFocusNode,
+              onPressed: widget.onClear,
             ),
-        ],
+            const _Divider(),
+            for (final (index, option) in options.indexed)
+              FilterOptionRow(
+                key: ValueKey('option:${index + 1}'),
+                name: FilterOptionName(
+                  facet: widget.facet,
+                  option: option,
+                  categories: widget.categories,
+                ),
+                spokenName: option.name,
+                count: widget.counts[option.code] ?? 0,
+                isChosen: widget.chosen.contains(option.code),
+                focusNode: nodes[index + 1],
+                onPressed: () => widget.onToggle(option.code),
+              ),
+          ],
+        ),
       ),
     );
   }

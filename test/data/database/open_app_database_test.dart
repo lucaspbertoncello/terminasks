@@ -21,7 +21,7 @@ void main() {
 
   /// Opens the file and closes it when the test ends.
   AppDatabase open() {
-    final database = openAppDatabase(file);
+    final database = openAppDatabase(file, now: DateTime.now);
     addTearDown(database.close);
     return database;
   }
@@ -35,7 +35,7 @@ void main() {
 
   /// Leaves a closed file with `mode` saved as `light`.
   Future<void> saveLightMode() async {
-    final database = openAppDatabase(file);
+    final database = openAppDatabase(file, now: DateTime.now);
     await SettingsRepository(
       database,
       now: DateTime.now,
@@ -81,7 +81,7 @@ void main() {
       ..createSync(recursive: true)
       ..writeAsBytesSync(garbage);
 
-    final database = openAppDatabase(file);
+    final database = openAppDatabase(file, now: DateTime.now);
     await expectLater(readMode(database), throwsException);
     await database.close();
 

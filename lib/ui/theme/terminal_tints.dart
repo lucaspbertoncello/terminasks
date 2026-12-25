@@ -27,6 +27,7 @@ final class TerminalTints {
         Tone.dark => const Color(0xFFB4322F),
         Tone.light => const Color(0xFFFFD9D4),
       },
+      chosenPreset: fadeColor(accent, 0.14),
     );
   }
 
@@ -42,6 +43,7 @@ final class TerminalTints {
     required this.activeFilterBorder,
     required this.activeFilterGround,
     required this.lateDotOnAccent,
+    required this.chosenPreset,
   });
 
   static const Color _white = Color(0xFFFFFFFF);
@@ -79,4 +81,7 @@ final class TerminalTints {
 
   /// The dot of late tasks on the day that is open.
   final Color lateDotOnAccent;
+
+  /// The ground of the ready-made stretch of hours that is chosen.
+  final Color chosenPreset;
 }

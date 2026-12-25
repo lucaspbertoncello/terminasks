@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -14,6 +15,8 @@ import '../../support/pump/pump_shell.dart';
 import '../../support/pump/pump_toasts.dart';
 
 const String _unknown = 'E187: modo desconhecido: sepia · use claro ou escuro';
+const String _refused = 'o banco recusou a gravação; a mudança foi desfeita';
+const WriteFailure _refusal = WriteFailure(isDiskFull: false, cause: 'busy');
 
 final Finder _ground = find.byKey(const ValueKey('ground'));
 final Finder _titleBar = find.byKey(const ValueKey('titleBar'));
@@ -32,11 +35,54 @@ void main() {
     expect(find.text(_unknown), findsNothing);
   });
 
-  testWidgets('says nothing when the tone is known', (tester) async {
+  testWidgets('tells once, in a toast, how many tasks the day took', (
+    tester,
+  ) async {
+    const notice = 'virou o dia: 1 tarefa foi para atrasado';
+    await pumpShell(tester, home: const AppShell(movedCount: 1));
+    await tester.pump();
+
+    expect(toastOf(notice), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(shownToasts, findsNothing);
+    expect(tester.takeAnnouncements().map((said) => said.message), [notice]);
+  });
+
+  testWidgets('says for 7 s why the day was not turned', (tester) async {
+    await pumpShell(tester, home: const AppShell(rolloverFailure: _refusal));
+    await tester.pump();
+
+    expect(styleOf(tester, _refused)?.color, clayPalette(Tone.dark).red);
+    expect(tester.takeAnnouncements().map((said) => said.message), [_refused]);
+    expect(shownToasts, findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 6999));
+    expect(find.text(_refused), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text(_refused), findsNothing);
+  });
+
+  testWidgets('a day that was not turned matters more than an unknown tone', (
+    tester,
+  ) async {
+    await pumpShell(
+      tester,
+      home: const AppShell(unknownTone: 'sepia', rolloverFailure: _refusal),
+    );
+    await tester.pump();
+
+    expect(find.text(_refused), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+  });
+
+  testWidgets('says nothing when there is nothing to tell', (tester) async {
     await pumpShell(tester);
     await tester.pump();
 
     expect(find.textContaining('modo desconhecido'), findsNothing);
+    expect(shownToasts, findsNothing);
     expect(tester.takeAnnouncements(), isEmpty);
   });
 

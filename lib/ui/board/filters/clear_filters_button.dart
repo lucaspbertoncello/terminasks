@@ -59,7 +59,7 @@ class _Face extends StatelessWidget {
     final top = FilterBox.insetOf(metrics);
     return AnimatedOpacity(
       opacity: isActive ? 1 : _disabledOpacity,
-      duration: motion.hover,
+      duration: motion.clearFilters,
       curve: motion.soft,
       child: FilterBox(
         border: isHovered ? colors.line2 : colors.line,

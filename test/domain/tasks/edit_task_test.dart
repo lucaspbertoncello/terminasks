@@ -2,35 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/edit_task.dart';
-import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
+import '../../support/tasks/draft_of.dart';
 import '../../support/tasks/sample_task.dart';
 
 final Day _yesterday = Day(2026, 12, 23);
 final Day _today = Day(2026, 12, 24);
 final Day _tomorrow = Day(2026, 12, 25);
-
-/// What the form gives when [task] is opened and only what is told changes.
-TaskDraft _draftOf(
-  Task task, {
-  String? title,
-  String? description,
-  Day? day,
-  TaskTimes? times,
-}) {
-  return TaskDraft(
-    title: title ?? task.title,
-    description: description ?? task.description,
-    day: day ?? task.dueDay,
-    times: times ?? TaskTimes(task.startTime, task.endTime),
-    priority: task.priority,
-    categoryId: task.categoryId,
-  );
-}
 
 void main() {
   // Late since yesterday and under way: rescheduling it would take its delay.
@@ -44,7 +26,7 @@ void main() {
   test('changes the texts, with no space at their ends', () {
     final edited = editTask(
       underWay,
-      _draftOf(underWay, title: ' Podar a cerca ', description: ' A alta. '),
+      draftOf(underWay, title: ' Podar a cerca ', description: ' A alta. '),
       today: _today,
     );
 
@@ -72,7 +54,7 @@ void main() {
 
   for (final title in ['', '   ']) {
     test('refuses the title "$title"', () {
-      final draft = _draftOf(underWay, title: title);
+      final draft = draftOf(underWay, title: title);
 
       expect(editTask(underWay, draft, today: _today), isNull);
     });
@@ -87,7 +69,7 @@ void main() {
     test('reschedules when it changes the $change', () {
       final edited = editTask(
         underWay,
-        _draftOf(underWay, times: times),
+        draftOf(underWay, times: times),
         today: _today,
       );
 
@@ -106,7 +88,7 @@ void main() {
   test('reschedules when it changes the day', () {
     final edited = editTask(
       underWay,
-      _draftOf(underWay, day: _tomorrow),
+      draftOf(underWay, day: _tomorrow),
       today: _today,
     );
 
@@ -129,7 +111,7 @@ void main() {
     final times = TaskTimes(ClockTime(9, 0), ClockTime(10, 0));
 
     expect(
-      editTask(anyTime, _draftOf(anyTime, times: times), today: _today),
+      editTask(anyTime, draftOf(anyTime, times: times), today: _today),
       underWay.copyWith(status: TaskStatus.late),
     );
   });
@@ -144,7 +126,7 @@ void main() {
     expect(
       editTask(
         anyTime,
-        _draftOf(anyTime, times: TaskTimes.anyTime),
+        draftOf(anyTime, times: TaskTimes.anyTime),
         today: _today,
       ),
       anyTime,
@@ -155,7 +137,7 @@ void main() {
     final task = sampleTask().copyWith(position: 4);
 
     expect(
-      editTask(task, _draftOf(task, day: _yesterday), today: _today),
+      editTask(task, draftOf(task, day: _yesterday), today: _today),
       task.copyWith(
         dueDay: _yesterday,
         status: TaskStatus.late,
@@ -171,7 +153,7 @@ void main() {
     );
 
     expect(
-      editTask(task, _draftOf(task, day: _yesterday), today: _today),
+      editTask(task, draftOf(task, day: _yesterday), today: _today),
       task.copyWith(dueDay: _yesterday),
     );
   });

@@ -10,6 +10,19 @@ const String readFailureText = 'não deu para ler as tarefas agora.';
 /// Said when a change took a task out of what the filter shows.
 const String leftFilterText = 'fora do filtro: a tarefa saiu da vista';
 
+/// Said when a new task is not among what the filter shows.
+const String createdOutsideFilterText = 'criada, mas fora do filtro de agora';
+
+/// Said when a task was deleted.
+const String deletedText = 'tarefa excluída';
+
+/// Says that a new task went to [day], which is not the one on screen. It
+/// always tells the date, today too.
+String createdNotice(Day day) => 'tarefa marcada para ${noticeDate(day)}';
+
+/// Says that an edited task is now on [day], which is not the one on screen.
+String movedByEditNotice(Day day) => 'tarefa movida para ${noticeDate(day)}';
+
 /// Where the change from [before] to [after] took the task, as `movida: foi
 /// para hoje`, or null when it stays in [openDay].
 String? landingNotice(

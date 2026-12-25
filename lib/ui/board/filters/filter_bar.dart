@@ -1,6 +1,6 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/board/filter_count_text.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/clear_filters_button.dart';
@@ -110,15 +110,15 @@ class _FilterBarState extends State<FilterBar> {
 
   @override
   Widget build(BuildContext context) {
+    final FilterBar(:filter, :shownCount, :dayCount) = widget;
     final metrics = TerminalTheme.of(context).metrics;
     final gap = SizedBox(width: metrics.snap(_gap));
     final wideGap = SizedBox(width: metrics.snap(_gap + _margin));
-    return ClipRect(
-      clipper: const RightCut(),
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        maxWidth: double.infinity,
-        fit: OverflowBoxFit.deferToChild,
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'filtros',
+      child: RightCut(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -141,20 +141,17 @@ class _FilterBarState extends State<FilterBar> {
               gap,
             ],
             SearchField(
-              text: widget.filter.text,
+              text: filter.text,
               focusNode: widget.searchFocus,
               onSearch: widget.onSearch,
               onLeave: widget.onLeaveSearch,
             ),
             gap,
-            ClearFiltersButton(
-              isActive: widget.filter.isActive,
-              onClear: _clearAll,
-            ),
-            if (widget.filter.isActive) ...[
+            ClearFiltersButton(isActive: filter.isActive, onClear: _clearAll),
+            if (filter.isActive) ...[
               wideGap,
               FilterWords(
-                '${widget.shownCount} de ${widget.dayCount}',
+                filterCountText(shown: shownCount, total: dayCount),
                 key: const ValueKey('filterCount'),
               ),
             ],

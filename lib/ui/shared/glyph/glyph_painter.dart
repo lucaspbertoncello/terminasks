@@ -14,6 +14,9 @@ enum TerminalGlyphShape {
 
   /// An arrow to the right: this goes on.
   forward,
+
+  /// A cross: this closes.
+  close,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -43,6 +46,16 @@ class GlyphPainter extends CustomPainter {
     Offset(8.9, 3.7),
   ];
 
+  // The cross of today's icon: two lines of a box of 24, with round ends. It
+  // says no color of its own there, so its thickness is that of the other
+  // icons drawn by hand.
+  static const double _crossBox = 24;
+  static const double _crossLine = 1.6;
+  static const List<(Offset, Offset)> _crossArms = [
+    (Offset(6.5, 6.5), Offset(17.5, 17.5)),
+    (Offset(17.5, 6.5), Offset(6.5, 17.5)),
+  ];
+
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -61,6 +74,8 @@ class GlyphPainter extends CustomPainter {
         _drawCheck(canvas, size);
       case TerminalGlyphShape.forward:
         _drawArrow(canvas, size);
+      case TerminalGlyphShape.close:
+        _drawCross(canvas, size);
     }
   }
 
@@ -90,6 +105,17 @@ class GlyphPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+  }
+
+  void _drawCross(Canvas canvas, Size size) {
+    final scale = size.width / _crossBox;
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = _crossLine
+      ..strokeCap = StrokeCap.round;
+    for (final (from, to) in _crossArms) {
+      canvas.drawLine(from * scale, to * scale, line);
+    }
   }
 
   void _drawArrow(Canvas canvas, Size size) {

@@ -1,12 +1,25 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
+import 'package:terminasks/ui/shared/button/button_content.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
-import 'package:terminasks/ui/theme/terminal_typography.dart';
+
+/// What a button does, which is how it looks.
+enum TerminalButtonKind {
+  /// An action like any other: a border and no ground.
+  plain,
+
+  /// The main action of the screen, filled with the accent.
+  primary,
+
+  /// An action that destroys and stays out of the way: no border, grey, and
+  /// red only under the mouse or the focus of the keyboard.
+  quiet,
+
+  /// The action that destroys for good, filled with red.
+  danger,
+}
 
 /// A button with a label inside a border, and the key that does the same.
 class TerminalButton extends StatelessWidget {
@@ -14,21 +27,19 @@ class TerminalButton extends StatelessWidget {
   const TerminalButton({
     required this.label,
     required this.onPressed,
-    this.isPrimary = false,
+    this.kind = TerminalButtonKind.plain,
+    this.isSmall = false,
     this.keyName,
     this.semanticLabel,
     this.hasInitialFocus = false,
+    this.focusNode,
     super.key,
   });
 
-  static const double _height = 30;
   static const double _disabledOpacity = 0.4;
 
   // At each side, in characters.
   static const double _padding = 1.2;
-
-  // Between the label and the key, besides one character.
-  static const double _keyGap = 2;
 
   /// What the button says.
   final String label;
@@ -36,8 +47,11 @@ class TerminalButton extends StatelessWidget {
   /// What a click, Enter or Space does; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is the main action of the screen, filled with the accent.
-  final bool isPrimary;
+  /// What the button does, which is how it looks.
+  final TerminalButtonKind kind;
+
+  /// Whether it writes in the small size, as where a question is asked.
+  final bool isSmall;
 
   /// The key that does the same, drawn after the label; null when none does.
   final String? keyName;
@@ -48,39 +62,48 @@ class TerminalButton extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool hasInitialFocus;
 
+  /// The focus of the button, when who uses it needs to give it.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
+    final character = isSmall ? metrics.smallCharacter : metrics.bodyCharacter;
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel ?? label,
       hasInitialFocus: hasInitialFocus,
+      focusNode: focusNode,
       cornerRadius: TerminalCorners.control,
       builder: (_, states) {
-        final (:ground, :border) = _colorsIn(
-          theme,
-          isHovered: states.contains(WidgetState.hovered),
-        );
+        final (:ground, :border, :ink) = _colorsIn(theme, states);
         return Opacity(
           opacity: states.contains(WidgetState.disabled) ? _disabledOpacity : 1,
           child: AnimatedContainer(
             duration: theme.motion.button,
             curve: theme.motion.soft,
-            height: metrics.snap(_height),
+            height: metrics.snap(ButtonContent.height),
             // The container adds the border to this.
             padding: EdgeInsets.symmetric(
-              horizontal: metrics.snap(_padding * metrics.bodyCharacter),
+              horizontal: metrics.snap(_padding * character),
             ),
             decoration: BoxDecoration(
               color: ground,
               border: Border.all(color: border, width: metrics.hairline),
               borderRadius: BorderRadius.circular(TerminalCorners.control),
             ),
-            child: _ButtonContent(
-              label: label,
-              keyName: keyName,
-              isPrimary: isPrimary,
+            child: TweenAnimationBuilder(
+              tween: ColorTween(end: ink),
+              duration: theme.motion.button,
+              curve: theme.motion.soft,
+              builder: (_, color, _) => ButtonContent(
+                label: label,
+                keyName: keyName,
+                ink: color ?? ink,
+                isSmall: isSmall,
+                isOnAccent: kind == TerminalButtonKind.primary,
+              ),
             ),
           ),
         );
@@ -88,83 +111,30 @@ class TerminalButton extends StatelessWidget {
     );
   }
 
-  ({Color? ground, Color border}) _colorsIn(
-    TerminalThemeData theme, {
-    required bool isHovered,
-  }) {
+  ({Color? ground, Color border, Color ink}) _colorsIn(
+    TerminalThemeData theme,
+    Set<WidgetState> states,
+  ) {
     final colors = theme.colors;
-    if (isPrimary) {
-      final ground = isHovered ? theme.tints.primaryHover : colors.accent;
-      // Its border does not show: it has the color of what is behind it.
-      return (ground: ground, border: ground);
+    final isHovered = states.contains(WidgetState.hovered);
+    switch (kind) {
+      case TerminalButtonKind.plain:
+        return isHovered
+            ? (ground: colors.bg3, border: colors.fg3, ink: colors.fg)
+            : (ground: null, border: colors.line2, ink: colors.fg);
+      case TerminalButtonKind.primary:
+        final ground = isHovered ? theme.tints.primaryHover : colors.accent;
+        // Its border does not show: it has the color of what is behind it.
+        return (ground: ground, border: ground, ink: colors.onAccent);
+      case TerminalButtonKind.quiet:
+        final isLit = isHovered || states.contains(WidgetState.focused);
+        return (
+          ground: isLit ? colors.bg3 : null,
+          border: colors.line2.withValues(alpha: 0),
+          ink: isLit ? colors.red : colors.fg3,
+        );
+      case TerminalButtonKind.danger:
+        return (ground: colors.red, border: colors.red, ink: colors.onAccent);
     }
-    return isHovered
-        ? (ground: colors.bg3, border: colors.fg3)
-        : (ground: null, border: colors.line2);
-  }
-}
-
-/// The label of a [TerminalButton] and its key, each one in the middle of the
-/// height.
-class _ButtonContent extends StatelessWidget {
-  const _ButtonContent({
-    required this.label,
-    required this.keyName,
-    required this.isPrimary,
-  });
-
-  final String label;
-  final String? keyName;
-  final bool isPrimary;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
-      context,
-    );
-    final keyName = this.keyName;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(
-            top: _topOf(TerminalTypography.bodyLine, metrics),
-          ),
-          // It is what puts what comes after the label on a whole pixel.
-          child: WholeWidth(
-            child: Text(
-              label,
-              softWrap: false,
-              overflow: TextOverflow.visible,
-              style: typography.body.copyWith(
-                color: isPrimary ? colors.onAccent : colors.fg,
-                fontWeight: isPrimary ? FontWeight.w600 : null,
-              ),
-            ),
-          ),
-        ),
-        if (keyName != null)
-          Padding(
-            padding: EdgeInsets.only(
-              left: metrics.snap(
-                metrics.bodyCharacter + TerminalButton._keyGap,
-              ),
-              top: _topOf(KeyCap.size, metrics),
-            ),
-            child: KeyCap(
-              keyName,
-              isOnAccent: isPrimary,
-              key: const ValueKey('key'),
-            ),
-          ),
-      ],
-    );
-  }
-
-  /// Where what is [height] high starts, inside the border of the button.
-  double _topOf(double height, TerminalMetrics metrics) {
-    final room = metrics.snap(TerminalButton._height) - metrics.snap(height);
-    return metrics.snap(room / 2) - metrics.hairline;
   }
 }

@@ -3,11 +3,15 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Draws the focus ring outside a box, so that nothing moves.
 class FocusRingPainter extends CustomPainter {
-  /// Creates the ring of [theme] around a box with corners of [cornerRadius].
-  FocusRingPainter(TerminalThemeData theme, {required this.cornerRadius})
-    : _color = theme.colors.accent,
-      _gap = theme.metrics.stroke(_todayGap),
-      _width = theme.metrics.stroke(_todayWidth);
+  /// Creates the ring of [theme] around a box with corners of [cornerRadius],
+  /// [gap] away from it.
+  FocusRingPainter(
+    TerminalThemeData theme, {
+    required this.cornerRadius,
+    double gap = _todayGap,
+  }) : _color = theme.colors.accent,
+       _gap = theme.metrics.stroke(gap),
+       _width = theme.metrics.stroke(_todayWidth);
 
   // The ring of today's app: its thickness and how far it stays.
   static const double _todayWidth = 1.5;

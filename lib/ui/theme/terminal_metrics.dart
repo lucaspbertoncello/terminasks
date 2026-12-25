@@ -56,6 +56,12 @@ final class TerminalMetrics {
   /// Moves [value] to the nearest whole physical pixel.
   double snap(double value) => (value * _pixelRatio).round() / _pixelRatio;
 
+  /// The room that is left above what is [size] high in the middle of a box
+  /// [height] high, inside its border and on a whole pixel.
+  double insetIn(double height, {required double size}) {
+    return snap((snap(height) - snap(size)) / 2) - hairline;
+  }
+
   /// The most whole physical pixels that fit in [room]. One without an end
   /// stays as it is.
   double wholeWithin(double room) {

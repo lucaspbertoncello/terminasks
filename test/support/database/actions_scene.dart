@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
@@ -8,9 +10,13 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
+import 'package:terminasks/ui/notice/toast_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
+import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../fakes/watched_tasks_repository.dart';
 import 'board_container.dart';
+import 'refused_writes.dart';
 
 /// The board with some tasks, writing down what is saved and announced.
 final class ActionsScene {
@@ -24,6 +30,7 @@ final class ActionsScene {
     List<RoutinePart> parts = const [],
     List<Category>? categories,
     BoardFilter filter = BoardFilter.empty,
+    List<Override> overrides = const [],
   }) async {
     final announced = <String>[];
     final container = await boardContainer(
@@ -34,6 +41,7 @@ final class ActionsScene {
       overrides: [
         watchedTasksRepository(),
         announceProvider.overrideWithValue(announced.add),
+        ...overrides,
       ],
     );
     return ActionsScene._(container, announced);
@@ -48,6 +56,17 @@ final class ActionsScene {
   /// What the person may do.
   TaskActions get actions => container.read(taskActionsProvider);
 
+  /// The database under the providers.
+  AppDatabase get database => container.read(appDatabaseProvider);
+
+  /// What the status bar says, or null when it says nothing.
+  StatusMessage? get message => container.read(statusMessageProvider);
+
+  /// What each toast on screen says, the oldest first.
+  List<String> get toasts => [
+    for (final toast in container.read(toastProvider)) toast.text,
+  ];
+
   /// Each task given to `save`, in order, refused or not.
   List<Task> get saved =>
       (container.read(tasksRepositoryProvider) as WatchedTasksRepository).saved;
@@ -59,18 +78,11 @@ final class ActionsScene {
 
   /// Makes the database refuse any change of the task with this [id].
   Future<void> refuseChangesOf(String id) {
-    return container
-        .read(appDatabaseProvider)
-        .customStatement(
-          'CREATE TRIGGER refusal BEFORE UPDATE ON tasks '
-          "WHEN OLD.id = '$id' BEGIN SELECT RAISE(ABORT, 'refused'); END",
-        );
+    return refuseChanges(database, id);
   }
 
   /// Takes the tasks out of reach: every reading fails from now on.
   Future<void> breakReading() {
-    return container
-        .read(appDatabaseProvider)
-        .customStatement('ALTER TABLE tasks RENAME TO lost_tasks');
+    return database.customStatement('ALTER TABLE tasks RENAME TO lost_tasks');
   }
 }

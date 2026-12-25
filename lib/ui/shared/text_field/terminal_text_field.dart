@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/text_field/paste_as_browser.dart';
+import 'package:terminasks/ui/shared/text_field/text_field_hint.dart';
 import 'package:terminasks/ui/shared/text_field/text_length_limit.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -20,6 +21,7 @@ class TerminalTextField extends StatefulWidget {
     this.isMultiline = false,
     this.onChanged,
     this.onSubmitted,
+    this.scrollController,
     super.key,
   });
 
@@ -50,6 +52,9 @@ class TerminalTextField extends StatefulWidget {
   /// Hears Enter, which also lets the focus go. With [isMultiline], Enter only
   /// opens a line.
   final ValueChanged<String>? onSubmitted;
+
+  /// Follows how far the text is scrolled, when somebody draws a bar for it.
+  final ScrollController? scrollController;
 
   @override
   State<TerminalTextField> createState() => _TerminalTextFieldState();
@@ -90,7 +95,7 @@ class _TerminalTextFieldState extends State<TerminalTextField>
                 fit: StackFit.passthrough,
                 children: [
                   if (widget.hint case final hint?)
-                    _Hint(
+                    TextFieldHint(
                       hint,
                       style: style,
                       controller: widget.controller,
@@ -144,6 +149,7 @@ class _Editable extends StatelessWidget {
       key: editableKey,
       controller: field.controller,
       focusNode: field.focusNode,
+      scrollController: field.scrollController,
       style: style,
       cursorColor: colors.accent,
       cursorWidth: metrics.hairline,
@@ -162,37 +168,6 @@ class _Editable extends StatelessWidget {
       rendererIgnoresPointer: true,
       onChanged: field.onChanged,
       onSubmitted: field.onSubmitted,
-    );
-  }
-}
-
-/// What a field shows while it is empty.
-class _Hint extends StatelessWidget {
-  const _Hint(
-    this.text, {
-    required this.style,
-    required this.controller,
-    required this.isMultiline,
-  });
-
-  final String text;
-  final TextStyle style;
-  final TextEditingController controller;
-  final bool isMultiline;
-
-  @override
-  Widget build(BuildContext context) {
-    final hint = ExcludeSemantics(
-      child: Text(
-        text,
-        softWrap: isMultiline,
-        style: style.copyWith(color: TerminalTheme.of(context).colors.fg3),
-      ),
-    );
-    return ValueListenableBuilder(
-      valueListenable: controller,
-      builder: (_, value, _) =>
-          value.text.isEmpty ? hint : const SizedBox.shrink(),
     );
   }
 }
