@@ -1,0 +1,91 @@
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/book/note.dart';
+import 'package:terminasks/domain/notes/book/note_date_text.dart';
+import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/notes/chip/notes_question.dart';
+import 'package:terminasks/ui/notes/list/note_row_content.dart';
+import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
+import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+import 'package:terminasks/ui/notes/list/notes_row_actions.dart';
+import 'package:terminasks/ui/notes/list/notes_row_button.dart';
+import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/notes/list/row_middle.dart';
+
+/// A note in the list: its name and when it last changed, or what can be done
+/// with it.
+class NoteRow extends StatelessWidget {
+  /// Creates the row of [note].
+  const NoteRow({
+    required this.note,
+    required this.today,
+    required this.actions,
+    this.prompt,
+    super.key,
+  });
+
+  static const String _question = 'excluir a nota?';
+  static const String _deleteLabel = 'Excluir a nota';
+
+  /// The note.
+  final Note note;
+
+  /// The day it is, which the date is told from.
+  final Day today;
+
+  /// What the row asks for.
+  final NotesListActions actions;
+
+  /// What waits for a name or an answer in the panel.
+  final NotesPrompt? prompt;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAsking = switch (prompt) {
+      AskingAboutNote(:final id) => id == note.id,
+      _ => false,
+    };
+    return NotesRowFrame(
+      isAsking: isAsking,
+      builder: (_, {required isLit, required isHovered}) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: NotesRowButton(
+              label: note.title,
+              onPressed: () => actions.openNote(note.id),
+              child: NoteRowContent(
+                title: note.title,
+                date: isLit ? null : noteDateText(note.changedAt, today: today),
+                isLit: isLit,
+                isHovered: isHovered,
+              ),
+            ),
+          ),
+          if (isAsking)
+            RowMiddle(
+              height: NotesChip.height,
+              child: NotesQuestion(
+                key: const ValueKey('question'),
+                text: _question,
+                onConfirm: () => actions.deleteNote(note.id),
+                onKeep: () => actions.ask(null),
+              ),
+            )
+          else if (isLit)
+            NotesRowActions(
+              children: [
+                NotesChip(
+                  key: const ValueKey('action:delete'),
+                  label: deleteWord,
+                  semanticLabel: '$_deleteLabel ${note.title}',
+                  kind: NotesChipKind.delete,
+                  onPressed: () => actions.ask(AskingAboutNote(note.id)),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

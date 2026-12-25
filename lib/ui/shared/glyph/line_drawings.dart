@@ -40,3 +40,46 @@ LineDrawing loopDrawing() {
     ..relativeLineTo(-3.6, -0.7);
   return (box: 16, line: 1.6, paths: [path]);
 }
+
+/// The folder of notes.
+LineDrawing folderDrawing() {
+  final path = Path()
+    ..moveTo(2.3, 4.5)
+    ..relativeCubicTo(0, -0.8, 0.4, -1.2, 1.1, -1.2)
+    ..relativeLineTo(2.4, 0)
+    ..relativeCubicTo(0.5, 0, 0.9, 0.2, 1.2, 0.6)
+    ..relativeLineTo(0.7, 1)
+    ..relativeLineTo(4.9, 0)
+    ..relativeCubicTo(0.8, 0, 1.2, 0.4, 1.2, 1.2)
+    ..relativeLineTo(0, 5.5)
+    ..relativeCubicTo(0, 0.8, -0.5, 1.2, -1.2, 1.2)
+    ..lineTo(3.5, 12.8)
+    ..relativeCubicTo(-0.8, 0, -1.2, -0.4, -1.2, -1.2)
+    ..close();
+  return (box: 16, line: 1.6, paths: [path]);
+}
+
+/// The sheet of a note: its corner folded and two lines of text.
+LineDrawing noteDrawing() {
+  final path = Path()
+    ..moveTo(4.1, 2.4)
+    ..relativeLineTo(5.2, 0)
+    ..relativeLineTo(2.8, 2.9)
+    ..relativeLineTo(0, 7.5)
+    ..relativeCubicTo(0, 0.6, -0.3, 0.9, -0.9, 0.9)
+    ..lineTo(4.2, 13.7)
+    ..relativeCubicTo(-0.6, 0, -0.9, -0.3, -0.9, -0.9)
+    ..lineTo(3.3, 3.3)
+    ..relativeCubicTo(0, -0.6, 0.2, -0.9, 0.8, -0.9)
+    ..close()
+    // The corner.
+    ..moveTo(9.2, 2.6)
+    ..relativeLineTo(0, 2.8)
+    ..relativeLineTo(2.7, 0)
+    // The text.
+    ..moveTo(5.6, 8.1)
+    ..relativeLineTo(4.7, 0)
+    ..moveTo(5.6, 10.4)
+    ..relativeLineTo(3.1, 0);
+  return (box: 16, line: 1.6, paths: [path]);
+}

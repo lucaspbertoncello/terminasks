@@ -36,7 +36,9 @@ class NotesChip extends StatelessWidget {
   /// The height of a button of the kind [NotesChipKind.head].
   static const double headHeight = 28;
 
-  static const double _height = 24;
+  /// The height of a button of the other kinds.
+  static const double height = 24;
+
   static const double _side = 8;
   static const double _headSide = 10;
 
@@ -61,8 +63,10 @@ class NotesChip extends StatelessWidget {
     final metrics = theme.metrics;
     final motion = theme.motion;
     final isHead = kind == NotesChipKind.head;
-    final height = isHead ? headHeight : _height;
+    final tall = isHead ? headHeight : height;
     final time = isHead ? motion.button : motion.option;
+    // A browser has the letters of the small buttons one pixel below the middle.
+    final lower = isHead ? 0 : metrics.hairline;
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel ?? label,
@@ -74,11 +78,11 @@ class NotesChip extends StatelessWidget {
         return AnimatedContainer(
           duration: time,
           curve: motion.soft,
-          height: metrics.snap(height),
+          height: metrics.snap(tall),
           // The container adds the border to this.
           padding: EdgeInsets.fromLTRB(
             metrics.snap(isHead ? _headSide : _side),
-            metrics.insetIn(height, size: TerminalTypography.smallLine),
+            metrics.insetIn(tall, size: TerminalTypography.smallLine) + lower,
             metrics.snap(isHead ? _headSide : _side),
             0,
           ),

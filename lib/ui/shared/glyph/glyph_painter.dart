@@ -21,6 +21,12 @@ enum TerminalGlyphShape {
 
   /// An arrow that turns: this repeats itself.
   loop,
+
+  /// A folder.
+  folder,
+
+  /// A sheet with its corner folded: a note.
+  note,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -72,6 +78,10 @@ class GlyphPainter extends CustomPainter {
         _drawLines(canvas, size, crossDrawing());
       case TerminalGlyphShape.loop:
         _drawLines(canvas, size, loopDrawing());
+      case TerminalGlyphShape.folder:
+        _drawLines(canvas, size, folderDrawing());
+      case TerminalGlyphShape.note:
+        _drawLines(canvas, size, noteDrawing());
     }
   }
 

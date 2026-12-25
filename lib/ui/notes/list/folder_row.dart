@@ -1,0 +1,98 @@
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/notes/book/delete_folder_question.dart';
+import 'package:terminasks/domain/notes/book/note_folder.dart';
+import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/notes/chip/notes_question.dart';
+import 'package:terminasks/ui/notes/list/folder_actions.dart';
+import 'package:terminasks/ui/notes/list/folder_row_content.dart';
+import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
+import 'package:terminasks/ui/notes/list/notes_row_button.dart';
+import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// The line of a folder: its name, and how many notes it has or what can be
+/// done with it.
+///
+/// A folder with notes is asked about below its name.
+class FolderRow extends StatelessWidget {
+  /// Creates the row of [folder].
+  const FolderRow({
+    required this.folder,
+    required this.noteCount,
+    required this.isShut,
+    required this.actions,
+    this.isAsking = false,
+    super.key,
+  });
+
+  // The question below starts where the name does, 49 px into the row, less
+  // the room it has before its own text.
+  static const double _belowStart = 39;
+  static const double _belowEnd = 8;
+
+  /// The folder.
+  final NoteFolder folder;
+
+  /// How many notes it has.
+  final int noteCount;
+
+  /// Whether its notes are hidden.
+  final bool isShut;
+
+  /// What the row asks for.
+  final NotesListActions actions;
+
+  /// Whether it is being asked whether to delete the folder.
+  final bool isAsking;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final asksBelow = isAsking && noteCount > 0;
+    final question = NotesQuestion(
+      key: const ValueKey('question'),
+      text: deleteFolderQuestion(noteCount),
+      onConfirm: () => actions.deleteFolder(folder.id),
+      onKeep: () => actions.ask(null),
+    );
+    return NotesRowFrame(
+      isAsking: isAsking,
+      builder: (_, {required isLit, required isHovered}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: NotesRowButton(
+                  label: folder.name,
+                  isExpanded: !isShut,
+                  onPressed: () => actions.toggleFolder(folder.id),
+                  child: FolderRowContent(
+                    name: folder.name,
+                    count: isLit ? null : noteCount,
+                    isShut: isShut,
+                  ),
+                ),
+              ),
+              if (isAsking && !asksBelow)
+                RowMiddle(height: NotesChip.height, child: question)
+              else if (!isAsking && isLit)
+                FolderActions(folder: folder, actions: actions),
+            ],
+          ),
+          if (asksBelow)
+            Padding(
+              padding: EdgeInsets.only(
+                left: metrics.snap(_belowStart),
+                bottom: metrics.snap(_belowEnd),
+              ),
+              child: Align(alignment: Alignment.topRight, child: question),
+            ),
+        ],
+      ),
+    );
+  }
+}
