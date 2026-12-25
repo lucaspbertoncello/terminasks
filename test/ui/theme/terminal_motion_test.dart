@@ -22,6 +22,9 @@ void main() {
     expect(motion.popover, const Duration(milliseconds: 160));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
+    expect(motion.cursorSlide, const Duration(milliseconds: 200));
+    expect(motion.cursorFade, const Duration(milliseconds: 160));
+    expect(motion.isReduced, isFalse);
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -43,19 +46,24 @@ void main() {
     expect(motion.popover, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
+    expect(motion.cursorSlide, Duration.zero);
+    expect(motion.cursorFade, Duration.zero);
+    expect(motion.isReduced, isTrue);
   });
 
   test('the curves are the ones of today', () {
     const motion = TerminalMotion(isReduced: false);
 
     expect(motion.soft, Curves.ease);
-    expect(
-      motion.glide,
-      isA<Cubic>()
-          .having((curve) => curve.a, 'a', 0.16)
-          .having((curve) => curve.b, 'b', 1)
-          .having((curve) => curve.c, 'c', 0.3)
-          .having((curve) => curve.d, 'd', 1),
-    );
+    expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
+    expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
   });
+}
+
+Matcher _isCubic(double a, double b, double c, double d) {
+  return isA<Cubic>()
+      .having((curve) => curve.a, 'a', a)
+      .having((curve) => curve.b, 'b', b)
+      .having((curve) => curve.c, 'c', c)
+      .having((curve) => curve.d, 'd', d);
 }

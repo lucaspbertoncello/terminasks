@@ -1,0 +1,111 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+
+import '../../../support/cursor/drawn_cursor.dart';
+import '../../../support/cursor/framed_card.dart';
+import '../../../support/pump/pump_cursor.dart';
+import '../../../support/pump/pump_day.dart';
+
+const Duration _fade = Duration(milliseconds: 160);
+
+void main() {
+  testWidgets('it goes away in 160 ms, where it was, with its task', (
+    tester,
+  ) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    final place = borderAround(tester, 'task1');
+
+    container.read(selectedTaskProvider.notifier).clear();
+    await tester.pump();
+    expect(drawnCursor(tester)?.opacity, 1);
+    await tester.pump();
+    await tester.pump(_fade * 0.5);
+
+    final (:border, :opacity, corner: _, ring: _) = drawnCursor(tester)!;
+    expect(border, rectMoreOrLessEquals(place));
+    expect(opacity, closeTo(1 - Curves.ease.transform(0.5), 0.005));
+    expect(await isFramed(tester, 'task1'), isFalse);
+    await tester.pump(_fade * 0.5);
+    expect(drawnCursor(tester)?.opacity, 0);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('the ring goes away along with the border', (tester) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    final whole = drawnCursor(tester)!.ring;
+    expect(whole.a, greaterThan(0));
+
+    container.read(selectedTaskProvider.notifier).clear();
+    await tester.pump();
+    await tester.pump();
+    for (final way in [0.25, 0.5, 0.75]) {
+      await tester.pump(_fade * 0.25);
+      final left = 1 - Curves.ease.transform(way);
+      expect(drawnCursor(tester)!.ring.a, closeTo(whole.a * left, 0.005));
+    }
+    await tester.pump(_fade * 0.25);
+
+    expect(drawnCursor(tester)!.ring.a, 0);
+  });
+
+  testWidgets('it comes back whole while it was going away', (tester) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    container.read(selectedTaskProvider.notifier).clear();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(_fade * 0.5);
+
+    container.read(selectedTaskProvider.notifier).select('done0');
+    await tester.pump();
+
+    expect(await isFramed(tester, 'done0'), isTrue);
+    await tester.pump(_fade);
+    expect(await isFramed(tester, 'done0'), isTrue);
+  });
+
+  testWidgets('another day takes it away, and the day of the task brings it '
+      'back', (tester) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    final days = container.read(openDayProvider.notifier);
+    final day = container.read(openDayProvider);
+
+    days.open(day.addDays(1));
+    await waitForDatabase(tester);
+    await tester.pump(_fade);
+    expect(drawnCursor(tester)?.opacity, 0);
+    days.open(day);
+    await waitForDatabase(tester);
+
+    expect(container.read(selectedTaskProvider), 'task1');
+    expect(await isFramed(tester, 'task1'), isTrue);
+  });
+
+  testWidgets('with motion reduced it is in its place at once, and gone at '
+      'once', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final container = await pumpCursor(tester, selected: 'task0');
+
+    container.read(selectedTaskProvider.notifier).select('done0');
+    await tester.pump();
+
+    expect(await isFramed(tester, 'done0'), isTrue);
+    expect(tester.hasRunningAnimations, isFalse);
+
+    container.read(selectedTaskProvider.notifier).clear();
+    await tester.pump();
+
+    expect(await isFramed(tester, 'done0'), isFalse);
+    expect(drawnCursor(tester), isNull);
+    expect(tester.hasRunningAnimations, isFalse);
+
+    // Nor does it come back when the person lets things move again.
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+    await tester.pump();
+    expect(drawnCursor(tester), isNull);
+  });
+}

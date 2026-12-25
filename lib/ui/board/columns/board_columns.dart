@@ -15,6 +15,7 @@ class BoardColumns extends StatelessWidget {
     required this.columns,
     required this.emptyText,
     required this.cardBuilder,
+    this.above,
     super.key,
   });
 
@@ -22,9 +23,6 @@ class BoardColumns extends StatelessWidget {
   static const double _side = 16;
   static const double _top = 26;
   static const double _bottom = 32;
-
-  // The widest column whose cards have only the arrow on their button.
-  static const double _narrow = 356;
 
   /// What each column has, from left to right.
   final List<BoardColumn> columns;
@@ -35,6 +33,10 @@ class BoardColumns extends StatelessWidget {
 
   /// Draws the card of a task. Its key keeps its state when others come and go.
   final Widget Function(Task task, {required bool isNarrow}) cardBuilder;
+
+  /// Drawn over the columns, from the first to the last one. It goes sideways
+  /// with them, and no list cuts it.
+  final Widget? above;
 
   @override
   Widget build(BuildContext context) {
@@ -47,42 +49,60 @@ class BoardColumns extends StatelessWidget {
     );
     return LayoutBuilder(
       key: const ValueKey('board'),
-      builder: (_, room) {
-        final available = room.maxWidth - padding.horizontal;
-        final count = columns.length;
-        // Whatever the scrollbar takes from the cards, as in today's app.
-        final isNarrow =
-            columnWidth(available: available, count: count) <= _narrow;
-        final places = columnPlaces(
-          available: available,
-          count: count,
-          metrics: metrics,
-        );
-        return TerminalScrollArea(
-          axis: Axis.horizontal,
-          padding: padding,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, column) in columns.indexed) ...[
-                if (index > 0)
-                  SizedBox(width: places[index].left - places[index - 1].right),
-                SizedBox(
-                  // Another column may come before it or leave.
-                  key: ValueKey(column.status),
-                  width: places[index].right - places[index].left,
-                  child: BoardColumnPanel(
-                    column: column,
-                    emptyText: emptyText(column.status),
-                    cardBuilder: (task) =>
-                        cardBuilder(task, isNarrow: isNarrow),
-                  ),
-                ),
-              ],
-            ],
+      builder: (_, room) => TerminalScrollArea(
+        axis: Axis.horizontal,
+        padding: padding,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            _ColumnRow(this, available: room.maxWidth - padding.horizontal),
+            if (above case final above?) Positioned.fill(child: above),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The columns of [board] when they divide [available].
+class _ColumnRow extends StatelessWidget {
+  const _ColumnRow(this.board, {required this.available});
+
+  // The widest column whose cards have only the arrow on their button.
+  static const double _narrow = 356;
+
+  final BoardColumns board;
+  final double available;
+
+  @override
+  Widget build(BuildContext context) {
+    final BoardColumns(:columns, :emptyText, :cardBuilder) = board;
+    final count = columns.length;
+    // Whatever the scrollbar takes from the cards, as in today's app.
+    final isNarrow = columnWidth(available: available, count: count) <= _narrow;
+    final places = columnPlaces(
+      available: available,
+      count: count,
+      metrics: TerminalTheme.of(context).metrics,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, column) in columns.indexed) ...[
+          if (index > 0)
+            SizedBox(width: places[index].left - places[index - 1].right),
+          SizedBox(
+            // Another column may come before it or leave.
+            key: ValueKey(column.status),
+            width: places[index].right - places[index].left,
+            child: BoardColumnPanel(
+              column: column,
+              emptyText: emptyText(column.status),
+              cardBuilder: (task) => cardBuilder(task, isNarrow: isNarrow),
+            ),
           ),
-        );
-      },
+        ],
+      ],
     );
   }
 }

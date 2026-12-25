@@ -3,9 +3,10 @@ import 'package:flutter/animation.dart';
 /// How long each movement of the app takes, and its curve.
 final class TerminalMotion {
   /// Creates the durations; all of them are zero when motion is reduced.
-  const TerminalMotion({required this._isReduced});
+  const TerminalMotion({required this.isReduced});
 
-  final bool _isReduced;
+  /// Whether everything takes its place at once, as the person chose.
+  final bool isReduced;
 
   /// The colors of what is under the mouse.
   Duration get hover => _milliseconds(140);
@@ -55,13 +56,22 @@ final class TerminalMotion {
   /// A notice that leaves.
   Duration get toastOut => _milliseconds(220);
 
+  /// The cursor of the keyboard, from one card to another.
+  Duration get cursorSlide => _milliseconds(200);
+
+  /// The cursor of the keyboard, when it goes away.
+  Duration get cursorFade => _milliseconds(160);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
   /// The curve of what changes place: leaves fast and lands slowly.
   Curve get glide => const Cubic(0.16, 1, 0.3, 1);
 
+  /// The curve of the cursor of the keyboard, and of what scrolls with it.
+  Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);
+
   Duration _milliseconds(int milliseconds) {
-    return _isReduced ? Duration.zero : Duration(milliseconds: milliseconds);
+    return isReduced ? Duration.zero : Duration(milliseconds: milliseconds);
   }
 }

@@ -37,6 +37,7 @@ BoardColumns testBoard(
   bool isFiltered = false,
   String? Function(TaskStatus status)? emptyText,
   Widget Function(Task task, {required bool isNarrow})? cardBuilder,
+  Widget? above,
 }) {
   final categories = todayScene().categories;
   return BoardColumns(
@@ -54,6 +55,7 @@ BoardColumns testBoard(
           isNarrow: isNarrow,
           key: ValueKey(task.id),
         ),
+    above: above,
   );
 }
 
