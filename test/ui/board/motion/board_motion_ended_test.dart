@@ -42,8 +42,11 @@ Future<void> _retitleLast(
   );
 }
 
-/// Shows two cards and a new one that has just come in over them.
-Future<ProviderContainer> _pumpAfterNew(WidgetTester tester) async {
+/// Shows two cards and a new one over them, [time] after it came.
+Future<ProviderContainer> _pumpAfterNew(
+  WidgetTester tester, {
+  Duration time = _whole,
+}) async {
   final container = await pumpDay(
     tester,
     tasks: tasksInARow(TaskStatus.doing, 2),
@@ -55,7 +58,7 @@ Future<ProviderContainer> _pumpAfterNew(WidgetTester tester) async {
       sampleTask(id: 'new').copyWith(status: TaskStatus.doing, position: -1),
     ),
   );
-  await tester.pump(_whole);
+  await tester.pump(time);
   return container;
 }
 
@@ -85,6 +88,31 @@ void main() {
     for (final id in ['task2', 'task3']) {
       expect(tester.getRect(cardPart(id)), slotOf(tester, id));
     }
+  });
+
+  testWidgets('a card that is coming in is in its place at once when the '
+      'filter changes', (tester) async {
+    final container = await _pumpAfterNew(tester, time: _room * 0.5);
+    expect(opacityOf(tester, 'new'), lessThan(0.9));
+
+    container
+        .read(boardFilterProvider.notifier)
+        .toggle(FilterFacet.status, TaskStatus.doing.code);
+    await tester.pump();
+
+    _expectNewAtRest(tester);
+  });
+
+  testWidgets('a card that is coming in goes on when another one leaves', (
+    tester,
+  ) async {
+    final container = await _pumpAfterNew(tester, time: _room * 0.5);
+    final seen = opacityOf(tester, 'new');
+    expect(seen, inExclusiveRange(0, 0.9));
+
+    await changeBoard(tester, container, (tasks) => tasks.delete('task1'));
+
+    expect(opacityOf(tester, 'new'), seen);
   });
 
   testWidgets('another day has none of the cards that were leaving, also when '

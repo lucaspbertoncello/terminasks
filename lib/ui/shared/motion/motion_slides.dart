@@ -1,5 +1,6 @@
 import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:terminasks/ui/shared/motion/least_move.dart';
 
 /// Takes boxes from where they were seen to where the layout puts them.
 ///
@@ -8,9 +9,6 @@ import 'package:flutter/rendering.dart';
 class MotionSlides {
   /// Creates the slides, which follow the frames of [_vsync].
   MotionSlides(this._vsync);
-
-  // The least that counts as another place, in pixels.
-  static const double _leastMove = 0.5;
 
   final TickerProvider _vsync;
   final Map<RenderBox, _Slide> _slides = {};
@@ -59,7 +57,7 @@ class MotionSlides {
       return;
     }
     final distance = _distanceOf(box, slide);
-    if (distance.distance < _leastMove) {
+    if (distance.distance < leastMove) {
       _slides.remove(box);
     } else {
       slide.distance = distance;

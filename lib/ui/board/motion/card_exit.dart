@@ -42,7 +42,9 @@ class _CardExitState extends State<CardExit>
   void didUpdateWidget(CardExit oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isSettled && !widget.isLeaving) {
-      _exit.value = 0;
+      if (!_exit.isDismissed) {
+        _exit.value = 0;
+      }
       return;
     }
     if (widget.isLeaving == oldWidget.isLeaving) {

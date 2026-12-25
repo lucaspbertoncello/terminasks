@@ -4,6 +4,7 @@ import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/cursor_painter.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
+import 'package:terminasks/ui/shared/motion/least_move.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -39,9 +40,6 @@ class _BoardCursorState extends State<BoardCursor>
     with TickerProviderStateMixin {
   // How much of the card may be out of what is seen of its column.
   static const double _mayBeCut = 6;
-
-  // The least that counts as another place, in pixels.
-  static const double _leastMove = 0.5;
 
   late final AnimationController _slide = AnimationController(vsync: this);
   late final AnimationController _fade = AnimationController(vsync: this);
@@ -177,8 +175,8 @@ class _BoardCursorState extends State<BoardCursor>
   bool _isElsewhere(_Rest before, _Rest now) {
     final (a, b) = (before.slot, now.slot);
     return before.id != now.id ||
-        (a.topLeft - b.topLeft).distance >= _leastMove ||
-        (a.bottomRight - b.bottomRight).distance >= _leastMove;
+        (a.topLeft - b.topLeft).distance >= leastMove ||
+        (a.bottomRight - b.bottomRight).distance >= leastMove;
   }
 
   double _progressOf(AnimationController movement) {

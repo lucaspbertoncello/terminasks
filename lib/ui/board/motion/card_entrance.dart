@@ -51,7 +51,7 @@ class _CardEntranceState extends State<CardEntrance>
   @override
   void didUpdateWidget(CardEntrance oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isSettled) {
+    if (widget.isSettled && !_entrance.isCompleted) {
       _entrance.value = 1;
     }
   }

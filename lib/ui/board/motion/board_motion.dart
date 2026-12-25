@@ -53,6 +53,9 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   // The ids of the last cards that came. They may be in their places already.
   Set<String> _entering = const {};
 
+  // Whether nothing moved since everything took its place at once.
+  bool _isSettled = true;
+
   late final HiddenWindow _window;
 
   @override
@@ -91,11 +94,11 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   Widget _dress(String id, Widget card) {
     return CardExit(
       isLeaving: _held.containsKey(id),
-      isSettled: _window.isHidden,
+      isSettled: _isSettled,
       onGone: () => _letGo(id),
       child: CardEntrance(
         isNew: _entering.contains(id),
-        isSettled: _window.isHidden,
+        isSettled: _isSettled,
         child: card,
       ),
     );
@@ -135,6 +138,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     _slide(Duration.zero);
     _held = const {};
     _entering = const {};
+    _isSettled = true;
   }
 
   /// Whether [picture] leaves every card and every column where it is.
@@ -145,6 +149,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
 
   void _moveCards({required Set<String> added, required Set<String> removed}) {
     _slide(TerminalTheme.of(context).motion.makeRoom);
+    _isSettled = false;
     _entering = added;
     // One that was leaving may be back.
     _held = {..._held, ...heldCards(_columns, removed)}
