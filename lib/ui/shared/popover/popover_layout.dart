@@ -1,36 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/popover/popover_placement.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Puts the panel of a popover where [popoverRect] says, with every side on a
-/// whole pixel. It fills the window.
+/// Where a panel with the size [content] goes in a window with the size
+/// [window]. The side it is on already is [isAbove], or null when it has none.
+typedef PopoverPlace = Rect Function(
+  Size content,
+  Size window, {
+  bool? isAbove,
+});
+
+/// Puts the panel of a popover where [placeOf] says, with every side on a whole
+/// pixel. It fills the window, and the panel stays on the side of its owner
+/// where it opened.
 ///
 /// The panel gets the width of its widest line, so the other ones may stretch.
 class PopoverLayout extends SingleChildRenderObjectWidget {
   /// Creates the place of the panel [child].
   const PopoverLayout({
     required this.anchor,
-    required this.gap,
-    required this.minWidth,
-    required this.mayOpenUpwards,
+    required this.placeOf,
     required Widget super.child,
     super.key,
   });
 
-  /// Where the panel hangs from, in the window.
+  /// The owner of the panel, in the window.
   final Rect anchor;
 
-  /// How far from the [anchor] the panel starts.
-  final double gap;
-
-  /// The least width of the panel.
-  final double minWidth;
-
-  /// Whether the panel may go above the [anchor].
-  final bool mayOpenUpwards;
+  /// Where the panel goes.
+  final PopoverPlace placeOf;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
@@ -52,6 +52,9 @@ class _RenderPopoverLayout extends RenderShiftedBox {
   PopoverLayout _asked;
   TerminalMetrics _metrics;
 
+  // Decided by the first layout.
+  bool? _isAbove;
+
   void update(PopoverLayout asked, TerminalMetrics metrics) {
     _asked = asked;
     _metrics = metrics;
@@ -69,26 +72,19 @@ class _RenderPopoverLayout extends RenderShiftedBox {
     // Its height comes from the width that it will have.
     panel.layout(
       BoxConstraints(maxHeight: size.height)
-          .tighten(width: _placeOf(Size(width, 0)).width),
+          .tighten(width: _wholePlaceOf(Size(width, 0)).width),
       parentUsesSize: true,
     );
-    final place = _placeOf(Size(width, panel.size.height));
+    final place = _wholePlaceOf(Size(width, panel.size.height));
+    _isAbove ??= place.bottom <= _asked.anchor.top;
     panel.layout(BoxConstraints.tight(place.size), parentUsesSize: true);
     if (panel.parentData case final BoxParentData data) {
       data.offset = place.topLeft;
     }
   }
 
-  Rect _placeOf(Size content) {
-    final PopoverLayout(:anchor, :gap, :minWidth, :mayOpenUpwards) = _asked;
-    final place = popoverRect(
-      anchor: anchor,
-      content: content,
-      window: size,
-      gap: gap,
-      minWidth: minWidth,
-      mayOpenUpwards: mayOpenUpwards,
-    );
+  Rect _wholePlaceOf(Size content) {
+    final place = _asked.placeOf(content, size, isAbove: _isAbove);
     return Rect.fromLTWH(
       _metrics.snap(place.left),
       _metrics.snap(place.top),

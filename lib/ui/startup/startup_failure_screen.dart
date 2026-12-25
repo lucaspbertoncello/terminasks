@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
+import 'package:terminasks/ui/shared/whole_center/whole_center.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Tells that the data did not open, why, and that nothing was lost.
@@ -16,6 +16,7 @@ class StartupFailureScreen extends StatelessWidget {
     super.key,
   });
 
+  static const double _maxWidth = 640;
   static const double _gap = 16;
   static const int _reasonLines = 6;
   static const String _untouched = 'nada foi apagado nem gravado por cima.';
@@ -40,8 +41,8 @@ class StartupFailureScreen extends StatelessWidget {
     final metrics = theme.metrics;
     final gap = SizedBox(height: metrics.snap(_gap));
     final text = typography.body.copyWith(color: colors.fg2);
-    return CustomSingleChildLayout(
-      delegate: _MiddleBlock(metrics),
+    return WholeCenter(
+      limits: BoxConstraints(maxWidth: metrics.snap(_maxWidth)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,34 +80,5 @@ class StartupFailureScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Puts a block in the middle of the window, on whole pixels.
-class _MiddleBlock extends SingleChildLayoutDelegate {
-  const _MiddleBlock(this._metrics);
-
-  static const double _maxWidth = 640;
-
-  final TerminalMetrics _metrics;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    return constraints.loosen().enforce(
-      BoxConstraints(maxWidth: _metrics.snap(_maxWidth)),
-    );
-  }
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    return Offset(
-      _metrics.snap((size.width - childSize.width) / 2),
-      _metrics.snap((size.height - childSize.height) / 2),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_MiddleBlock oldDelegate) {
-    return _metrics != oldDelegate._metrics;
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 
 /// Saves with Enter from what is inside, which keeps its focus.
@@ -18,16 +19,10 @@ class SubmitOnEnter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: _hear,
-      child: child,
-    );
+    return HearKeys(onKey: _hear, child: child);
   }
 
-  KeyEventResult _hear(FocusNode node, KeyEvent event) {
+  KeyEventResult _hear(KeyEvent event) {
     final keyboard = HardwareKeyboard.instance;
     if (!isEnter(event) ||
         event is KeyUpEvent ||

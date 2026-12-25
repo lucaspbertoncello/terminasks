@@ -15,7 +15,7 @@ void main() {
       TodayLook.read('boardSmallest'),
       Popover(
         isOpen: true,
-        onClose: () {},
+        onClose: (_) {},
         builder: (_) => const SizedBox(width: 90, height: 40),
         child: const SizedBox(width: 60, height: 20),
       ),

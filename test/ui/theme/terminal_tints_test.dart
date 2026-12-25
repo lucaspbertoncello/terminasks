@@ -25,6 +25,9 @@ Map<String, Color> _today(Tone tone) {
     'activeFilterGround': accent.withValues(alpha: 0.09),
     'lateDotOnAccent': Color(isDark ? 0xFFB4322F : 0xFFFFD9D4),
     'chosenPreset': accent.withValues(alpha: 0.14),
+    'chosenLength': onAccent.withValues(alpha: 0.7),
+    'createBorder': accent.withValues(alpha: 0.55),
+    'createGround': accent.withValues(alpha: 0.13),
   };
 }
 
@@ -56,5 +59,8 @@ Map<String, Color> _byName(TerminalTints tints) {
     'activeFilterGround': tints.activeFilterGround,
     'lateDotOnAccent': tints.lateDotOnAccent,
     'chosenPreset': tints.chosenPreset,
+    'chosenLength': tints.chosenLength,
+    'createBorder': tints.createBorder,
+    'createGround': tints.createGround,
   };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/form/dialog/failure_line.dart';
 import 'package:terminasks/ui/board/form/dialog/form_label.dart';
@@ -9,6 +10,7 @@ import 'package:terminasks/ui/board/form/fields/category_field.dart';
 import 'package:terminasks/ui/board/form/fields/description_field.dart';
 import 'package:terminasks/ui/board/form/fields/priority_choice.dart';
 import 'package:terminasks/ui/board/form/fields/title_field.dart';
+import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -19,8 +21,11 @@ class FormBody extends StatelessWidget {
   const FormBody({
     required this.form,
     required this.changes,
+    required this.categories,
     required this.today,
     required this.titleFocus,
+    required this.picker,
+    required this.onShow,
     required this.onSubmit,
     super.key,
   });
@@ -33,17 +38,23 @@ class FormBody extends StatelessWidget {
   /// Who the fields tell what the person does.
   final TaskFormChanges changes;
 
+  /// Every category.
+  final List<Category> categories;
+
   /// The day in which the app is.
   final Day today;
 
   /// The focus of the title.
   final FocusNode titleFocus;
 
+  /// What is open over the form; null when nothing is.
+  final FormPicker? picker;
+
+  /// Asks for a picker to be open, or to close.
+  final ShowFormPicker onShow;
+
   /// What Enter does in the fields that save.
   final VoidCallback onSubmit;
-
-  // The pickers of the day and of the category come with their own piece.
-  static void _openNothing() {}
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +91,8 @@ class FormBody extends StatelessWidget {
           form: form,
           changes: changes,
           today: today,
-          onOpenDay: _openNothing,
+          picker: picker,
+          onShow: onShow,
           onSubmit: onSubmit,
         ),
         gap,
@@ -90,14 +102,12 @@ class FormBody extends StatelessWidget {
           onSubmit: onSubmit,
         ),
         gap,
-        FormLabel(
-          'categoria:',
-          labelKey: const ValueKey('label:7'),
-          child: CategoryField(
-            key: const ValueKey('categoryField'),
-            category: form.category,
-            onPressed: _openNothing,
-          ),
+        _CategoryColumn(
+          category: form.category,
+          categories: categories,
+          changes: changes,
+          isOpen: picker == FormPicker.category,
+          onShow: onShow,
         ),
         if (form.failure case final failure?) ...[gap, FailureLine(failure)],
       ],
@@ -131,6 +141,41 @@ class _PriorityField extends StatelessWidget {
           onSubmit: onSubmit,
           child: PriorityChoice(value: value, onChanged: onChanged),
         ),
+      ),
+    );
+  }
+}
+
+/// The category under its name.
+class _CategoryColumn extends StatelessWidget {
+  const _CategoryColumn({
+    required this.category,
+    required this.categories,
+    required this.changes,
+    required this.isOpen,
+    required this.onShow,
+  });
+
+  final Category? category;
+  final List<Category> categories;
+  final TaskFormChanges changes;
+  final bool isOpen;
+  final ShowFormPicker onShow;
+
+  @override
+  Widget build(BuildContext context) {
+    return FormLabel(
+      'categoria:',
+      labelKey: const ValueKey('label:7'),
+      child: CategoryField(
+        key: const ValueKey('categoryField'),
+        category: category,
+        categories: categories,
+        isOpen: isOpen,
+        onShow: ({required isOpen}) =>
+            onShow(FormPicker.category, isOpen: isOpen),
+        onCategory: changes.setCategory,
+        onCreate: changes.createCategory,
       ),
     );
   }
