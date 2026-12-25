@@ -4,20 +4,21 @@ import 'package:terminasks/ui/heatmap/map/heatmap_brackets_painter.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells_painter.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
-import 'package:terminasks/ui/heatmap/map/heatmap_glow.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_motion.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_today_mark.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// What is seen and read of the days of a year, as a single drawing.
 ///
-/// Only [glow] and the tone change it little by little, and the tone only in
+/// Only [motion] and the tone change it little by little, and the tone only in
 /// the grounds of the cells.
 class HeatmapDrawing extends StatelessWidget {
   /// Draws [cells] in the box of the grid of [geometry].
   const HeatmapDrawing({
     required this.cells,
     required this.geometry,
-    required this.glow,
+    required this.motion,
     required this.hasFocus,
     required this.onPress,
     super.key,
@@ -29,8 +30,8 @@ class HeatmapDrawing extends StatelessWidget {
   /// Where each one goes in the map.
   final HeatmapGeometry geometry;
 
-  /// How lit each one is.
-  final HeatmapGlow glow;
+  /// How each one is seen while it moves.
+  final HeatmapMotion motion;
 
   /// Whether the grid has the focus, which is read as the one of the open day.
   final bool hasFocus;
@@ -40,36 +41,51 @@ class HeatmapDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :motion, :tints) =
-        TerminalTheme.of(context);
-    final open = geometry.cellAt(cells.open.column, cells.open.row);
+    final theme = TerminalTheme.of(context);
+    final TerminalThemeData(:colors, :metrics, :tints) = theme;
+    final HeatmapCells(:open, :today) = cells;
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: 'Dias de ${cells.year.year}',
-      child: TweenAnimationBuilder(
-        tween: _LevelsTween(end: tints.heatLevels),
-        duration: motion.toneGround,
-        curve: motion.soft,
-        builder: (_, levels, _) => CustomPaint(
-          size: Size.infinite,
-          painter: HeatmapCellsPainter(
-            cells: cells,
-            geometry: geometry,
-            glow: glow,
-            hasFocus: hasFocus,
-            onPress: onPress,
-            levels: levels,
-            outline: colors.line,
-            litLine: tints.litCellLine,
-            window: colors.bg,
-            mark: colors.fg,
-            hairline: metrics.hairline,
-          ),
-          foregroundPainter: HeatmapBracketsPainter(
-            cell: open.shift(-geometry.grid.topLeft),
-            color: colors.fg,
-            metrics: metrics,
+      // Each frame of what moves is only of the days, and not of the names
+      // around them.
+      child: RepaintBoundary(
+        child: TweenAnimationBuilder(
+          tween: _LevelsTween(end: tints.heatLevels),
+          duration: theme.motion.toneGround,
+          curve: theme.motion.soft,
+          builder: (_, levels, _) => CustomPaint(
+            size: Size.infinite,
+            painter: HeatmapCellsPainter(
+              cells: cells,
+              geometry: geometry,
+              motion: motion,
+              hasFocus: hasFocus,
+              onPress: onPress,
+              levels: levels,
+              outline: colors.line,
+              litLine: tints.litCellLine,
+              window: colors.bg,
+              hairline: metrics.hairline,
+            ),
+            foregroundPainter: HeatmapBracketsPainter(
+              open: open,
+              geometry: geometry,
+              motion: motion,
+              color: colors.fg,
+              metrics: metrics,
+            ),
+            child: today == null
+                ? null
+                : HeatmapTodayMark(
+                    today: today,
+                    place: cells.placeOf(today.day),
+                    geometry: geometry,
+                    motion: motion,
+                    color: colors.fg,
+                    ground: levels[today.level],
+                  ),
           ),
         ),
       ),

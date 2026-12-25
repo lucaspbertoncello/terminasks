@@ -33,14 +33,7 @@ void main() {
             covers: {'grid', 'tip'},
             prepare: () async {
               if (day == null) {
-                Focus.of(
-                  tester.element(
-                    find.descendant(
-                      of: heatmapGrid,
-                      matching: find.byType(CustomPaint),
-                    ),
-                  ),
-                ).requestFocus();
+                Focus.of(tester.element(heatmapCells)).requestFocus();
               } else {
                 final mouse = await addMouse(tester);
                 await mouse.moveTo(cellInWindow(tester, day).center);

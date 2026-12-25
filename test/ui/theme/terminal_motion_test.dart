@@ -27,6 +27,9 @@ void main() {
     expect(motion.keyScroll, const Duration(milliseconds: 100));
     expect(motion.cellLight, const Duration(milliseconds: 250));
     expect(motion.cellLine, const Duration(milliseconds: 160));
+    expect(motion.cellIn, const Duration(milliseconds: 500));
+    expect(motion.cellInStep, const Duration(milliseconds: 11));
+    expect(motion.todayBlink, const Duration(milliseconds: 600));
     expect(motion.isReduced, isFalse);
   });
 
@@ -54,6 +57,9 @@ void main() {
     expect(motion.keyScroll, Duration.zero);
     expect(motion.cellLight, Duration.zero);
     expect(motion.cellLine, Duration.zero);
+    expect(motion.cellIn, Duration.zero);
+    expect(motion.cellInStep, Duration.zero);
+    expect(motion.todayBlink, Duration.zero);
     expect(motion.isReduced, isTrue);
   });
 

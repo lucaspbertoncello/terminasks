@@ -71,6 +71,15 @@ final class TerminalMotion {
   /// The line inside a day of the heatmap that is lit.
   Duration get cellLine => _milliseconds(160);
 
+  /// A day of the heatmap that comes in, from nothing to its size.
+  Duration get cellIn => _milliseconds(500);
+
+  /// How much later each week of the heatmap comes in than the one before.
+  Duration get cellInStep => _milliseconds(11);
+
+  /// How long the mark of today in the heatmap is lit, and then out.
+  Duration get todayBlink => _milliseconds(600);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

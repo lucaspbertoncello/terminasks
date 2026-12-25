@@ -1,14 +1,21 @@
 import 'package:flutter/rendering.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_cell.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_motion.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_scaled_paint.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
-/// Paints the brackets around the open day, over the cells beside it.
+/// Paints the brackets around the open day, over the cells beside it, in the
+/// box of the grid of [geometry]. They come in with their day.
 class HeatmapBracketsPainter extends CustomPainter {
-  /// Paints them around [cell], outside it.
-  const HeatmapBracketsPainter({
-    required this.cell,
+  /// Paints them around the cell of [open], outside it.
+  HeatmapBracketsPainter({
+    required this.open,
+    required this.geometry,
+    required this.motion,
     required this.color,
     required this.metrics,
-  });
+  }) : super(repaint: motion.entrance);
 
   static const double _width = 5;
   static const double _line = 1.5;
@@ -16,8 +23,14 @@ class HeatmapBracketsPainter extends CustomPainter {
   // How far they go above the cell, and below it.
   static const double _beyond = 3;
 
-  /// The cell of the open day, in the box that is painted.
-  final Rect cell;
+  /// The open day.
+  final HeatmapCell open;
+
+  /// Where each cell goes.
+  final HeatmapGeometry geometry;
+
+  /// How big the open day is while it comes in.
+  final HeatmapMotion motion;
 
   /// Their color.
   final Color color;
@@ -27,6 +40,18 @@ class HeatmapBracketsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final cell = geometry
+        .cellAt(open.column, open.row)
+        .shift(-geometry.grid.topLeft);
+    paintScaled(
+      canvas,
+      cell: cell,
+      scale: motion.scaleOf(open),
+      paint: () => _paintAround(canvas, cell),
+    );
+  }
+
+  void _paintAround(Canvas canvas, Rect cell) {
     final width = metrics.snap(_width);
     final line = metrics.stroke(_line);
     final Rect(:top, :bottom) = cell.inflate(metrics.snap(_beyond));
@@ -45,7 +70,9 @@ class HeatmapBracketsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(HeatmapBracketsPainter oldDelegate) {
-    return cell != oldDelegate.cell ||
+    return open != oldDelegate.open ||
+        geometry != oldDelegate.geometry ||
+        motion != oldDelegate.motion ||
         color != oldDelegate.color ||
         metrics != oldDelegate.metrics;
   }
