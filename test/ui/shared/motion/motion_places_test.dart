@@ -3,11 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 
+import '../../../support/cursor/places_of.dart';
 import '../../../support/pump/pump_themed.dart';
-
-MotionPlacesState _places(WidgetTester tester) {
-  return tester.state<MotionPlacesState>(find.byType(MotionPlaces));
-}
 
 /// A place called [name] of [size].
 Widget _box(String name, {Size size = const Size(100, 50)}) {
@@ -40,7 +37,7 @@ void main() {
   ) async {
     await _pump(tester, [_box('a'), _box('b', size: const Size(30, 40))]);
 
-    final places = _places(tester);
+    final places = placesOf(tester);
     expect(places.slotOf('a'), const Rect.fromLTWH(20, 10, 100, 50));
     expect(places.slotOf('b'), const Rect.fromLTWH(20, 60, 30, 40));
     expect(places.shownOf('b'), places.slotOf('b'));
@@ -54,7 +51,7 @@ void main() {
     await _pump(tester, [_box('a'), _box('b')]);
     await _pump(tester, [_box('c')]);
 
-    final places = _places(tester);
+    final places = placesOf(tester);
     expect(places.slotOf('a'), isNull);
     expect(places.slotOf('b'), isNull);
     expect(places.slotOf('c'), const Rect.fromLTWH(20, 10, 100, 50));
@@ -80,7 +77,7 @@ void main() {
       await _pump(tester, groups(after));
 
       expect(
-        _places(tester).slotOf('thing')?.top,
+        placesOf(tester).slotOf('thing')?.top,
         10 + 100 * after.indexOf('thing'),
       );
     });
@@ -91,13 +88,13 @@ void main() {
     await _pump(tester, [_box('a'), _box('b')]);
     final told = <bool>[];
     final box = tester.renderObject(find.byType(MotionPlaces));
-    _places(tester).resized
+    placesOf(tester).resized
         .addListener(() => told.add(box.owner!.debugDoingLayout));
 
     await _pump(tester, [const SizedBox(height: 5), _box('a'), _box('b')]);
     told.clear();
     await _pump(tester, [const SizedBox(height: 9), _box('a'), _box('b')]);
-    expect(_places(tester).slotOf('b')?.top, 69);
+    expect(placesOf(tester).slotOf('b')?.top, 69);
     // Laid out again, with other room and the same size.
     tester.view.physicalSize = const Size(900, 800);
     await tester.pump();
@@ -126,7 +123,7 @@ void main() {
     ]);
 
     expect(found, [isNull]);
-    expect(_places(tester).slotOf('below'), isNotNull);
+    expect(placesOf(tester).slotOf('below'), isNotNull);
   });
 
   testWidgets('without the places around it, a place only shows its child', (
@@ -148,7 +145,7 @@ void main() {
     ]);
 
     expect(
-      _places(tester).slotOf('empty'),
+      placesOf(tester).slotOf('empty'),
       const Rect.fromLTWH(20, 10, 70, 30),
     );
   });

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/board_cursor.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
@@ -50,7 +51,7 @@ Future<void> pumpCursorAlone(
         columns,
         cardBuilder: (task, {required isNarrow}) => MotionPlace(
           key: ValueKey(task.id),
-          name: 'card:${task.id}',
+          name: placeOfCard(task.id),
           child: cardBuilder(task),
         ),
         above: BoardCursor(columns: columns, selected: selected),

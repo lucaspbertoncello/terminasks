@@ -8,6 +8,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/task_card_view.dart';
 import 'package:terminasks/ui/board/columns/board_columns.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/board_cursor.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
@@ -35,7 +36,7 @@ class BoardColumnsView extends ConsumerWidget {
         emptyText: (status) => _emptyText(board, status),
         cardBuilder: (task, {required isNarrow}) => MotionPlace(
           key: ValueKey(task.id),
-          name: 'card:${task.id}',
+          name: placeOfCard(task.id),
           child: TaskCardView(task, isNarrow: isNarrow),
         ),
         // Selecting another task draws no card again.

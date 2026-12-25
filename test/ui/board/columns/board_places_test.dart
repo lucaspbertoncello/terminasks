@@ -2,16 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
-import 'package:terminasks/ui/shared/motion/motion_places.dart';
 
+import '../../../support/cursor/places_of.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_columns.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/tasks/tasks_in_a_row.dart';
-
-MotionPlacesState _places(WidgetTester tester) {
-  return tester.state<MotionPlacesState>(find.byType(MotionPlaces));
-}
 
 Rect _columnOf(WidgetTester tester, String code) {
   return tester.getRect(find.byKey(ValueKey('column:$code')));
@@ -22,7 +18,7 @@ void main() {
       'place, also in an empty column', (tester) async {
     await pumpDay(tester, tasks: tasksInARow(TaskStatus.todo, 30));
 
-    final places = _places(tester);
+    final places = placesOf(tester);
     for (final id in ['task0', 'task29']) {
       expect(places.slotOf('card:$id'), tester.getRect(cardPart(id)));
     }
@@ -53,7 +49,7 @@ void main() {
         ...tasksInARow(TaskStatus.late, 1, name: 'late'),
       ],
     );
-    final places = _places(tester);
+    final places = placesOf(tester);
     final before = places.slotOf('card:task2')!;
     final list = places.slotOf('list:todo')!;
     final column = Scrollable.of(tester.element(cardPart('task2')));
@@ -78,7 +74,7 @@ void main() {
       await waitForDatabase(tester);
       await move;
 
-      final place = _places(tester).slotOf('card:task0')!;
+      final place = placesOf(tester).slotOf('card:task0')!;
       expect(place, tester.getRect(cardPart('task0')));
       expect(
         place.expandToInclude(_columnOf(tester, to.code)),

@@ -4,6 +4,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/card_list.dart';
 import 'package:terminasks/ui/board/columns/column_heading.dart';
 import 'package:terminasks/ui/board/columns/empty_column_note.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -54,7 +55,7 @@ class BoardColumnPanel extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         child: MotionPlace(
-          name: 'column:${column.status.code}',
+          name: placeOfColumn(column.status),
           child: Stack(
             key: ValueKey('column:${column.status.code}'),
             clipBehavior: Clip.none,
@@ -77,7 +78,7 @@ class BoardColumnPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(TerminalCorners.panel),
                   ),
                   child: MotionPlace(
-                    name: 'list:${column.status.code}',
+                    name: placeOfList(column.status),
                     child: _ColumnContent(this),
                   ),
                 ),

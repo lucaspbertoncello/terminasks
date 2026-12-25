@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/cursor_painter.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
@@ -146,9 +147,9 @@ class _BoardCursorState extends State<BoardCursor>
     if (id == null || column == null || cursor is! RenderBox) {
       return null;
     }
-    final card = _places?.slotOf('card:$id');
-    final first = _places?.slotOf('card:${column.tasks.first.id}');
-    final list = _places?.slotOf('list:${column.status.code}');
+    final card = _places?.slotOf(placeOfCard(id));
+    final first = _places?.slotOf(placeOfCard(column.tasks.first.id));
+    final list = _places?.slotOf(placeOfList(column.status));
     if (card == null || first == null || list == null || _isCut(card, list)) {
       return null;
     }
