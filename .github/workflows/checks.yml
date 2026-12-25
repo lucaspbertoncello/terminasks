@@ -57,6 +57,24 @@ jobs:
       - name: Analyze
         if: matrix.system == 'linux'
         run: bash tool/ci/report.sh "analyze" flutter analyze
+      - name: Check that the generated files are up to date
+        if: matrix.system == 'linux'
+        run: |
+          bash tool/ci/report.sh "build_runner" dart run build_runner build
+          bash tool/ci/report.sh "schema dump" dart run drift_dev schema dump \
+            lib/data/database/app_database.dart drift_schemas/
+          bash tool/ci/report.sh "schema generate" \
+            dart run drift_dev schema generate \
+            drift_schemas/ test/data/database/generated/
+          bash tool/ci/report.sh "format generated" dart format .
+          bash tool/ci/report.sh "outdated generated files" \
+            bash -c 'git status --porcelain; test -z "$(git status --porcelain)"'
+
+      # GitHub runs in UTC, where a day read in the wrong zone still looks
+      # right. New York is behind it and has daylight saving time.
+      - name: Set the time zone of the tests
+        if: matrix.system == 'linux'
+        run: echo "TZ=America/New_York" >> "$GITHUB_ENV"
 
       - name: Test
         run: >-

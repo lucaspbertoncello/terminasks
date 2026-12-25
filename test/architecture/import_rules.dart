@@ -19,6 +19,7 @@ const Map<String, List<String>> _forbiddenByLayer = {
   'lib/domain/': [
     'package:flutter',
     'package:drift',
+    'package:sqlite3',
     'package:riverpod',
     'dart:ui',
     'dart:io',
@@ -28,7 +29,13 @@ const Map<String, List<String>> _forbiddenByLayer = {
     '${_self}app/',
   ],
   'lib/data/': ['${_self}ui/', '${_self}app/', 'package:flutter/'],
-  'lib/ui/': ['${_self}app/', 'package:drift'],
+  'lib/ui/': [
+    '${_self}app/',
+    'package:drift',
+    'package:sqlite3',
+    'dart:io',
+    'dart:ffi',
+  ],
 };
 
 final RegExp _directive = RegExp(
