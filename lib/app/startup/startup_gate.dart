@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
+import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
@@ -29,6 +31,7 @@ class StartupGate extends StatefulWidget {
     required this.now,
     required this.asksForLessMotion,
     required this.window,
+    required this.report,
     super.key,
   });
 
@@ -46,6 +49,9 @@ class StartupGate extends StatefulWidget {
 
   /// The window the app is in.
   final AppWindow window;
+
+  /// Where the errors that nobody expected are told. It never throws.
+  final ReportError report;
 
   @override
   State<StartupGate> createState() => _StartupGateState();
@@ -70,9 +76,11 @@ class _StartupGateState extends State<StartupGate> {
       key: ValueKey(_loads),
       // A failure is shown, not tried again behind the back of the person.
       retry: (_, _) => null,
+      observers: [ProviderFailures(widget.report)],
       overrides: [
         appWindowProvider.overrideWithValue(widget.window),
         readNowProvider.overrideWithValue(widget.now),
+        reportErrorProvider.overrideWithValue(widget.report),
         asksForLessMotionProvider.overrideWithValue(widget.asksForLessMotion),
         initialToneProvider.overrideWithValue(switch (result) {
           StartupReady(:final tone) => tone,
