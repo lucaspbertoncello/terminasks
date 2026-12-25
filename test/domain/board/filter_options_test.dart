@@ -56,6 +56,20 @@ void main() {
     ]);
   });
 
+  test('the chosen names come in the order of the options, however many', () {
+    var filter = BoardFilter.empty;
+    for (final code in ['c3', 'apagada', 'c1', 'c2']) {
+      filter = filter.toggled(FilterFacet.category, code);
+    }
+
+    expect(chosenNames(FilterFacet.category, filter, categories), [
+      '+são-joão',
+      '+casa',
+      '+lazer',
+    ]);
+    expect(chosenNames(FilterFacet.status, filter, categories), isEmpty);
+  });
+
   test('with no choice, the summary says all', () {
     expect(FilterFacet.values.map((facet) => summaryOf(facet, const [])), [
       'todas',
