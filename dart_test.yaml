@@ -1,0 +1,4 @@
+tags:
+  # They draw the app for a person to look at, and check almost nothing.
+  portrait:
+    skip: "Run it with: flutter test --run-skipped --tags portrait test/app/portrait_test.dart"

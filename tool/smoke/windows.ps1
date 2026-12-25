@@ -4,9 +4,10 @@ person would.
 
 Usage: powershell -File tool/smoke/windows.ps1 -Exe <app> -Shots <folder>
 
-It starts by forgetting where this person left the window. The photos go to
-<folder>\opened.png and <folder>\reopened.png. What the script saw is written as
-a notice of the checks, and each thing that is not as expected as an error.
+It starts by forgetting where this person left the window, and expects the app in
+the dark. The photos go to <folder>\opened.png and <folder>\reopened.png. What
+the script saw is written as a notice of the checks, and each thing that is not
+as expected as an error.
 Exit code: 0 when everything is as expected, 1 otherwise.
 #>
 param(
@@ -17,9 +18,12 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$GroundColor = '#1F1E1D'
-$TopBarHeight = 40
 $ReactLimitMs = 3000
+# The least the app is drawn in, and how much more of it is still the least.
+$LeastWidth = 980
+$LeastHeight = 640
+$LeastSlack = 10
+$DatabaseFile = Join-Path $env:APPDATA 'terminasks\terminasks.sqlite'
 $PlacementKey = 'HKCU:\Software\terminasks'
 $PlacementValue = 'WindowPlacement'
 # Where rcNormalPosition starts inside WINDOWPLACEMENT.
@@ -28,36 +32,14 @@ $NormalPositionOffset = 28
 $script:Failures = 0
 $script:Seen = @()
 
-# An annotation is a single line. The percent sign goes first: it starts the
-# codes of the other two.
-function Write-Annotation([string]$Kind, [string]$Text) {
-  $line = $Text.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-  Write-Host "::${Kind}::$line"
-}
-
-function Confirm-Equal([string]$What, [string]$Expected, [string]$Found) {
-  if ($Found -cne $Expected) {
-    $script:Failures++
-    Write-Annotation 'error' "${What}: expected $Expected, found $Found"
-  }
-}
-
-function Confirm-State([string]$What, $App, [string]$Expected) {
-  Confirm-Equal $What $Expected (Get-WindowState $App.Window)
-}
-
-function Confirm-Photo($App, [string]$Name) {
-  $color = Save-WindowPhoto $App.Window (Join-Path $script:Folder $Name)
-  Confirm-Equal "color at the center of $Name" $GroundColor $color
-}
-
 # Opens the app, runs $Look on it, closes it and writes down what was seen.
 function Invoke-Opening([string]$Case, [scriptblock]$Look) {
   $app = Open-App $Exe
   try {
     $state = Get-WindowState $app.Window
     $area = Get-WindowArea $app.Window
-    $script:Seen += "${Case}: window in $($app.OpenedInMs) ms, $state at $area, scale $($app.Scale * 100)%"
+    $script:Seen += "${Case}: window in $($app.OpenedInMs) ms, $state at $area, app at $(Get-AppArea $app.Window), scale $($app.Scale * 100)%"
+    Confirm-AppTop $Case $app
     & $Look $app
     $closing = Close-App $app
     Confirm-Equal "${Case}, closing" 'exit code 0' "exit code $($closing.Code)"
@@ -71,16 +53,6 @@ function Set-Minimized($App) {
   [void][Smoke.Native]::ShowWindow($App.Window, [Smoke.Native]::Minimize)
   [void](Wait-Until $ReactLimitMs { [Smoke.Native]::IsIconic($App.Window) })
   Confirm-State 'minimizing' $App 'minimized'
-}
-
-# The name of the program whose window is in front of the others.
-function Get-FrontProgram {
-  $front = [Smoke.Native]::GetForegroundWindow()
-  $owner = Get-Process | Where-Object { $_.MainWindowHandle -eq $front }
-  if ($front -eq [IntPtr]::Zero -or -not $owner) {
-    return "window $front"
-  }
-  return @($owner)[0].ProcessName
 }
 
 # Opens the app again while it is minimized: the second one has to end by itself
@@ -108,14 +80,37 @@ function Confirm-SecondOpening($App) {
   $script:Seen += "second opening: $found in $endedIn ms, $front in front"
 }
 
-# Puts the window in a place of its own and returns where it ended up.
-function Move-ToOwnPlace($App) {
+# Restores the window and asks for a place and a size, in pixels of a screen at
+# 100%. Windows may give it another size.
+function Move-App($App, [int]$Left, [int]$Top, [int]$Width, [int]$Height) {
   [void][Smoke.Native]::ShowWindow($App.Window, [Smoke.Native]::Restore)
-  $left, $top, $width, $height = 120, 90, 1000, 700 | ForEach-Object { [int]($_ * $App.Scale) }
-  if (-not [Smoke.Native]::MoveWindow($App.Window, $left, $top, $width, $height, $true)) {
+  $x, $y, $w, $h = $Left, $Top, $Width, $Height | ForEach-Object { [int]($_ * $App.Scale) }
+  if (-not [Smoke.Native]::MoveWindow($App.Window, $x, $y, $w, $h, $true)) {
     throw (New-Object System.ComponentModel.Win32Exception)
   }
   Confirm-State 'restoring' $App 'normal'
+}
+
+# Asks for a window that is too small: the app keeps the least it needs, and not
+# much more.
+function Confirm-LeastSize($App) {
+  Move-App $App 20 30 300 300
+  $area = Get-AppArea $App.Window
+  $width = ($area.Right - $area.Left) / $App.Scale
+  $height = ($area.Bottom - $area.Top) / $App.Scale
+  $fits = $width -ge $LeastWidth -and $width -le $LeastWidth + $LeastSlack -and
+    $height -ge $LeastHeight -and $height -le $LeastHeight + $LeastSlack
+  if (-not $fits) {
+    $expected = "${LeastWidth}x$LeastHeight and at most $LeastSlack more"
+    Confirm-Equal 'least size of the app' $expected "${width}x$height"
+  }
+  $script:Seen += "least size: app at $area"
+}
+
+# Puts the window in a place of its own and returns where it ended up. All of it
+# fits the screen of GitHub, 1024 x 768 with a taskbar, for the photo.
+function Move-ToOwnPlace($App) {
+  Move-App $App 20 30 1000 660
   return Get-WindowArea $App.Window
 }
 
@@ -130,18 +125,6 @@ function Set-MissingMonitor {
   Set-ItemProperty -Path $PlacementKey -Name $PlacementValue -Value $saved
 }
 
-# The window has to cross the work area of a monitor, with the whole height of
-# its top bar inside: that is what the person grabs to move it.
-function Confirm-Reachable($App) {
-  $area = Get-WindowArea $App.Window
-  $work = Get-WorkArea $area
-  $barEnd = $area.Top + $TopBarHeight * $App.Scale
-  $crosses = $area.Left -lt $work.Right -and $area.Right -gt $work.Left
-  if (-not $crosses -or $area.Top -lt $work.Top -or $barEnd -gt $work.Bottom) {
-    Confirm-Equal 'missing monitor' "the top bar inside $work" "the window at $area"
-  }
-}
-
 function Test-Window {
   if (Test-Path $PlacementKey) {
     Remove-Item -Path $PlacementKey -Recurse
@@ -149,7 +132,8 @@ function Test-Window {
   Invoke-Opening 'first opening' {
     param($App)
     Confirm-State 'first opening' $App 'maximized'
-    Confirm-Photo $App 'opened.png'
+    Confirm-Photo $App $script:Folder 'opened.png'
+    Confirm-Equal "$DatabaseFile exists" 'True' (Test-Path -LiteralPath $DatabaseFile)
     Set-Minimized $App
     Confirm-SecondOpening $App
   }
@@ -161,24 +145,30 @@ function Test-Window {
   Invoke-Opening 'closed minimized' {
     param($App)
     Confirm-State 'reopening after closing minimized' $App 'maximized'
+    Confirm-LeastSize $App
     $script:OwnPlace = Move-ToOwnPlace $App
   }
   Invoke-Opening 'closed in its own place' {
     param($App)
     Confirm-State 'reopening in its own place' $App 'normal'
     Confirm-Equal 'reopening in its own place' $script:OwnPlace (Get-WindowArea $App.Window)
-    Confirm-Photo $App 'reopened.png'
+    Confirm-Photo $App $script:Folder 'reopened.png'
+    Set-Minimized $App
   }
   Set-MissingMonitor
   Invoke-Opening 'missing monitor' {
     param($App)
+    # It was also closed minimized, this time from its normal size.
     Confirm-State 'missing monitor' $App 'normal'
     Confirm-Reachable $App
   }
 }
 
 try {
+  # First, to tell what goes wrong in the others.
+  . "$PSScriptRoot/confirm.ps1"
   . "$PSScriptRoot/window_api.ps1"
+  . "$PSScriptRoot/app_photo.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.
   [void][Smoke.Native]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
   $script:Folder = (New-Item -ItemType Directory -Force -Path $Shots).FullName

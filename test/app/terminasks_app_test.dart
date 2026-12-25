@@ -1,18 +1,90 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/app/terminasks_app.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/tone/tone_provider.dart';
+
+import '../support/pump_shell.dart';
+
+const Widget _home = SizedBox();
 
 void main() {
-  testWidgets('the app opens on its empty shell', (tester) async {
-    await tester.pumpWidget(const TerminasksApp());
-
-    expect(find.byKey(TerminasksApp.shellKey), findsOneWidget);
-  });
-
   testWidgets('the app is titled terminasks', (tester) async {
-    await tester.pumpWidget(const TerminasksApp());
+    await pumpShell(tester, home: _home);
 
     final app = tester.widget<WidgetsApp>(find.byType(WidgetsApp));
     expect(app.title, 'terminasks');
   });
+
+  testWidgets('the home takes the whole window', (tester) async {
+    await pumpShell(tester, home: _home, pixelRatio: 1.25);
+
+    expect(tester.getSize(find.byWidget(_home)), const Size(1536, 864));
+  });
+
+  testWidgets('the theme has the scale of the screen and follows the tone', (
+    tester,
+  ) async {
+    await pumpShell(tester, home: _home, tone: Tone.light, pixelRatio: 1.25);
+    expect(_themeOfHome(tester), _theme(Tone.light, pixelRatio: 1.25));
+
+    await tester.container().read(toneProvider.notifier).toggle();
+    await tester.pump();
+
+    expect(_themeOfHome(tester), _theme(Tone.dark, pixelRatio: 1.25));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the theme follows the window to a screen of another scale', (
+    tester,
+  ) async {
+    await pumpShell(tester, home: _home);
+
+    tester.view.devicePixelRatio = 1.5;
+    await tester.pump();
+
+    expect(_themeOfHome(tester), _theme(Tone.dark, pixelRatio: 1.5));
+  });
+
+  testWidgets('nothing moves when the system asks for less motion', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+    await pumpShell(tester, home: _home);
+
+    expect(_themeOfHome(tester), _theme(Tone.dark, isMotionReduced: true));
+  });
+
+  testWidgets('the text keeps its size when the system enlarges it', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpShell(tester, home: _home);
+
+    final context = tester.element(find.byWidget(_home));
+    expect(MediaQuery.textScalerOf(context), TextScaler.noScaling);
+  });
+}
+
+TerminalThemeData _themeOfHome(WidgetTester tester) {
+  return TerminalTheme.of(tester.element(find.byWidget(_home)));
+}
+
+TerminalThemeData _theme(
+  Tone tone, {
+  double pixelRatio = 1,
+  bool isMotionReduced = false,
+}) {
+  return TerminalThemeData(
+    tone: tone,
+    pixelRatio: pixelRatio,
+    isMotionReduced: isMotionReduced,
+  );
 }

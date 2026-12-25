@@ -43,6 +43,13 @@ void main() {
     });
   });
 
+  test('the bar at the top is 40 px, in whole pixels', () {
+    expect(_metricsAt(1).titleBar, 40);
+    expect(_metricsAt(1.25).titleBar, 40);
+    // 66.8 physical pixels, which become 67.
+    expect(_metricsAt(1.67).titleBar * 1.67, closeTo(67, 1e-9));
+  });
+
   test('knows the width of a character in the two sizes of text', () {
     expect(_metricsAt(1).bodyCharacter, closeTo(9, 0.05));
     expect(_metricsAt(1).smallCharacter, closeTo(7.8, 0.05));

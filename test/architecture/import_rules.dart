@@ -31,6 +31,7 @@ const Map<String, List<String>> _forbiddenByLayer = {
   'lib/data/': ['${_self}ui/', '${_self}app/', 'package:flutter/'],
   'lib/ui/': [
     '${_self}app/',
+    '${_self}data/database/',
     'package:drift',
     'package:sqlite3',
     'dart:io',

@@ -1,27 +1,38 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/tone/tone_provider.dart';
 
-/// The root of the app: opens the window on an empty shell.
-///
-/// Screens, theme and state are wired here as they are built.
-class TerminasksApp extends StatelessWidget {
-  /// Creates the root of the app.
-  const TerminasksApp({super.key});
+/// The root of the screen: the theme, which follows the tone, the scale of the
+/// screen and the choice of the person about motion.
+class TerminasksApp extends ConsumerWidget {
+  /// Creates the root around [home].
+  const TerminasksApp({required this.home, super.key});
 
-  /// Identifies the empty shell in tests.
-  static const Key shellKey = Key('terminasks-shell');
-
-  // Placeholder until the theme exists; every color then comes from it.
-  static const Color _ground = Color(0xFF1F1E1D);
+  /// What fills the window.
+  final Widget home;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tone = ref.watch(toneProvider);
     return WidgetsApp(
       title: 'terminasks',
-      color: _ground,
+      color: clayPalette(tone).bg,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) {
-        return const ColoredBox(key: shellKey, color: _ground);
-      },
+      // The sizes are part of the design, in whole pixels: the scale of the
+      // screen is what enlarges them.
+      builder: (context, _) => MediaQuery.withNoTextScaling(
+        child: TerminalTheme(
+          data: TerminalThemeData(
+            tone: tone,
+            pixelRatio: MediaQuery.devicePixelRatioOf(context),
+            isMotionReduced: MediaQuery.disableAnimationsOf(context),
+          ),
+          child: home,
+        ),
+      ),
     );
   }
 }

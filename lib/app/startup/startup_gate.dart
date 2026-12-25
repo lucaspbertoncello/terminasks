@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/app/terminasks_app.dart';
+import 'package:terminasks/data/clock/read_now_provider.dart';
+import 'package:terminasks/data/database/app_database_provider.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shell/app_shell.dart';
+import 'package:terminasks/ui/shell/window_frame.dart';
+import 'package:terminasks/ui/startup/startup_failure_screen.dart';
+import 'package:terminasks/ui/tone/initial_tone_provider.dart';
+import 'package:terminasks/ui/window/app_window.dart';
+import 'package:terminasks/ui/window/app_window_provider.dart';
+
+/// Shows the app when its data opened, or why it did not, with a way to try
+/// again.
+///
+/// It owns the database of the result: closes it when it leaves the screen.
+class StartupGate extends StatefulWidget {
+  /// Creates the gate over the result of the [first] load.
+  const StartupGate({
+    required this.first,
+    required this.load,
+    required this.now,
+    required this.window,
+    super.key,
+  });
+
+  /// What came out of the load made before the first frame.
+  final StartupResult first;
+
+  /// Loads the data again. It never throws.
+  final Future<StartupResult> Function() load;
+
+  /// The clock of the app: each call gives the current moment, in local time.
+  final DateTime Function() now;
+
+  /// The window the app is in.
+  final AppWindow window;
+
+  @override
+  State<StartupGate> createState() => _StartupGateState();
+}
+
+class _StartupGateState extends State<StartupGate> {
+  late StartupResult _result = widget.first;
+  int _loads = 1;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    unawaited(_release(_result));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = _result;
+    return ProviderScope(
+      // Each load gets providers of its own, over its own database.
+      key: ValueKey(_loads),
+      // A failure is shown, not tried again behind the back of the person.
+      retry: (_, _) => null,
+      overrides: [
+        appWindowProvider.overrideWithValue(widget.window),
+        readNowProvider.overrideWithValue(widget.now),
+        initialToneProvider.overrideWithValue(switch (result) {
+          StartupReady(:final tone) => tone,
+          StartupFailed() => Tone.dark,
+        }),
+        if (result is StartupReady)
+          appDatabaseProvider.overrideWithValue(result.database),
+      ],
+      child: TerminasksApp(
+        home: switch (result) {
+          StartupReady(:final unknownTone) => AppShell(
+            unknownTone: unknownTone,
+          ),
+          // The scope keeps the keyboard here after a click outside a button.
+          StartupFailed(:final location, :final reason) => FocusScope(
+            child: WindowFrame(
+              body: StartupFailureScreen(
+                location: location,
+                reason: reason,
+                onRetry: _retry,
+                onClose: widget.window.close,
+              ),
+            ),
+          ),
+        },
+      ),
+    );
+  }
+
+  Future<void> _retry() async {
+    // A file in use takes two seconds to fail: a second click would open a
+    // second database.
+    if (_isLoading) {
+      return;
+    }
+    _isLoading = true;
+    final result = await widget.load();
+    _isLoading = false;
+    if (!mounted) {
+      await _release(result);
+      return;
+    }
+    setState(() {
+      _result = result;
+      _loads++;
+    });
+  }
+
+  Future<void> _release(StartupResult result) async {
+    if (result is StartupReady) {
+      await result.database.close();
+    }
+  }
+}

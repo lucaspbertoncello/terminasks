@@ -8,6 +8,12 @@ final class TerminalTypography {
   /// Creates the type scale.
   const TerminalTypography();
 
+  /// The line of [body] and of [title].
+  static const double bodyLine = 24;
+
+  /// The line of [small].
+  static const double smallLine = 20;
+
   static const String _family = 'Geist Mono';
 
   // As in the app of today. Geist Mono has no slashed zero, and ignores it.
@@ -23,7 +29,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 15,
-    height: 24 / 15,
+    height: bodyLine / 15,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
@@ -33,7 +39,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 13,
-    height: 20 / 13,
+    height: smallLine / 13,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
@@ -43,7 +49,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 16,
-    height: 24 / 16,
+    height: bodyLine / 16,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
   );

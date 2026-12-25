@@ -18,7 +18,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(presses, 0);
 
-    await _pressTab(tester);
+    await pressTab(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(presses, 1);
 
@@ -42,7 +42,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(presses, 0);
 
-    await _pressTab(tester);
+    await pressTab(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
     expect(presses, 1);
@@ -75,7 +75,7 @@ void main() {
       testPressable(onPressed: () => pressed.add('second')),
     ]);
 
-    await _pressTab(tester);
+    await pressTab(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.tap(firstPressable, kind: PointerDeviceKind.mouse);
 
@@ -89,10 +89,13 @@ void main() {
       testPressable(onPressed: () => presses++),
     ]);
 
-    await _pressTab(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // The first Tab would leave it and the second come back to it.
+    for (var tabs = 1; tabs <= 2; tabs++) {
+      await pressTab(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
-    expect(presses, 1);
+      expect(presses, tabs);
+    }
   });
 
   testWidgets('Tab draws a ring around it and keeps its size', (tester) async {
@@ -100,7 +103,7 @@ void main() {
     expect(firstPressable, isNot(paints..drrect()));
     final before = tester.getRect(firstPressable);
 
-    await _pressTab(tester);
+    await pressTab(tester);
 
     expect(firstPressable, _paintsRing(Tone.dark, gap: 2, width: 1));
     expect(tester.getRect(firstPressable), before);
@@ -116,7 +119,7 @@ void main() {
       pixelRatio: 1.25,
     );
 
-    await _pressTab(tester);
+    await pressTab(tester);
 
     // Two physical pixels of gap and one of ring.
     expect(
@@ -140,18 +143,13 @@ void main() {
 
   testWidgets('the ring goes away when it is disabled', (tester) async {
     await pumpPressables(tester, [testPressable()]);
-    await _pressTab(tester);
+    await pressTab(tester);
 
     await pumpPressables(tester, [testPressable(onPressed: null)]);
     await tester.pump();
 
     expect(firstPressable, isNot(paints..drrect()));
   });
-}
-
-Future<void> _pressTab(WidgetTester tester) async {
-  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await tester.pump();
 }
 
 /// Paints the ring of the accent of [tone], [width] thick, [gap] away from a
