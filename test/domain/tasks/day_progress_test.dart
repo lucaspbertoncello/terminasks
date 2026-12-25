@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/day_progress.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/oracle_file.dart';
-import '../../support/oracle_tasks.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_file.dart';
+import '../../support/oracle/oracle_tasks.dart';
+import '../../support/tasks/sample_task.dart';
 
 DayProgress _progressOf(List<TaskStatus> statuses) {
   return DayProgress([

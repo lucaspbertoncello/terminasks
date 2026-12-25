@@ -8,8 +8,8 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/oracle_board.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_board.dart';
+import '../../support/tasks/sample_task.dart';
 
 List<BoardColumn> _columns(
   Iterable<Task> tasks, {

@@ -23,7 +23,7 @@ List<FilterOption> filterOptions(FilterFacet facet, List<Category> categories) {
     ],
     FilterFacet.priority => [
       for (final priority in TaskPriority.values.reversed)
-        (code: '${priority.level}', name: '!${priority.label}'),
+        (code: '${priority.level}', name: priority.tag),
     ],
     FilterFacet.shift => [
       for (final shift in DayShift.values)
@@ -36,6 +36,19 @@ List<FilterOption> filterOptions(FilterFacet facet, List<Category> categories) {
   };
 }
 
+/// The names of what [filter] has chosen in [facet], in the order of the
+/// options; a choice that is no longer an option has none.
+List<String> chosenNames(
+  FilterFacet facet,
+  BoardFilter filter,
+  List<Category> categories,
+) {
+  return [
+    for (final option in filterOptions(facet, categories))
+      if (filter.chosen(facet).contains(option.code)) option.name,
+  ];
+}
+
 /// What [filter] has chosen in [facet], as `todas`, `+casa, +lazer` or
 /// `3 escolhidas`.
 String filterSummary(
@@ -43,10 +56,7 @@ String filterSummary(
   BoardFilter filter,
   List<Category> categories,
 ) {
-  final names = [
-    for (final option in filterOptions(facet, categories))
-      if (filter.chosen(facet).contains(option.code)) option.name,
-  ];
+  final names = chosenNames(facet, filter, categories);
   if (names.isEmpty) {
     return facet.allLabel;
   }

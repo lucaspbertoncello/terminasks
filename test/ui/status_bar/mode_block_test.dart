@@ -5,9 +5,9 @@ import 'package:terminasks/ui/status_bar/mode_block.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/ground_of.dart';
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 final Finder _mode = find.byKey(const ValueKey('mode'));
 

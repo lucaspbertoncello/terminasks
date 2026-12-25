@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
-import '../support/layout_expectations.dart';
-import '../support/oracle.dart';
-import '../support/pump_shell.dart';
+import '../support/oracle/layout_expectations.dart';
+import '../support/oracle/oracle.dart';
+import '../support/pump/pump_shell.dart';
 
 void main() {
   for (final tone in Tone.values) {

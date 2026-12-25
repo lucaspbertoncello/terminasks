@@ -6,7 +6,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../../support/pressable_subject.dart';
+import '../../../support/input/press_tab.dart';
+import '../../../support/pump/pump_pressables.dart';
 
 void main() {
   testWidgets('Enter and Space press the one that has the focus', (

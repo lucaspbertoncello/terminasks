@@ -9,12 +9,13 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/fake_settings_repository.dart';
-import '../../support/ground_of.dart';
-import '../../support/layout_expectations.dart';
-import '../../support/pressable_subject.dart';
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/input/add_mouse.dart';
+import '../../support/input/show_tooltip.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 final Finder _button = find.byKey(const ValueKey('toneButton'));
 final Finder _name = find.byKey(const ValueKey('toneName'));
@@ -29,7 +30,7 @@ void main() {
 
       expect(find.text(tone.label), findsOneWidget);
       expect(
-        tester.getSemantics(find.byType(ToneButton)),
+        tester.getSemantics(_button),
         isSemantics(
           label: 'modo claro ou escuro',
           hasToggledState: true,
@@ -128,6 +129,24 @@ void main() {
       expect(styleOf(tester, tone.label)?.color, colors.fg);
     });
   }
+
+  testWidgets('its tooltip tells the key, above it at the foot of the window', (
+    tester,
+  ) async {
+    await pumpBarPart(
+      tester,
+      const Align(alignment: Alignment.bottomRight, child: ToneButton()),
+    );
+
+    await showTooltip(tester, tester.getCenter(_button));
+
+    final tip = find.ancestor(
+      of: find.text('modo claro ou escuro (c)'),
+      matching: find.byType(Container),
+    );
+    expect(tester.getRect(tip.first).bottom, tester.getRect(_button).top - 6);
+    expect(tester.getRect(tip.first).right, 1920 - 8);
+  });
 
   testWidgets('its boxes fill whole pixels at 1.25', (tester) async {
     await pumpBarPart(tester, _corner, pixelRatio: 1.25);

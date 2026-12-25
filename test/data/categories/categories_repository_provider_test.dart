@@ -8,7 +8,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 
-import '../../support/sample_rows.dart';
+import '../../support/database/sample_rows.dart';
 
 void main() {
   test('saves in the database of the app, at the time of the app', () async {

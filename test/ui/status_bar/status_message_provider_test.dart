@@ -61,6 +61,21 @@ void main() {
     expect(container.read(statusMessageProvider), isNull);
   });
 
+  testWidgets('each one is announced once, as it comes, even with the same '
+      'words', (tester) async {
+    final container = ProviderContainer.test();
+    final messages = container.read(statusMessageProvider.notifier);
+
+    for (final text in ['modo claro', 'modo claro', 'modo escuro']) {
+      messages.show(text);
+
+      expect(tester.takeAnnouncements().map((said) => said.message), [text]);
+    }
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeAnnouncements(), isEmpty);
+  });
+
   testWidgets('leaves no timer behind when disposed', (tester) async {
     final container = ProviderContainer.test();
     container.read(statusMessageProvider.notifier).show('salvo');

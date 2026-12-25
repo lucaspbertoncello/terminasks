@@ -3,7 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/pressable_subject.dart';
+import '../../../support/input/add_mouse.dart';
+import '../../../support/pump/pump_pressables.dart';
 
 void main() {
   testWidgets('a click presses at once, also where nothing is drawn', (

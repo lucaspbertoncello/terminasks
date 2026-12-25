@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/reschedule_task.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
-import '../../support/oracle_file.dart';
-import '../../support/oracle_tasks.dart';
+import '../../support/oracle/oracle_file.dart';
+import '../../support/oracle/oracle_tasks.dart';
 
 void main() {
   final rules = readOracleFile('task_rules.json') as Map<String, Object?>;

@@ -4,7 +4,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 
-import '../../support/refused_writes.dart';
+import '../../support/database/refused_writes.dart';
 
 void main() {
   late AppDatabase database;

@@ -1,0 +1,77 @@
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_area_layout.dart';
+import 'package:terminasks/ui/shared/scroll/terminal_scrollbar.dart';
+import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// Scrolls [child] when it does not fit, with a scrollbar that takes room from
+/// it only then.
+///
+/// The wheel, two fingers and a finger scroll it; dragging with the mouse does
+/// not. The [child] is measured before it is laid out, which a [LayoutBuilder]
+/// does not allow: one in it has to be inside a box that has a size already.
+/// The area itself does not say its size before that: what asks for it, as a
+/// popover, cannot have one inside.
+class TerminalScrollArea extends StatefulWidget {
+  /// Creates an area as large as its room across, and as long as [child] up to
+  /// the end of its room.
+  const TerminalScrollArea({
+    required this.child,
+    this.axis = Axis.vertical,
+    this.padding = EdgeInsets.zero,
+    this.controller,
+    super.key,
+  });
+
+  /// What scrolls.
+  final Widget child;
+
+  /// The way in which it scrolls.
+  final Axis axis;
+
+  /// The room around [child], which scrolls with it.
+  final EdgeInsets padding;
+
+  /// Who else scrolls it, when somebody does.
+  final ScrollController? controller;
+
+  @override
+  State<TerminalScrollArea> createState() => _TerminalScrollAreaState();
+}
+
+class _TerminalScrollAreaState extends State<TerminalScrollArea> {
+  final ScrollController _ownController = ScrollController();
+
+  @override
+  void dispose() {
+    _ownController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TerminalScrollArea(:child, :axis, :padding) = widget;
+    final controller = widget.controller ?? _ownController;
+    return ScrollAreaLayout(
+      axis: axis,
+      content: ScrollConfiguration(
+        // The bar is ours, and nothing glows at the ends.
+        behavior: ScrollConfiguration.of(context)
+            .copyWith(scrollbars: false, overscroll: false),
+        child: SingleChildScrollView(
+          controller: controller,
+          scrollDirection: axis,
+          padding: padding,
+          physics: WholePixelPhysics(TerminalTheme.of(context).metrics),
+          // Scrolling moves the drawing, without making it again.
+          child: RepaintBoundary(child: child),
+        ),
+      ),
+      bar: TerminalScrollbar(
+        key: const ValueKey('scrollbar'),
+        controller: controller,
+        axis: axis,
+      ),
+    );
+  }
+}

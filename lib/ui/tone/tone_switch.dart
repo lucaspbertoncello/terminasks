@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The two-cell switch of the tone: the lit cell crosses to the right in the
@@ -11,9 +12,7 @@ class ToneSwitch extends StatelessWidget {
   /// The size of the switch.
   static const Size size = Size(30, 16);
 
-  static const double _radius = 4;
   static const double _cell = 8;
-  static const double _cellRadius = 2;
 
   // From the outer edges of the box to each cell.
   static const double _left = 4;
@@ -31,7 +30,7 @@ class ToneSwitch extends StatelessWidget {
     final isLight = tone == Tone.light;
     final cell = metrics.snap(_cell);
     final top = metrics.snap(_top);
-    final cellRadius = BorderRadius.circular(_cellRadius);
+    final cellRadius = BorderRadius.circular(TerminalCorners.tag);
     return SizedBox(
       key: const ValueKey('toneSwitch'),
       width: metrics.snap(size.width),
@@ -40,7 +39,7 @@ class ToneSwitch extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.bg,
           border: Border.all(color: colors.line2, width: metrics.hairline),
-          borderRadius: BorderRadius.circular(_radius),
+          borderRadius: BorderRadius.circular(TerminalCorners.control),
         ),
         child: Stack(
           children: [

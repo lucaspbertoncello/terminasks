@@ -7,6 +7,8 @@ import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/board/day/initial_today_provider.dart';
+import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
@@ -70,13 +72,18 @@ class _StartupGateState extends State<StartupGate> {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,
         }),
-        if (result is StartupReady)
+        if (result is StartupReady) ...[
           appDatabaseProvider.overrideWithValue(result.database),
+          initialTodayProvider.overrideWithValue(result.today),
+          initialFilterProvider.overrideWithValue(result.filter),
+        ],
       ],
       child: TerminasksApp(
         home: switch (result) {
-          StartupReady(:final unknownTone) => AppShell(
-            unknownTone: unknownTone,
+          StartupReady() => AppShell(
+            unknownTone: result.unknownTone,
+            movedCount: result.movedCount,
+            rolloverFailure: result.rolloverFailure,
           ),
           // The scope keeps the keyboard here after a click outside a button.
           StartupFailed(:final location, :final reason) => FocusScope(

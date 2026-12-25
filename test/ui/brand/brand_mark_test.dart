@@ -4,8 +4,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/brand/brand_mark.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/capture_pixels.dart';
-import '../../support/pump_themed.dart';
+import '../../support/pixels/capture_pixels.dart';
+import '../../support/pump/pump_themed.dart';
 
 /// The top left corner of each cell of the `t`, in the frame of the drawing.
 const List<Offset> _cells = [

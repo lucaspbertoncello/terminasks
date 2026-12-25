@@ -19,4 +19,7 @@ enum TaskPriority {
 
   /// The name of this priority on screen.
   final String label;
+
+  /// The tag of this priority, as `!alta`.
+  String get tag => '!$label';
 }

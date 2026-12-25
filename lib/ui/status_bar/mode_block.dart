@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -11,7 +12,6 @@ class ModeBlock extends StatelessWidget {
   static const double height = TerminalTypography.smallLine;
 
   static const double _minCharacters = 9;
-  static const double _radius = 3;
 
   // In em. It spaces letters and paints no box, so it is not snapped.
   static const double _letterSpacing = 0.06;
@@ -33,7 +33,7 @@ class ModeBlock extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: metrics.snap(character)),
       decoration: BoxDecoration(
         color: theme.colors.accent,
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(TerminalCorners.block),
       ),
       child: Center(
         widthFactor: 1,

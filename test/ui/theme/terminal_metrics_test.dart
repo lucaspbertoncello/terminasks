@@ -43,6 +43,35 @@ void main() {
     });
   });
 
+  group('wholeWithin', () {
+    test('keeps a room of whole pixels, also one that comes a hair short', () {
+      expect(_metricsAt(1).wholeWithin(80), 80);
+      for (var pixels = 40; pixels <= 80; pixels++) {
+        expect(
+          _metricsAt(1.75).wholeWithin(pixels / 1.75) * 1.75,
+          closeTo(pixels, 1e-9),
+          reason: '$pixels pixels',
+        );
+      }
+    });
+
+    test('leaves out the pixel that does not fit whole', () {
+      expect(_metricsAt(1).wholeWithin(80.7), 80);
+      // 100.375 and 100.875 pixels.
+      expect(_metricsAt(1.25).wholeWithin(80.3) * 1.25, closeTo(100, 1e-9));
+      expect(_metricsAt(1.25).wholeWithin(80.7) * 1.25, closeTo(100, 1e-9));
+    });
+
+    test('is nothing in less than a pixel', () {
+      expect(_metricsAt(1.25).wholeWithin(0.5), 0);
+      expect(_metricsAt(1).wholeWithin(0), 0);
+    });
+
+    test('has no end in a room that has none', () {
+      expect(_metricsAt(1.25).wholeWithin(double.infinity), double.infinity);
+    });
+  });
+
   test('the bar at the top is 40 px, in whole pixels', () {
     expect(_metricsAt(1).titleBar, 40);
     expect(_metricsAt(1.25).titleBar, 40);

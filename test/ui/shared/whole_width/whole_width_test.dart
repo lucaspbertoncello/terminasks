@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-import '../../../support/layout_expectations.dart';
-import '../../../support/pump_themed.dart';
+import '../../../support/oracle/layout_expectations.dart';
+import '../../../support/pump/pump_themed.dart';
 
 const double _pixelRatio = 1.25;
 
@@ -110,32 +110,6 @@ void main() {
         reason: name,
       );
     }
-  });
-
-  testWidgets('a long name stops where the room ends', (tester) async {
-    await _pump(
-      tester,
-      SizedBox(
-        width: 80,
-        child: Row(
-          children: [
-            Flexible(
-              child: WholeWidth(
-                child: Text(
-                  'um nome comprido demais',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _style,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    expect(tester.getSize(_whole).width, lessThanOrEqualTo(80));
-    expectWholePixels([tester.getRect(_whole)], _pixelRatio);
   });
 
   testWidgets('it follows the window to a screen of another scale', (

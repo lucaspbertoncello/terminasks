@@ -10,9 +10,9 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/refused_writes.dart';
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/refused_writes.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 final Day _today = Day(2026, 12, 24);
 
@@ -168,7 +168,7 @@ void main() {
       final folder = Directory.systemTemp.createTempSync('terminasks-tasks-');
       addTearDown(() => folder.deleteSync(recursive: true));
       final file = File('${folder.path}/terminasks.sqlite');
-      use(openAppDatabase(file));
+      use(openAppDatabase(file, now: () => savedMoment));
       // Creates the file, for the other program to take.
       await everyTask();
       other = sqlite3.open(file.path);

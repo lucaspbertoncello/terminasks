@@ -3,7 +3,7 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/categories/next_category_color.dart';
 
-import '../../support/oracle_file.dart';
+import '../../support/oracle/oracle_file.dart';
 
 Category _category(int index, CategoryColor color) {
   return Category(id: 'n$index', name: 'Assunto $index', color: color);

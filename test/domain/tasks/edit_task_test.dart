@@ -8,7 +8,7 @@ import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
-import '../../support/sample_task.dart';
+import '../../support/tasks/sample_task.dart';
 
 final Day _yesterday = Day(2026, 12, 23);
 final Day _today = Day(2026, 12, 24);

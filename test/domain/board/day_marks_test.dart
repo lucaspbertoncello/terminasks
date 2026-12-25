@@ -3,9 +3,9 @@ import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/oracle_board.dart';
-import '../../support/oracle_tasks.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_board.dart';
+import '../../support/oracle/oracle_tasks.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   final today = Day(2026, 12, 24);

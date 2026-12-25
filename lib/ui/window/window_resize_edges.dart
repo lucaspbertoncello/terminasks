@@ -70,8 +70,8 @@ class _ResizeStrip extends ConsumerWidget {
 }
 
 /// How far a strip stays from the side [from] (-1 or 1) of the window: against
-/// it when [place] is that side, a corner away when it runs between the two, and
-/// free when it is on the other.
+/// it when [place] is that side, a corner away when it runs between the two,
+/// and free when it is on the other.
 double? _inset(int place, {required int from, required double thickness}) {
   if (place == 0) {
     return thickness;

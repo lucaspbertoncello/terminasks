@@ -6,10 +6,10 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/ground_of.dart';
-import '../../support/layout_expectations.dart';
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 const List<String> _pieces = [
   'statusBar',

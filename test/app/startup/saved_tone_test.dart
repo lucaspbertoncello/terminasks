@@ -11,9 +11,9 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-import '../../support/fake_app_window.dart';
-import '../../support/pump_shell.dart';
-import '../../support/pump_themed.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/input/press_tone_key.dart';
+import '../../support/pump/pump_themed.dart';
 
 void main() {
   late Directory folder;

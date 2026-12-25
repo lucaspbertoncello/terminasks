@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/window_resize_edges.dart';
 
-import '../../support/drag_expectations.dart';
-import '../../support/fake_app_window.dart';
-import '../../support/pressable_subject.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/input/add_mouse.dart';
+import '../../support/input/scroll_with_two_fingers.dart';
+import '../../support/platform/on_windows.dart';
+import '../../support/semantics/expect_nothing_for_screen_reader.dart';
 
 /// Two far points of each strip of 6 px, on a screen of 1920 x 1080.
 const Map<WindowEdge, List<Offset>> _strips = {
@@ -71,7 +73,7 @@ void main() {
       'startResizing topLeft',
       'startResizing topRight',
     ]);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 
   testWidgets('on the Mac there is none', (tester) async {
     final window = await pumpInWindow(tester, const WindowResizeEdges());
@@ -113,7 +115,7 @@ void main() {
       'startResizing top',
     ]);
     expect(await _dragAt(tester, window, const Offset(768, 6.5)), isEmpty);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 
   testWidgets('scrolling over the top with two fingers does nothing', (
     tester,
@@ -123,7 +125,7 @@ void main() {
     await scrollWithTwoFingers(tester, const Offset(960, 3));
 
     expect(window.calls, isEmpty);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 
   testWidgets('each edge shows the cursor of its direction', (tester) async {
     await pumpInWindow(tester, const WindowResizeEdges());

@@ -10,9 +10,9 @@ import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
-import '../../support/refused_writes.dart';
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/refused_writes.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 /// More tasks than a database with no room to grow can take.
 const int _tooMany = 200;
@@ -20,7 +20,10 @@ const int _tooMany = 200;
 AppDatabase _openInBackground() {
   final folder = Directory.systemTemp.createTempSync('terminasks-refusal-');
   addTearDown(() => folder.deleteSync(recursive: true));
-  return openAppDatabase(File('${folder.path}/terminasks.sqlite'));
+  return openAppDatabase(
+    File('${folder.path}/terminasks.sqlite'),
+    now: () => savedMoment,
+  );
 }
 
 /// A task with the longest description.

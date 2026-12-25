@@ -5,8 +5,8 @@ import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../../support/oracle_cards.dart';
-import '../../../support/sample_task.dart';
+import '../../../support/oracle/oracle_cards.dart';
+import '../../../support/tasks/sample_task.dart';
 
 const double _slack = 0.0001;
 

@@ -8,7 +8,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/starting_categories.dart';
 
-import '../../support/sample_rows.dart';
+import '../../support/database/sample_rows.dart';
 
 /// Dies after the tables were created and before drift saves the version.
 final class _DyingDatabase extends AppDatabase {

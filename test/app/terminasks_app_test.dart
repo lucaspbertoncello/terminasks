@@ -6,7 +6,7 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../support/pump_shell.dart';
+import '../support/pump/pump_shell.dart';
 
 const Widget _home = SizedBox();
 

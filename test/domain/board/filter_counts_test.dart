@@ -4,7 +4,7 @@ import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/sample_task.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   final tasks = [

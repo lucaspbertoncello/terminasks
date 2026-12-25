@@ -7,9 +7,9 @@ import 'package:terminasks/ui/theme/terminal_motion.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_switch.dart';
 
-import '../../support/ground_of.dart';
-import '../../support/layout_expectations.dart';
-import '../../support/pump_bar_part.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 final Finder _switch = find.byKey(const ValueKey('toneSwitch'));
 final Finder _knob = find.byKey(const ValueKey('toneKnob'));

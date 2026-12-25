@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/day_shift.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 
-import '../../support/oracle_board.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_board.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   final tasks = {for (final task in oracleBoardTasks()) task.id: task};

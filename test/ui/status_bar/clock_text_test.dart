@@ -4,8 +4,9 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/status_bar/clock_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/oracle/measured_moment.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 const Widget _clock = Align(alignment: Alignment.topLeft, child: ClockText());
 

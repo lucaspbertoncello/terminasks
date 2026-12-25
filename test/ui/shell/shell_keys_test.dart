@@ -8,8 +8,10 @@ import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/pressable_subject.dart';
-import '../../support/pump_shell.dart';
+import '../../support/input/has_focus.dart';
+import '../../support/input/press_tab.dart';
+import '../../support/input/press_tone_key.dart';
+import '../../support/pump/pump_shell.dart';
 
 const LogicalKeyboardKey _key = LogicalKeyboardKey.keyC;
 
@@ -101,8 +103,12 @@ void main() {
     tester,
   ) async {
     await pumpShell(tester);
-    await pressTab(tester);
-    expect(find.byType(ToneButton), paints..drrect());
+    final button = find.byType(ToneButton);
+    // The whole board comes before it.
+    for (var tabs = 0; tabs < 30 && !hasFocus(tester, button); tabs++) {
+      await pressTab(tester);
+    }
+    expect(hasFocus(tester, button), isTrue);
     expect(await pressToneKey(tester), isTrue);
     expect(_toneOf(tester), Tone.light);
 

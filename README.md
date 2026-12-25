@@ -2,7 +2,7 @@
 
 Day-by-day kanban dressed as a terminal session. Native desktop app for Windows, Linux and macOS, built with Flutter.
 
-Status: the shell. The app opens its window, with the bar at the top, the status bar and the switch between dark and light, which it remembers. There are no tasks yet.
+Status: the board. The app shows the tasks of the open day in their columns, with the week, the filters and the search, and a click completes a task or moves it on. There is no way to create or edit one yet.
 
 ## Requirements
 

@@ -1,0 +1,77 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/app/startup/startup_gate.dart';
+import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+
+import '../database/screen_connection.dart';
+import '../fakes/fake_app_window.dart';
+import '../oracle/measured_moment.dart';
+import 'pump_themed.dart';
+
+/// What comes out of data that another program holds.
+const StartupFailed failedStartup = StartupFailed(
+  location: 'here/terminasks.sqlite',
+  reason: 'outro programa está usando o arquivo',
+);
+
+/// Shows the gate over the result of the [first] load, in the returned window.
+///
+/// The clock stands at [measuredMoment].
+Future<FakeAppWindow> pumpGate(
+  WidgetTester tester, {
+  required StartupResult first,
+  Future<StartupResult> Function()? load,
+}) async {
+  useScreen(tester);
+  final window = FakeAppWindow();
+  await tester.pumpWidget(
+    StartupGate(
+      first: first,
+      load: load ?? () => throw StateError('Nobody asked to load again.'),
+      now: () => measuredMoment,
+      window: window,
+    ),
+  );
+  return window;
+}
+
+/// What comes out of data that opened, by default in a [WatchedDatabase] and on
+/// the day of [measuredMoment].
+StartupReady readyStartup({
+  AppDatabase? database,
+  Tone tone = Tone.dark,
+  String? unknownTone,
+  Day? today,
+  BoardFilter filter = BoardFilter.empty,
+  int movedCount = 0,
+  WriteFailure? rolloverFailure,
+}) {
+  return StartupReady(
+    database: database ?? WatchedDatabase(),
+    tone: tone,
+    unknownTone: unknownTone,
+    today: today ?? Day.of(measuredMoment),
+    filter: filter,
+    movedCount: movedCount,
+    rolloverFailure: rolloverFailure,
+  );
+}
+
+/// A database in memory that counts how many times it was closed.
+final class WatchedDatabase extends AppDatabase {
+  /// Creates an empty database.
+  WatchedDatabase() : super(screenConnection());
+
+  /// How many times it was closed.
+  int closes = 0;
+
+  @override
+  Future<void> close() {
+    closes++;
+    return super.close();
+  }
+}

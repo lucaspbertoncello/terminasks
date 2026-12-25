@@ -8,11 +8,11 @@ import 'package:terminasks/ui/window/window_button.dart';
 import 'package:terminasks/ui/window/window_buttons.dart';
 import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
-import '../../support/fake_app_window.dart';
-import '../../support/glyph_finder.dart';
-import '../../support/ground_of.dart';
-import '../../support/pressable_subject.dart';
-import '../../support/pump_themed.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/input/add_mouse.dart';
+import '../../support/pixels/glyph_finder.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pump/pump_themed.dart';
 
 /// How long the colors take to change under the mouse.
 const Duration _crossing = Duration(milliseconds: 160);
