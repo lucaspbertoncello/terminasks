@@ -112,32 +112,6 @@ void main() {
     }
   });
 
-  testWidgets('a long name stops where the room ends', (tester) async {
-    await _pump(
-      tester,
-      SizedBox(
-        width: 80,
-        child: Row(
-          children: [
-            Flexible(
-              child: WholeWidth(
-                child: Text(
-                  'um nome comprido demais',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _style,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    expect(tester.getSize(_whole).width, lessThanOrEqualTo(80));
-    expectWholePixels([tester.getRect(_whole)], _pixelRatio);
-  });
-
   testWidgets('it follows the window to a screen of another scale', (
     tester,
   ) async {

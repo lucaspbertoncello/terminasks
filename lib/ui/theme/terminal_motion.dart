@@ -22,6 +22,30 @@ final class TerminalMotion {
   /// The knob of the tone switch.
   Duration get toneKnob => _milliseconds(320);
 
+  /// The mark of the open day, from one day to another.
+  Duration get dayIndicator => _milliseconds(360);
+
+  /// The arrow of the button that moves a card.
+  Duration get moveArrow => _milliseconds(200);
+
+  /// The arrow of what opens a list.
+  Duration get expandArrow => _milliseconds(200);
+
+  /// Each step of the spark of a fuse, which jumps from one to the next.
+  Duration get sparkStep => _milliseconds(40);
+
+  /// The colors of a line of a list.
+  Duration get option => _milliseconds(120);
+
+  /// A list that opens.
+  Duration get popover => _milliseconds(160);
+
+  /// A notice that arrives.
+  Duration get toastIn => _milliseconds(280);
+
+  /// A notice that leaves.
+  Duration get toastOut => _milliseconds(220);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

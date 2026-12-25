@@ -5,6 +5,7 @@ import 'package:terminasks/ui/brand/brand.dart';
 import 'package:terminasks/ui/brand/brand_mark.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../support/pixels/style_of.dart';
 import '../../support/pump/pump_themed.dart';
 
 void main() {
@@ -12,7 +13,7 @@ void main() {
     testWidgets('the name is bold body text, in ${tone.code}', (tester) async {
       await pumpThemed(tester, const Center(child: Brand()), tone: tone);
 
-      final style = tester.widget<Text>(find.text('terminasks')).style;
+      final style = styleOf(tester, 'terminasks');
 
       expect(style?.fontSize, 15);
       expect(style?.fontWeight, FontWeight.w700);

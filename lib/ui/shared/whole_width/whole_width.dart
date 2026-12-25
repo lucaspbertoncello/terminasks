@@ -1,10 +1,13 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// As wide as its child in whole physical pixels, so that what comes after it
-/// starts on one.
+/// starts on one. In a room that is too short, it takes the ones that fit.
 ///
 /// The child is measured and drawn as it is: no count of its letters would tell
 /// how wide an emoji is.
@@ -73,8 +76,25 @@ class _RenderWholeWidth extends RenderProxyBox {
   }
 
   Size _around(Size child, BoxConstraints constraints) {
-    return constraints.constrain(
-      Size(_metrics.snap(child.width), child.height),
+    final width = min(
+      _metrics.snap(child.width),
+      _wholeWithin(constraints.maxWidth),
     );
+    return constraints.constrain(Size(width, child.height));
+  }
+
+  /// The most whole physical pixels that fit in [room].
+  double _wholeWithin(double room) {
+    if (room.isInfinite) {
+      return room;
+    }
+    final nearest = _metrics.snap(room);
+    // A room of whole pixels may come a hair short of them.
+    if (nearest <= room + precisionErrorTolerance) {
+      return nearest;
+    }
+    // It rounds down, but never to nothing.
+    final under = _metrics.stroke(room);
+    return under <= room ? under : 0;
   }
 }

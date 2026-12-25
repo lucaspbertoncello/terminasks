@@ -4,6 +4,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
+import 'package:terminasks/ui/theme/terminal_tints.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// Everything a component needs to draw itself.
@@ -35,6 +36,7 @@ final class TerminalThemeData {
     required this.typography,
     required this.metrics,
   }) : colors = clayPalette(tone),
+       tints = TerminalTints(clayPalette(tone), tone),
        motion = TerminalMotion(isReduced: _isMotionReduced);
 
   final double _pixelRatio;
@@ -45,6 +47,9 @@ final class TerminalThemeData {
 
   /// The colors of [tone].
   final TerminalColors colors;
+
+  /// The colors made from [colors].
+  final TerminalTints tints;
 
   /// The styles of text.
   final TerminalTypography typography;

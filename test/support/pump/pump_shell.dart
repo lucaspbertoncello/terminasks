@@ -17,14 +17,12 @@ import 'pump_themed.dart';
 
 /// Shows the whole app as it is once the data opened, ready to be captured.
 ///
-/// The clock stands at [now], or else at [measuredMoment]. A [home] takes the
-/// place of the shell.
+/// The clock stands at [measuredMoment]. A [home] takes the place of the shell.
 Future<void> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
-  DateTime? now,
   Widget home = const AppShell(),
 }) async {
   useScreen(tester, physicalSize: physicalSize, pixelRatio: pixelRatio);
@@ -35,7 +33,7 @@ Future<void> pumpShell(
       overrides: [
         appWindowProvider.overrideWithValue(FakeAppWindow()),
         initialToneProvider.overrideWithValue(tone),
-        readNowProvider.overrideWithValue(() => now ?? measuredMoment),
+        readNowProvider.overrideWithValue(() => measuredMoment),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
       ],
       child: RepaintBoundary(

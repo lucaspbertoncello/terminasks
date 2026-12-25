@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/theme/terminal_tints.dart';
 
 void main() {
   test('is equal when the three inputs are equal', () {
@@ -19,6 +20,10 @@ void main() {
     for (final tone in Tone.values) {
       expect(_theme(tone: tone).tone, tone);
       expect(_theme(tone: tone).colors.bg, clayPalette(tone).bg);
+      expect(
+        _theme(tone: tone).tints.primaryHover,
+        TerminalTints(clayPalette(tone), tone).primaryHover,
+      );
     }
   });
 
