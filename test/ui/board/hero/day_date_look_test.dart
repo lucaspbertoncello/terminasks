@@ -32,7 +32,7 @@ void main() {
         final differences = await pumpAndCompare(
           tester,
           look,
-          measuredDate(day: day, onPressed: () {}),
+          measuredDate(day: day),
           at: 'date',
           covers: _dateParts(look),
           tone: tone,
@@ -49,7 +49,7 @@ void main() {
       await pumpLook(
         tester,
         look,
-        measuredDate(onPressed: () {}),
+        measuredDate(),
         at: look.parts['date']!.rect,
         tone: tone,
       );

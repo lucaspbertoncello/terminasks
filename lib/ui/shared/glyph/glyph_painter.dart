@@ -27,6 +27,12 @@ enum TerminalGlyphShape {
 
   /// A sheet with its corner folded: a note.
   note,
+
+  /// A full triangle that points to the left: the month before.
+  previous,
+
+  /// A full triangle that points to the right: the month after.
+  next,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -56,6 +62,10 @@ class GlyphPainter extends CustomPainter {
     Offset(8.9, 3.7),
   ];
 
+  // The triangles of the months: how far past the middle of the box they point.
+  static const Size _pointer = Size(4, 8);
+  static const double _tip = 7 / 3;
+
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -82,7 +92,21 @@ class GlyphPainter extends CustomPainter {
         _drawLines(canvas, size, folderDrawing());
       case TerminalGlyphShape.note:
         _drawLines(canvas, size, noteDrawing());
+      case TerminalGlyphShape.previous:
+        _drawPointer(canvas, size, side: -1);
+      case TerminalGlyphShape.next:
+        _drawPointer(canvas, size, side: 1);
     }
+  }
+
+  /// [side] is where it points: -1 to the left, 1 to the right.
+  void _drawPointer(Canvas canvas, Size size, {required int side}) {
+    final Offset(:dx, :dy) = size.center(Offset.zero);
+    final tip = Offset(dx + side * _tip, dy);
+    final base = tip.dx - side * _pointer.width;
+    final half = Offset(0, _pointer.height / 2);
+    final ends = [Offset(base, dy) - half, tip, Offset(base, dy) + half];
+    canvas.drawPath(Path()..addPolygon(ends, true), Paint()..color = color);
   }
 
   void _drawTriangle(Canvas canvas, Size size) {

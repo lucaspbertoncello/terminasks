@@ -50,6 +50,9 @@ final class TerminalMotion {
   /// A list that opens.
   Duration get popover => _milliseconds(160);
 
+  /// The calendar of the board that opens.
+  Duration get calendarIn => _milliseconds(240);
+
   /// A notice that arrives.
   Duration get toastIn => _milliseconds(280);
 
@@ -65,6 +68,21 @@ final class TerminalMotion {
   /// A list that a key scrolls, up to where it goes.
   Duration get keyScroll => _milliseconds(100);
 
+  /// The dark ground behind a form that opens.
+  Duration get backdropIn => _milliseconds(260);
+
+  /// The dark ground behind a form that closes.
+  Duration get backdropOut => _milliseconds(220);
+
+  /// A form that opens.
+  Duration get dialogIn => _milliseconds(280);
+
+  /// A form that closes.
+  Duration get dialogOut => _milliseconds(170);
+
+  /// The help that opens.
+  Duration get helpIn => _milliseconds(260);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
@@ -73,6 +91,9 @@ final class TerminalMotion {
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);
+
+  /// The curve of what goes away: leaves slowly and ends fast.
+  Curve get leave => const Cubic(0.4, 0, 1, 1);
 
   Duration _milliseconds(int milliseconds) {
     return isReduced ? Duration.zero : Duration(milliseconds: milliseconds);

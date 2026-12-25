@@ -112,9 +112,12 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.check => '✓',
     TerminalGlyphShape.forward => '→',
     TerminalGlyphShape.close => '×',
+    // Today's app draws these too.
     TerminalGlyphShape.loop ||
     TerminalGlyphShape.folder ||
-    TerminalGlyphShape.note => '',
+    TerminalGlyphShape.note ||
+    TerminalGlyphShape.previous ||
+    TerminalGlyphShape.next => '',
   };
 }
 

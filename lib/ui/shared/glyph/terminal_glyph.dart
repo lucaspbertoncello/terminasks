@@ -15,11 +15,10 @@ class TerminalGlyph extends StatelessWidget {
   static const Size _expand = Size(7.16, 20);
   static const Size _check = Size(9.73, 17.55);
   static const Size _forward = Size(7.16, 20);
-  static const Size _close = Size(16, 16);
   static const Size _icon = Size.square(iconSide);
 
-  /// The side of the box of [TerminalGlyphShape.folder] and of
-  /// [TerminalGlyphShape.note].
+  /// The side of the box of the glyphs that are icons in today's app, such as
+  /// [TerminalGlyphShape.folder] and [TerminalGlyphShape.note].
   static const double iconSide = 16;
 
   /// The side of the box of [TerminalGlyphShape.loop], which is not as high as
@@ -39,9 +38,12 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.expand => _expand,
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
-      TerminalGlyphShape.close => _close,
       TerminalGlyphShape.loop => const Size.square(loopSide),
-      TerminalGlyphShape.folder || TerminalGlyphShape.note => _icon,
+      TerminalGlyphShape.close ||
+      TerminalGlyphShape.folder ||
+      TerminalGlyphShape.note ||
+      TerminalGlyphShape.previous ||
+      TerminalGlyphShape.next => _icon,
     };
     return CustomPaint(
       size: Size(metrics.snap(size.width), metrics.snap(size.height)),
