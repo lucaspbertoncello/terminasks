@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-import '../../../support/layout_expectations.dart';
-import '../../../support/pump_themed.dart';
+import '../../../support/oracle/layout_expectations.dart';
+import '../../../support/pump/pump_themed.dart';
 
 const double _pixelRatio = 1.25;
 

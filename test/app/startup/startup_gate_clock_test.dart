@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/pump_gate.dart';
+import '../../support/pump/pump_gate.dart';
 
 final Finder _clock = find.text('qui 24 dez 14:36');
 

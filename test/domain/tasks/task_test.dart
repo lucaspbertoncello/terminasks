@@ -5,7 +5,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/sample_task.dart';
+import '../../support/tasks/sample_task.dart';
 
 /// A task with no empty field, each with a value of its own.
 Task _fullTask() {

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,10 +9,10 @@ import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
-import 'capture_pixels.dart';
-import 'fake_app_window.dart';
-import 'fake_settings_repository.dart';
-import 'pump_bar_part.dart';
+import '../fakes/fake_app_window.dart';
+import '../fakes/fake_settings_repository.dart';
+import '../oracle/measured_moment.dart';
+import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
 
 /// Shows the whole app as it is once the data opened, ready to be captured.
@@ -45,9 +44,4 @@ Future<void> pumpShell(
       ),
     ),
   );
-}
-
-/// Presses and releases `c`. Returns whether the app took the key.
-Future<bool> pressToneKey(WidgetTester tester) {
-  return tester.sendKeyEvent(LogicalKeyboardKey.keyC, character: 'c');
 }

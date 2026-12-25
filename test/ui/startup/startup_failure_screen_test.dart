@@ -8,9 +8,9 @@ import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/layout_expectations.dart';
-import '../../support/pump_themed.dart';
-import '../../support/style_of.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_themed.dart';
 
 const String _title = 'não consegui abrir os seus dados';
 const String _untouched = 'nada foi apagado nem gravado por cima.';

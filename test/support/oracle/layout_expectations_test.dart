@@ -2,9 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../pump/pump_themed.dart';
 import 'layout_expectations.dart';
 import 'oracle.dart';
-import 'pump_themed.dart';
 
 const String _piece = 'mode';
 

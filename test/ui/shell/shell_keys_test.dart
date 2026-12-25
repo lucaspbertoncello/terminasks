@@ -8,8 +8,9 @@ import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/pressable_subject.dart';
-import '../../support/pump_shell.dart';
+import '../../support/input/press_tab.dart';
+import '../../support/input/press_tone_key.dart';
+import '../../support/pump/pump_shell.dart';
 
 const LogicalKeyboardKey _key = LogicalKeyboardKey.keyC;
 

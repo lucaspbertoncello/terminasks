@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 
-import '../../support/sample_rows.dart';
-import '../../support/table_rules.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/database/table_rules.dart';
 
 void main() {
   late AppDatabase database;

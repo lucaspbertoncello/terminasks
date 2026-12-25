@@ -6,8 +6,8 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   test('saves in the database of the app, at the time of the app', () async {

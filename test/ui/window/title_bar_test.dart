@@ -6,9 +6,9 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
 import 'package:terminasks/ui/window/window_button.dart';
 
-import '../../support/fake_app_window.dart';
-import '../../support/glyph_finder.dart';
-import '../../support/layout_expectations.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/glyph_finder.dart';
 
 const List<String> _pieces = ['titleBar', 'brand', 'brandMark', 'brandName'];
 

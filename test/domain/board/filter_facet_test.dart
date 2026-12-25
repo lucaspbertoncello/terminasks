@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 
-import '../../support/sample_task.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   test('each facet has a code, a name and a name for all of it', () {

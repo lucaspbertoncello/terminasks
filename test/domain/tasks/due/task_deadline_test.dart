@@ -3,7 +3,7 @@ import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/due/task_deadline.dart';
 
-import '../../../support/sample_task.dart';
+import '../../../support/tasks/sample_task.dart';
 
 void main() {
   // The board has it today, but it was for another day.

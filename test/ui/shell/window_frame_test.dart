@@ -5,8 +5,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/fake_app_window.dart';
-import '../../support/ground_of.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/pixels/ground_of.dart';
 
 const Key _body = ValueKey('body');
 const Key _footer = ValueKey('footer');

@@ -5,7 +5,7 @@ import 'package:terminasks/ui/brand/brand.dart';
 import 'package:terminasks/ui/brand/brand_mark.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/pump_themed.dart';
+import '../../support/pump/pump_themed.dart';
 
 void main() {
   for (final tone in Tone.values) {

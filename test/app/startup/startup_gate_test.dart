@@ -13,10 +13,10 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/ground_of.dart';
-import '../../support/pressable_subject.dart';
-import '../../support/pump_gate.dart';
-import '../../support/pump_shell.dart';
+import '../../support/input/press_tab.dart';
+import '../../support/input/press_tone_key.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pump/pump_gate.dart';
 
 final Finder _retry = find.text('tentar de novo');
 

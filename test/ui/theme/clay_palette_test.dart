@@ -4,7 +4,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
-import '../../support/oracle.dart';
+import '../../support/oracle/oracle.dart';
 
 void main() {
   for (final tone in Tone.values) {

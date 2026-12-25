@@ -16,7 +16,7 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/fake_settings_repository.dart';
+import '../../support/fakes/fake_settings_repository.dart';
 
 ProviderContainer _containerWith(
   SettingsRepository settings, {

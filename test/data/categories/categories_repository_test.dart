@@ -8,8 +8,8 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
 
-import '../../support/refused_writes.dart';
-import '../../support/sample_rows.dart';
+import '../../support/database/refused_writes.dart';
+import '../../support/database/sample_rows.dart';
 
 Category _category(String name, {CategoryColor color = CategoryColor.green}) {
   return Category(id: 'id of $name', name: name, color: color);

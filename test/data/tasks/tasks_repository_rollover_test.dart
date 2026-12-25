@@ -10,9 +10,9 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/refused_writes.dart';
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/refused_writes.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 final Day _today = Day(2026, 12, 24);
 

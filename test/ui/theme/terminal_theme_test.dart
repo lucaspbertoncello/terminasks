@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-import '../../support/pump_themed.dart';
+import '../../support/pump/pump_themed.dart';
 
 void main() {
   testWidgets('who reads the theme gets the new one when the tone changes', (

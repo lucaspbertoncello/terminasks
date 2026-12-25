@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/pressable_subject.dart';
+import '../../../support/pump/pump_pressables.dart';
 
 void main() {
   for (final (name, path, presses) in const [

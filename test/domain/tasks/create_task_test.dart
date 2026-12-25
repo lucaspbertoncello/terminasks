@@ -5,8 +5,8 @@ import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
-import '../../support/oracle_file.dart';
-import '../../support/oracle_tasks.dart';
+import '../../support/oracle/oracle_file.dart';
+import '../../support/oracle/oracle_tasks.dart';
 
 void main() {
   final rules = readOracleFile('task_rules.json') as Map<String, Object?>;

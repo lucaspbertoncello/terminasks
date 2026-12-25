@@ -3,8 +3,8 @@ import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 
-import '../../support/oracle_board.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_board.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   for (final (index, entry) in oracleBoardCases('filters').indexed) {

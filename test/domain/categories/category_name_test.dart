@@ -3,8 +3,8 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
 import 'package:terminasks/domain/categories/next_category_color.dart';
 
-import '../../support/oracle_categories.dart';
-import '../../support/oracle_file.dart';
+import '../../support/oracle/oracle_categories.dart';
+import '../../support/oracle/oracle_file.dart';
 
 void main() {
   final rules = readOracleFile('category_rules.json') as Map<String, Object?>;

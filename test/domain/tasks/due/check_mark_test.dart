@@ -3,8 +3,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/due/check_mark.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../../support/oracle_cards.dart';
-import '../../../support/sample_task.dart';
+import '../../../support/oracle/oracle_cards.dart';
+import '../../../support/tasks/sample_task.dart';
 
 void main() {
   for (final (index, card) in oracleCards().indexed) {

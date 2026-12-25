@@ -7,8 +7,8 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 /// Longer than any of these tests.
 const Duration _long = Duration(hours: 1);

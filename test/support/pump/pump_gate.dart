@@ -5,8 +5,8 @@ import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
-import 'fake_app_window.dart';
-import 'pump_bar_part.dart';
+import '../fakes/fake_app_window.dart';
+import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
 
 /// What comes out of data that another program holds.

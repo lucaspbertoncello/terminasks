@@ -4,8 +4,8 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 /// [taskRow] as an occurrence that was deleted from its day.
 final SampleRow _removedRow = {

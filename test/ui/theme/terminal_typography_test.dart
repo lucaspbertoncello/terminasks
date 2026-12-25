@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-import '../../support/ink.dart';
+import '../../support/pixels/ink.dart';
 
 void main() {
   const typography = TerminalTypography();

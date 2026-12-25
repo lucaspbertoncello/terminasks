@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/clock_label.dart';
 
-import '../../support/oracle.dart';
+import '../../support/oracle/oracle.dart';
 
 void main() {
   final recorded = oracleClockLabels();

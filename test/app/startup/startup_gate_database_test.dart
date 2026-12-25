@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 
-import '../../support/pump_gate.dart';
+import '../../support/pump/pump_gate.dart';
 
 void main() {
   testWidgets('closes the database when it leaves the screen', (tester) async {

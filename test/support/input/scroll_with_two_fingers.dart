@@ -8,11 +8,3 @@ Future<void> scrollWithTwoFingers(WidgetTester tester, Offset place) async {
   await fingers.panZoomUpdate(place, pan: const Offset(0, 60));
   await fingers.panZoomEnd();
 }
-
-/// Expects the screen reader to find nothing on the screen to act on.
-void expectNothingForScreenReader() {
-  expect(
-    find.semantics.byPredicate((node) => node.getSemanticsData().actions != 0),
-    findsNothing,
-  );
-}

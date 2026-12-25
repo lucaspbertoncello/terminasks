@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/starting_categories.dart';
 
-import '../../support/oracle_file.dart';
+import '../../support/oracle/oracle_file.dart';
 
 void main() {
   final rules = readOracleFile('category_rules.json') as Map<String, Object?>;

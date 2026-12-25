@@ -3,8 +3,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/oracle_file.dart';
-import '../../support/sample_task.dart';
+import '../../support/oracle/oracle_file.dart';
+import '../../support/tasks/sample_task.dart';
 
 double? _positionOf(Object? json) => (json as num?)?.toDouble();
 

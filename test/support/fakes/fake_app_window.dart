@@ -5,7 +5,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
-import 'pump_themed.dart';
+import '../pump/pump_themed.dart';
 
 /// A window that does nothing but write down, in [calls], what it was asked.
 final class FakeAppWindow implements AppWindow {

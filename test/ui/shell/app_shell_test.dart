@@ -4,9 +4,10 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/ground_of.dart';
-import '../../support/pump_shell.dart';
-import '../../support/style_of.dart';
+import '../../support/input/press_tone_key.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_shell.dart';
 
 const String _unknown = 'E187: modo desconhecido: sepia · use claro ou escuro';
 

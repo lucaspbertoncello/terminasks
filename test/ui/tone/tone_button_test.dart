@@ -9,12 +9,12 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
-import '../../support/fake_settings_repository.dart';
-import '../../support/ground_of.dart';
-import '../../support/layout_expectations.dart';
-import '../../support/pressable_subject.dart';
-import '../../support/pump_bar_part.dart';
-import '../../support/style_of.dart';
+import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/input/add_mouse.dart';
+import '../../support/oracle/layout_expectations.dart';
+import '../../support/pixels/ground_of.dart';
+import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_bar_part.dart';
 
 final Finder _button = find.byKey(const ValueKey('toneButton'));
 final Finder _name = find.byKey(const ValueKey('toneName'));

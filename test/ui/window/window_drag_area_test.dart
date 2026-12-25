@@ -3,8 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/window/window_drag_area.dart';
 
-import '../../support/drag_expectations.dart';
-import '../../support/fake_app_window.dart';
+import '../../support/fakes/fake_app_window.dart';
+import '../../support/input/scroll_with_two_fingers.dart';
+import '../../support/semantics/expect_nothing_for_screen_reader.dart';
 
 const Offset _inside = Offset(200, 20);
 

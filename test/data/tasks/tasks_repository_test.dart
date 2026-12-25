@@ -9,8 +9,8 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/sample_rows.dart';
-import '../../support/sample_task.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_task.dart';
 
 const String _later = '2026-12-24T17:40:00.000Z';
 
