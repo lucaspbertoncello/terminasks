@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../support/pixels/capture_pixels.dart';
+import '../support/platform/on_windows.dart';
+import '../support/pump/pump_board.dart';
 import '../support/pump/pump_shell.dart';
 
 void main() {
@@ -16,12 +18,31 @@ void main() {
     ) async {
       await pumpShell(tester, tone: tone);
 
-      final portrait = await capturePng(tester);
-
-      final file = File('build/portraits/shell_${tone.code}.png')
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(portrait);
-      expect(file.lengthSync(), greaterThan(0));
+      await _savePortrait(tester, 'shell_${tone.code}');
     });
   }
+
+  for (final (state, name, tone) in [
+    ('board', 'board', Tone.dark),
+    ('board', 'board', Tone.light),
+    ('filters', 'filters', Tone.dark),
+    ('boardSmallest', 'smallest', Tone.dark),
+  ]) {
+    testWidgets('draws the portrait of the $name in ${tone.code}', (
+      tester,
+    ) async {
+      await pumpBoard(tester, state, tone: tone);
+
+      await _savePortrait(tester, '${name}_${tone.code}');
+    }, variant: onWindows);
+  }
+}
+
+Future<void> _savePortrait(WidgetTester tester, String name) async {
+  final portrait = await capturePng(tester);
+
+  final file = File('build/portraits/$name.png')
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(portrait);
+  expect(file.lengthSync(), greaterThan(0));
 }

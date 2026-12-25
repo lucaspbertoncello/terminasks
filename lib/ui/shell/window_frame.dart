@@ -12,10 +12,18 @@ import 'package:terminasks/ui/window/window_resize_edges.dart';
 /// and the focus ring follows the keyboard.
 class WindowFrame extends StatelessWidget {
   /// Creates a frame around [body] that fills the window.
-  const WindowFrame({required this.body, this.footer, super.key});
+  const WindowFrame({
+    required this.body,
+    this.titleContent,
+    this.footer,
+    super.key,
+  });
 
   /// What goes between the bar at the top and the [footer], over the ground.
   final Widget body;
+
+  /// What goes in the bar at the top, beside the brand.
+  final Widget? titleContent;
 
   /// The bar at the bottom, when there is one.
   final Widget? footer;
@@ -32,7 +40,7 @@ class WindowFrame extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const TitleBar(),
+                  TitleBar(content: titleContent),
                   Expanded(
                     child: AnimatedContainer(
                       key: const ValueKey('ground'),

@@ -47,6 +47,27 @@ void main() {
     );
   });
 
+  testWidgets('the content of the title goes in the bar at the top', (
+    tester,
+  ) async {
+    const content = ValueKey('content');
+    await pumpInWindow(
+      tester,
+      const WindowFrame(
+        titleContent: SizedBox.expand(key: content),
+        body: SizedBox(),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('titleBar')),
+        matching: find.byKey(content),
+      ),
+      findsOneWidget,
+    );
+  });
+
   for (final tone in Tone.values) {
     testWidgets('paints the ground behind the body, in ${tone.code}', (
       tester,

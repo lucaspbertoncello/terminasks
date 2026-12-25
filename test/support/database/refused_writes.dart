@@ -16,6 +16,14 @@ Future<void> freeDisk(AppDatabase database) {
   return database.customStatement('PRAGMA max_page_count = 1000000');
 }
 
+/// Makes [database] refuse any change of the task with this [id].
+Future<void> refuseChanges(AppDatabase database, String id) {
+  return database.customStatement(
+    'CREATE TRIGGER refusal BEFORE UPDATE ON tasks '
+    "WHEN OLD.id = '$id' BEGIN SELECT RAISE(ABORT, 'refused'); END",
+  );
+}
+
 /// A write that the database refused, with its own error as the cause.
 Matcher isWriteFailure({required bool isDiskFull}) {
   return isA<WriteFailure>()

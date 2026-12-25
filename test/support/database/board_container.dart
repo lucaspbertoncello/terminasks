@@ -1,15 +1,11 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/data/categories/categories_repository.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
-import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
@@ -19,6 +15,8 @@ import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 
 import '../oracle/measured_moment.dart';
+import 'fill_board.dart';
+import 'screen_connection.dart';
 
 /// The providers of the board over a database in memory that has [tasks], with
 /// the clock stopped at [now], which is [measuredMoment] when it is not given.
@@ -36,21 +34,9 @@ Future<ProviderContainer> boardContainer({
 }) async {
   final moment = now ?? measuredMoment;
   DateTime readNow() => moment;
-  final database = AppDatabase(
-    DatabaseConnection(
-      NativeDatabase.memory(),
-      closeStreamsSynchronously: true,
-    ),
-    now: readNow,
-  );
+  final database = AppDatabase(screenConnection(), now: readNow);
   addTearDown(database.close);
-  if (categories != null) {
-    await _replaceCategories(database, categories, now: readNow);
-  }
-  final repository = TasksRepository(database, now: readNow);
-  for (final task in tasks) {
-    await repository.add(task);
-  }
+  await fillBoard(database, tasks: tasks, categories: categories, now: readNow);
   final container = ProviderContainer.test(
     retry: (_, _) => null,
     overrides: [
@@ -76,16 +62,4 @@ Future<void> boardLoaded(ProviderContainer container) async {
   }, fireImmediately: true);
   await loaded.future;
   subscription.close();
-}
-
-Future<void> _replaceCategories(
-  AppDatabase database,
-  List<Category> categories, {
-  required DateTime Function() now,
-}) async {
-  await database.delete(database.categoriesTable).go();
-  final repository = CategoriesRepository(database, now: now);
-  for (final category in categories) {
-    await repository.add(category);
-  }
 }
