@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 
 /// Saves with Enter from what is inside, which keeps its focus.
@@ -23,11 +24,7 @@ class SubmitOnEnter extends StatelessWidget {
   }
 
   KeyEventResult _hear(KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    if (!isEnter(event) ||
-        event is KeyUpEvent ||
-        keyboard.isControlPressed ||
-        keyboard.isMetaPressed) {
+    if (!isEnter(event) || event is KeyUpEvent || isCommandPressed()) {
       return KeyEventResult.ignored;
     }
     if (event is KeyDownEvent) {

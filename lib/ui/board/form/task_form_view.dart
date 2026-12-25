@@ -3,10 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/form/dialog/save_from_form.dart';
 import 'package:terminasks/ui/board/form/dialog/task_form_dialog.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
+import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -111,21 +113,12 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
 
   /// Saves with Ctrl+Enter, or with the command key, wherever the focus is.
   KeyEventResult _hearKey(KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    final isCommand = keyboard.isControlPressed || keyboard.isMetaPressed;
-    if (!isEnter(event) || !isCommand || event is KeyUpEvent) {
+    if (!isEnter(event) || !isCommandPressed() || event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
     if (event is KeyDownEvent) {
-      _saveFromAnywhere();
+      saveFromForm(_save, _title);
     }
     return KeyEventResult.handled;
-  }
-
-  Future<void> _saveFromAnywhere() async {
-    final outcome = await _save();
-    if (mounted && outcome == TaskFormOutcome.titleMissing) {
-      _title.requestFocus();
-    }
   }
 }

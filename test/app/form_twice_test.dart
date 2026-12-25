@@ -6,6 +6,7 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
+import '../support/input/is_with_frame.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_day.dart';
 import '../support/pump/pump_layers.dart';
@@ -120,17 +121,25 @@ void main() {
 
   testWidgets('an Enter pressed while the form leaves is still ignored after '
       'it left, until it is released', (tester) async {
-    await pumpDay(tester);
+    final container = await pumpDay(tester);
     await openNewTask(tester);
     await writeText(tester, 'Podar a roseira');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await waitForDatabase(tester);
+    // The button takes repeats by itself. With the focus on the app, nobody
+    // does: what takes them is only who ignores this Enter.
+    container.read(newTaskFocusProvider).unfocus();
+    await tester.pump();
+    expect(isWithFrame(), isTrue);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await settleLayer(tester);
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
-    await settleLayer(tester);
     expect(formBox, findsNothing);
+    expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isTrue);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+
+    expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.enter), isFalse);
+    expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isFalse);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
   }, variant: onWindows);
 }
