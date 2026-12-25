@@ -16,6 +16,11 @@ import '../pixels/capture_pixels.dart';
 import 'pump_cards.dart';
 import 'pump_themed.dart';
 
+/// The column of [status].
+Finder columnOf(TaskStatus status) {
+  return find.byKey(ValueKey('column:${status.code}'));
+}
+
 /// The columns of the day of [todayScene] with [tasks], or else with the tasks
 /// of the scene, as [filter] leaves them.
 List<BoardColumn> testColumns({

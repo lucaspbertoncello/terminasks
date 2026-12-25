@@ -14,10 +14,9 @@ class DayHero extends ConsumerWidget {
   /// Creates the top, with the room it keeps around it.
   const DayHero({super.key});
 
-  // Of the date, whose own ground goes 4 px out of its letters.
+  // Of the ground of the date.
   static const double _left = 12;
   static const double _dateTop = 18;
-  static const double _dateInset = 4;
 
   // From the letters of the date to the summary, in characters.
   static const double _summaryGap = 5;
@@ -48,7 +47,7 @@ class DayHero extends ConsumerWidget {
           SizedBox(
             width:
                 metrics.snap(_summaryGap * metrics.bodyCharacter) -
-                metrics.snap(_dateInset),
+                metrics.snap(DayDate.padding),
           ),
           Padding(
             padding: EdgeInsets.only(top: metrics.snap(_summaryTop)),
