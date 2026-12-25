@@ -2,11 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/look/notes_scene.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/style_of.dart';
+import '../../../support/pump/pump_folder_naming.dart';
 import '../../../support/pump/pump_notes_list.dart';
 
 void main() {
@@ -62,5 +64,15 @@ void main() {
     expect(find.text('notas'), findsOneWidget);
     expect(find.text('pastas'), findsNothing);
     expect(find.text('soltas'), findsNothing);
+  });
+
+  testWidgets('while the first folder is created, the loose notes are already '
+      'apart from the folders', (tester) async {
+    await pumpNotesList(tester, book: onlyLoose, prompt: const NamingFolder());
+
+    expect(find.text('pastas'), findsOneWidget);
+    expect(find.text('soltas'), findsOneWidget);
+    expect(nameField, findsOneWidget);
+    expect(find.text('notas'), findsNothing);
   });
 }

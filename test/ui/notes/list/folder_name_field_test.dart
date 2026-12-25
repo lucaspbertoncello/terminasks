@@ -6,6 +6,7 @@ import 'package:terminasks/ui/notes/list/folder_caret.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 
 import '../../../support/input/has_focus.dart';
+import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_folder_naming.dart';
 import '../../../support/pump/pump_notes_list.dart';
@@ -95,12 +96,6 @@ void main() {
       pixelRatio: 1.25,
     );
 
-    final box = tester.getRect(listPart('field'));
-    for (final side in [box.left, box.top, box.right, box.bottom]) {
-      expect(
-        side * 1.25,
-        moreOrLessEquals((side * 1.25).roundToDouble(), epsilon: 0.02),
-      );
-    }
+    expectWholePixels([tester.getRect(listPart('field'))], 1.25);
   });
 }

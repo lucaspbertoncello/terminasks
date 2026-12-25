@@ -9,9 +9,9 @@ class TallSmallText extends StatelessWidget {
   const TallSmallText({required this.child, super.key});
 
   /// How high it is with one line.
-  static const double height = TerminalTypography.smallLine + 2 * _around;
+  static const double height = TerminalTypography.bodyLine;
 
-  static const double _around = 2;
+  static const double _around = (height - TerminalTypography.smallLine) / 2;
 
   /// The text, in the small style.
   final Widget child;

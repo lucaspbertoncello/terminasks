@@ -8,7 +8,7 @@ import 'package:terminasks/ui/notes/list/folder_row_content.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_button.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The line of a folder: its name, and how many notes it has or what can be
@@ -22,7 +22,7 @@ class FolderRow extends StatelessWidget {
     required this.noteCount,
     required this.isShut,
     required this.actions,
-    this.isAsking = false,
+    required this.isAsking,
     super.key,
   });
 
@@ -78,7 +78,11 @@ class FolderRow extends StatelessWidget {
                 ),
               ),
               if (isAsking && !asksBelow)
-                RowMiddle(height: NotesChip.height, child: question)
+                NotesMiddle(
+                  room: NotesRowFrame.height,
+                  height: NotesChip.height,
+                  child: question,
+                )
               else if (!isAsking && isLit)
                 FolderActions(folder: folder, actions: actions),
             ],

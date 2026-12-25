@@ -10,6 +10,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import '../../../support/fakes/fake_notes_list_actions.dart';
 import '../../../support/input/add_mouse.dart';
 import '../../../support/notes/list_rows.dart';
+import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/ground_of.dart';
 import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_notes_list.dart';
@@ -171,14 +172,9 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('casa')));
     await tester.pumpAndSettle();
 
-    for (var at = 0; at < 3; at++) {
-      final chip = tester.getRect(find.byType(NotesChip).at(at));
-      for (final side in [chip.left, chip.top, chip.right, chip.bottom]) {
-        expect(
-          side * 1.25,
-          moreOrLessEquals((side * 1.25).roundToDouble(), epsilon: 0.02),
-        );
-      }
-    }
+    expectWholePixels([
+      for (var at = 0; at < 3; at++)
+        tester.getRect(find.byType(NotesChip).at(at)),
+    ], 1.25);
   });
 }

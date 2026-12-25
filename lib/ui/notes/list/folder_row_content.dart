@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/list/folder_caret.dart';
 import 'package:terminasks/ui/notes/list/folder_count.dart';
 import 'package:terminasks/ui/notes/list/folder_icon.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -42,7 +44,8 @@ class FolderRowContent extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RowMiddle(
+        NotesMiddle(
+          room: NotesRowFrame.height,
           // The room below lifts the arrow of an open folder by 1 px.
           height: FolderCaret.side + (isShut ? 0 : _caretBelow),
           child: Padding(
@@ -54,12 +57,17 @@ class FolderRowContent extends StatelessWidget {
           ),
         ),
         gap,
-        const RowMiddle(height: FolderIcon.side, child: FolderIcon()),
+        const NotesMiddle(
+          room: NotesRowFrame.height,
+          height: TerminalGlyph.iconSide,
+          child: FolderIcon(),
+        ),
         gap,
         Expanded(
           child: Align(
             alignment: Alignment.topLeft,
-            child: RowMiddle(
+            child: NotesMiddle(
+              room: NotesRowFrame.height,
               height: TerminalTypography.bodyLine,
               child: WholeWidth(
                 key: const ValueKey('name'),
@@ -79,7 +87,11 @@ class FolderRowContent extends StatelessWidget {
         ),
         if (count case final count?) ...[
           gap,
-          RowMiddle(height: FolderCount.height, child: FolderCount(count)),
+          NotesMiddle(
+            room: NotesRowFrame.height,
+            height: FolderCount.height,
+            child: FolderCount(count),
+          ),
         ],
       ],
     );

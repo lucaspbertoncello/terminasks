@@ -6,6 +6,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/look/notes_scene.dart';
+import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_notes_list.dart';
@@ -161,7 +162,7 @@ void main() {
   testWidgets('the rows fill whole pixels at 1.25', (tester) async {
     await pumpNotesList(tester, pixelRatio: 1.25);
 
-    for (final key in [
+    const keys = [
       'section:0',
       'section:1',
       'folder:house',
@@ -171,16 +172,11 @@ void main() {
       'icon',
       'name',
       'side',
-    ]) {
-      for (final element in listPart(key).evaluate()) {
-        final box = element.renderObject! as RenderBox;
-        final top = box.localToGlobal(Offset.zero).dy * 1.25;
-        expect(
-          top,
-          moreOrLessEquals(top.roundToDouble(), epsilon: 0.02),
-          reason: key,
-        );
-      }
-    }
+    ];
+    expectWholePixels([
+      for (final key in keys)
+        for (var at = 0; at < listPart(key).evaluate().length; at++)
+          tester.getRect(listPart(key).at(at)),
+    ], 1.25);
   });
 }

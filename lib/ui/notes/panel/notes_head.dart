@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/panel/notes_heading.dart';
 import 'package:terminasks/ui/notes/panel/notes_status_text.dart';
@@ -55,25 +56,31 @@ class NotesHead extends StatelessWidget {
           _GlyphButton('‹', name: 'back', label: _backLabel, onPressed: onBack),
           gap,
         ],
-        _Middle(
-          TerminalTypography.bodyLine,
-          NotesHeading(title, key: const ValueKey('heading')),
+        NotesMiddle(
+          room: _Bar.roomIn(metrics),
+          height: TerminalTypography.bodyLine,
+          child: NotesHeading(title, key: const ValueKey('heading')),
         ),
         gap,
         // It takes what is left, and is cut before it pushes the rest.
         Expanded(
           child: Align(
             alignment: Alignment.topRight,
-            child: _Middle(
-              TerminalTypography.bodyLine,
-              NotesStatusText(status, key: const ValueKey('state')),
+            child: NotesMiddle(
+              room: _Bar.roomIn(metrics),
+              height: TerminalTypography.bodyLine,
+              child: NotesStatusText(status, key: const ValueKey('state')),
             ),
           ),
         ),
         gap,
         for (final (index, action) in actions.indexed) ...[
           if (index > 0) actionsGap,
-          _Middle(NotesChip.headHeight, action),
+          NotesMiddle(
+            room: _Bar.roomIn(metrics),
+            height: NotesChip.headHeight,
+            child: action,
+          ),
         ],
         if (actions.isNotEmpty) gap,
         _GlyphButton(
@@ -130,25 +137,6 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// Puts [child], [size] high, in the middle of the room of the head, on a whole
-/// pixel.
-class _Middle extends StatelessWidget {
-  const _Middle(this.size, this.child);
-
-  final double size;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    final left = _Bar.roomIn(metrics) - metrics.snap(size);
-    return Padding(
-      padding: EdgeInsets.only(top: metrics.snap(left / 2)),
-      child: child,
-    );
-  }
-}
-
 /// A square button of the head, written with [glyph] and keyed [name].
 class _GlyphButton extends StatelessWidget {
   const _GlyphButton(
@@ -168,9 +156,10 @@ class _GlyphButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    return _Middle(
-      _size,
-      SizedBox.square(
+    return NotesMiddle(
+      room: _Bar.roomIn(metrics),
+      height: _size,
+      child: SizedBox.square(
         dimension: metrics.snap(_size),
         child: ArrowButton(
           glyph,

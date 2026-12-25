@@ -1,14 +1,20 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
+import '../../../support/input/has_focus.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/look_part.dart';
 import '../../../support/pixels/capture_pixels.dart';
+import '../../../support/pixels/color_slack.dart';
 import '../../../support/pixels/compare_colors.dart';
 import '../../../support/pixels/style_of.dart';
+import '../../../support/platform/on_windows.dart';
+import '../../../support/pump/pump_folder_naming.dart';
 import '../../../support/pump/pump_notes_list.dart';
 
 const String _cutByTheDate = 'note:recipes/name';
@@ -75,6 +81,46 @@ void main() {
         expect(_isAround(photo, probe.at, color), isTrue, reason: probe.side);
       }
     });
+
+    testWidgets('its field has a ring of 3 px, which stays after a click '
+        'outside, in ${tone.code}', (tester) async {
+      await pumpNotesList(tester, tone: tone, prompt: const NamingFolder());
+      await tester.pumpAndSettle();
+      final colors = clayPalette(tone);
+      final ring = TerminalThemeData(
+        tone: tone,
+        pixelRatio: 1,
+        isMotionReduced: false,
+      ).tints.focusRing;
+      final field = tester.getRect(listPart('field'));
+
+      /// The 4 pixels before the border, at the middle of the left side.
+      Future<void> expectRingOn(Color ground) async {
+        final photo = await capturePixels(tester);
+        final tinted = Color.alphaBlend(ring, ground);
+        for (final (before, color) in [
+          (4, ground),
+          (3, tinted),
+          (2, tinted),
+          (1, tinted),
+        ]) {
+          expect(
+            photo.at(field.left.toInt() - before, field.center.dy.toInt()),
+            isSameColorAs(color, threshold: colorSlack),
+            reason: '$before px before the border',
+          );
+        }
+      }
+
+      // The row is lit while the focus is inside it.
+      await expectRingOn(colors.bg3);
+
+      await tester.tapAt(blankPlace, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+
+      expect(hasFocus(tester, nameField), isFalse);
+      await expectRingOn(colors.bg1);
+    }, variant: onWindows);
 
     testWidgets('a folder being renamed is as today, in ${tone.code}', (
       tester,

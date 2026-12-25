@@ -75,23 +75,36 @@ void main() {
     expect(_turns(tester), -0.125);
   });
 
-  testWidgets('is two sides of a square, 1.5 px thick as the browser has it', (
-    tester,
-  ) async {
-    await pumpNotesList(tester);
+  // The line of 1.5 px becomes whole physical pixels, rounded down.
+  for (final (pixelRatio, line) in [(1.0, 1.0), (2.0, 1.5)]) {
+    testWidgets('is two sides of a square, $line px thick on a screen of '
+        'scale $pixelRatio', (tester) async {
+      await pumpNotesList(tester, pixelRatio: pixelRatio);
 
-    final drawing = find.descendant(
-      of: find.byType(FolderCaret).first,
-      matching: find.byType(CustomPaint),
-    );
-    expect(tester.getSize(drawing), const Size(6, 6));
-    expect(
-      drawing,
-      paints..path(
-        color: clayPalette(Tone.dark).fg3,
-        includes: const [Offset(5.5, 1), Offset(1, 5.5), Offset(5.5, 5.5)],
-        excludes: const [Offset(4.5, 1), Offset(1, 4.5), Offset(2, 2)],
-      ),
-    );
-  });
+      final drawing = find.descendant(
+        of: find.byType(FolderCaret).first,
+        matching: find.byType(CustomPaint),
+      );
+      expect(tester.getSize(drawing), const Size(6, 6));
+      // A quarter of a pixel to each side of where the line ends.
+      final inside = 6 - (line - 0.25);
+      final outside = 6 - (line + 0.25);
+      expect(
+        drawing,
+        paints..path(
+          color: clayPalette(Tone.dark).fg3,
+          includes: [
+            Offset(inside, 1),
+            Offset(1, inside),
+            const Offset(5.5, 5.5),
+          ],
+          excludes: [
+            Offset(outside, 1),
+            Offset(1, outside),
+            const Offset(2, 2),
+          ],
+        ),
+      );
+    });
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/notes/text/tall_small_text.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
@@ -18,7 +19,6 @@ class NoteRowContent extends StatelessWidget {
     super.key,
   });
 
-  static const double _iconSide = 16;
   static const double _gap = 10;
 
   /// The name of the note.
@@ -43,8 +43,9 @@ class NoteRowContent extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RowMiddle(
-          height: _iconSide,
+        NotesMiddle(
+          room: NotesRowFrame.height,
+          height: TerminalGlyph.iconSide,
           child: TweenAnimationBuilder(
             tween: ColorTween(end: ink),
             duration: theme.motion.option,
@@ -60,7 +61,8 @@ class NoteRowContent extends StatelessWidget {
         Expanded(
           child: Align(
             alignment: Alignment.topLeft,
-            child: RowMiddle(
+            child: NotesMiddle(
+              room: NotesRowFrame.height,
               height: TerminalTypography.bodyLine,
               child: WholeWidth(
                 key: const ValueKey('name'),
@@ -92,7 +94,8 @@ class _Date extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
-    return RowMiddle(
+    return NotesMiddle(
+      room: NotesRowFrame.height,
       height: TallSmallText.height,
       child: TallSmallText(
         key: const ValueKey('side'),

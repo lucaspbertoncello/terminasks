@@ -3,7 +3,8 @@ import 'package:terminasks/ui/notes/list/folder_icon.dart';
 import 'package:terminasks/ui/notes/list/folder_name_field.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The line of a folder whose name is being written: the drawing and the field.
@@ -36,10 +37,15 @@ class FolderNameRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const RowMiddle(height: FolderIcon.side, child: FolderIcon()),
+              const NotesMiddle(
+                room: NotesRowFrame.height,
+                height: TerminalGlyph.iconSide,
+                child: FolderIcon(),
+              ),
               SizedBox(width: metrics.snap(_gap)),
               Expanded(
-                child: RowMiddle(
+                child: NotesMiddle(
+                  room: NotesRowFrame.height,
                   height: FolderNameField.height,
                   child: FolderNameField(
                     key: const ValueKey('field'),

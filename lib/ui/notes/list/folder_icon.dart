@@ -8,9 +8,6 @@ class FolderIcon extends StatelessWidget {
   /// Creates the drawing.
   const FolderIcon({super.key});
 
-  /// The side of its box.
-  static const double side = 16;
-
   @override
   Widget build(BuildContext context) {
     return TerminalGlyph(

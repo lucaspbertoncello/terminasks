@@ -1,12 +1,19 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Puts [child], [height] high, in the middle of a line of a row, on a whole
-/// pixel.
-class RowMiddle extends StatelessWidget {
+/// Puts [child], [height] high, in the middle of a place [room] high, on a
+/// whole pixel: a line of the list or the head of the panel.
+class NotesMiddle extends StatelessWidget {
   /// Creates the place of [child], in a row that aligns to the top.
-  const RowMiddle({required this.height, required this.child, super.key});
+  const NotesMiddle({
+    required this.room,
+    required this.height,
+    required this.child,
+    super.key,
+  });
+
+  /// How high the place is.
+  final double room;
 
   /// How high [child] is.
   final double height;
@@ -17,7 +24,7 @@ class RowMiddle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    final left = metrics.snap(NotesRowFrame.height) - metrics.snap(height);
+    final left = metrics.snap(room) - metrics.snap(height);
     return Padding(
       padding: EdgeInsets.only(top: metrics.snap(left / 2)),
       child: child,

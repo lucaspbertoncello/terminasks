@@ -13,14 +13,9 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import '../../../support/fakes/fake_notes_list_actions.dart';
 import '../../../support/input/add_mouse.dart';
 import '../../../support/look/notes_scene.dart';
+import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/ground_of.dart';
 import '../../../support/pump/pump_notes_list.dart';
-
-Finder _keyed(String key) => find.byKey(ValueKey(key));
-
-Finder _in(String owner, String key) {
-  return find.descendant(of: _keyed(owner), matching: _keyed(key));
-}
 
 void main() {
   final colors = clayPalette(Tone.dark);
@@ -43,9 +38,9 @@ void main() {
 
     expect(find.byType(NotesQuestion), findsOneWidget);
     expect(find.text('excluir a nota?'), findsOneWidget);
-    expect(_in('note:paint', 'side'), findsNothing);
-    expect(_in('note:moving', 'side'), findsOneWidget);
-    expect(groundOf(tester, _keyed('note:paint')), colors.bg3);
+    expect(listPart('note:paint', 'side'), findsNothing);
+    expect(listPart('note:moving', 'side'), findsOneWidget);
+    expect(groundOf(tester, listPart('note:paint')), colors.bg3);
     final name = tester.renderObject<RenderParagraph>(
       find.text('tintas da sala'),
     );
@@ -65,7 +60,7 @@ void main() {
     );
 
     expect(find.text('excluir a pasta?'), findsOneWidget);
-    expect(tester.getSize(_in('folder:archive', 'row')).height, 34);
+    expect(tester.getSize(listPart('folder:archive', 'row')).height, 34);
 
     await tester.tap(find.text('excluir'), kind: PointerDeviceKind.mouse);
     await tester.tap(find.text('manter'), kind: PointerDeviceKind.mouse);
@@ -82,7 +77,10 @@ void main() {
 
     expect(find.byType(NotesChip), findsNWidgets(2));
     expect(
-      find.descendant(of: _in('folder:house', 'row'), matching: _keyed('side')),
+      find.descendant(
+        of: listPart('folder:house', 'row'),
+        matching: listPart('side'),
+      ),
       findsNothing,
     );
   });
@@ -102,17 +100,17 @@ void main() {
         actions: actions,
       );
 
-      final row = tester.getRect(_in('folder:house', 'row'));
+      final row = tester.getRect(listPart('folder:house', 'row'));
       expect(row.height, 86);
-      expect(groundOf(tester, _in('folder:house', 'row')), colors.bg3);
+      expect(groundOf(tester, listPart('folder:house', 'row')), colors.bg3);
       final text = tester.getRect(find.text(question));
       final name = tester.getRect(find.text('casa'));
       expect(text.left, name.left);
       expect(text.top, greaterThanOrEqualTo(name.bottom));
       // Two lines of the small text.
       expect(text.height, 40);
-      final confirm = tester.getRect(_keyed('confirm'));
-      final keep = tester.getRect(_keyed('keep'));
+      final confirm = tester.getRect(listPart('confirm'));
+      final keep = tester.getRect(listPart('keep'));
       expect(keep.right, row.right - 6);
       expect(confirm.right, keep.left - 6);
       // The box of the text has a whole width, which the paragraph may pass by
@@ -120,7 +118,7 @@ void main() {
       expect(confirm.left, greaterThanOrEqualTo(text.right + 5.5));
       expect(keep.bottom, lessThan(row.bottom));
       expect(tester.takeException(), isNull);
-      expect(tester.getRect(_keyed('note:moving')).top, row.bottom);
+      expect(tester.getRect(listPart('note:moving')).top, row.bottom);
 
       await tester.tap(find.text('excluir'), kind: PointerDeviceKind.mouse);
       expect(actions.calls, ['deleteFolder house']);
@@ -136,16 +134,9 @@ void main() {
       pixelRatio: 1.25,
     );
 
-    for (final key in ['confirm', 'keep']) {
-      final box = tester.getRect(_keyed(key));
-      for (final side in [box.left, box.top, box.right, box.bottom]) {
-        expect(
-          side * 1.25,
-          moreOrLessEquals((side * 1.25).roundToDouble(), epsilon: 0.02),
-          reason: key,
-        );
-      }
-    }
+    expectWholePixels([
+      for (final key in ['confirm', 'keep']) tester.getRect(listPart(key)),
+    ], 1.25);
   });
 
   testWidgets('the long name of a folder is cut with an ellipsis, before its '
@@ -156,7 +147,7 @@ void main() {
       notes: const [],
     );
     await pumpNotesList(tester, book: book);
-    double nameEnd() => tester.getRect(_in('folder:long', 'name')).right;
+    double nameEnd() => tester.getRect(listPart('folder:long', 'name')).right;
     void expectCut() {
       expect(
         tester.widget<Text>(find.text(long)).overflow,
@@ -167,14 +158,14 @@ void main() {
     }
 
     expectCut();
-    expect(nameEnd(), lessThanOrEqualTo(tester.getRect(_keyed('side')).left));
+    expect(nameEnd(), lessThanOrEqualTo(tester.getRect(listPart('side')).left));
 
     final mouse = await addMouse(tester);
     await mouse.moveTo(tester.getCenter(find.text(long)));
     await tester.pumpAndSettle();
 
     expectCut();
-    final first = tester.getRect(_keyed('action:newNote'));
+    final first = tester.getRect(listPart('action:newNote'));
     expect(nameEnd(), lessThanOrEqualTo(first.left));
   });
 
@@ -184,8 +175,8 @@ void main() {
     await pumpNotesList(tester);
 
     const long = 'receitas da ceia, com a conta de quantas pessoas vêm';
-    final name = tester.getRect(_in('note:recipes', 'name'));
-    final date = tester.getRect(_in('note:recipes', 'side'));
+    final name = tester.getRect(listPart('note:recipes', 'name'));
+    final date = tester.getRect(listPart('note:recipes', 'side'));
     expect(name.right, lessThanOrEqualTo(date.left - 10));
     expect(name.right, greaterThan(date.left - 20));
     expect(

@@ -10,7 +10,7 @@ import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/list/notes_row_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_button.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 
 /// A note in the list: its name and when it last changed, or what can be done
 /// with it.
@@ -20,7 +20,7 @@ class NoteRow extends StatelessWidget {
     required this.note,
     required this.today,
     required this.actions,
-    this.prompt,
+    required this.prompt,
     super.key,
   });
 
@@ -63,7 +63,8 @@ class NoteRow extends StatelessWidget {
             ),
           ),
           if (isAsking)
-            RowMiddle(
+            NotesMiddle(
+              room: NotesRowFrame.height,
               height: NotesChip.height,
               child: NotesQuestion(
                 key: const ValueKey('question'),

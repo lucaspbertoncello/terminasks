@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
-import 'package:terminasks/ui/notes/list/row_middle.dart';
+import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The small buttons at the end of a row.
@@ -24,7 +25,11 @@ class NotesRowActions extends StatelessWidget {
         children: [
           for (final (index, child) in children.indexed) ...[
             if (index > 0) SizedBox(width: metrics.snap(_gap)),
-            RowMiddle(height: NotesChip.height, child: child),
+            NotesMiddle(
+              room: NotesRowFrame.height,
+              height: NotesChip.height,
+              child: child,
+            ),
           ],
         ],
       ),
