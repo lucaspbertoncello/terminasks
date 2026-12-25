@@ -43,6 +43,20 @@ void main() {
     expect(_nameColor(tester), _colors.fg);
   });
 
+  testWidgets('it takes 200 ms to be lit', (tester) async {
+    await _pump(tester, isOpen: false, isToday: false);
+
+    await (await addMouse(tester)).moveTo(tester.getCenter(_tab));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 180));
+    expect(groundOf(tester, _tab), isNot(_colors.bg3));
+    expect(_nameColor(tester), isNot(_colors.fg));
+
+    await tester.pump(const Duration(milliseconds: 21));
+    expect(groundOf(tester, _tab), _colors.bg3);
+    expect(_nameColor(tester), _colors.fg);
+  });
+
   testWidgets('the open one does not change with the mouse', (tester) async {
     await _pump(tester, isOpen: true, isToday: false);
 

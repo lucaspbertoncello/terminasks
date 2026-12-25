@@ -35,7 +35,7 @@ class DayName extends StatelessWidget {
     return WholeWidth(
       // Only the name fades from one color to the other, as today.
       child: AnimatedDefaultTextStyle(
-        duration: motion.hover,
+        duration: motion.dayHover,
         curve: motion.soft,
         style: typography.body.copyWith(color: isOpen ? colors.onAccent : rest),
         child: Text.rich(

@@ -25,7 +25,7 @@ final class WeekLayout {
     }
 
     final arrowGap = _arrowGap * metrics.bodyCharacter;
-    final previous = place(0, arrowSide);
+    final previous = place(0, _arrowSide);
     final tabs = [
       for (var index = 0; index < DateTime.daysPerWeek; index++)
         place(
@@ -37,7 +37,7 @@ final class WeekLayout {
           ),
         ),
     ];
-    final next = place(arrowGap, arrowSide);
+    final next = place(arrowGap, _arrowSide);
     return WeekLayout._(previous, tabs, next, metrics.snap(end));
   }
 
@@ -46,11 +46,15 @@ final class WeekLayout {
   /// The height of the strip.
   static const double height = 28;
 
-  /// The side of the buttons of the week before and after.
-  static const double arrowSide = 28;
-
   /// The side of the dot of a day.
   static const double dotSide = 6;
+
+  /// The radius of the corners of a tab, of the marker behind it and of a
+  /// button.
+  static const double corner = 4;
+
+  // The side of the buttons of the week before and after.
+  static const double _arrowSide = 28;
 
   // Between a button and the days, in characters.
   static const double _arrowGap = 0.5;

@@ -26,7 +26,9 @@ String openDateLabel(Day day, {required bool isToday}) {
 /// What the screen reader says of the bar of the progress of a day.
 String progressLabel(DayProgress progress) {
   final DayProgress(:done, :doing, :total) = progress;
-  return '$done feitas e $doing em progresso, de $total';
+  // Today's app says `1 feitas`.
+  final finished = done == 1 ? 'feita' : 'feitas';
+  return '$done $finished e $doing em progresso, de $total';
 }
 
 String _weekdayAndDay(Day day) {

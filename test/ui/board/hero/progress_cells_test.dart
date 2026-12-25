@@ -10,7 +10,7 @@ import 'package:terminasks/ui/theme/terminal_tints.dart';
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pump/pump_themed.dart';
-import '../../../support/tasks/sample_task.dart';
+import '../../../support/tasks/tasks_in.dart';
 
 const Color _ground = Color(0xFF000000);
 final _colors = clayPalette(Tone.dark);
@@ -63,7 +63,7 @@ void main() {
 
     expect(
       tester.getSemantics(find.byType(ProgressCells)),
-      isSemantics(label: '1 feitas e 1 em progresso, de 4'),
+      isSemantics(label: '1 feita e 1 em progresso, de 4'),
     );
   });
 
@@ -95,10 +95,6 @@ Future<void> _pump(
   List<TaskStatus> statuses, {
   double pixelRatio = 1,
 }) {
-  final tasks = [
-    for (final (index, status) in statuses.indexed)
-      sampleTask(id: '$index').copyWith(status: status),
-  ];
   return pumpThemed(
     tester,
     Align(
@@ -107,7 +103,7 @@ Future<void> _pump(
         key: capturedKey,
         child: ColoredBox(
           color: _ground,
-          child: ProgressCells(progress: DayProgress(tasks)),
+          child: ProgressCells(progress: DayProgress(tasksIn(statuses))),
         ),
       ),
     ),

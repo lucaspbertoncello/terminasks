@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 import '../../../support/look/today_look.dart';
+import '../../../support/pump/pump_week.dart';
 
 // Thursday, from Monday.
 const int _today = 3;
@@ -49,14 +48,5 @@ void main() {
 }
 
 WeekLayout _layout({required int? todayIndex, bool isCompact = false}) {
-  final theme = TerminalThemeData(
-    tone: Tone.dark,
-    pixelRatio: 1,
-    isMotionReduced: false,
-  );
-  return WeekLayout(
-    theme.metrics,
-    todayIndex: todayIndex,
-    isCompact: isCompact,
-  );
+  return WeekLayout(plainMetrics, todayIndex: todayIndex, isCompact: isCompact);
 }

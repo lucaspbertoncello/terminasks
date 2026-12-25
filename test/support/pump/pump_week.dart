@@ -2,13 +2,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 import '../look/today_scene.dart';
+import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
 
 /// The day on which today's app was measured, a Thursday.
-final Day measuredDay = Day(2026, 12, 24);
+final Day measuredDay = Day.of(measuredMoment);
 
 /// The marks of the week that was measured.
 Map<Day, DayMark> measuredMarks() => dayMarks(todayScene().tasks);
@@ -29,6 +33,16 @@ WeekStrip measuredWeek({
     onOpen: onOpen ?? (_) {},
   );
 }
+
+/// The part of the strip with this [name], as `day:2026-12-24` or `weekNext`.
+Finder weekPart(String name) => find.byKey(ValueKey(name));
+
+/// The measures of a screen with one physical pixel in each logical one.
+final TerminalMetrics plainMetrics = TerminalThemeData(
+  tone: Tone.dark,
+  pixelRatio: 1,
+  isMotionReduced: false,
+).metrics;
 
 /// Shows [strip] in the corner of the screen.
 Future<void> pumpWeek(

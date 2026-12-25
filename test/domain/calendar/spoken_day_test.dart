@@ -4,7 +4,7 @@ import 'package:terminasks/domain/calendar/spoken_day.dart';
 import 'package:terminasks/domain/tasks/day_progress.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-import '../../support/tasks/sample_task.dart';
+import '../../support/tasks/tasks_in.dart';
 
 final Day _thursday = Day(2026, 12, 24);
 
@@ -50,20 +50,24 @@ void main() {
   });
 
   test('the progress says what is done and what is under way', () {
-    final tasks = [
-      for (var i = 0; i < 12; i++)
-        sampleTask(id: '$i').copyWith(
-          status: switch (i) {
-            < 3 => TaskStatus.done,
-            < 5 => TaskStatus.doing,
-            _ => TaskStatus.todo,
-          },
-        ),
-    ];
+    final tasks = tasksIn([
+      for (var index = 0; index < 12; index++)
+        switch (index) {
+          < 3 => TaskStatus.done,
+          < 5 => TaskStatus.doing,
+          _ => TaskStatus.todo,
+        },
+    ]);
 
     expect(
       progressLabel(DayProgress(tasks)),
       '3 feitas e 2 em progresso, de 12',
     );
+  });
+
+  test('one task done is said in the singular', () {
+    final tasks = tasksIn([TaskStatus.done, TaskStatus.doing]);
+
+    expect(progressLabel(DayProgress(tasks)), '1 feita e 1 em progresso, de 2');
   });
 }

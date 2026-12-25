@@ -8,7 +8,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_themed.dart';
-import '../../../support/tasks/sample_task.dart';
+import '../../../support/tasks/tasks_in.dart';
 
 final _colors = clayPalette(Tone.dark);
 
@@ -22,7 +22,7 @@ void main() {
       expect(find.text(text), findsOneWidget);
     }
     expect(
-      find.bySemanticsLabel('1 feitas e 1 em progresso, de 3'),
+      find.bySemanticsLabel('1 feita e 1 em progresso, de 3'),
       findsOneWidget,
     );
     expect(styleOf(tester, '1 em progresso')!.color, _colors.fg2);
@@ -41,15 +41,11 @@ void main() {
 }
 
 Future<void> _pump(WidgetTester tester, List<TaskStatus> statuses) {
-  final tasks = [
-    for (final (index, status) in statuses.indexed)
-      sampleTask(id: '$index').copyWith(status: status),
-  ];
   return pumpThemed(
     tester,
     Align(
       alignment: Alignment.topLeft,
-      child: DaySummary(progress: DayProgress(tasks)),
+      child: DaySummary(progress: DayProgress(tasksIn(statuses))),
     ),
   );
 }

@@ -25,6 +25,9 @@ final class TerminalMotion {
   /// The mark of the open day, from one day to another.
   Duration get dayIndicator => _milliseconds(360);
 
+  /// The colors of the tab of a day under the mouse.
+  Duration get dayHover => _milliseconds(200);
+
   /// The arrow of the button that moves a card.
   Duration get moveArrow => _milliseconds(200);
 

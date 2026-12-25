@@ -1,9 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pump/pump_week.dart';
@@ -31,13 +28,14 @@ void main() {
           measuredWeek(openDay: openDay, isCompact: isCompact),
         );
 
-        final told = _toldWidth(
+        final told = WeekStrip.width(
+          plainMetrics,
           hasToday: openDay == measuredDay,
           isCompact: isCompact,
         );
         final drawn =
-            tester.getRect(_part('weekNext')).right -
-            tester.getRect(_part('weekPrevious')).left;
+            tester.getRect(weekPart('weekNext')).right -
+            tester.getRect(weekPart('weekPrevious')).left;
         expect(told, moreOrLessEquals(drawn, epsilon: 1));
       });
     }
@@ -51,22 +49,22 @@ void main() {
     expect(find.text('21'), findsOneWidget);
     // Today keeps its star.
     expect(find.text('*'), findsOneWidget);
-    expect(_part('dot'), findsNWidgets(3));
+    expect(weekPart('dot'), findsNWidgets(3));
   });
 
   testWidgets('compact, it takes at most 380 px', (tester) async {
     await pumpWeek(tester, measuredWeek(isCompact: true));
 
     final width =
-        tester.getRect(_part('weekNext')).right -
-        tester.getRect(_part('weekPrevious')).left;
+        tester.getRect(weekPart('weekNext')).right -
+        tester.getRect(weekPart('weekPrevious')).left;
     expect(width, lessThanOrEqualTo(380));
   });
 
   testWidgets('compact, a tab has 0.6 ch at each side', (tester) async {
     await pumpWeek(tester, measuredWeek(isCompact: true));
 
-    final tab = tester.getRect(_part('day:2026-12-21'));
+    final tab = tester.getRect(weekPart('day:2026-12-21'));
     final number = tester.getRect(find.text('21'));
     // 5.4 px, moved to a whole one.
     expect(number.left - tab.left, moreOrLessEquals(5, epsilon: 0.01));
@@ -89,23 +87,12 @@ void main() {
             'dayIndicator',
             for (final code in _codes) 'day:$code',
           ])
-            tester.getRect(_part(part)),
-          for (final dot in _part('dot').evaluate())
+            tester.getRect(weekPart(part)),
+          for (final dot in weekPart('dot').evaluate())
             tester.getRect(find.byWidget(dot.widget)),
         ], pixelRatio);
         expect(tester.takeException(), isNull);
       });
     }
   }
-}
-
-Finder _part(String name) => find.byKey(ValueKey(name));
-
-double _toldWidth({required bool hasToday, required bool isCompact}) {
-  final metrics = TerminalThemeData(
-    tone: Tone.dark,
-    pixelRatio: 1,
-    isMotionReduced: false,
-  ).metrics;
-  return WeekStrip.width(metrics, hasToday: hasToday, isCompact: isCompact);
 }

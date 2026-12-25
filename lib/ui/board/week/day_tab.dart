@@ -25,8 +25,6 @@ class DayTab extends StatelessWidget {
     super.key,
   });
 
-  static const double _radius = 4;
-
   /// The day of the tab.
   final Day day;
 
@@ -54,16 +52,16 @@ class DayTab extends StatelessWidget {
         onPressed: onPressed,
         semanticLabel: dayTabLabel(day, mark),
         isToggled: isOpen,
-        cornerRadius: _radius,
+        cornerRadius: WeekLayout.corner,
         builder: (_, states) {
           // The open one does not change with the mouse.
           final isLit = !isOpen && states.contains(WidgetState.hovered);
           return AnimatedContainer(
-            duration: theme.motion.hover,
+            duration: theme.motion.dayHover,
             curve: theme.motion.soft,
             decoration: BoxDecoration(
               color: isLit ? theme.colors.bg3 : null,
-              borderRadius: BorderRadius.circular(_radius),
+              borderRadius: BorderRadius.circular(WeekLayout.corner),
             ),
             child: _TabContent(tab: this, isLit: isLit),
           );

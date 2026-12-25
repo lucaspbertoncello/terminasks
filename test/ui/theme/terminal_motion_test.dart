@@ -12,6 +12,7 @@ void main() {
     expect(motion.toneGround, const Duration(milliseconds: 300));
     expect(motion.toneKnob, const Duration(milliseconds: 320));
     expect(motion.dayIndicator, const Duration(milliseconds: 360));
+    expect(motion.dayHover, const Duration(milliseconds: 200));
     expect(motion.moveArrow, const Duration(milliseconds: 200));
     expect(motion.expandArrow, const Duration(milliseconds: 200));
     expect(motion.sparkStep, const Duration(milliseconds: 40));
@@ -30,6 +31,7 @@ void main() {
     expect(motion.toneGround, Duration.zero);
     expect(motion.toneKnob, Duration.zero);
     expect(motion.dayIndicator, Duration.zero);
+    expect(motion.dayHover, Duration.zero);
     expect(motion.moveArrow, Duration.zero);
     expect(motion.expandArrow, Duration.zero);
     expect(motion.sparkStep, Duration.zero);

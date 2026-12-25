@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/week/week_layout.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -13,8 +14,6 @@ class WeekArrow extends StatelessWidget {
   const WeekArrow.next({required this.onPressed, super.key})
     : glyph = '»',
       semanticLabel = 'próxima semana';
-
-  static const double _radius = 4;
 
   /// What is written on it.
   final String glyph;
@@ -33,7 +32,7 @@ class WeekArrow extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      cornerRadius: _radius,
+      cornerRadius: WeekLayout.corner,
       builder: (_, states) {
         final isHovered = states.contains(WidgetState.hovered);
         return AnimatedContainer(
@@ -42,7 +41,7 @@ class WeekArrow extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isHovered ? colors.bg3 : null,
-            borderRadius: BorderRadius.circular(_radius),
+            borderRadius: BorderRadius.circular(WeekLayout.corner),
           ),
           child: AnimatedDefaultTextStyle(
             duration: motion.button,

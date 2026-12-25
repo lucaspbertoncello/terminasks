@@ -85,8 +85,6 @@ class WeekStrip extends StatelessWidget {
             _Placed(
               layout.tabs[index],
               child: DayTab(
-                // By the day: a tab does not keep the hover of another week.
-                key: ValueKey(day),
                 day: day,
                 mark: marks[day],
                 isOpen: day == openDay,
@@ -134,8 +132,6 @@ class _Placed extends StatelessWidget {
 class _Marker extends StatelessWidget {
   const _Marker({required this.place, super.key});
 
-  static const double _radius = 4;
-
   final WeekPlace place;
 
   @override
@@ -152,7 +148,7 @@ class _Marker extends StatelessWidget {
         key: const ValueKey('dayIndicator'),
         decoration: BoxDecoration(
           color: theme.colors.accent,
-          borderRadius: BorderRadius.circular(_radius),
+          borderRadius: BorderRadius.circular(WeekLayout.corner),
         ),
       ),
     );

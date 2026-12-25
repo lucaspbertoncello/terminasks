@@ -11,8 +11,8 @@ void main() {
     final asked = <Day>[];
     await pumpWeek(tester, measuredWeek(onOpen: asked.add));
 
-    await tester.tap(_part('day:2026-12-26'));
-    await tester.tap(_part('day:2026-12-24'));
+    await tester.tap(weekPart('day:2026-12-26'));
+    await tester.tap(weekPart('day:2026-12-24'));
 
     expect(asked, [Day(2026, 12, 26), measuredDay]);
   });
@@ -26,8 +26,8 @@ void main() {
       measuredWeek(openDay: Day(2026, 12, 27), onOpen: asked.add),
     );
 
-    await tester.tap(_part('weekPrevious'));
-    await tester.tap(_part('weekNext'));
+    await tester.tap(weekPart('weekPrevious'));
+    await tester.tap(weekPart('weekNext'));
 
     expect(asked, [Day(2026, 12, 20), Day(2027, 1, 3)]);
   });
@@ -38,10 +38,10 @@ void main() {
     await pumpWeek(tester, measuredWeek(openDay: Day(2027, 1, 1)));
 
     for (final code in ['2026-12-28', '2027-01-03']) {
-      expect(_part('day:$code'), findsOneWidget);
+      expect(weekPart('day:$code'), findsOneWidget);
     }
-    expect(_part('day:2026-12-27'), findsNothing);
-    expect(_part('day:2027-01-04'), findsNothing);
+    expect(weekPart('day:2026-12-27'), findsNothing);
+    expect(weekPart('day:2027-01-04'), findsNothing);
   });
 
   testWidgets('a tab is read with what is open and late on its day', (
@@ -66,7 +66,7 @@ void main() {
 
     for (var day = 21; day <= 27; day++) {
       expect(
-        tester.getSemantics(_part('day:2026-12-$day')),
+        tester.getSemantics(weekPart('day:2026-12-$day')),
         isSemantics(hasToggledState: true, isToggled: day == 26),
         reason: '$day',
       );
@@ -77,11 +77,11 @@ void main() {
     await pumpWeek(tester, measuredWeek());
 
     expect(
-      tester.getSemantics(_part('weekPrevious')),
+      tester.getSemantics(weekPart('weekPrevious')),
       isSemantics(label: 'semana anterior', isButton: true),
     );
     expect(
-      tester.getSemantics(_part('weekNext')),
+      tester.getSemantics(weekPart('weekNext')),
       isSemantics(label: 'próxima semana', isButton: true),
     );
   });
@@ -104,12 +104,33 @@ void main() {
     ]);
   });
 
+  testWidgets('a tab, an arrow and the marker have round corners', (
+    tester,
+  ) async {
+    await pumpWeek(tester, measuredWeek());
+
+    for (final part in ['day:2026-12-21', 'weekNext', 'dayIndicator']) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: weekPart(part),
+              matching: find.byType(DecoratedBox),
+              matchRoot: true,
+            )
+            .first,
+      );
+      expect(
+        (box.decoration as BoxDecoration).borderRadius,
+        BorderRadius.circular(4),
+        reason: part,
+      );
+    }
+  });
+
   testWidgets('a week with nothing open has no dot', (tester) async {
     await pumpWeek(tester, measuredWeek(marks: const {}));
 
-    expect(_part('dot'), findsNothing);
-    expect(_part('day:2026-12-24'), findsOneWidget);
+    expect(weekPart('dot'), findsNothing);
+    expect(weekPart('day:2026-12-24'), findsOneWidget);
   });
 }
-
-Finder _part(String name) => find.byKey(ValueKey(name));
