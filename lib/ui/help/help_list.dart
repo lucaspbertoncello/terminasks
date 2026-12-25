@@ -34,7 +34,11 @@ class HelpList extends StatelessWidget {
               gap: gap,
               children: [
                 for (var index = first; index < first + _columns; index++)
-                  _Line(helpLines[index], key: ValueKey('line:$index')),
+                  if (index < helpLines.length)
+                    _Line(helpLines[index], key: ValueKey('line:$index'))
+                  else
+                    // The last line may be alone.
+                    const SizedBox.shrink(),
               ],
             ),
           ),
