@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
+import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/panel/notes_heading.dart';
@@ -53,7 +55,12 @@ class NotesHead extends StatelessWidget {
       hasBack: onBack != null,
       children: [
         if (onBack != null) ...[
-          _GlyphButton('‹', name: 'back', label: _backLabel, onPressed: onBack),
+          _GlyphButton(
+            '‹',
+            spot: NotesSpot.back,
+            label: _backLabel,
+            onPressed: onBack,
+          ),
           gap,
         ],
         NotesMiddle(
@@ -85,7 +92,7 @@ class NotesHead extends StatelessWidget {
         if (actions.isNotEmpty) gap,
         _GlyphButton(
           '×',
-          name: 'close',
+          spot: NotesSpot.close,
           label: _closeLabel,
           onPressed: onClose,
         ),
@@ -137,11 +144,11 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// A square button of the head, written with [glyph] and keyed [name].
+/// A square button of the head, written with [glyph] and keyed as its [spot].
 class _GlyphButton extends StatelessWidget {
   const _GlyphButton(
     this.glyph, {
-    required this.name,
+    required this.spot,
     required this.label,
     required this.onPressed,
   });
@@ -149,7 +156,7 @@ class _GlyphButton extends StatelessWidget {
   static const double _size = 28;
 
   final String glyph;
-  final String name;
+  final NotesSpot spot;
   final String label;
   final VoidCallback onPressed;
 
@@ -161,11 +168,15 @@ class _GlyphButton extends StatelessWidget {
       height: _size,
       child: SizedBox.square(
         dimension: metrics.snap(_size),
-        child: ArrowButton(
-          glyph,
-          key: ValueKey(name),
-          semanticLabel: label,
-          onPressed: onPressed,
+        child: NotesFocusSpot(
+          place: (spot: spot, id: null),
+          builder: (_, focus) => ArrowButton(
+            glyph,
+            key: ValueKey(spot.name),
+            semanticLabel: label,
+            focusNode: focus,
+            onPressed: onPressed,
+          ),
         ),
       ),
     );

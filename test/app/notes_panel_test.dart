@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,22 +8,17 @@ import 'package:terminasks/data/notes/notes_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/notes/new_note.dart';
-import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
-import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 
 import '../support/input/click_on.dart';
-import '../support/input/has_focus.dart';
 import '../support/input/press_character.dart';
 import '../support/platform/on_windows.dart';
-import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_notes.dart';
 import '../support/pump/pump_notes_list.dart';
-import '../support/tasks/tasks_in_a_row.dart';
 
 final Finder _mark = find.descendant(
   of: notesButton,
@@ -30,9 +26,8 @@ final Finder _mark = find.descendant(
 );
 
 void main() {
-  testWidgets('b opens the panel, in the mode INSERIR, and closes it', (
-    tester,
-  ) async {
+  testWidgets('b opens the panel, in the mode INSERIR, and closes it from the '
+      'board', (tester) async {
     await pumpNotes(tester, isOpen: false);
     expect(find.text('NORMAL'), findsOneWidget);
 
@@ -41,6 +36,8 @@ void main() {
     expect(notesPanel, findsOneWidget);
     expect(find.text('INSERIR'), findsOneWidget);
 
+    await tester.tapAt(blankOfPanel, kind: PointerDeviceKind.mouse);
+    await tester.pump();
     expect(await pressCharacter(tester, 'b'), isTrue);
     await tester.pump();
     expect(notesPanel, findsNothing);
@@ -118,32 +115,6 @@ void main() {
     expect(container.read(savedBookProvider).value?.folders, hasLength(1));
     expect(_mark, findsNothing);
   });
-
-  testWidgets('it opens and closes without touching the focus, and the keys '
-      'are still of the board', (tester) async {
-    final container = await pumpNotes(
-      tester,
-      tasks: tasksInARow(TaskStatus.todo, 2),
-      isOpen: false,
-    );
-    await pressCharacter(tester, 'j');
-    await tester.pump();
-
-    await pressCharacter(tester, 'b');
-    await settleLayer(tester);
-    expect(notesPanel, findsOneWidget);
-    expect(hasFocus(tester, cardPart('task0')), isTrue);
-
-    await pressCharacter(tester, 'j');
-    await tester.pump();
-    expect(container.read(selectedTaskProvider), 'task1');
-
-    await pressCharacter(tester, 'b');
-    await tester.pump();
-    expect(notesPanel, findsNothing);
-    expect(hasFocus(tester, cardPart('task1')), isTrue);
-    expect(container.read(selectedTaskProvider), 'task1');
-  }, variant: onWindows);
 
   testWidgets('another day and what opens over the board leave it as it was', (
     tester,

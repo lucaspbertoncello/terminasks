@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
+import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/text/tall_small_text.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -12,8 +14,9 @@ const String deleteWord = 'excluir';
 /// In a room that is too narrow for one line, the question goes on in the next
 /// ones, and the answers stay beside its first line.
 class NotesQuestion extends StatelessWidget {
-  /// Asks [text].
+  /// Asks [text] about the folder or the note [id].
   const NotesQuestion({
+    required this.id,
     required this.text,
     required this.onConfirm,
     required this.onKeep,
@@ -24,6 +27,9 @@ class NotesQuestion extends StatelessWidget {
   static const double _gap = 6;
 
   static const String _keep = 'manter';
+
+  /// The folder or the note it is about.
+  final String id;
 
   /// What is asked.
   final String text;
@@ -69,10 +75,14 @@ class NotesQuestion extends StatelessWidget {
             onPressed: onConfirm,
           ),
           gap,
-          NotesChip(
-            key: const ValueKey('keep'),
-            label: _keep,
-            onPressed: onKeep,
+          NotesFocusSpot(
+            place: (spot: NotesSpot.keep, id: id),
+            builder: (_, focus) => NotesChip(
+              key: const ValueKey('keep'),
+              label: _keep,
+              focusNode: focus,
+              onPressed: onKeep,
+            ),
           ),
         ],
       ),

@@ -4,10 +4,9 @@ import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/filters/filter_match_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/focus/card_reach_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
-import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// What happens to a task once its trip is over: the person goes on from its
@@ -22,7 +21,7 @@ class CardLanding {
   void arrive(Task task) {
     if (!_ref.read(filterMatchProvider)(task)) {
       _leaveSight(task);
-    } else if (_isPersonFree) {
+    } else if (_reach != CardReach.nothing) {
       _ref.read(selectedTaskProvider.notifier).select(task.id);
       // The card may be in its column only from the next frame on.
       WidgetsBinding.instance.addPostFrameCallback((_) => _focus(task.id));
@@ -45,12 +44,10 @@ class CardLanding {
     _ref.read(statusMessageProvider.notifier).show(leftFilterText);
   }
 
-  /// Whether nothing is open above the board and the person is not writing.
-  bool get _isPersonFree =>
-      _ref.read(openLayerProvider) == null && !isWriting();
+  CardReach get _reach => _ref.read(cardReachProvider)();
 
   void _focus(String id) {
-    if (!_ref.context.mounted || !_isPersonFree) {
+    if (!_ref.context.mounted || _reach != CardReach.focus) {
       return;
     }
     final focus = _ref.read(cardFocusProvider(id));

@@ -17,6 +17,7 @@ class FolderNameField extends StatefulWidget {
   /// Creates the field with [name] written in it.
   const FolderNameField({
     required this.name,
+    required this.focusNode,
     required this.onSave,
     required this.onCancel,
     super.key,
@@ -27,6 +28,9 @@ class FolderNameField extends StatefulWidget {
 
   /// What is written at the start; empty for a new folder.
   final String name;
+
+  /// The focus of the field.
+  final FocusNode focusNode;
 
   /// Hears Enter, with what is written.
   final ValueChanged<String> onSave;
@@ -53,19 +57,17 @@ class _FolderNameFieldState extends State<FolderNameField> {
           ),
         ),
       );
-  final FocusNode _focus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     // It is taken as soon as the field is in the tree.
-    _focus.requestFocus();
+    widget.focusNode.requestFocus();
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _focus.dispose();
     super.dispose();
   }
 
@@ -84,7 +86,7 @@ class _FolderNameFieldState extends State<FolderNameField> {
     return HearKeys(
       onKey: _hear,
       child: FieldTapArea(
-        focusNode: _focus,
+        focusNode: widget.focusNode,
         child: FieldBox(
           // Today's field shows the accent and the ring all along.
           isFocused: true,
@@ -96,7 +98,7 @@ class _FolderNameFieldState extends State<FolderNameField> {
             padding: EdgeInsets.only(top: inset + lower, bottom: inset - lower),
             child: TerminalTextField(
               controller: _controller,
-              focusNode: _focus,
+              focusNode: widget.focusNode,
               semanticLabel: _label,
               style: typography.body.copyWith(color: colors.fg),
               hint: _hint,

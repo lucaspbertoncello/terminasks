@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
@@ -7,7 +7,9 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
+import '../support/input/is_with_frame.dart';
 import '../support/input/press_character.dart';
+import '../support/notes/notes_places.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
@@ -35,14 +37,16 @@ void main() {
     expect(find.textContaining('s confirma'), findsNothing);
     expect(container.read(openLayerProvider), isNull);
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(notesPanel, findsNothing);
     await pressCharacter(tester, 's');
     await waitForDatabase(tester);
-    expect(notesPanel, findsOneWidget);
     expect(cardPart('task0'), findsOneWidget);
   }, variant: onWindows);
 
-  testWidgets('it closes the list of a filter, whose focus does not go back to '
-      'a card', (tester) async {
+  testWidgets('it closes the list of a filter, and the focus that was there '
+      'goes to the panel, not back to a card', (tester) async {
     final container = await pumpNotes(
       tester,
       tasks: tasksInARow(TaskStatus.todo, 1),
@@ -62,6 +66,12 @@ void main() {
     expect(filterList, findsNothing);
     expect(container.read(openFacetProvider), isNull);
     expect(container.read(selectedTaskProvider), isNull);
-    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+    expect(placeInFocus(tester), addNotePlace);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(notesPanel, findsNothing);
+    expect(container.read(selectedTaskProvider), isNull);
+    expect(isWithFrame(), isTrue);
   }, variant: onWindows);
 }

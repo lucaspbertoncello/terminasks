@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/focus/tab_part.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -51,12 +52,16 @@ class NotesPanelFrame extends StatelessWidget {
           ),
           boxShadow: [shadow],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            head,
-            Expanded(child: child),
-          ],
+        // By where they are, a row scrolled past the head would come before it.
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TabPart(0, child: head),
+              Expanded(child: TabPart(1, child: child)),
+            ],
+          ),
         ),
       ),
     );

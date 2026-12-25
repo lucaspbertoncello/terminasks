@@ -18,6 +18,9 @@ final Finder notesPanel = find.byKey(const ValueKey('notes'));
 /// The button of the status bar that opens the panel and closes it.
 final Finder notesButton = find.byKey(const ValueKey('notesButton'));
 
+/// A place of the panel with nothing on it, below the notes of the scene.
+const Offset blankOfPanel = Offset(1700, 1000);
+
 /// Shows the whole app at the moment of [notesScene], with [tasks] and the notes
 /// of [book] in the database; without it, with those of the scene. The panel of
 /// the notes is open and in its place, unless [isOpen] is false.

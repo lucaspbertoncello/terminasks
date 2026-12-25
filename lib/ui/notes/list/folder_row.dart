@@ -3,6 +3,8 @@ import 'package:terminasks/domain/notes/book/delete_folder_question.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
+import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
+import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/list/folder_actions.dart';
 import 'package:terminasks/ui/notes/list/folder_row_content.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
@@ -52,11 +54,13 @@ class FolderRow extends StatelessWidget {
     final asksBelow = isAsking && noteCount > 0;
     final question = NotesQuestion(
       key: const ValueKey('question'),
+      id: folder.id,
       text: deleteFolderQuestion(noteCount),
       onConfirm: () => actions.deleteFolder(folder.id),
       onKeep: () => actions.ask(null),
     );
     return NotesRowFrame(
+      id: folder.id,
       isAsking: isAsking,
       builder: (_, {required isLit, required isHovered}) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,14 +70,18 @@ class FolderRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: NotesRowButton(
-                  label: folder.name,
-                  isExpanded: !isShut,
-                  onPressed: () => actions.toggleFolder(folder.id),
-                  child: FolderRowContent(
-                    name: folder.name,
-                    count: isLit ? null : noteCount,
-                    isShut: isShut,
+                child: NotesFocusSpot(
+                  place: (spot: NotesSpot.folder, id: folder.id),
+                  builder: (_, focus) => NotesRowButton(
+                    label: folder.name,
+                    isExpanded: !isShut,
+                    focusNode: focus,
+                    onPressed: () => actions.toggleFolder(folder.id),
+                    child: FolderRowContent(
+                      name: folder.name,
+                      count: isLit ? null : noteCount,
+                      isShut: isShut,
+                    ),
                   ),
                 ),
               ),

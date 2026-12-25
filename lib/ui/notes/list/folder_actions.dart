@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
+import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
+import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/list/notes_row_actions.dart';
@@ -29,24 +31,36 @@ class FolderActions extends StatelessWidget {
     final NoteFolder(:id, :name) = folder;
     return NotesRowActions(
       children: [
-        NotesChip(
-          key: const ValueKey('action:newNote'),
-          label: _newNote,
-          semanticLabel: '$_newNoteLabel $name',
-          onPressed: () => actions.addNote(folderId: id),
+        NotesFocusSpot(
+          place: (spot: NotesSpot.addNoteIn, id: id),
+          builder: (_, focus) => NotesChip(
+            key: const ValueKey('action:newNote'),
+            label: _newNote,
+            semanticLabel: '$_newNoteLabel $name',
+            focusNode: focus,
+            onPressed: () => actions.addNote(folderId: id),
+          ),
         ),
-        NotesChip(
-          key: const ValueKey('action:rename'),
-          label: _rename,
-          semanticLabel: '$_renameLabel $name',
-          onPressed: () => actions.ask(NamingFolder(id: id)),
+        NotesFocusSpot(
+          place: (spot: NotesSpot.renameFolder, id: id),
+          builder: (_, focus) => NotesChip(
+            key: const ValueKey('action:rename'),
+            label: _rename,
+            semanticLabel: '$_renameLabel $name',
+            focusNode: focus,
+            onPressed: () => actions.ask(NamingFolder(id: id)),
+          ),
         ),
-        NotesChip(
-          key: const ValueKey('action:delete'),
-          label: deleteWord,
-          semanticLabel: '$_deleteLabel $name',
-          kind: NotesChipKind.delete,
-          onPressed: () => actions.ask(AskingAboutFolder(id)),
+        NotesFocusSpot(
+          place: (spot: NotesSpot.deleteFolder, id: id),
+          builder: (_, focus) => NotesChip(
+            key: const ValueKey('action:delete'),
+            label: deleteWord,
+            semanticLabel: '$_deleteLabel $name',
+            kind: NotesChipKind.delete,
+            focusNode: focus,
+            onPressed: () => actions.ask(AskingAboutFolder(id)),
+          ),
         ),
       ],
     );

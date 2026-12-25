@@ -13,6 +13,7 @@ class NotesRowButton extends StatelessWidget {
     required this.onPressed,
     required this.child,
     this.isExpanded,
+    this.focusNode,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class NotesRowButton extends StatelessWidget {
   /// Whether what it opens is open; null when it opens nothing.
   final bool? isExpanded;
 
+  /// The focus of the button, when who uses it needs to give it.
+  final FocusNode? focusNode;
+
   /// The row of what is in it.
   final Widget child;
 
@@ -45,6 +49,7 @@ class NotesRowButton extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: label,
       isExpanded: isExpanded,
+      focusNode: focusNode,
       hasFocusRing: false,
       builder: (_, states) => SizedBox(
         height: metrics.snap(NotesRowFrame.height),
