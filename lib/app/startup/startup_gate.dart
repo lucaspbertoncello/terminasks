@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/app/backup/backup_watch.dart';
 import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
+import 'package:terminasks/data/backup/backup_folder_provider.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
@@ -92,6 +94,8 @@ class _StartupGateState extends State<StartupGate> {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,
         }),
+        if (result.backups case final backups?)
+          backupFolderProvider.overrideWithValue(backups),
         if (result is StartupReady) ...[
           appDatabaseProvider.overrideWithValue(result.database),
           initialTodayProvider.overrideWithValue(result.today),
@@ -100,10 +104,12 @@ class _StartupGateState extends State<StartupGate> {
       ],
       child: TerminasksApp(
         home: switch (result) {
-          StartupReady() => AppShell(
-            unknownTone: result.unknownTone,
-            movedCount: result.movedCount,
-            rolloverFailure: result.rolloverFailure,
+          StartupReady() => BackupWatch(
+            child: AppShell(
+              unknownTone: result.unknownTone,
+              movedCount: result.movedCount,
+              rolloverFailure: result.rolloverFailure,
+            ),
           ),
           // The scope keeps the keyboard here after a click outside a button.
           StartupFailed(:final location, :final reason) => FocusScope(

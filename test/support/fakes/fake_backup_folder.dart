@@ -1,0 +1,85 @@
+import 'dart:io';
+
+import 'package:terminasks/data/backup/backup_folder.dart';
+import 'package:terminasks/domain/backup/backup_copy.dart';
+import 'package:terminasks/domain/backup/backup_schedule.dart';
+
+import '../backup/day_copies.dart';
+
+/// The folder of the copies, in memory.
+///
+/// By default it already has the copy of the measured day, at 08:12: there is
+/// nothing to do, and no timer is left.
+class FakeBackupFolder implements BackupFolder {
+  /// Creates a folder that has [copies].
+  FakeBackupFolder({List<BackupCopy>? copies})
+    : _copies = [
+        ...copies ?? [copyOfToday],
+      ];
+
+  final List<BackupCopy> _copies;
+
+  /// What a copy that is put here throws, when there is something.
+  Object? failsWith;
+
+  /// What reading the folder throws, when there is something.
+  Object? readFailsWith;
+
+  /// What tidying the folder throws, when there is something.
+  Object? tidyFailsWith;
+
+  /// What reading the folder starts to throw once it was tidied, when there is
+  /// something.
+  Object? readAfterTidyFailsWith;
+
+  /// The copies that were put here, in order.
+  final List<BackupCopy> written = [];
+
+  /// How many times the folder was tidied.
+  int tidied = 0;
+
+  @override
+  final File database = File('here/terminasks.sqlite');
+
+  @override
+  Future<List<BackupCopy>> list() async {
+    if (readFailsWith case final failure?) {
+      throw failure;
+    }
+    return [..._copies]..sort();
+  }
+
+  @override
+  File fileOf(BackupCopy copy) => File('here/copias/${copy.fileName}');
+
+  @override
+  Future<BackupCopy> newCopy(
+    DateTime moment, {
+    bool isBeforeRestore = false,
+  }) async {
+    return BackupCopy.madeAt(moment, isBeforeRestore: isBeforeRestore);
+  }
+
+  /// Keeps [copy], and never asks for its file.
+  @override
+  Future<void> put(
+    BackupCopy copy,
+    Future<void> Function(File target) write,
+  ) async {
+    if (failsWith case final failure?) {
+      throw failure;
+    }
+    _copies.add(copy);
+    written.add(copy);
+  }
+
+  @override
+  Future<void> tidy() async {
+    if (tidyFailsWith case final failure?) {
+      throw failure;
+    }
+    tidied++;
+    expiredBackups(_copies).forEach(_copies.remove);
+    readFailsWith ??= readAfterTidyFailsWith;
+  }
+}

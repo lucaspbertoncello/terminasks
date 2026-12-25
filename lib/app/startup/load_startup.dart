@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:terminasks/app/startup/failure_reason.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
@@ -25,11 +26,11 @@ Future<StartupResult> loadStartup({
   required DateTime Function() now,
   required ReportError report,
 }) async {
-  String? location;
+  BackupFolder? backups;
   AppDatabase? opened;
   try {
     final file = databaseFile();
-    location = file.path;
+    final copies = backups = BackupFolder(database: file);
     final database = opened = openAppDatabase(file, now: now);
     final settings = SettingsRepository(database, now: now);
     // The first query is the one that opens the file.
@@ -45,6 +46,7 @@ Future<StartupResult> loadStartup({
     );
     return StartupReady(
       database: database,
+      backups: copies,
       tone: saved.tone,
       unknownTone: saved.unknown,
       filter: filter,
@@ -55,7 +57,7 @@ Future<StartupResult> loadStartup({
   } on Object catch (error, stackTrace) {
     report(error, stackTrace);
     await _release(opened);
-    return StartupFailed(location: location, reason: failureReason(error));
+    return StartupFailed(backups: backups, reason: failureReason(error));
   }
 }
 

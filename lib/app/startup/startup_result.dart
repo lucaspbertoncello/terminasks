@@ -1,3 +1,4 @@
+import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -8,6 +9,10 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 sealed class StartupResult {
   /// Creates a result.
   const StartupResult();
+
+  /// The copies of the data, or null when not even the place of the data was
+  /// found.
+  BackupFolder? get backups;
 }
 
 /// The data opened.
@@ -15,6 +20,7 @@ final class StartupReady extends StartupResult {
   /// Creates the result with an open [database].
   const StartupReady({
     required this.database,
+    required this.backups,
     required this.tone,
     required this.unknownTone,
     required this.filter,
@@ -25,6 +31,9 @@ final class StartupReady extends StartupResult {
 
   /// The open database. Whoever receives it closes it.
   final AppDatabase database;
+
+  @override
+  final BackupFolder backups;
 
   /// The tone in which the app starts.
   final Tone tone;
@@ -49,10 +58,13 @@ final class StartupReady extends StartupResult {
 /// The data did not open, and nothing was left open.
 final class StartupFailed extends StartupResult {
   /// Creates the result of a failure.
-  const StartupFailed({required this.location, required this.reason});
+  const StartupFailed({required this.backups, required this.reason});
+
+  @override
+  final BackupFolder? backups;
 
   /// The path of the database, or null when not even the path was found.
-  final String? location;
+  String? get location => backups?.database.path;
 
   /// Why it failed, in the words of the screen.
   final String reason;

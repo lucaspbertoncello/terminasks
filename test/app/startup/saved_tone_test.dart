@@ -7,11 +7,13 @@ import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
+import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 import '../../support/fakes/fake_app_window.dart';
+import '../../support/fakes/fake_backup_folder.dart';
 import '../../support/fakes/recorded_errors.dart';
 import '../../support/input/press_tone_key.dart';
 import '../../support/pump/pump_themed.dart';
@@ -60,7 +62,7 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
   final ready = await load() as StartupReady;
   await tester.pumpWidget(
     StartupGate(
-      first: ready,
+      first: _withCopyOfToday(ready),
       load: load,
       now: DateTime.now,
       asksForLessMotion: () => false,
@@ -71,6 +73,21 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
   );
   await tester.pump();
   return ready;
+}
+
+/// What [ready] opened, with nothing to copy: the disk would only answer after
+/// the end of the test.
+StartupReady _withCopyOfToday(StartupReady ready) {
+  return StartupReady(
+    database: ready.database,
+    backups: FakeBackupFolder(copies: [BackupCopy.madeAt(DateTime.now())]),
+    tone: ready.tone,
+    unknownTone: ready.unknownTone,
+    filter: ready.filter,
+    today: ready.today,
+    movedCount: ready.movedCount,
+    rolloverFailure: ready.rolloverFailure,
+  );
 }
 
 /// Takes the app off the screen and waits until nothing holds the file.
