@@ -3,6 +3,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
@@ -16,15 +17,18 @@ final class ActionsScene {
   ActionsScene._(this.container, this.announced);
 
   /// Creates the scene, with the board not loaded yet. The [categories] take
-  /// the place of the five of a new database.
+  /// the place of the five of a new database, and the routines are the ones
+  /// that have [parts].
   static Future<ActionsScene> of(
     List<Task> tasks, {
+    List<RoutinePart> parts = const [],
     List<Category>? categories,
     BoardFilter filter = BoardFilter.empty,
   }) async {
     final announced = <String>[];
     final container = await boardContainer(
       tasks: tasks,
+      parts: parts,
       categories: categories,
       filter: filter,
       overrides: [

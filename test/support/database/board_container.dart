@@ -13,22 +13,29 @@ import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 
 import '../oracle/measured_moment.dart';
+import 'save_parts.dart';
 
 /// The providers of the board over a database in memory that has [tasks], with
 /// the clock stopped at [now], which is [measuredMoment] when it is not given.
 ///
 /// The [categories] take the place of the five that a new database has. The
-/// board is watched until the test ends, as the screen does: with nobody
+/// routines are the ones that have [parts], and [removed] are the ids, among
+/// [tasks], of the ones that were then deleted from their day.
+///
+/// The board is watched until the test ends, as the screen does: with nobody
 /// watching, Riverpod would hold what the database tells. It is still loading:
 /// see [boardLoaded].
 Future<ProviderContainer> boardContainer({
   List<Task> tasks = const [],
+  List<RoutinePart> parts = const [],
+  Set<String> removed = const {},
   List<Category>? categories,
   DateTime? now,
   BoardFilter filter = BoardFilter.empty,
@@ -47,9 +54,13 @@ Future<ProviderContainer> boardContainer({
   if (categories != null) {
     await _replaceCategories(database, categories, now: readNow);
   }
+  await saveParts(database, parts, now: readNow);
   final repository = TasksRepository(database, now: readNow);
   for (final task in tasks) {
     await repository.add(task);
+  }
+  for (final id in removed) {
+    await repository.delete(id);
   }
   final container = ProviderContainer.test(
     retry: (_, _) => null,

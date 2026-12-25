@@ -1,5 +1,4 @@
-import 'package:drift/drift.dart'
-    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
+import 'package:drift/drift.dart' show ApplyInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database.dart';
@@ -10,16 +9,17 @@ import 'package:terminasks/domain/routines/change/routine_change.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 
+import '../../support/database/recorded_reads.dart';
 import '../../support/database/sample_rows.dart';
 import '../../support/routines/sample_part.dart';
 
 void main() {
-  late _Reads reads;
+  late RecordedReads reads;
   late AppDatabase database;
   late RoutinesRepository routines;
 
   setUp(() async {
-    reads = _Reads();
+    reads = RecordedReads();
     database = AppDatabase(NativeDatabase.memory().interceptWith(reads));
     addTearDown(database.close);
     await insertRow(database, 'categories', {...categoryRow, 'id': 'c1'});
@@ -65,12 +65,12 @@ void main() {
 
     setUp(() async {
       await routines.apply(RoutineChange(routineId: 'r1', parts: parts));
-      reads.statements.clear();
+      reads.all.clear();
     });
 
     test('when asked once', () async {
       expect(await readParts(database), parts);
-      expect(reads.statements, hasLength(1));
+      expect(reads.all, hasLength(1));
     });
 
     test('for each list of who watches', () async {
@@ -79,7 +79,7 @@ void main() {
       addTearDown(subscription.cancel);
       await pumpEventQueue();
       expect(seen, [parts]);
-      expect(reads.statements, hasLength(1));
+      expect(reads.all, hasLength(1));
 
       // Written straight to the table: saving a change reads the parts too.
       final weekends = database.delete(
@@ -91,22 +91,7 @@ void main() {
       expect([
         for (final part in seen.last) part.content.weekdays,
       ], everyElement(Weekdays.workdays));
-      expect(reads.statements, hasLength(2));
+      expect(reads.all, hasLength(2));
     });
   });
-}
-
-/// Keeps every `SELECT` that reaches the database.
-class _Reads extends QueryInterceptor {
-  final List<String> statements = [];
-
-  @override
-  Future<List<Map<String, Object?>>> runSelect(
-    QueryExecutor executor,
-    String statement,
-    List<Object?> args,
-  ) {
-    statements.add(statement);
-    return super.runSelect(executor, statement, args);
-  }
 }
