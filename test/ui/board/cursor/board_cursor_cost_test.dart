@@ -31,9 +31,10 @@ void main() {
   testWidgets('while it slides, only the cursor is painted again', (
     tester,
   ) async {
-    // Alone: the rest of the app paints itself again at each frame.
-    await pumpCursorAlone(tester, selected: 'task0');
-    await pumpCursorAlone(tester, selected: 'task2');
+    final container = await pumpCursor(tester, selected: 'task0');
+    container.read(selectedTaskProvider.notifier).select('done0');
+    // One frame to see where it goes, and one to begin.
+    await tester.pump();
     await tester.pump();
     final painted = <Type>[];
     debugOnProfilePaint = (object) => painted.add(object.runtimeType);
