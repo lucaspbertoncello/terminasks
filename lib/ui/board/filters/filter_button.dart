@@ -7,7 +7,9 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_button_face.dart';
 import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
+import 'package:terminasks/ui/shared/popover/popover_close.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 
@@ -84,11 +86,8 @@ class FilterButton extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey('filter:${facet.code}'),
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onKeyEvent: _enterList,
+        child: HearKeys(
+          onKey: _enterList,
           child: Pressable(
             onPressed: _press,
             semanticLabel: 'filtrar por ${facet.label}: ${_spokenChoices()}',
@@ -121,7 +120,7 @@ class FilterButton extends StatelessWidget {
   }
 
   /// Arrow down goes into the list, which it opens when needed.
-  KeyEventResult _enterList(FocusNode node, KeyEvent event) {
+  KeyEventResult _enterList(KeyEvent event) {
     if (event is KeyUpEvent ||
         event.logicalKey != LogicalKeyboardKey.arrowDown) {
       return KeyEventResult.ignored;
@@ -137,10 +136,9 @@ class FilterButton extends StatelessWidget {
   /// Only Esc gives the focus back to the button. After a press outside or a
   /// change of the window, a line of the list lets it go: taken off the screen
   /// with it, Flutter would hand it back to the button.
-  void _close() {
-    final keyboard = HardwareKeyboard.instance;
+  void _close(PopoverClose reason) {
     final focused = FocusManager.instance.primaryFocus;
-    if (keyboard.isLogicalKeyPressed(LogicalKeyboardKey.escape)) {
+    if (reason == PopoverClose.escape) {
       focusNode.requestFocus();
     } else if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() !=
         null) {

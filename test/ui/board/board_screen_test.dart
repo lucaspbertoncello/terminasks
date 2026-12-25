@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -6,6 +7,7 @@ import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
+import '../../support/cursor/framed_card.dart';
 import '../../support/input/has_focus.dart';
 import '../../support/input/press_tone_key.dart';
 import '../../support/input/scroll_with_two_fingers.dart';
@@ -15,6 +17,10 @@ import '../../support/pump/pump_cards.dart';
 import '../../support/pump/pump_day.dart';
 import '../../support/tasks/sample_task.dart';
 import '../../support/tasks/tasks_in_a_row.dart';
+
+const Duration _slide = Duration(milliseconds: 200);
+
+const Curve _follow = Cubic(0.2, 0.8, 0.2, 1);
 
 /// Looks for [text] and leaves the search with Enter.
 Future<void> _search(
@@ -51,19 +57,52 @@ void main() {
     expect(hasFocus(tester, cardPart('doing0')), isTrue);
   }, variant: onWindows);
 
-  testWidgets('Enter in the search leaves the selected card selected', (
-    tester,
-  ) async {
+  testWidgets('Enter in the search goes to the card below the selected one, '
+      'and stays at the last one', (tester) async {
     final container = await pumpDay(
       tester,
       tasks: tasksInARow(TaskStatus.doing, 2),
     );
-    container.read(selectedTaskProvider.notifier).select('task1');
+    container.read(selectedTaskProvider.notifier).select('task0');
+
+    await _search(tester, container, '');
+
+    expect(container.read(selectedTaskProvider), 'task1');
+    expect(hasFocus(tester, cardPart('task1')), isTrue);
 
     await _search(tester, container, '');
 
     expect(container.read(selectedTaskProvider), 'task1');
     expect(container.read(searchFocusProvider).hasFocus, isFalse);
+    expect(hasFocus(tester, cardPart('task1')), isFalse);
+  }, variant: onWindows);
+
+  testWidgets('Enter in the search takes the column to the card in 200 ms, '
+      'and not at once', (tester) async {
+    final container = await pumpDay(
+      tester,
+      tasks: tasksInARow(TaskStatus.todo, 30),
+    );
+    container.read(selectedTaskProvider.notifier).select('task19');
+    await tester.pump();
+    final column = Scrollable.of(tester.element(cardPart('task20'))).position;
+
+    // Not with `_search`, whose last frame would begin the movement.
+    container.read(searchFocusProvider).requestFocus();
+    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(column.pixels, 0);
+    await tester.pump();
+    expect(column.pixels, 0);
+    await tester.pump(_slide * 0.5);
+    final halfway = column.pixels;
+    await tester.pump(_slide * 0.5);
+
+    expect(column.pixels, greaterThan(0));
+    expect(halfway, closeTo(column.pixels * _follow.transform(0.5), 0.01));
+    final list = tester.getRect(find.byKey(const ValueKey('column:todo')));
+    expect(tester.getRect(cardPart('task20')).bottom, list.bottom - 9);
+    expect(await isFramed(tester, 'task20'), isTrue);
   }, variant: onWindows);
 
   testWidgets('Enter in a search that finds nothing selects nothing, and the '

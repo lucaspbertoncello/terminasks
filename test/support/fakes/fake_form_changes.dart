@@ -12,7 +12,7 @@ import 'package:terminasks/ui/board/form/task_form_state.dart';
 /// the form would.
 final class FakeFormChanges implements TaskFormChanges {
   /// Creates the changes over [form].
-  FakeFormChanges(this.form, this.log)
+  FakeFormChanges(this.form, this.log, {this.onCreateCategory})
     : _heldMinutes = blockMinutes(form.value.start, form.value.end);
 
   /// What the dialog shows.
@@ -20,6 +20,9 @@ final class FakeFormChanges implements TaskFormChanges {
 
   /// What was asked, in order.
   final List<String> log;
+
+  /// Creates a category, and says whether it could; without it, it can.
+  final Future<bool> Function(String name)? onCreateCategory;
 
   int _heldMinutes;
 
@@ -84,6 +87,6 @@ final class FakeFormChanges implements TaskFormChanges {
   @override
   Future<bool> createCategory(String name) async {
     log.add('create $name');
-    return true;
+    return await onCreateCategory?.call(name) ?? true;
   }
 }

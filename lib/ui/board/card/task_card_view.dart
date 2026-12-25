@@ -19,10 +19,8 @@ import 'package:terminasks/ui/clock/second_provider.dart';
 ///
 /// Only a card with a count to its deadline is drawn at each second.
 class TaskCardView extends ConsumerWidget {
-  /// Creates the card of [task], whose id is its key: the column keeps the
-  /// state of each card by it.
-  TaskCardView(this.task, {required this.isNarrow})
-    : super(key: ValueKey(task.id));
+  /// Creates the card of [task].
+  const TaskCardView(this.task, {required this.isNarrow, super.key});
 
   /// What is on the card.
   final Task task;

@@ -20,6 +20,7 @@ void main() {
     expect(motion.sparkStep, const Duration(milliseconds: 40));
     expect(motion.option, const Duration(milliseconds: 120));
     expect(motion.popover, const Duration(milliseconds: 160));
+    expect(motion.calendarIn, const Duration(milliseconds: 240));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
     expect(motion.blockGround, const Duration(milliseconds: 140));
@@ -27,6 +28,14 @@ void main() {
     expect(motion.boxFill, const Duration(milliseconds: 180));
     expect(motion.gripIn, const Duration(milliseconds: 140));
     expect(motion.checkPop, const Duration(milliseconds: 300));
+    expect(motion.cursorSlide, const Duration(milliseconds: 200));
+    expect(motion.cursorFade, const Duration(milliseconds: 160));
+    expect(motion.isReduced, isFalse);
+    expect(motion.backdropIn, const Duration(milliseconds: 260));
+    expect(motion.backdropOut, const Duration(milliseconds: 220));
+    expect(motion.dialogIn, const Duration(milliseconds: 280));
+    expect(motion.dialogOut, const Duration(milliseconds: 170));
+    expect(motion.helpIn, const Duration(milliseconds: 260));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -46,6 +55,7 @@ void main() {
     expect(motion.sparkStep, Duration.zero);
     expect(motion.option, Duration.zero);
     expect(motion.popover, Duration.zero);
+    expect(motion.calendarIn, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
     expect(motion.blockGround, Duration.zero);
@@ -53,6 +63,14 @@ void main() {
     expect(motion.boxFill, Duration.zero);
     expect(motion.gripIn, Duration.zero);
     expect(motion.checkPop, Duration.zero);
+    expect(motion.cursorSlide, Duration.zero);
+    expect(motion.cursorFade, Duration.zero);
+    expect(motion.isReduced, isTrue);
+    expect(motion.backdropIn, Duration.zero);
+    expect(motion.backdropOut, Duration.zero);
+    expect(motion.dialogIn, Duration.zero);
+    expect(motion.dialogOut, Duration.zero);
+    expect(motion.helpIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {
@@ -75,5 +93,16 @@ void main() {
           .having((curve) => curve.c, 'c', 0.64)
           .having((curve) => curve.d, 'd', 1),
     );
+    expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
+    expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
+    expect(motion.leave, _isCubic(0.4, 0, 1, 1));
   });
+}
+
+Matcher _isCubic(double a, double b, double c, double d) {
+  return isA<Cubic>()
+      .having((curve) => curve.a, 'a', a)
+      .having((curve) => curve.b, 'b', b)
+      .having((curve) => curve.c, 'c', c)
+      .having((curve) => curve.d, 'd', d);
 }

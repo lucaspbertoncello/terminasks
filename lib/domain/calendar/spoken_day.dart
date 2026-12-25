@@ -11,10 +11,17 @@ String dayTabLabel(Day day, DayMark? mark) {
   final lateCount = mark?.lateCount ?? 0;
   return [
     weekdayAndDay(day),
-    if (openCount > 0) '$openCount em aberto',
+    if (openCount > 0) _openText(openCount),
     // Today's app says `1 atrasadas`.
     if (lateCount > 0) '$lateCount atrasada${lateCount == 1 ? '' : 's'}',
   ].join(', ');
+}
+
+/// What the screen reader says of [day] in the calendar of a month, with what
+/// [mark] counts there.
+String monthDayLabel(Day day, DayMark? mark) {
+  final openCount = mark?.openCount ?? 0;
+  return [dayAndMonth(day), if (openCount > 0) _openText(openCount)].join(', ');
 }
 
 /// What the screen reader says of the date of the open [day].
@@ -36,3 +43,5 @@ String progressLabel(DayProgress progress) {
 String weekdayAndDay(Day day) {
   return '${weekdayLong(day.weekday)}, ${dayAndMonth(day)}';
 }
+
+String _openText(int count) => '$count em aberto';

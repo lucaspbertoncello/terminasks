@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/cursor_move.dart';
+import 'package:terminasks/domain/board/cursor_moves.dart';
 import 'package:terminasks/ui/board/columns/board_columns_view.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/board/filters/filter_bar_view.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/hero/day_hero.dart';
-import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -31,28 +35,30 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         Padding(
           // None at the right: the line is cut at the side of the window.
           padding: EdgeInsets.only(left: metrics.snap(_filtersLeft)),
-          child: FilterBarView(onLeaveSearch: _goToFirstCard),
+          child: FilterBarView(onLeaveSearch: _goDown),
         ),
         const Expanded(child: BoardColumnsView()),
       ],
     );
   }
 
-  /// Selects the first card of the board and gives it the focus, unless one is
-  /// already selected.
-  void _goToFirstCard() {
-    if (ref.read(selectedCardProvider) != null) {
-      return;
-    }
+  /// What the arrow down does: selects the card below the selected one, or the
+  /// first of the board, gives it the focus and shows it.
+  void _goDown() {
+    final selected = ref.read(selectedTaskProvider);
     final columns = ref.read(boardProvider).value?.columns ?? const [];
-    final first = columns.expand((column) => column.tasks).firstOrNull;
-    if (first == null) {
+    final next = moveCursor(columns, selected, CursorMove.down);
+    if (next == null || next == selected) {
       return;
     }
-    ref.read(selectedTaskProvider.notifier).select(first.id);
-    final focus = ref.read(cardFocusProvider(first.id));
-    if (focus.parent != null) {
-      focus.requestFocus();
+    ref.read(selectedTaskProvider.notifier).select(next);
+    final focus = ref.read(cardFocusProvider(next));
+    final card = focus.context;
+    if (focus.parent == null || card == null) {
+      return;
     }
+    focus.requestQuietly();
+    final duration = TerminalTheme.of(context).motion.cursorSlide;
+    unawaited(revealCard(card, duration: duration));
   }
 }

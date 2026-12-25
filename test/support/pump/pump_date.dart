@@ -12,6 +12,7 @@ DayDate measuredDate({Day? day, VoidCallback? onPressed}) {
     day: day ?? measuredDay,
     today: measuredDay,
     clock: DayClock(now: todayScene().now),
-    onPressed: onPressed,
+    onPressed: onPressed ?? () {},
+    isExpanded: false,
   );
 }
