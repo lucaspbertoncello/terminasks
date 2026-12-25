@@ -65,8 +65,11 @@ class TaskDeletion {
   }
 
   /// The card that gets the cursor of the task [id], or null when it is alone
-  /// in its column.
+  /// in its column, or not on the board: another day may have been opened.
   String? _heirOf(String id) {
+    if (!_isOnBoard(id)) {
+      return null;
+    }
     final columns = _ref.read(boardProvider).value?.columns ?? const [];
     for (final move in [CursorMove.down, CursorMove.up]) {
       final beside = moveCursor(columns, id, move);

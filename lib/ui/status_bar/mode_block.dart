@@ -71,7 +71,7 @@ class ModeBlock extends StatelessWidget {
             style: small.copyWith(
               color: colors.onAccent,
               fontWeight: FontWeight.w700,
-              letterSpacing: _letterSpacing * (small.fontSize ?? 0),
+              letterSpacing: _letterSpacing * TerminalTypography.smallSize,
             ),
           ),
         ),

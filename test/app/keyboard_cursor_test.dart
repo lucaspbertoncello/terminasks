@@ -14,6 +14,7 @@ import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_cursor.dart';
 import '../support/pump/pump_day.dart';
+import '../support/pump/pump_layers.dart';
 import '../support/tasks/tasks_in_a_row.dart';
 
 const Duration _slide = Duration(milliseconds: 200);
@@ -105,22 +106,29 @@ void main() {
     expect(await isFramed(tester, 'task29'), isTrue);
   }, variant: onWindows);
 
-  testWidgets('g shows the first card again after the mouse took the column '
-      'away from it', (tester) async {
-    await pumpDay(tester, tasks: tasksInARow(TaskStatus.todo, 30));
-    await pressCharacter(tester, 'g');
-    await tester.pump();
-    final column = Scrollable.of(tester.element(cardPart('task0'))).position;
-    column.jumpTo(300);
-    await tester.pump();
+  for (final (key, card, away) in [
+    ('g', 'task0', 300.0),
+    ('G', 'task29', 0.0),
+  ]) {
+    testWidgets('$key shows $card again after the mouse took the column away '
+        'from it', (tester) async {
+      await pumpDay(tester, tasks: tasksInARow(TaskStatus.todo, 30));
+      await pressCharacter(tester, key);
+      await tester.pump();
+      await tester.pump(_slide);
+      final column = Scrollable.of(tester.element(cardPart(card))).position;
+      final shown = column.pixels;
+      column.jumpTo(away);
+      await tester.pump();
 
-    await pressCharacter(tester, 'g');
-    await tester.pump();
-    await tester.pump(_slide);
+      await pressCharacter(tester, key);
+      await tester.pump();
+      await tester.pump(_slide);
 
-    expect(column.pixels, lessThan(5));
-    expect(await isFramed(tester, 'task0'), isTrue);
-  }, variant: onWindows);
+      expect((column.pixels - shown).abs(), lessThan(5));
+      expect(await isFramed(tester, card), isTrue);
+    }, variant: onWindows);
+  }
 
   testWidgets('from a button of a card, j goes to the card below', (
     tester,
@@ -153,6 +161,24 @@ void main() {
     expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
     await pressCharacter(tester, 'j');
     expect(_selected(tester), 'task0');
+  }, variant: onWindows);
+
+  testWidgets('Esc lets also the focus of a button of the card go', (
+    tester,
+  ) async {
+    await pumpCursor(tester);
+    await pressCharacter(tester, 'j');
+    await tester.pump();
+    await pressTab(tester);
+    expect(hasFocus(tester, cardPart('task0', 'box')), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await settleLayer(tester);
+
+    expect(cardTitles(tester, status: TaskStatus.doing), hasLength(3));
   }, variant: onWindows);
 
   testWidgets('Esc leaves the focus of a button of the bars where it is', (

@@ -10,9 +10,6 @@ import '../../support/pump/pump_bar_part.dart';
 final Finder _firstHint = find.byKey(const ValueKey('hint:0'));
 final Finder _toneButton = find.byKey(const ValueKey('toneButton'));
 
-/// Between the parts of the bar.
-const double _gap = 1.6 * 7.8;
-
 Future<void> _pump(
   WidgetTester tester, {
   String? message,
@@ -41,21 +38,28 @@ void main() {
   ) async {
     await _pump(tester);
 
-    final clock = tester.getRect(find.byKey(const ValueKey('clock')));
-    expect(
-      tester.getRect(_firstHint).left - clock.right,
-      moreOrLessEquals(2 * _gap, epsilon: 1),
-    );
+    // The clock ends in 223,48, and each gap is of 12,48.
+    expect(tester.getRect(_firstHint).left, 248);
+  });
+
+  testWidgets('each hint is painted where the exact widths before it end', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    // Today the first three are in 248,41, 340,81 and 463,63.
+    final starts = [
+      for (var index = 0; index < 3; index++)
+        tester.getRect(find.byKey(ValueKey('hint:$index'))).left,
+    ];
+    expect(starts, [248, 341, 464]);
   });
 
   testWidgets('a message pushes the hints to the right', (tester) async {
     await _pump(tester, message: 'cancelado');
 
-    final message = tester.getRect(find.text('cancelado'));
-    expect(
-      tester.getRect(_firstHint).left - message.right,
-      moreOrLessEquals(_gap, epsilon: 1),
-    );
+    // The message goes from 235,96 to 306,16, and the gap is of 12,48.
+    expect(tester.getRect(_firstHint).left, 319);
   });
 
   testWidgets('the hints stop before the button of the tone', (tester) async {
@@ -64,7 +68,8 @@ void main() {
     expect(
       tester.getRect(_toneButton).left -
           tester.getRect(find.byType(KeyHints)).right,
-      moreOrLessEquals(_gap, epsilon: 1),
+      // The gap of 12,48, to a whole pixel.
+      moreOrLessEquals(12, epsilon: 0.01),
     );
   });
 

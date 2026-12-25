@@ -26,6 +26,7 @@ enum StatusBarPart {
 ///
 /// The places are counted in exact pixels, as today's app lays them out, and
 /// only then moved to whole ones. The message keeps its gaps when it is empty.
+/// The line of the hints moves its own, from the exact place where it starts.
 class StatusBarLayout extends MultiChildLayoutDelegate {
   /// Creates the layout of a bar whose mode is [modeWidth] wide, before the
   /// rounding.
@@ -64,21 +65,27 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
     _place(StatusBarPart.message, messageLeft, size, message);
 
     if (hasChild(StatusBarPart.hints)) {
-      final hintsLeft = metrics.snap(messageLeft + message.width + gap);
-      final room = Size(max(0, metrics.snap(end) - hintsLeft), mode.height);
+      final hintsLeft = messageLeft + message.width + gap;
+      final right = metrics.snap(end);
       final hints = layoutChild(
         StatusBarPart.hints,
-        BoxConstraints.tight(room),
+        BoxConstraints.tight(Size(max(0, right - hintsLeft), mode.height)),
       );
-      _place(StatusBarPart.hints, hintsLeft, size, hints);
+      positionChild(
+        StatusBarPart.hints,
+        Offset(right - hints.width, _topOf(hints, size)),
+      );
     }
   }
 
   /// Puts [part], which has the size [own], at [left] and in the middle of the
   /// height of [bar].
   void _place(StatusBarPart part, double left, Size bar, Size own) {
-    final top = metrics.snap((bar.height - own.height) / 2);
-    positionChild(part, Offset(metrics.snap(left), top));
+    positionChild(part, Offset(metrics.snap(left), _topOf(own, bar)));
+  }
+
+  double _topOf(Size own, Size bar) {
+    return metrics.snap((bar.height - own.height) / 2);
   }
 
   @override

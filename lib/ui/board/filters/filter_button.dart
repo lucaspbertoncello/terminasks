@@ -133,16 +133,18 @@ class FilterButton extends StatelessWidget {
     return KeyEventResult.handled;
   }
 
-  /// Only Esc gives the focus back to the button. After a press outside or a
-  /// change of the window, a line of the list lets it go: taken off the screen
-  /// with it, Flutter would hand it back to the button.
+  /// Only Esc gives the focus of a line of the list back to the button. After a
+  /// press outside or a change of the window, the line lets it go: taken off the
+  /// screen with it, Flutter would hand it back to the button. The focus that is
+  /// somewhere else, as on a card, stays there.
   void _close(PopoverClose reason) {
     final focused = FocusManager.instance.primaryFocus;
-    if (reason == PopoverClose.escape) {
-      focusNode.requestFocus();
-    } else if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() !=
-        null) {
-      focused?.unfocus();
+    if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() != null) {
+      if (reason == PopoverClose.escape) {
+        focusNode.requestFocus();
+      } else {
+        focused?.unfocus();
+      }
     }
     onOpenFacet(null);
   }

@@ -87,6 +87,15 @@ void main() {
     );
   });
 
+  testWidgets('the clock starts where the exact widths before it end', (
+    tester,
+  ) async {
+    await pumpBarPart(tester, _bar);
+
+    // 16, the mode of 70,2 and the gap of 12,48. Rounded one by one, 98.
+    expect(tester.getRect(_piece('clock')).left, 99);
+  });
+
   testWidgets('the message comes 1,6 characters after the clock', (
     tester,
   ) async {
@@ -94,7 +103,8 @@ void main() {
 
     final message = tester.getRect(find.text('salvo'));
     final clock = tester.getRect(_piece('clock'));
-    expect(message.left - clock.right, moreOrLessEquals(12.48, epsilon: 1));
+    // The clock ends in 223,48, and the message starts in 235,96.
+    expect(message.left, 236);
     expect(message.top, clock.top);
   });
 
@@ -108,9 +118,10 @@ void main() {
     await pumpBarPart(tester, _barSaying(long));
 
     expect(tester.getRect(_piece('toneButton')), before);
+    // The gap of 12,48, less what the start was moved to be on a whole pixel.
     expect(
       before.left - tester.getRect(find.text(long)).right,
-      moreOrLessEquals(12.48, epsilon: 1),
+      moreOrLessEquals(12.44, epsilon: 0.01),
     );
   });
 
