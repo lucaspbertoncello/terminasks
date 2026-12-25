@@ -5,6 +5,9 @@ const String _self = 'package:terminasks/';
 /// The only file that may talk to the window library.
 const String _windowFile = 'lib/app/window/window_manager_app_window.dart';
 
+/// The only files that may talk to the functions of Windows.
+final RegExp _windowsFile = RegExp(r'^lib/app/(?:.+/)?windows_[^/]+\.dart$');
+
 /// What no file may import: the two looks the app does not use, each in its old
 /// and in its new address.
 const List<String> _forbiddenEverywhere = [
@@ -92,6 +95,9 @@ String? _reasonAgainst(String path, String import) {
   }
   if (import.startsWith('package:window_manager') && path != _windowFile) {
     return 'only $_windowFile talks to the window';
+  }
+  if (import.startsWith('package:win32/') && !_windowsFile.hasMatch(path)) {
+    return 'only the windows_*.dart files of lib/app/ talk to Windows';
   }
   for (final MapEntry(key: layer, value: forbidden)
       in _forbiddenByLayer.entries) {
