@@ -14,3 +14,12 @@ enum AppView {
   /// The name of this view on its button.
   final String label;
 }
+
+/// Reads the view that was [saved]. It is the board when nothing was saved and
+/// when the code is not known.
+AppView appViewFromSaved(String? saved) {
+  return AppView.values.firstWhere(
+    (view) => view.code == saved,
+    orElse: () => AppView.board,
+  );
+}

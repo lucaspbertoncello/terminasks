@@ -6,14 +6,18 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
+import 'package:terminasks/domain/agenda/agenda_size.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 
-/// Opens the database in [databaseFile], reads the saved tone and filter, and
-/// takes what was left open to the late ones of the day that [now] gives.
+/// Opens the database in [databaseFile], reads what was saved of how the app
+/// looks, and takes what was left open to the late ones of the day that [now]
+/// gives.
 ///
 /// Never throws: any error at all becomes a [StartupFailed]. Without a window
 /// to show it, the app would be alive and look dead.
@@ -27,10 +31,8 @@ Future<StartupResult> loadStartup({
     final file = databaseFile();
     location = file.path;
     final database = opened = openAppDatabase(file, now: now);
-    final settings = SettingsRepository(database, now: now);
     // The first query is the one that opens the file.
-    final saved = toneFromSaved(await settings.read(SettingKey.mode));
-    final filter = filterFromSaved(await settings.read(SettingKey.boardFilter));
+    final saved = await _readSaved(SettingsRepository(database, now: now));
     final today = Day.of(now());
     // Always the last step: a failure after it would lose the count, and the
     // next try would find nothing to move.
@@ -41,8 +43,10 @@ Future<StartupResult> loadStartup({
     return StartupReady(
       database: database,
       tone: saved.tone,
-      unknownTone: saved.unknown,
-      filter: filter,
+      unknownTone: saved.unknownTone,
+      filter: saved.filter,
+      view: saved.view,
+      agendaSize: saved.agendaSize,
       today: today,
       movedCount: movedCount,
       rolloverFailure: failure,
@@ -51,6 +55,31 @@ Future<StartupResult> loadStartup({
     await _release(opened);
     return StartupFailed(location: location, reason: failureReason(error));
   }
+}
+
+/// Reads how the app looked when it was last used. What was never saved, or
+/// cannot be read, is the default.
+Future<
+  ({
+    Tone tone,
+    String? unknownTone,
+    BoardFilter filter,
+    AppView view,
+    AgendaSize agendaSize,
+  })
+>
+_readSaved(SettingsRepository settings) async {
+  final (:tone, :unknown) = toneFromSaved(await settings.read(SettingKey.mode));
+  return (
+    tone: tone,
+    unknownTone: unknown,
+    filter: filterFromSaved(await settings.read(SettingKey.boardFilter)),
+    view: appViewFromSaved(await settings.read(SettingKey.view)),
+    agendaSize: AgendaSize.fromSaved(
+      hourHeight: await settings.read(SettingKey.agendaRowHeight),
+      dayWidths: await settings.read(SettingKey.agendaDayWidth),
+    ),
+  );
 }
 
 /// Takes to [today] what was left open before it, or tells why nothing moved:

@@ -3,20 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
-import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/motion/board_trips.dart';
-import 'package:terminasks/ui/board/motion/card_entrance.dart';
-import 'package:terminasks/ui/board/motion/card_exit.dart';
-import 'package:terminasks/ui/board/motion/card_veil.dart';
+import 'package:terminasks/ui/board/motion/card_arrivals.dart';
+import 'package:terminasks/ui/board/motion/dressed_card.dart';
 import 'package:terminasks/ui/board/motion/held_cards.dart';
+import 'package:terminasks/ui/board/motion/slide_cards.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/shared/motion/before_frame.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
-import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// What the board shows at a moment: its columns, with the cards that are still
@@ -39,10 +37,18 @@ typedef BoardScene = ({
 /// It also ends the trips of the tasks, whose cards fly over it.
 class BoardMotion extends ConsumerStatefulWidget {
   /// Creates the stage of what [builder] draws.
-  const BoardMotion({required this.builder, super.key});
+  const BoardMotion({
+    required this.builder,
+    this.entersInMotion = false,
+    super.key,
+  });
 
   /// Draws a scene. Each card is the `MotionPlace` of its task.
   final Widget Function(BuildContext context, BoardScene scene) builder;
+
+  /// Whether the cards come in as when the day changes, from the right, and are
+  /// not there at once. Only the first answer counts.
+  final bool entersInMotion;
 
   @override
   ConsumerState<BoardMotion> createState() => _BoardMotionState();
@@ -55,15 +61,13 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   // The cards that are leaving, by the ids of their tasks.
   Map<String, HeldCard> _held = const {};
 
-  // The ids of the last cards that came. They may be in their places already.
-  Set<String> _entering = const {};
-
   // Whether nothing moved since everything took its place at once.
   bool _isSettled = true;
 
   late final BeforeFrame _beforeFrame;
   late final HiddenWindow _window;
   late final BoardTrips _trips;
+  late final CardArrivals _arrivals;
 
   @override
   void initState() {
@@ -72,6 +76,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     _beforeFrame = BeforeFrame(_catchUp);
     _window = HiddenWindow(onHide: _hide);
     _trips = BoardTrips(ref, () => _shown.columns);
+    _arrivals = CardArrivals(isBoardComing: widget.entersInMotion);
+    _isSettled = !_arrivals.bringBoard(_shown.columns);
     // Before anything is built again, what is on the screen is still where it
     // was.
     ref
@@ -103,15 +109,13 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   }
 
   Widget _dress(String id, Widget card) {
-    return CardExit(
+    return DressedCard(
+      id: id,
+      arrivals: _arrivals,
       isLeaving: _held.containsKey(id),
       isSettled: _isSettled,
       onGone: () => _letGo(id),
-      child: CardEntrance(
-        isNew: _entering.contains(id),
-        isSettled: _isSettled,
-        child: CardVeil(id: id, child: card),
-      ),
+      child: card,
     );
   }
 
@@ -132,6 +136,9 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
         !_window.isHidden && !TerminalTheme.of(context).motion.isReduced;
     setState(() {
       switch (change) {
+        // The first cards of a board that comes in, whatever was there.
+        case _ when _arrivals.bringBoard(now.columns):
+          _isSettled = false;
         case CardsMove() when mayMove:
           _moveCards(change, now);
         case NothingMoves() when hasSamePlaces(_shown, now):
@@ -147,6 +154,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
 
   /// The window is hidden, and no frame comes for what was waiting for one.
   void _hide() {
+    _arrivals.giveUpBoard();
     setState(_settle);
     _catchUp();
   }
@@ -155,18 +163,18 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   /// were leaving are gone.
   void _settle() {
     _trips.dropAll();
-    _slide(Duration.zero);
+    slideCards(context, _columns, Duration.zero);
     _held = const {};
-    _entering = const {};
+    _arrivals.clear();
     _isSettled = true;
   }
 
   void _moveCards(CardsMove change, BoardPicture next) {
     final CardsMove(:added, :removed, :crossing) = change;
     _trips.drop(removed);
-    _slide(TerminalTheme.of(context).motion.makeRoom);
+    slideCards(context, _columns, TerminalTheme.of(context).motion.makeRoom);
     _isSettled = false;
-    _entering = added;
+    _arrivals.bring(added);
     // One that was leaving may be back.
     _held = {..._held, ...heldCards(_columns, removed)}
       ..removeWhere((id, _) => added.contains(id));
@@ -183,17 +191,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       return;
     }
     setState(() {
-      _slide(TerminalTheme.of(context).motion.makeRoom);
+      slideCards(context, _columns, TerminalTheme.of(context).motion.makeRoom);
       _held = {..._held}..remove(id);
     });
-  }
-
-  /// Takes each card from where it is seen now to its next place.
-  void _slide(Duration duration) {
-    final places = MotionPlaces.maybeOf(context);
-    final names = placedCards(_columns).map((card) => placeOfCard(card.id));
-    places?.slide({
-      for (final name in names) name: ?places.shownOf(name),
-    }, duration);
   }
 }

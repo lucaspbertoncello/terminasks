@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/columns/board_columns_view.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/filters/filter_bar_view.dart';
 import 'package:terminasks/ui/board/hero/day_hero.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 import 'package:terminasks/ui/views/view_switcher_view.dart';
@@ -36,7 +37,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(viewProvider, (_, _) => _hasSwitched = true);
+    ref.listenManual(viewProvider, (_, _) {
+      _hasSwitched = true;
+      _releaseFocus();
+    });
   }
 
   @override
@@ -72,11 +76,20 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         ),
         Expanded(
           child: switch (view) {
-            AppView.board => const BoardColumnsView(),
+            AppView.board => BoardColumnsView(entersInMotion: _hasSwitched),
             AppView.agenda => AgendaView(entersInMotion: _hasSwitched),
           },
         ),
       ],
     );
+  }
+
+  /// Lets the focus go before what has it leaves with its view. The switch of
+  /// the views stays, and Tab goes on from it.
+  void _releaseFocus() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused?.findAncestorWidgetOfExactType<ViewSwitcherView>() == null) {
+      releaseFocus(FocusScope.of(context, createDependency: false));
+    }
   }
 }

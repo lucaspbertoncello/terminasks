@@ -95,6 +95,16 @@ final class TerminalMotion {
   /// A card that goes away.
   Duration get cardOut => _milliseconds(200);
 
+  /// Each card of a day that comes in.
+  Duration get dayIn => _milliseconds(380);
+
+  /// What the cards of a column wait, in [dayIn], after the ones of the column
+  /// before it.
+  Duration get dayInColumnStep => _milliseconds(34);
+
+  /// What a card waits, in [dayIn], after the one above it.
+  Duration get dayInRowStep => _milliseconds(26);
+
   /// The look of a card that is lifted from the board, or put back on it.
   Duration get lift => _milliseconds(240);
 

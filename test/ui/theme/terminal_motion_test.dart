@@ -37,6 +37,9 @@ void main() {
     expect(motion.cardInDelay, const Duration(milliseconds: 140));
     expect(motion.cardIn, const Duration(milliseconds: 440));
     expect(motion.cardOut, const Duration(milliseconds: 200));
+    expect(motion.dayIn, const Duration(milliseconds: 380));
+    expect(motion.dayInColumnStep, const Duration(milliseconds: 34));
+    expect(motion.dayInRowStep, const Duration(milliseconds: 26));
     expect(motion.lift, const Duration(milliseconds: 240));
     expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.isReduced, isFalse);
@@ -79,6 +82,9 @@ void main() {
     expect(motion.cardInDelay, Duration.zero);
     expect(motion.cardIn, Duration.zero);
     expect(motion.cardOut, Duration.zero);
+    expect(motion.dayIn, Duration.zero);
+    expect(motion.dayInColumnStep, Duration.zero);
+    expect(motion.dayInRowStep, Duration.zero);
     expect(motion.lift, Duration.zero);
     expect(motion.checkPop, Duration.zero);
     expect(motion.isReduced, isTrue);

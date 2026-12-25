@@ -9,4 +9,11 @@ void main() {
   test('the filter of the board is saved under "board_filter"', () {
     expect(SettingKey.boardFilter.code, 'board_filter');
   });
+
+  test('the view and the size of the agenda are saved under names of their '
+      'own', () {
+    expect(SettingKey.view.code, 'view');
+    expect(SettingKey.agendaRowHeight.code, 'agenda_row_height');
+    expect(SettingKey.agendaDayWidth.code, 'agenda_day_width');
+  });
 }

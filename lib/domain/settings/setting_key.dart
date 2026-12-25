@@ -4,7 +4,16 @@ enum SettingKey {
   mode('mode'),
 
   /// The options chosen in the filter of the board.
-  boardFilter('board_filter');
+  boardFilter('board_filter'),
+
+  /// The view the app opens on.
+  view('view'),
+
+  /// How tall the hours of the agenda are.
+  agendaRowHeight('agenda_row_height'),
+
+  /// How wide each day of the agenda is.
+  agendaDayWidth('agenda_day_width');
 
   const SettingKey(this.code);
 

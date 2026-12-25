@@ -1,8 +1,31 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/settings/settings_repository_provider.dart';
+import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
+
+import '../../support/database/board_container.dart';
+import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/tasks/sample_task.dart';
+
+/// The providers of the app on the board, with one task, and what is saved.
+Future<(ProviderContainer, FakeSettingsRepository)> _onBoard() async {
+  final settings = FakeSettingsRepository();
+  final container = await boardContainer(
+    tasks: [sampleTask()],
+    overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+  );
+  await boardLoaded(container);
+  return (container, settings);
+}
 
 void main() {
   test('the app opens on the board', () {
@@ -17,22 +40,28 @@ void main() {
     expect(container.read(viewProvider), AppView.agenda);
   });
 
-  test('show changes the view, and the one on screen tells no one', () {
-    final container = ProviderContainer.test();
+  test('show changes the view and saves its code, and the one on screen tells '
+      'no one', () async {
+    final (container, settings) = await _onBoard();
     final told = <AppView>[];
     container.listen(viewProvider, (_, view) => told.add(view));
-    final views = container.read(viewProvider.notifier);
 
-    views
+    container.read(viewProvider.notifier)
+      ..show(AppView.board)
       ..show(AppView.agenda)
       ..show(AppView.agenda)
       ..show(AppView.board);
+    await pumpEventQueue();
 
     expect(told, [AppView.agenda, AppView.board]);
+    expect(settings.written, [
+      (SettingKey.view, 'agenda'),
+      (SettingKey.view, 'status'),
+    ]);
   });
 
-  test('step goes around the views, in both directions', () {
-    final container = ProviderContainer.test();
+  test('step goes around the views, in both directions', () async {
+    final (container, _) = await _onBoard();
     final views = container.read(viewProvider.notifier);
     AppView step({required bool isForward}) {
       views.step(isForward: isForward);
@@ -43,5 +72,67 @@ void main() {
     expect(step(isForward: true), AppView.board);
     expect(step(isForward: false), AppView.agenda);
     expect(step(isForward: false), AppView.board);
+  });
+
+  test('another view leaves nothing selected, no list of a filter and no '
+      'question open', () async {
+    final (container, _) = await _onBoard();
+    container.read(selectedTaskProvider.notifier).select('t1');
+    container
+        .read(openLayerProvider.notifier)
+        .open(DeleteQuestionLayer(sampleTask()));
+    container.read(openFacetProvider.notifier).open(FilterFacet.status);
+
+    container.read(viewProvider.notifier).show(AppView.agenda);
+
+    expect(container.read(selectedTaskProvider), isNull);
+    expect(container.read(openFacetProvider), isNull);
+    expect(container.read(openLayerProvider), isNull);
+  });
+
+  test('the view that is on screen leaves everything as it is', () async {
+    final (container, settings) = await _onBoard();
+    container.read(selectedTaskProvider.notifier).select('t1');
+    container.read(openFacetProvider.notifier).open(FilterFacet.status);
+
+    container.read(viewProvider.notifier).show(AppView.board);
+    await pumpEventQueue();
+
+    expect(container.read(selectedTaskProvider), 't1');
+    expect(container.read(openFacetProvider), isNotNull);
+    expect(container.read(statusMessageProvider), isNull);
+    expect(settings.written, isEmpty);
+  });
+
+  for (final layer in [const TaskFormLayer(), const HelpLayer()]) {
+    test('under ${layer.runtimeType}, neither show nor step does '
+        'anything', () async {
+      final (container, settings) = await _onBoard();
+      container.read(selectedTaskProvider.notifier).select('t1');
+      container.read(openLayerProvider.notifier).open(layer);
+
+      final views = container.read(viewProvider.notifier);
+      views.show(AppView.agenda);
+      expect(container.read(viewProvider), AppView.board);
+      views.step(isForward: true);
+      expect(container.read(viewProvider), AppView.board);
+      await pumpEventQueue();
+
+      expect(container.read(selectedTaskProvider), 't1');
+      expect(container.read(openLayerProvider), layer);
+      expect(container.read(statusMessageProvider), isNull);
+      expect(settings.written, isEmpty);
+    });
+  }
+
+  test('the calendar does not hold the view, and stays open', () async {
+    final (container, _) = await _onBoard();
+    const calendar = MonthCalendarLayer();
+    container.read(openLayerProvider.notifier).open(calendar);
+
+    container.read(viewProvider.notifier).show(AppView.agenda);
+
+    expect(container.read(viewProvider), AppView.agenda);
+    expect(container.read(openLayerProvider), calendar);
   });
 }

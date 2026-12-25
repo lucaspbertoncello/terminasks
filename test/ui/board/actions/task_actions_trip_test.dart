@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/views/initial_view_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
 import '../../../support/tasks/draft_of.dart';
@@ -62,6 +64,21 @@ void main() {
     await scene.actions.edit('t1', draftOf(sampleTask(), title: 'Podar'));
 
     expect(scene.saved, hasLength(1));
+    expect(changes, isEmpty);
+  });
+
+  test('with the agenda on screen, which has no card to fly, nothing begins a '
+      'trip', () async {
+    final scene = await ActionsScene.of(
+      [sampleTask()],
+      overrides: [initialViewProvider.overrideWithValue(AppView.agenda)],
+    );
+    final changes = _follow(scene);
+
+    await scene.actions.move('t1', TaskStatus.doing);
+    await scene.actions.toggle('t1');
+
+    expect(scene.saved, hasLength(2));
     expect(changes, isEmpty);
   });
 }

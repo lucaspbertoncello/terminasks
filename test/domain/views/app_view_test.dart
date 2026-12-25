@@ -8,4 +8,16 @@ void main() {
       ('agenda', 'agenda'),
     ]);
   });
+
+  test('the view that was saved is read by its code', () {
+    for (final view in AppView.values) {
+      expect(appViewFromSaved(view.code), view);
+    }
+  });
+
+  test('nothing saved, and what the app does not know, are the board', () {
+    for (final saved in [null, '', 'quadro', 'Agenda', 'mes']) {
+      expect(appViewFromSaved(saved), AppView.board, reason: saved);
+    }
+  });
 }

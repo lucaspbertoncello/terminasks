@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/board/motion/card_arrivals.dart';
 import 'package:terminasks/ui/board/motion/card_entrance.dart';
 
 import '../../../support/motion/seen_through_fades.dart';
@@ -18,6 +19,7 @@ Future<void> _pump(
   required bool isNew,
   bool isSettled = false,
   bool isMotionReduced = false,
+  BoardPlace? boardPlace,
 }) {
   return pumpThemed(
     tester,
@@ -28,6 +30,7 @@ Future<void> _pump(
           child: CardEntrance(
             isNew: isNew,
             isSettled: isSettled,
+            boardPlace: boardPlace,
             child: const SizedBox(key: ValueKey('card')),
           ),
         ),
@@ -124,5 +127,33 @@ void main() {
 
     _expectWhole(tester);
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('a card that comes with the board waits for the ones before it, '
+      'and then comes in 380 ms from 22 px at the right', (tester) async {
+    const wait = Duration(milliseconds: 3 * 34 + 2 * 26);
+    const time = Duration(milliseconds: 380);
+    await _pump(tester, isNew: true, boardPlace: (column: 3, row: 2));
+    void expectOnTheWay(double way) {
+      final seen = _glide.transform(way);
+      final Rect(:left, :top, :size) = tester.getRect(_card);
+      expect(left, closeTo(_place.left + 22 * (1 - seen), 0.01));
+      expect((top, size), (_place.top, _place.size));
+      expect(seenThroughFades(tester, _card), closeTo(seen, 0.001));
+    }
+
+    expectOnTheWay(0);
+    await tester.pump(wait);
+    expectOnTheWay(0);
+    await tester.pump(time * 0.5);
+    expectOnTheWay(0.5);
+
+    // What comes next is not of the board: it goes on as it was.
+    await _pump(tester, isNew: false);
+    expectOnTheWay(0.5);
+    await tester.pump(time * 0.5 - _instant * 10);
+    expect(tester.getRect(_card), isNot(_place));
+    await tester.pump(_instant * 10);
+    _expectWhole(tester);
   });
 }

@@ -5,21 +5,26 @@ import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 import 'package:terminasks/ui/views/view_switcher_view.dart';
 
+import '../../support/database/board_container.dart';
 import '../../support/input/click_on.dart';
 import '../../support/pump/pump_themed.dart';
+import '../../support/pump/pump_until_done.dart';
 import '../../support/pump/pump_view_switcher.dart';
 
 /// Shows the switcher of the app, and gives its providers.
 Future<ProviderContainer> _pump(WidgetTester tester) async {
+  final container = await pumpUntilDone(tester, boardContainer);
   await pumpThemed(
     tester,
-    const ProviderScope(
-      child: Align(alignment: Alignment.topLeft, child: ViewSwitcherView()),
+    UncontrolledProviderScope(
+      container: container,
+      child: const Align(
+        alignment: Alignment.topLeft,
+        child: ViewSwitcherView(),
+      ),
     ),
   );
-  return ProviderScope.containerOf(
-    tester.element(find.byType(ViewSwitcherView)),
-  );
+  return container;
 }
 
 double _markerLeft(WidgetTester tester) => tester.getRect(viewMarker).left;
