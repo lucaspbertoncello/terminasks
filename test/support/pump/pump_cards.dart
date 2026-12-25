@@ -1,0 +1,110 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/card/task_card.dart';
+import 'package:terminasks/ui/theme/clay_palette.dart';
+
+import '../look/today_scene.dart';
+import '../oracle/measured_moment.dart';
+import '../pixels/capture_pixels.dart';
+import '../tasks/sample_task.dart';
+import 'pump_themed.dart';
+
+/// The card of [task], in a column that is not narrow, at the moment at which
+/// today's app was measured. It does nothing, unless it is told what.
+TaskCard testCard(
+  Task task, {
+  Category? category,
+  bool isNarrow = false,
+  VoidCallback onToggle = _ignore,
+  VoidCallback onMoveOn = _ignore,
+  VoidCallback onSelect = _ignore,
+  VoidCallback onEdit = _ignore,
+  FocusNode? focusNode,
+  Key? key,
+}) {
+  return TaskCard(
+    task: task,
+    category: category,
+    now: measuredMoment,
+    isNarrow: isNarrow,
+    onToggle: onToggle,
+    onMoveOn: task.status.next == null ? null : onMoveOn,
+    onSelect: onSelect,
+    onEdit: onEdit,
+    focusNode: focusNode,
+    key: key,
+  );
+}
+
+/// A card of the task `t1` that writes down in [done] what it asks for:
+/// `toggle`, `move`, `select` or `edit`.
+TaskCard recordingCard(List<String> done, {FocusNode? focus}) {
+  return testCard(
+    sampleTask(),
+    onToggle: () => done.add('toggle'),
+    onMoveOn: () => done.add('move'),
+    onSelect: () => done.add('select'),
+    onEdit: () => done.add('edit'),
+    focusNode: focus,
+  );
+}
+
+/// The card of the task [id] of [todayScene], with its category.
+TaskCard measuredCard(String id, {bool isNarrow = false}) {
+  final (now: _, :categories, :tasks, :crowd) = todayScene();
+  final task = [...tasks, ...crowd].singleWhere((task) => task.id == id);
+  return testCard(
+    task,
+    category: categories
+        .where((category) => category.id == task.categoryId)
+        .firstOrNull,
+    isNarrow: isNarrow,
+  );
+}
+
+/// The card of the task [id], or the part of it called [part].
+Finder cardPart(String id, [String? part]) {
+  final card = find.byKey(ValueKey('card:$id'));
+  return part == null
+      ? card
+      : find.descendant(of: card, matching: find.byKey(ValueKey(part)));
+}
+
+/// Shows [cards] one below the other in the corner of the screen, [width] wide
+/// and 10 px apart, ready to be captured.
+Future<void> pumpCards(
+  WidgetTester tester,
+  List<Widget> cards, {
+  double width = 434,
+  double pixelRatio = 1,
+  bool isMotionReduced = false,
+}) {
+  return pumpThemed(
+    tester,
+    RepaintBoundary(
+      key: capturedKey,
+      child: ColoredBox(
+        color: clayPalette(Tone.dark).bg,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: cards,
+            ),
+          ),
+        ),
+      ),
+    ),
+    pixelRatio: pixelRatio,
+    isMotionReduced: isMotionReduced,
+  );
+}
+
+void _ignore() {}

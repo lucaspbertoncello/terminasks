@@ -1,9 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/single_spaces/single_spaces.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
-
-// What a browser takes for a space: not the one that keeps two words together.
-final RegExp _spaces = RegExp(r'[ \t\n\r\f]+');
 
 /// What was measured of a title: where each letter starts with everything on
 /// one line, how wide the ellipsis is and how high a line is.
@@ -155,7 +153,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     );
   }
 
-  String get _shownText => _text.replaceAll(_spaces, ' ');
+  String get _shownText => withSingleSpaces(_text);
 
   _Measures get _known => _measures ??= _measure();
 
