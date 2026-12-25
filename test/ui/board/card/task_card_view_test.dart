@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -14,15 +13,13 @@ import '../../../support/input/has_focus.dart';
 import '../../../support/look/today_scene.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_cards.dart';
+import '../../../support/pump/pump_columns.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/tasks/sample_task.dart';
 
 /// The card of the task [id] in the column of [status].
 Finder _cardIn(TaskStatus status, String id) {
-  return find.descendant(
-    of: find.byKey(ValueKey('column:${status.code}')),
-    matching: cardPart(id),
-  );
+  return find.descendant(of: columnOf(status), matching: cardPart(id));
 }
 
 void main() {

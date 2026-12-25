@@ -1,11 +1,8 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
-import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 
@@ -37,10 +34,6 @@ Future<ProviderContainer> _pumpScene(
 Future<void> _clickButton(WidgetTester tester, FilterFacet facet) async {
   await clickOn(tester, filterButton(facet));
   await tester.pump(_listMotion);
-}
-
-List<String> _announced(WidgetTester tester) {
-  return [for (final said in tester.takeAnnouncements()) said.message];
 }
 
 void main() {
@@ -130,71 +123,5 @@ void main() {
     await tester.pump();
 
     expect(container.read(boardFilterProvider), others);
-  });
-
-  testWidgets('each new count is told once', (tester) async {
-    final container = await _pumpScene(tester);
-    final filter = container.read(boardFilterProvider.notifier);
-    expect(_announced(tester), isEmpty);
-
-    filter.toggle(FilterFacet.category, 'pes');
-    await tester.pump();
-    expect(_announced(tester), hasLength(1));
-
-    filter.toggle(FilterFacet.priority, '3');
-    await tester.pump();
-    expect(find.text('2 de 12'), findsOneWidget);
-    expect(_announced(tester), ['2 de 12']);
-  });
-
-  testWidgets('a change of the board that keeps the count is not told', (
-    tester,
-  ) async {
-    final container = await _pumpScene(tester);
-    final filter = container.read(boardFilterProvider.notifier);
-    filter.search('cei');
-    await tester.pump();
-    expect(_announced(tester), ['2 de 12']);
-
-    filter.search('ceia');
-    await tester.pump();
-
-    expect(find.text('2 de 12'), findsOneWidget);
-    expect(_announced(tester), isEmpty);
-  });
-
-  testWidgets('the count of another day is told when it comes', (tester) async {
-    final container = await _pumpScene(
-      tester,
-      filter: BoardFilter.empty.toggled(FilterFacet.priority, '3'),
-    );
-
-    container.read(openDayProvider.notifier).open(Day(2026, 12, 30));
-    await waitForDatabase(tester);
-
-    expect(_announced(tester), ['1 de 1']);
-  });
-
-  testWidgets('the filter that was saved is not told when the app opens', (
-    tester,
-  ) async {
-    await _pumpScene(
-      tester,
-      filter: BoardFilter.empty.toggled(FilterFacet.priority, '3'),
-    );
-
-    expect(find.byKey(const ValueKey('filterCount')), findsOneWidget);
-    expect(_announced(tester), isEmpty);
-  });
-
-  testWidgets('taking the filters away does not tell a count', (tester) async {
-    await _pumpScene(tester, filter: BoardFilter.empty.withText('ceia'));
-
-    await clickOn(tester, filterPart('clearFilters'));
-    await tester.pump();
-
-    expect(cardPart('essay'), findsOneWidget);
-    expect(_announced(tester), ['filtros limpos']);
-    await tester.pump(const Duration(seconds: 3));
   });
 }

@@ -55,8 +55,7 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
       filter: ref.watch(boardFilterProvider),
       categories: ref.watch(categoriesProvider).value ?? const [],
       countsOf: (_) => counts,
-      shownCount: board?.shownCount ?? 0,
-      dayCount: board?.dayCount ?? 0,
+      count: board == null ? null : _countOf(board),
       openFacet: open,
       onOpenFacet: _open,
       onToggle: (facet, code) => _filter.toggle(facet, code),
@@ -81,13 +80,15 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
     if (board == null) {
       return;
     }
-    final count = board.isFiltered
-        ? filterCountText(shown: board.shownCount, total: board.dayCount)
-        : null;
+    final count = board.isFiltered ? _countOf(board) : null;
     if (_wasRead && count != null && count != _count) {
       ref.read(announceProvider)(count);
     }
     _wasRead = true;
     _count = count;
+  }
+
+  String _countOf(BoardView board) {
+    return filterCountText(shown: board.shownCount, total: board.dayCount);
   }
 }

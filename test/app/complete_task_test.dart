@@ -14,6 +14,7 @@ import '../support/look/today_scene.dart';
 import '../support/pixels/ground_of.dart';
 import '../support/pixels/style_of.dart';
 import '../support/pump/pump_cards.dart';
+import '../support/pump/pump_columns.dart';
 import '../support/pump/pump_day.dart';
 import '../support/tasks/sample_task.dart';
 
@@ -24,10 +25,7 @@ final Finder _dot = find.descendant(
 
 /// What is inside the column of [status].
 Finder _inColumn(TaskStatus status, Finder what) {
-  return find.descendant(
-    of: find.byKey(ValueKey('column:${status.code}')),
-    matching: what,
-  );
+  return find.descendant(of: columnOf(status), matching: what);
 }
 
 /// The count that the column of [status] shows.
@@ -78,10 +76,7 @@ void main() {
     }
 
     expect(groundOf(tester, _dot), theme.colors.onAccent);
-    expect(
-      find.byKey(ValueKey('column:${TaskStatus.late.code}')),
-      findsNothing,
-    );
+    expect(columnOf(TaskStatus.late), findsNothing);
   });
 
   testWidgets('a refused write leaves the card where it is, and the status bar '
