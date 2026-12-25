@@ -116,13 +116,21 @@ class _PopoverState extends State<Popover> {
       onTapOutside: widget.isOpen
           ? (_) => widget.onClose(PopoverClose.outside)
           : null,
-      child: OverlayPortal.overlayChildLayoutBuilder(
-        controller: _portal,
-        overlayChildBuilder: (_, place) => widget.isOpen
-            ? _HangingList(widget, place: place, groupId: this)
-            : const SizedBox.shrink(),
-        child: widget.child,
-      ),
+      // The two are the same widget, for what is in the owner to stay as it is.
+      // The first looks for the owner at each frame, and the window is painted
+      // again: not while there is no list.
+      child: widget.isOpen
+          ? OverlayPortal.overlayChildLayoutBuilder(
+              controller: _portal,
+              overlayChildBuilder: (_, place) =>
+                  _HangingList(widget, place: place, groupId: this),
+              child: widget.child,
+            )
+          : OverlayPortal(
+              controller: _portal,
+              overlayChildBuilder: (_) => const SizedBox.shrink(),
+              child: widget.child,
+            ),
     );
   }
 }
