@@ -1,6 +1,6 @@
 # terminasks: code repository
 
-Flutter desktop app (Windows, Linux, macOS). This repository is **public**.
+Flutter 3.50.4 desktop app (Windows, Linux, macOS). This repository is **public**.
 
 ## Before writing code
 
@@ -12,7 +12,7 @@ Flutter desktop app (Windows, Linux, macOS). This repository is **public**.
 - Code, comments and commits in English. Text shown on screen in Portuguese.
 - One responsibility per file, at most 200 lines. Search for an existing function, class or component before creating one.
 - `domain` is plain Dart. The screen never talks to the database.
-- No color, size, duration or font written inline: everything comes from the theme.
+- No color, font, curve or animation duration outside `lib/ui/theme/`. A component's own measure is a named constant in its file; a duration that is a rule is a named constant in its subject.
 - Tests first. `flutter analyze` with no warnings.
 - No webview, in any form.
 - Never commit a credential, a personal path, personal data or a database file. Add files one by one, never `git add .`.
@@ -23,5 +23,12 @@ Flutter desktop app (Windows, Linux, macOS). This repository is **public**.
 ```
 dart format --output=none --set-exit-if-changed .
 flutter analyze
-flutter test
+flutter test --concurrency=2
+```
+
+After changing `tool/`, which only GitHub runs from end to end:
+
+```
+bash -n tool/ci/report.sh
+powershell -NoProfile -Command 'Get-ChildItem tool/smoke/*.ps1 | ForEach-Object { $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e); if ($e) { $e; exit 1 } }'
 ```

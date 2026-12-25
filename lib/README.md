@@ -10,3 +10,5 @@ Four layers, each split by subject (`<layer>/<subject>/`). Nothing lives loose, 
 | `app/` | Wires the three together and opens the window | all |
 
 A folder is created with its first file. `test/` mirrors this tree.
+
+`test/architecture/` checks this table against every import and export in `lib/`.

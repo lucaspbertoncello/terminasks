@@ -6,7 +6,7 @@ Status: skeleton. The app opens an empty window.
 
 ## Requirements
 
-- Flutter 3.50.2 or newer (stable channel)
+- Flutter 3.50.4 (stable channel), exactly: `pubspec.yaml` pins it, and the checks install the same one
 - Windows: Visual Studio with the "Desktop development with C++" workload
 
 ## Commands
@@ -14,10 +14,19 @@ Status: skeleton. The app opens an empty window.
 ```
 flutter pub get
 flutter run -d windows
+dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
-dart format --output=none --set-exit-if-changed .
 ```
+
+On Windows, this opens the built app, checks its window, saves a photo of it and closes it:
+
+```
+flutter build windows --release
+powershell -NoProfile -ExecutionPolicy Bypass -File tool/smoke/windows.ps1 -Exe build/windows/x64/runner/Release/terminasks.exe -Shots build/shots
+```
+
+Every push runs these checks on GitHub and builds the app for the three systems (`.github/workflows/checks.yml`).
 
 ## Layout
 
