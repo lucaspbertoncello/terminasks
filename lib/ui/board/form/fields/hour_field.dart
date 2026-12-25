@@ -7,6 +7,7 @@ import 'package:terminasks/domain/tasks/form/typed_time.dart';
 import 'package:terminasks/ui/board/form/fields/line_field_box.dart';
 import 'package:terminasks/ui/board/form/pickers/hour_picker.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
@@ -146,8 +147,7 @@ class _HourFieldState extends State<HourField> {
   /// Ctrl or the command key, Enter goes on to who saves.
   KeyEventResult _hearEnter() {
     _accept();
-    final keyboard = HardwareKeyboard.instance;
-    if (!widget.isOpen || keyboard.isControlPressed || keyboard.isMetaPressed) {
+    if (!widget.isOpen || isCommandPressed()) {
       return KeyEventResult.ignored;
     }
     widget.onShow(isOpen: false);
