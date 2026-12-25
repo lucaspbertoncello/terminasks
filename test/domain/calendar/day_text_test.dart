@@ -12,4 +12,9 @@ void main() {
     expect(noticeDate(Day(2026, 12, 25)), 'sex, 25 de dezembro');
     expect(noticeDate(Day(2027, 1, 2)), 'sáb, 2 de janeiro');
   });
+
+  test('writes a day as its short weekday and its number', () {
+    expect(shortDay(Day(2026, 12, 26)), 'sáb 26');
+    expect(shortDay(Day(2027, 1, 1)), 'sex 1');
+  });
 }
