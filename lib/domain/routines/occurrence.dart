@@ -48,6 +48,9 @@ Task occurrenceOf(RoutinePart part, Day day) {
 
 /// The occurrences of [parts] from [first] to [last], both counting, that
 /// [taken] does not have: by day and, on the same day, in the order of [parts].
+///
+/// The parts of one routine never cross: two of them on the same day would give
+/// two tasks with the same id.
 List<Task> occurrencesBetween(
   Iterable<RoutinePart> parts,
   Day first,

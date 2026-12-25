@@ -26,8 +26,8 @@ Task oracleTask(Object? json) {
     priority: oraclePriority(fields['priority']),
     position: (fields['position'] as num).toDouble(),
     categoryId: fields['categoryId'] as String?,
-    lateFromDay: _dayOrNull(fields['lateFromDay']),
-    doneOnDay: _dayOrNull(fields['doneOnDay']),
+    lateFromDay: oracleDayOrNull(fields['lateFromDay']),
+    doneOnDay: oracleDayOrNull(fields['doneOnDay']),
     routineId: fields['routineId'] as String?,
   );
 }
@@ -57,4 +57,5 @@ ClockTime? oracleTime(Object? code) {
   return time;
 }
 
-Day? _dayOrNull(Object? code) => code == null ? null : oracleDay(code);
+/// The day written as [code] in an oracle file, or null when it is null.
+Day? oracleDayOrNull(Object? code) => code == null ? null : oracleDay(code);

@@ -9,12 +9,11 @@ import 'oracle_tasks.dart';
 /// The part of a routine written in [json], an object of an oracle file.
 RoutinePart oraclePart(Object? json) {
   final fields = json as Map<String, Object?>;
-  final untilDay = fields['untilDay'];
   return RoutinePart(
     id: fields['id'] as String,
     routineId: fields['routineId'] as String,
     sinceDay: oracleDay(fields['sinceDay']),
-    untilDay: untilDay == null ? null : oracleDay(untilDay),
+    untilDay: oracleDayOrNull(fields['untilDay']),
     content: RoutineContent(
       title: fields['title'] as String,
       description: fields['description'] as String,

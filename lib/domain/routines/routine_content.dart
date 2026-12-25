@@ -12,8 +12,8 @@ const int _midnightBlockMinutes = 15;
 
 /// What a part of a routine asks for.
 final class RoutineContent {
-  /// Creates the content with the values as they are: the rules that give them
-  /// are in [RoutineContent.of].
+  /// Creates the content with the values as they are, checking none of them:
+  /// the rules that give them are in [RoutineContent.of].
   const RoutineContent({
     required this.title,
     required this.description,
