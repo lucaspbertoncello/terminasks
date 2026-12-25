@@ -1,12 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/data/categories/categories_repository_provider.dart';
-import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
-import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
-import 'package:terminasks/domain/categories/category_name.dart';
-import 'package:terminasks/domain/categories/next_category_color.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
@@ -14,14 +9,13 @@ import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
-import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/categories/category_actions_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_opening.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
-import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// The form of a task, by its id, or of a new one, by null.
@@ -102,23 +96,8 @@ class TaskFormNotifier extends Notifier<TaskFormState>
 
   @override
   Future<bool> createCategory(String name) async {
-    final messages = ref.read(statusMessageProvider.notifier);
-    final existing = ref.read(categoriesProvider).value ?? const [];
-    final problem = categoryNameProblem(name, existing);
-    if (problem != null) {
-      messages.show(problem.text, kind: StatusMessageKind.failure);
-      return false;
-    }
-    final category = Category(
-      id: ref.read(newIdProvider)(),
-      name: name,
-      color: nextCategoryColor(existing),
-    );
-    final categories = ref.read(categoriesRepositoryProvider);
-    try {
-      await ref.read(writeQueueProvider).run(() => categories.add(category));
-    } on WriteFailure catch (failure) {
-      messages.showFailure(writeFailureText(failure));
+    final category = await ref.read(categoryActionsProvider).create(name);
+    if (category == null) {
       return false;
     }
     if (ref.mounted) {

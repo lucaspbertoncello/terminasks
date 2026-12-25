@@ -29,3 +29,18 @@ Insertable<CategoryRow> newCategoryRow(
     updatedAt: createdAt,
   );
 }
+
+/// The columns that change in a saved [category], and when it changed.
+///
+/// The place in the list is left out: an update does not touch it.
+Insertable<CategoryRow> changedCategoryRow(
+  Category category, {
+  required DateTime updatedAt,
+}) {
+  return CategoriesTableCompanion(
+    name: Value(category.name),
+    nameKey: Value(categoryKey(category.name)),
+    color: Value(category.color.code),
+    updatedAt: Value(updatedAt),
+  );
+}
