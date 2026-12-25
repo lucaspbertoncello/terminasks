@@ -16,6 +16,15 @@ const String createdOutsideFilterText = 'criada, mas fora do filtro de agora';
 /// Said when a task was deleted.
 const String deletedText = 'tarefa excluída';
 
+/// Said when the person does not confirm that a task is to be deleted.
+const String deletionCancelledText = 'cancelado';
+
+/// Asks whether to delete [task], as `excluir "Comprar pão"? s confirma, outra
+/// tecla cancela`.
+String deleteQuestionText(Task task) {
+  return 'excluir "${task.title}"? s confirma, outra tecla cancela';
+}
+
 /// Says that a new task went to [day], which is not the one on screen. It
 /// always tells the date, today too.
 String createdNotice(Day day) => 'tarefa marcada para ${noticeDate(day)}';

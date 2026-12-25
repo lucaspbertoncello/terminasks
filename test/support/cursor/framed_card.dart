@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -11,9 +12,13 @@ const double cursorGap = 4;
 /// Whether the whole border of the cursor is around the card [id] in the photo
 /// of the screen, which has one physical pixel in each logical one, in the dark
 /// tone.
-Future<bool> isFramed(WidgetTester tester, String id) async {
+Future<bool> isFramed(WidgetTester tester, String id) {
+  return isFramedAt(tester, tester.getRect(cardPart(id)).inflate(cursorGap));
+}
+
+/// The same for a cursor whose outside is [border], which is on whole pixels.
+Future<bool> isFramedAt(WidgetTester tester, Rect border) async {
   final photo = await capturePixels(tester);
-  final border = tester.getRect(cardPart(id)).inflate(cursorGap);
   final Offset(dx: x, dy: y) = border.center;
   final accent = clayPalette(Tone.dark).accent;
   return [

@@ -1,0 +1,138 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/cursor_move.dart';
+import 'package:terminasks/domain/board/cursor_moves.dart';
+import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
+import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/board/focus/card_focus_node.dart';
+import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/shared/motion/motion_places.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// Takes the person from card to card: the one that is selected also has the
+/// focus and is seen whole.
+class CursorWalk {
+  /// Creates the walk over the providers of the app.
+  CursorWalk(this._ref);
+
+  final Ref _ref;
+
+  // Who gets the cursor of each card on its way out, by the id of its task.
+  final Map<String, String?> _heirs = {};
+
+  /// Goes by [move] from the selected card, or from its heir when it is on its
+  /// way out. Where there is no card to go to, it does nothing.
+  void walk(CursorMove move) {
+    final selected = _ref.read(selectedTaskProvider);
+    final from = _heirs.containsKey(selected) ? _heirs[selected] : selected;
+    final columns = _ref.read(boardProvider).value?.columns ?? const [];
+    final next = moveCursor(columns, from, move);
+    // Who asks for an end of the column wants to see it, also from there.
+    final isToAnEnd = move == CursorMove.first || move == CursorMove.last;
+    if (next == null || (next == from && !isToAnEnd)) {
+      return;
+    }
+    goTo(next);
+  }
+
+  /// The card that gets the cursor of the task [id], the one below or else the
+  /// one above. Null when it is alone in its column, or not on the board:
+  /// another day may have been opened.
+  String? heirOf(String id) {
+    if (!_isOnBoard(id)) {
+      return null;
+    }
+    final columns = _ref.read(boardProvider).value?.columns ?? const [];
+    for (final move in [CursorMove.down, CursorMove.up]) {
+      final beside = moveCursor(columns, id, move);
+      if (beside != id) {
+        return beside;
+      }
+    }
+    return null;
+  }
+
+  /// Waits for the card of the task [from] to leave the screen, and then takes
+  /// the cursor to the card [to], or lets it go when there is none. A person
+  /// who went to another card in the meantime stays there.
+  Future<void> pass({required String from, required String? to}) async {
+    _heirs[from] = to;
+    await _cardGone(from);
+    _heirs.remove(from);
+    if (!_ref.mounted || _ref.read(selectedTaskProvider) != from) {
+      return;
+    }
+    if (to == null || !_isOnBoard(to)) {
+      letGo();
+    } else if (_isFocusFree()) {
+      goTo(to);
+    } else {
+      _ref.read(selectedTaskProvider.notifier).select(to);
+      show(to);
+    }
+  }
+
+  /// Selects the task [id], gives the focus to its card and shows it.
+  void goTo(String id) {
+    _ref.read(selectedTaskProvider.notifier).select(id);
+    final focus = _ref.read(cardFocusProvider(id));
+    // Without a parent the card is not on the screen, and its focus would come
+    // when it came back.
+    if (focus.parent == null) {
+      return;
+    }
+    focus.requestQuietly();
+    show(id);
+  }
+
+  /// Scrolls the column to the card of the task [id], if it is on the screen.
+  void show(String id) {
+    final card = _ref.read(cardFocusProvider(id)).context;
+    if (card == null) {
+      return;
+    }
+    final duration = TerminalTheme.of(card).motion.cursorSlide;
+    unawaited(revealCard(card, duration: duration));
+  }
+
+  /// Leaves no card selected, and none with the focus.
+  void letGo() {
+    _ref.read(selectedTaskProvider.notifier).clear();
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused != null && _isInCard(focused)) {
+      focused.unfocus();
+    }
+  }
+
+  bool _isOnBoard(String id) {
+    final columns = _ref.read(boardProvider).value?.columns ?? const [];
+    return columns.any((column) => column.tasks.any((task) => task.id == id));
+  }
+
+  /// Ends once the card of the task [id] is not on the screen.
+  Future<void> _cardGone(String id) async {
+    final focus = _ref.read(cardFocusProvider(id));
+    final card = focus.parent == null ? null : focus.context;
+    if (card != null) {
+      await MotionPlaces.maybeOf(card)?.gone(placeOfCard(id));
+    }
+  }
+
+  /// Whether the focus is still with the cards, or with nobody.
+  bool _isFocusFree() {
+    final focused = FocusManager.instance.primaryFocus;
+    return _ref.read(openLayerProvider) == null &&
+        (focused == null || focused is FocusScopeNode || _isInCard(focused));
+  }
+
+  /// Whether [focus] is of a card, or of a button inside of one.
+  static bool _isInCard(FocusNode focus) {
+    return focus is CardFocusNode ||
+        focus.ancestors.any((node) => node is CardFocusNode);
+  }
+}

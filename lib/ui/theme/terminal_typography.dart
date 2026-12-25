@@ -14,6 +14,9 @@ final class TerminalTypography {
   /// The line of [small].
   static const double smallLine = 20;
 
+  /// The size of the small text.
+  static const double smallSize = 13;
+
   // The line of [notice].
   static const double _noticeLine = 17.55;
 
@@ -48,8 +51,8 @@ final class TerminalTypography {
   TextStyle get small => const TextStyle(
     fontFamily: _family,
     fontFeatures: _features,
-    fontSize: 13,
-    height: (smallLine - _browserRounding) / 13,
+    fontSize: smallSize,
+    height: (smallLine - _browserRounding) / smallSize,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );

@@ -1,38 +1,39 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/clock_text.dart';
+import 'package:terminasks/ui/status_bar/key_hints.dart';
 import 'package:terminasks/ui/status_bar/mode_block.dart';
+import 'package:terminasks/ui/status_bar/status_bar_layout.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 
-/// The bar at the bottom of the app: the mode, the clock, the messages and the
-/// switch of the tone.
+/// The bar at the bottom of the app: the mode, the clock, what there is to say,
+/// the keys most used and the switch of the tone.
 class StatusBar extends StatelessWidget {
-  /// Creates a bar as wide as the room it is given.
-  const StatusBar({super.key});
+  /// Creates a bar as wide as the room it is given, which names [mode] and says
+  /// [message].
+  const StatusBar({required this.mode, required this.message, super.key});
+
+  /// The mode of the keys.
+  final AppMode mode;
+
+  /// What there is to say, or null when there is nothing.
+  final StatusMessage? message;
 
   // The line at the top is part of this.
   static const double _height = 34;
   static const double _side = 16;
 
-  // Between the parts, in characters.
-  static const double _gap = 1.6;
+  // The widest bar that has no room for the hints.
+  static const double _narrow = 980;
 
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
-    final height = metrics.snap(_height);
-    final room = height - metrics.hairline;
     final side = metrics.snap(_side);
-    final gap = SizedBox(width: metrics.snap(_gap * metrics.smallCharacter));
-    // What is left above each part, centered in the room under the line.
-    final line = EdgeInsets.only(
-      top: metrics.snap((room - ModeBlock.height) / 2),
-    );
-    final button = EdgeInsets.only(
-      top: metrics.snap((room - ToneButton.height) / 2),
-    );
     // Only the ground crosses to a new tone; the line changes at once.
     return AnimatedContainer(
       key: const ValueKey('statusBar'),
@@ -40,7 +41,7 @@ class StatusBar extends StatelessWidget {
       curve: theme.motion.soft,
       color: theme.colors.bg1,
       width: double.infinity,
-      height: height,
+      height: metrics.snap(_height),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
@@ -49,19 +50,24 @@ class StatusBar extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, metrics.hairline, side, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(padding: line, child: const ModeBlock()),
-              gap,
-              Padding(padding: line, child: const ClockText()),
-              gap,
-              Expanded(
-                child: Padding(padding: line, child: const StatusMessageText()),
+          child: LayoutBuilder(
+            builder: (_, room) => CustomMultiChildLayout(
+              delegate: StatusBarLayout(
+                metrics,
+                modeWidth: ModeBlock.widthOf(metrics, mode),
               ),
-              gap,
-              Padding(padding: button, child: const ToneButton()),
-            ],
+              children: [
+                LayoutId(id: StatusBarPart.mode, child: ModeBlock(mode)),
+                LayoutId(id: StatusBarPart.clock, child: const ClockText()),
+                LayoutId(
+                  id: StatusBarPart.message,
+                  child: StatusMessageText(message),
+                ),
+                if (room.maxWidth + 2 * side > _narrow)
+                  LayoutId(id: StatusBarPart.hints, child: const KeyHints()),
+                LayoutId(id: StatusBarPart.tone, child: const ToneButton()),
+              ],
+            ),
           ),
         ),
       ),

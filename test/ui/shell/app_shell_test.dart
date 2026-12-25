@@ -5,6 +5,9 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/board_layers.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
@@ -106,6 +109,23 @@ void main() {
     },
   );
 
+  testWidgets('the block at the foot says the mode of what is open', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    final layers = tester.container().read(openLayerProvider.notifier);
+    expect(find.text('NORMAL'), findsOneWidget);
+
+    layers.open(const HelpLayer());
+    await tester.pump();
+    expect(find.text('AJUDA'), findsOneWidget);
+
+    layers.close();
+    await tester.pump();
+    expect(find.text('NORMAL'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a toast floats over the foot of the window for 3 s', (
     tester,
   ) async {
@@ -122,22 +142,14 @@ void main() {
     expect(shownToasts, findsNothing);
   });
 
-  testWidgets('the cards fly over the window and under the toasts', (
-    tester,
-  ) async {
+  testWidgets('the cards fly under what opens over the board, and the toasts '
+      'are above it all', (tester) async {
     await pumpShell(tester);
 
-    final layers = tester.widget<Stack>(
-      find
-          .ancestor(
-            of: find.byType(CardFlightsLayer),
-            matching: find.byType(Stack),
-          )
-          .first,
-    );
-    expect(layers.children, [
-      isA<WindowFrame>(),
+    final frame = tester.widget<WindowFrame>(find.byType(WindowFrame));
+    expect(frame.layers, [
       isA<CardFlightsLayer>(),
+      isA<BoardLayers>(),
       isA<ToastStackView>(),
     ]);
   });

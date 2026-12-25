@@ -1,11 +1,7 @@
-import 'dart:math';
-
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/floating/floating_box.dart';
+import 'package:terminasks/ui/shared/floating/dialog_box.dart';
+import 'package:terminasks/ui/shared/floating/dialog_place.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
-import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
-import 'package:terminasks/ui/shared/whole_center/whole_center.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -25,11 +21,7 @@ class DialogFrame extends StatelessWidget {
 
   static const double _width = 600;
 
-  // The least that stays between the box and each side of the window.
-  static const double _edge = 16;
-
   static const double _mostOfHeight = 0.88;
-  static const double _radius = 8;
 
   // Around the body.
   static const double _bodyTop = 18;
@@ -52,30 +44,11 @@ class DialogFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    return LayoutBuilder(
-      builder: (context, room) {
-        final width = min(
-          metrics.snap(_width),
-          metrics.wholeWithin(room.maxWidth - 2 * metrics.snap(_edge)),
-        );
-        return WholeCenter(
-          limits: BoxConstraints(
-            minWidth: width,
-            maxWidth: width,
-            maxHeight: metrics.wholeWithin(room.maxHeight * _mostOfHeight),
-          ),
-          child: Semantics(
-            container: true,
-            explicitChildNodes: true,
-            role: SemanticsRole.dialog,
-            scopesRoute: true,
-            namesRoute: true,
-            label: name,
-            child: _Box(this),
-          ),
-        );
-      },
+    return DialogPlace(
+      name: name,
+      width: _width,
+      mostOfHeight: _mostOfHeight,
+      child: _Box(this),
     );
   }
 }
@@ -97,16 +70,7 @@ class _Box extends StatelessWidget {
     );
     return Container(
       key: const ValueKey('form'),
-      decoration: floatingBox(
-        theme,
-        radius: DialogFrame._radius,
-        shadow: browserShadow(
-          color: colors.shadow,
-          down: 30,
-          blur: 60,
-          spread: -20,
-        ),
-      ),
+      decoration: dialogBox(theme),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -20,6 +20,8 @@ class DayDate extends StatelessWidget {
     required this.today,
     required this.clock,
     required this.onPressed,
+    required this.isExpanded,
+    this.focusNode,
     super.key,
   });
 
@@ -35,34 +37,31 @@ class DayDate extends StatelessWidget {
   /// What goes under the month.
   final Widget clock;
 
-  /// What a click, Enter or Space does; null draws the date without a button.
-  final VoidCallback? onPressed;
+  /// What a click, Enter or Space does.
+  final VoidCallback onPressed;
+
+  /// Whether what it opens is open.
+  final bool isExpanded;
+
+  /// The focus of the date, when somebody else needs to give it.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final isToday = day == today;
-    final label = openDateLabel(day, isToday: isToday);
-    Widget box({bool isHovered = false}) => _DateBox(
-      day: day,
-      isToday: isToday,
-      clock: clock,
-      isHovered: isHovered,
-    );
-    return KeyedSubtree(
+    return Pressable(
       key: const ValueKey('date'),
-      child: onPressed == null
-          ? Semantics(
-              container: true,
-              label: label,
-              child: ExcludeSemantics(child: box()),
-            )
-          : Pressable(
-              onPressed: onPressed,
-              semanticLabel: 'escolher data. $label',
-              cornerRadius: TerminalCorners.panel,
-              builder: (_, states) =>
-                  box(isHovered: states.contains(WidgetState.hovered)),
-            ),
+      onPressed: onPressed,
+      semanticLabel: 'escolher data. ${openDateLabel(day, isToday: isToday)}',
+      isExpanded: isExpanded,
+      focusNode: focusNode,
+      cornerRadius: TerminalCorners.panel,
+      builder: (_, states) => _DateBox(
+        day: day,
+        isToday: isToday,
+        clock: clock,
+        isHovered: states.contains(WidgetState.hovered),
+      ),
     );
   }
 }

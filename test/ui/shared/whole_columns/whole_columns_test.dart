@@ -76,4 +76,16 @@ void main() {
 
     expect(tester.getSize(find.byType(WholeColumns)), const Size(90, 21));
   });
+
+  testWidgets('asked for one height, every column has it', (tester) async {
+    await _pumpColumns(
+      tester,
+      shares: [1, 1],
+      around: (columns) =>
+          SizedBox(width: 220, child: IntrinsicHeight(child: columns)),
+    );
+
+    expect(tester.getSize(_column(0)).height, 21);
+    expect(tester.getSize(_column(1)).height, 21);
+  });
 }

@@ -9,11 +9,13 @@ import '../../../support/motion/change_board.dart';
 import '../../../support/motion/moving_card.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_day.dart';
+import '../../../support/pump/pump_layers.dart';
 import '../../../support/tasks/sample_task.dart';
 import '../../../support/tasks/tasks_in_a_row.dart';
 
 const Duration _instant = Duration(milliseconds: 1);
 const Duration _exit = Duration(milliseconds: 200);
+const Duration _formOut = Duration(milliseconds: 170);
 const Duration _whole = Duration(seconds: 1);
 
 /// The app with four cards under way and the form open over them.
@@ -88,11 +90,19 @@ void main() {
     tester,
   ) async {
     final container = await _pumpWithForm(tester);
+    await tester.pump(_whole);
+    final before = _cards(tester);
 
     container.read(openLayerProvider.notifier).close();
     await tester.pump();
+    await tester.pump();
+    await tester.pump(_formOut * 0.5);
 
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(formBox, findsOneWidget);
+    expect(_cards(tester), before);
+    expect([
+      for (var card = 0; card < 4; card++) opacityOf(tester, 'task$card'),
+    ], everyElement(1));
   });
 
   testWidgets('a card that was leaving when the form opened goes away, and the '
