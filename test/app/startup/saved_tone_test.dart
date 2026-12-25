@@ -66,6 +66,7 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
       asksForLessMotion: () => false,
       window: FakeAppWindow(),
       report: errors.report,
+      playSound: (_) {},
     ),
   );
   await tester.pump();

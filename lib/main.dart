@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/app/logs/report_errors.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion.dart';
+import 'package:terminasks/app/sound/start_sound_player.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -13,7 +14,8 @@ import 'package:terminasks/data/logs/error_log.dart';
 import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
-/// The clock of the computer, which nothing else reads.
+/// The clock of the computer. Only the sounds of Windows read it on their own
+/// too, to tell how late each one is.
 const DateTime Function() _now = DateTime.now;
 
 /// Which app this is, by the version that Flutter gave to the build.
@@ -38,6 +40,10 @@ Future<void> main() async {
   reportErrorsTo(_log);
   final window = await _openWindow();
   final first = await _load();
+  final playSound = startSoundPlayer(
+    operatingSystem: Platform.operatingSystem,
+    executable: Platform.resolvedExecutable,
+  );
   // The gate makes a ProviderScope for each load. One out here would silence
   // the warning and break the app: the providers would not see the database.
   // ignore: riverpod_lint/missing_provider_scope
@@ -49,6 +55,7 @@ Future<void> main() async {
       asksForLessMotion: asksForLessMotion,
       window: window,
       report: _log.write,
+      playSound: playSound,
     ),
   );
 }

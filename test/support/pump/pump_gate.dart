@@ -6,6 +6,8 @@ import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
@@ -23,13 +25,15 @@ const StartupFailed failedStartup = StartupFailed(
 ///
 /// The clock stands at [measuredMoment]. The system does not ask for less
 /// motion, whatever the computer says, unless [asksForLessMotion] does. What
-/// the app reports goes to [errors], when they are given.
+/// the app reports goes to [errors], when they are given. The sounds go to
+/// [playSound], which is silent by default.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
   Future<StartupResult> Function()? load,
   bool Function()? asksForLessMotion,
   RecordedErrors? errors,
+  SoundPlayer playSound = _playNothing,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -41,10 +45,13 @@ Future<FakeAppWindow> pumpGate(
       asksForLessMotion: asksForLessMotion ?? () => false,
       window: window,
       report: (errors ?? RecordedErrors()).report,
+      playSound: playSound,
     ),
   );
   return window;
 }
+
+void _playNothing(AppSound sound) {}
 
 /// What comes out of data that opened, by default in a [WatchedDatabase] and on
 /// the day of [measuredMoment].

@@ -1,0 +1,20 @@
+{
+  "tick": {"milliseconds":75,"peak":364,"bytes":7226},
+  "navigate": {"milliseconds":100,"peak":616,"bytes":9636},
+  "pick_up": {"milliseconds":115,"peak":1175,"bytes":11068},
+  "drop": {"milliseconds":140,"peak":1709,"bytes":13444},
+  "fly": {"milliseconds":225,"peak":261,"bytes":21644},
+  "complete": {"milliseconds":905,"peak":3490,"bytes":86918},
+  "reopen": {"milliseconds":550,"peak":2637,"bytes":52838},
+  "create": {"milliseconds":534,"peak":3526,"bytes":51302},
+  "save": {"milliseconds":250,"peak":594,"bytes":24038},
+  "delete": {"milliseconds":190,"peak":1595,"bytes":18272},
+  "open": {"milliseconds":185,"peak":123,"bytes":17770},
+  "close": {"milliseconds":134,"peak":152,"bytes":12916},
+  "error": {"milliseconds":300,"peak":1935,"bytes":28852},
+  "day_turn": {"milliseconds":1510,"peak":3682,"bytes":145000},
+  "late_arrival": {"milliseconds":119,"peak":1201,"bytes":11514},
+  "sound_on": {"milliseconds":280,"peak":685,"bytes":26918},
+  "ignite": {"milliseconds":514,"peak":808,"bytes":49400},
+  "blow_out": {"milliseconds":551,"peak":302,"bytes":52970}
+}
