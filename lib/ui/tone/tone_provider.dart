@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
+import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
@@ -36,9 +37,10 @@ class ToneNotifier extends Notifier<Tone> {
       );
     // Read outside the try: a mistake in the wiring is not a failed save.
     final settings = ref.read(settingsRepositoryProvider);
+    final queue = ref.read(writeQueueProvider);
     final save = ++_saves;
     try {
-      await settings.write(SettingKey.mode, tone.code);
+      await queue.run(() => settings.write(SettingKey.mode, tone.code));
     } on Exception {
       if (save == _saves) {
         messages.show(

@@ -8,7 +8,11 @@ import '../../support/table_rules.dart';
 void main() {
   late AppDatabase database;
 
-  setUp(() => database = AppDatabase(NativeDatabase.memory()));
+  setUp(() async {
+    database = AppDatabase(NativeDatabase.memory());
+    // The ones that a new database starts with.
+    await database.customStatement('DELETE FROM categories');
+  });
   tearDown(() => database.close());
 
   Future<void> insert([SampleRow changes = const {}]) {

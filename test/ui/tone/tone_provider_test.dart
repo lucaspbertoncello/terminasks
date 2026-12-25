@@ -8,6 +8,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
+import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
@@ -86,6 +87,23 @@ void main() {
     expect(container.read(statusMessageProvider)?.text, 'modo claro');
     expect(settings.written, isEmpty);
     settings.gate?.complete();
+    await toggle;
+    expect(settings.written, [(SettingKey.mode, 'light')]);
+  });
+
+  test('the saving waits for the writes asked before, the screen does '
+      'not', () async {
+    final settings = FakeSettingsRepository();
+    final container = _containerWith(settings);
+    final ahead = Completer<void>();
+    unawaited(container.read(writeQueueProvider).run(() => ahead.future));
+
+    final toggle = container.read(toneProvider.notifier).toggle();
+
+    expect(container.read(toneProvider), Tone.light);
+    await pumpEventQueue();
+    expect(settings.written, isEmpty);
+    ahead.complete();
     await toggle;
     expect(settings.written, [(SettingKey.mode, 'light')]);
   });
