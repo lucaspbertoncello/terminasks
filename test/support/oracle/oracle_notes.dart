@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/notes/book/note.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
+import 'package:terminasks/domain/notes/lines/note_edit.dart';
 
 import 'oracle_file.dart';
 
@@ -37,4 +38,14 @@ NoteBook oracleNoteBook(Object? json) {
         ),
     ],
   );
+}
+
+/// The change written in [json], an object with `text` and `caret`, or null when
+/// today's app changes nothing.
+NoteEdit? oracleNoteEdit(Object? json) {
+  if (json == null) {
+    return null;
+  }
+  final fields = json as Map<String, Object?>;
+  return (text: fields['text'] as String, caret: fields['caret'] as int);
 }
