@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/tasks/form/typed_time.dart';
 import 'package:terminasks/ui/board/form/fields/line_field_box.dart';
+import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -101,10 +102,7 @@ class _HourFieldState extends State<HourField> {
 
   /// Takes the hour before Enter goes on to who saves.
   KeyEventResult _hearEnter(FocusNode node, KeyEvent event) {
-    final isEnter =
-        event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter;
-    if (isEnter && event is KeyDownEvent) {
+    if (isEnter(event) && event is KeyDownEvent) {
       _accept();
     }
     return KeyEventResult.ignored;

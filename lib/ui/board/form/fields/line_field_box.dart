@@ -22,9 +22,7 @@ class LineFieldBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
-    final room =
-        metrics.snap(_height) - metrics.snap(TerminalTypography.bodyLine);
-    final inset = metrics.snap(room / 2) - metrics.hairline;
+    final inset = metrics.insetIn(_height, size: TerminalTypography.bodyLine);
     // A browser has the letters of its input one pixel below the middle.
     final lower = metrics.hairline;
     return FieldTapArea(

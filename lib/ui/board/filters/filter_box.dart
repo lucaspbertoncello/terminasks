@@ -22,9 +22,7 @@ class FilterBox extends StatelessWidget {
   /// The room that is left above a line of 20 px in the middle of the box,
   /// inside its border and on a whole pixel.
   static double insetOf(TerminalMetrics metrics) {
-    final room =
-        metrics.snap(height) - metrics.snap(TerminalTypography.smallLine);
-    return metrics.snap(room / 2) - metrics.hairline;
+    return metrics.insetIn(height, size: TerminalTypography.smallLine);
   }
 
   /// The color of the border.

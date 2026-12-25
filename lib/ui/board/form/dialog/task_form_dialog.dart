@@ -76,6 +76,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
         policy: _traversal,
         child: DialogFrame(
           name: isNew ? 'Nova tarefa' : 'Editar tarefa',
+          traversal: _traversal,
           head: FormHead(isNew: isNew, onClose: widget.onClose),
           body: FormBody(
             form: form,

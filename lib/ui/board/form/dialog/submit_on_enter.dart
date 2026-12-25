@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/keys/is_enter.dart';
 
 /// Saves with Enter from what is inside, which keeps its focus.
 ///
@@ -27,11 +28,8 @@ class SubmitOnEnter extends StatelessWidget {
   }
 
   KeyEventResult _hear(FocusNode node, KeyEvent event) {
-    final isEnter =
-        event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter;
     final keyboard = HardwareKeyboard.instance;
-    if (!isEnter ||
+    if (!isEnter(event) ||
         event is KeyUpEvent ||
         keyboard.isControlPressed ||
         keyboard.isMetaPressed) {

@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/form/dialog/select_on_tab_policy.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
@@ -11,11 +10,13 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The box of the dialog, in the middle of its room: a head and a foot that
-/// stay, and between them a body that scrolls when it does not fit.
+/// stay, and between them, after a line and before another, a body that scrolls
+/// when it does not fit.
 class DialogFrame extends StatelessWidget {
   /// Creates the box, named [name] for the screen reader.
   const DialogFrame({
     required this.name,
+    required this.traversal,
     required this.head,
     required this.body,
     required this.foot,
@@ -36,6 +37,9 @@ class DialogFrame extends StatelessWidget {
 
   /// The name of the dialog.
   final String name;
+
+  /// How Tab goes inside the body.
+  final FocusTraversalPolicy traversal;
 
   /// What stays at the top.
   final Widget head;
@@ -66,7 +70,7 @@ class DialogFrame extends StatelessWidget {
           scopesRoute: true,
           namesRoute: true,
           label: name,
-          child: _Box(head: head, body: body, foot: foot),
+          child: _Box(this),
         ),
       ),
     );
@@ -75,17 +79,19 @@ class DialogFrame extends StatelessWidget {
 
 /// The box with its border and shadow, and its three parts.
 class _Box extends StatelessWidget {
-  const _Box({required this.head, required this.body, required this.foot});
+  const _Box(this.frame);
 
-  final Widget head;
-  final Widget body;
-  final Widget foot;
+  final DialogFrame frame;
 
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final TerminalThemeData(:colors, :metrics) = theme;
     final side = metrics.snap(2 * metrics.bodyCharacter);
+    final line = SizedBox(
+      height: metrics.hairline,
+      child: ColoredBox(color: colors.line),
+    );
     return Container(
       key: const ValueKey('form'),
       decoration: floatingBox(
@@ -102,12 +108,13 @@ class _Box extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          head,
+          frame.head,
+          line,
           // A group of its own: what is scrolled out of sight still comes
           // before the foot.
           Flexible(
             child: FocusTraversalGroup(
-              policy: SelectOnTabPolicy(),
+              policy: frame.traversal,
               child: TerminalScrollArea(
                 padding: EdgeInsets.fromLTRB(
                   side,
@@ -115,11 +122,12 @@ class _Box extends StatelessWidget {
                   side,
                   metrics.snap(DialogFrame._bodyBottom),
                 ),
-                child: body,
+                child: frame.body,
               ),
             ),
           ),
-          foot,
+          line,
+          frame.foot,
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/calendar_names.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/calendar/spoken_day.dart';
 import 'package:terminasks/ui/board/form/fields/picker_button.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
@@ -43,7 +44,7 @@ class DayField extends StatelessWidget {
             key: const ValueKey('weekday'),
           ),
           gap,
-          _Word(_written(day), ink: colors.fg),
+          _Word('${dayMonthDigits(day)}/${day.year}', ink: colors.fg),
           if (day == today) ...[
             gap,
             _Word('hoje', ink: colors.green, key: const ValueKey('today')),
@@ -51,13 +52,6 @@ class DayField extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// The day as `24/12/2026`.
-  String _written(Day day) {
-    final dayOfMonth = '${day.dayOfMonth}'.padLeft(2, '0');
-    final month = '${day.month}'.padLeft(2, '0');
-    return '$dayOfMonth/$month/${day.year}';
   }
 }
 

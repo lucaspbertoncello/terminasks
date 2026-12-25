@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -55,7 +54,7 @@ class ButtonContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: _topOf(line, metrics)),
+          padding: EdgeInsets.only(top: metrics.insetIn(height, size: line)),
           // It is what puts what comes after the label on a whole pixel.
           child: WholeWidth(
             child: Text(
@@ -73,7 +72,7 @@ class ButtonContent extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(
               left: metrics.snap(character + _keyGap),
-              top: _topOf(KeyCap.size, metrics),
+              top: metrics.insetIn(height, size: KeyCap.size),
             ),
             child: KeyCap(
               keyName,
@@ -83,11 +82,5 @@ class ButtonContent extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  /// Where what is [size] high starts, inside the border of the button.
-  double _topOf(double size, TerminalMetrics metrics) {
-    final room = metrics.snap(height) - metrics.snap(size);
-    return metrics.snap(room / 2) - metrics.hairline;
   }
 }
