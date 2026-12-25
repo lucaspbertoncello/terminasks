@@ -36,12 +36,11 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :motion) = TerminalTheme.of(
-      context,
-    );
+    final TerminalThemeData(:colors, :metrics, :motion, :typography) =
+        TerminalTheme.of(context);
     final side = metrics.snap(CloseCross._side);
     return AnimatedContainer(
-      duration: motion.hover,
+      duration: motion.button,
       curve: motion.soft,
       width: side,
       height: side,
@@ -49,11 +48,13 @@ class _Face extends StatelessWidget {
         color: isHovered ? colors.bg3 : null,
         borderRadius: BorderRadius.circular(TerminalCorners.control),
       ),
-      child: Center(
-        child: TerminalGlyph(
-          TerminalGlyphShape.close,
+      child: AnimatedDefaultTextStyle(
+        duration: motion.button,
+        curve: motion.soft,
+        style: typography.body.copyWith(
           color: isHovered ? colors.fg : colors.fg3,
         ),
+        child: const Center(child: TerminalGlyph(TerminalGlyphShape.close)),
       ),
     );
   }

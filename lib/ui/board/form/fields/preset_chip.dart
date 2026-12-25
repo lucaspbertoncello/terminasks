@@ -77,15 +77,20 @@ class _Face extends StatelessWidget {
         border: Border.all(color: border, width: metrics.hairline),
         borderRadius: BorderRadius.circular(TerminalCorners.control),
       ),
-      child: Center(
-        widthFactor: 1,
-        child: WholeWidth(
-          child: Text(
-            label,
-            softWrap: false,
-            style: typography.small.copyWith(
-              color: ink,
-              fontWeight: isChosen ? FontWeight.w600 : null,
+      child: AnimatedDefaultTextStyle(
+        duration: motion.hover,
+        curve: motion.soft,
+        style: typography.small.copyWith(color: ink),
+        child: Center(
+          widthFactor: 1,
+          child: WholeWidth(
+            child: Text(
+              label,
+              softWrap: false,
+              // Here, so that only the color goes little by little.
+              style: isChosen
+                  ? const TextStyle(fontWeight: FontWeight.w600)
+                  : null,
             ),
           ),
         ),

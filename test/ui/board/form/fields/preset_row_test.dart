@@ -45,6 +45,26 @@ void main() {
     );
   }, variant: onWindows);
 
+  testWidgets('under the mouse the letters change along with the ground', (
+    tester,
+  ) async {
+    await pumpTaskForm(tester, form: essayForm());
+    final colors = clayPalette(Tone.dark);
+    expect(styleOf(tester, 'manhã')?.color, colors.fg2);
+
+    await (await addMouse(tester))
+        .moveTo(tester.getCenter(formPart('preset:2')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 70));
+    expect(
+      styleOf(tester, 'manhã')?.color,
+      isNot(anyOf(colors.fg2, colors.fg)),
+    );
+
+    await tester.pump(const Duration(milliseconds: 71));
+    expect(styleOf(tester, 'manhã')?.color, colors.fg);
+  }, variant: onWindows);
+
   testWidgets('Enter on a stretch chooses it and does not save', (
     tester,
   ) async {
