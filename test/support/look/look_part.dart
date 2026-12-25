@@ -15,6 +15,7 @@ final class LookPart {
     required this.size,
     required this.weight,
     required this.isStruck,
+    required this.baseline,
     required this.opacity,
     required this.probes,
     required this._ink,
@@ -31,6 +32,7 @@ final class LookPart {
       size: (json['size'] as num?)?.toDouble(),
       weight: json['weight'] as int?,
       isStruck: json['strike'] as bool? ?? false,
+      baseline: json['baseline'] as int?,
       opacity: (json['opacity'] as num?)?.toDouble() ?? 1,
       probes: [
         for (final probe in json['probes'] as List<Object?>? ?? const [])
@@ -57,6 +59,10 @@ final class LookPart {
 
   /// Whether a line crosses its text.
   final bool isStruck;
+
+  /// The first row of the window without the ink of its letters, in their first
+  /// line. Null when it has none, or when no row was clearly that one.
+  final int? baseline;
 
   /// How much of it is seen, from 0 to 1, with everything around it.
   final double opacity;

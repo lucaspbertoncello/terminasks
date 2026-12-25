@@ -25,6 +25,16 @@ void main() {
       parts: [equals('card:run/title: top is 280.00, not 278.00')],
     );
     _tells(
+      'letters 1 px lower in a part that did not move',
+      _title(lettersDown: 1),
+      parts: [equals('card:run/title: letters stand on row 296, not 295')],
+    );
+    _tells(
+      'letters 1 px higher in a part that did not move',
+      _title(lettersDown: -1),
+      parts: [equals('card:run/title: letters stand on row 294, not 295')],
+    );
+    _tells(
       'a part 2 px wider',
       _title(extraSize: const Offset(2, 0)),
       parts: [equals('card:run/title: width is 371.00, not 369.00')],
@@ -148,6 +158,7 @@ Widget _title({
   Color? ink,
   bool? isStruck,
   Offset extraSize = Offset.zero,
+  double lettersDown = 0,
 }) {
   return _keyed(
     'card:run',
@@ -160,6 +171,7 @@ Widget _title({
       ink: ink,
       isStruck: isStruck,
       extraSize: extraSize,
+      lettersDown: lettersDown,
     ),
   );
 }

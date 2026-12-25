@@ -21,6 +21,7 @@ class DrawnPart extends StatelessWidget {
     this.ground,
     this.border,
     this.extraSize = Offset.zero,
+    this.lettersDown = 0,
     this.inside = const [],
     super.key,
   });
@@ -57,6 +58,9 @@ class DrawnPart extends StatelessWidget {
 
   /// How much wider and higher it is.
   final Offset extraSize;
+
+  /// How much lower its letters stand.
+  final double lettersDown;
 
   /// The parts drawn inside it, each one in its place.
   final List<DrawnPart> inside;
@@ -96,7 +100,9 @@ class DrawnPart extends StatelessWidget {
             // Away from the left side, where the color behind it is looked at.
             Positioned(
               left: 6,
-              child: Text(text ?? _part.own ?? _part.text ?? '', style: _style),
+              child: _standing(
+                Text(text ?? _part.own ?? _part.text ?? '', style: _style),
+              ),
             ),
             for (final child in inside)
               Positioned(
@@ -108,6 +114,18 @@ class DrawnPart extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Puts [letters] on the row where they stand today.
+  Widget _standing(Widget letters) {
+    final baseline = _part.baseline;
+    return baseline == null
+        ? letters
+        : Baseline(
+            baseline: baseline - _place.top + lettersDown,
+            baselineType: TextBaseline.alphabetic,
+            child: letters,
+          );
   }
 
   TextStyle get _style {

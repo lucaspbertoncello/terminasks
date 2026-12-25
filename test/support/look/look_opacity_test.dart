@@ -130,10 +130,8 @@ void main() {
     });
 
     testWidgets('has the opacity of each piece of its text', (tester) async {
-      final style = const TerminalTypography().body.copyWith(
+      final style = const TerminalTypography().title.copyWith(
         color: colors.fg3,
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
         decoration: TextDecoration.lineThrough,
       );
       final differences = await differencesOf(

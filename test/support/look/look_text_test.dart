@@ -79,15 +79,18 @@ void main() {
       typed,
       KeyedSubtree(
         key: const ValueKey('search'),
-        child: EditableText(
+        child: Padding(
           key: const ValueKey('field'),
-          controller: controller,
-          focusNode: focusNode,
-          style: const TerminalTypography().small.copyWith(
-            color: clayPalette(Tone.dark).fg,
+          padding: const EdgeInsets.only(top: 8),
+          child: EditableText(
+            controller: controller,
+            focusNode: focusNode,
+            style: const TerminalTypography().small.copyWith(
+              color: clayPalette(Tone.dark).fg,
+            ),
+            cursorColor: clayPalette(Tone.dark).accent,
+            backgroundCursorColor: clayPalette(Tone.dark).accent,
           ),
-          cursorColor: clayPalette(Tone.dark).accent,
-          backgroundCursorColor: clayPalette(Tone.dark).accent,
         ),
       ),
       at: typed.parts['search/field']?.rect ?? Rect.zero,
