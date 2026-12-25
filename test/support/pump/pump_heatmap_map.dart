@@ -27,7 +27,8 @@ const double _aboveGrid = 40;
 
 /// Shows the map of [heatmap] in the corner of the screen, [width] wide, inside
 /// [capturedKey]. The window has the width that gives the map that one. Shown
-/// again, it is the same map with something changed.
+/// again, it is the same map with something changed. With [entersInMotion], its
+/// days come in little by little.
 Future<void> pumpHeatmapMap(
   WidgetTester tester,
   Heatmap heatmap, {
@@ -35,6 +36,7 @@ Future<void> pumpHeatmapMap(
   Tone tone = Tone.dark,
   double pixelRatio = 1,
   bool isMotionReduced = false,
+  bool entersInMotion = false,
   ValueChanged<Day>? onChooseMonth,
   ValueChanged<Day>? onOpenDay,
   FocusNode? gridFocusNode,
@@ -50,6 +52,7 @@ Future<void> pumpHeatmapMap(
           child: _map(
             heatmap,
             width,
+            entersInMotion: entersInMotion,
             onChooseMonth: onChooseMonth,
             onOpenDay: onOpenDay,
             gridFocusNode: gridFocusNode,
@@ -66,8 +69,8 @@ Future<void> pumpHeatmapMap(
 
 /// Shows only the grid of a map, where the map has it, inside [capturedKey].
 ///
-/// The LayoutBuilder of the map paints the whole of it again when anything in
-/// it is built: only here is it seen whether the grid asks for its own paint.
+/// Nothing is around it to be painted again: what changes is what the grid
+/// itself asks for.
 Future<void> pumpHeatmapGrid(
   WidgetTester tester,
   HeatmapCells cells,
@@ -87,6 +90,7 @@ Future<void> pumpHeatmapGrid(
               builder: (focusNode) => HeatmapGrid(
                 cells: cells,
                 geometry: geometry,
+                entersInMotion: false,
                 focusNode: focusNode,
                 onOpenDay: (_) {},
               ),
@@ -145,6 +149,7 @@ Future<void> pumpMeasuredMap(
 Widget _map(
   Heatmap heatmap,
   double width, {
+  bool entersInMotion = false,
   ValueChanged<Day>? onChooseMonth,
   ValueChanged<Day>? onOpenDay,
   FocusNode? gridFocusNode,
@@ -155,6 +160,7 @@ Widget _map(
       focusNode: gridFocusNode,
       builder: (focusNode) => HeatmapMap(
         heatmap: heatmap,
+        entersInMotion: entersInMotion,
         gridFocusNode: focusNode,
         onChooseMonth: onChooseMonth ?? (_) {},
         onOpenDay: onOpenDay ?? (_) {},

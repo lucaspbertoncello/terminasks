@@ -16,11 +16,17 @@ final Finder heatmapTip = find.byKey(const ValueKey('tip'));
 /// The name of the month with this [code], as `2026-05`.
 Finder heatmapMonth(String code) => find.byKey(ValueKey('month:$code'));
 
+/// The drawing of the cells, without the mark of today over them.
+final Finder heatmapCells = find.descendant(
+  of: heatmapGrid,
+  matching: find.byWidgetPredicate(
+    (widget) => widget is CustomPaint && widget.painter is HeatmapCellsPainter,
+  ),
+);
+
 /// What paints the cells on the screen.
 HeatmapCellsPainter shownCells(WidgetTester tester) {
-  final paint = tester.widget<CustomPaint>(
-    find.descendant(of: heatmapGrid, matching: find.byType(CustomPaint)),
-  );
+  final paint = tester.widget<CustomPaint>(heatmapCells);
   return switch (paint.painter) {
     final HeatmapCellsPainter painter => painter,
     final other => throw StateError('$other does not paint the cells'),

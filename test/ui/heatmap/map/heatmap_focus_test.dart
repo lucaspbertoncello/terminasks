@@ -14,7 +14,8 @@ import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pump/pump_heatmap_map.dart';
 
 void main() {
-  final heatmap = measuredHeatmap();
+  // Today blinks: in a year without it, two photos differ only by the focus.
+  final heatmap = measuredHeatmap(today: Day(2027, 1, 4));
   late FocusNode focus;
   setUp(() => focus = FocusNode());
   tearDown(() => focus.dispose());

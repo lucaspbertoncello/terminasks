@@ -23,6 +23,7 @@ final class HeatmapCells {
       unit: heatmap.choice.unit,
       all: all,
       open: all.singleWhere((cell) => cell.isOpen),
+      today: all.where((cell) => cell.isToday).firstOrNull,
       months: List.unmodifiable([
         for (final (:first, :column, span: _) in year.months)
           (first: first, column: column, isOpen: first.month == openDay.month),
@@ -35,6 +36,7 @@ final class HeatmapCells {
     required this.unit,
     required this.all,
     required this.open,
+    required this.today,
     required this.months,
   });
 
@@ -50,11 +52,14 @@ final class HeatmapCells {
   /// The cell of the open day.
   final HeatmapCell open;
 
+  /// The cell of today, or null in another year.
+  final HeatmapCell? today;
+
   /// The twelve months.
   final List<HeatmapMonthPlace> months;
 
   /// The cell of [day], a day of this year.
-  HeatmapCell cellOf(Day day) => all[_placeOf(day)];
+  HeatmapCell cellOf(Day day) => all[placeOf(day)];
 
   /// The cells that a click on [day] would choose, or null with the whole year,
   /// which leaves none out. Only the ones of this year count.
@@ -64,12 +69,13 @@ final class HeatmapCells {
     }
     final (:first, :last) = unit.stretchOf(day);
     return (
-      first: first.year < year.year ? 0 : _placeOf(first),
-      last: last.year > year.year ? all.length - 1 : _placeOf(last),
+      first: first.year < year.year ? 0 : placeOf(first),
+      last: last.year > year.year ? all.length - 1 : placeOf(last),
     );
   }
 
-  int _placeOf(Day day) => all.first.day.daysUntil(day);
+  /// The place of [day], a day of this year, among [all].
+  int placeOf(Day day) => all.first.day.daysUntil(day);
 }
 
 // Column by column, as the days go by.

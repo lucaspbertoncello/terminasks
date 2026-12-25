@@ -4,7 +4,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_drawing.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
-import 'package:terminasks/ui/heatmap/map/heatmap_glow.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_motion.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_pointer.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_tip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -20,6 +20,7 @@ class HeatmapGrid extends StatefulWidget {
   const HeatmapGrid({
     required this.cells,
     required this.geometry,
+    required this.entersInMotion,
     required this.focusNode,
     required this.onOpenDay,
     super.key,
@@ -30,6 +31,9 @@ class HeatmapGrid extends StatefulWidget {
 
   /// Where each one goes in the map.
   final HeatmapGeometry geometry;
+
+  /// Whether the days come in little by little when the grid appears.
+  final bool entersInMotion;
 
   /// The focus of the grid.
   final FocusNode focusNode;
@@ -42,8 +46,11 @@ class HeatmapGrid extends StatefulWidget {
 }
 
 class _HeatmapGridState extends State<HeatmapGrid>
-    with SingleTickerProviderStateMixin {
-  late final HeatmapGlow _glow = HeatmapGlow(this);
+    with TickerProviderStateMixin {
+  late final HeatmapMotion _motion = HeatmapMotion(
+    this,
+    entersInMotion: widget.entersInMotion,
+  );
 
   // The day that the tip tells about.
   Day? _told;
@@ -53,8 +60,15 @@ class _HeatmapGridState extends State<HeatmapGrid>
   bool _hasFocus = false;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _motion.follow(widget.cells, TerminalTheme.of(context).motion);
+  }
+
+  @override
   void didUpdateWidget(HeatmapGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _motion.follow(widget.cells, TerminalTheme.of(context).motion);
     final (cells, before) = (widget.cells, oldWidget.cells);
     final isSameDay = cells.open.day == before.open.day;
     if (isSameDay && cells.unit == before.unit) {
@@ -68,12 +82,12 @@ class _HeatmapGridState extends State<HeatmapGrid>
     if (!isSameDay && _hasFocus) {
       _told = cells.open.day;
     }
-    _glow.show(_toldStretch);
+    _motion.glow.show(_toldStretch);
   }
 
   @override
   void dispose() {
-    _glow.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
@@ -109,7 +123,7 @@ class _HeatmapGridState extends State<HeatmapGrid>
             child: HeatmapDrawing(
               cells: cells,
               geometry: geometry,
-              glow: _glow,
+              motion: _motion,
               hasFocus: _hasFocus,
               onPress: _press,
             ),
@@ -126,7 +140,7 @@ class _HeatmapGridState extends State<HeatmapGrid>
 
   void _tell(Day? day) {
     setState(() => _told = day);
-    _glow.moveTo(_toldStretch, TerminalTheme.of(context).motion);
+    _motion.glow.moveTo(_toldStretch, TerminalTheme.of(context).motion);
   }
 
   void _point(Day? day) {

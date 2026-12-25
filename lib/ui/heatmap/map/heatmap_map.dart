@@ -17,6 +17,7 @@ class HeatmapMap extends StatefulWidget {
   /// Draws the year of [heatmap].
   const HeatmapMap({
     required this.heatmap,
+    required this.entersInMotion,
     required this.gridFocusNode,
     required this.onChooseMonth,
     required this.onOpenDay,
@@ -25,6 +26,10 @@ class HeatmapMap extends StatefulWidget {
 
   /// What is drawn.
   final Heatmap heatmap;
+
+  /// Whether the days come in little by little when the map appears. Only then
+  /// does it count: changed later, it neither starts nor stops anything.
+  final bool entersInMotion;
 
   /// The focus of the days, which are one stop of the keyboard.
   final FocusNode gridFocusNode;
@@ -102,6 +107,7 @@ class _HeatmapMapState extends State<HeatmapMap> {
                 child: HeatmapGrid(
                   cells: _cells,
                   geometry: geometry,
+                  entersInMotion: widget.entersInMotion,
                   focusNode: widget.gridFocusNode,
                   onOpenDay: widget.onOpenDay,
                 ),

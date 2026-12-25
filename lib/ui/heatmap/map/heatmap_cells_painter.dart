@@ -6,29 +6,28 @@ import 'package:terminasks/ui/heatmap/map/heatmap_cell.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells_semantics.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
-import 'package:terminasks/ui/heatmap/map/heatmap_glow.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_motion.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_scaled_paint.dart';
 import 'package:terminasks/ui/theme/mix_colors.dart';
 
 /// Paints the days of a year in the box of the grid of [geometry], and tells
 /// the screen reader what they are.
+///
+/// The mark of today is not here: its place is left with nothing.
 class HeatmapCellsPainter extends CustomPainter {
   /// Paints [cells] with one of the [levels] each.
-  const HeatmapCellsPainter({
+  HeatmapCellsPainter({
     required this.cells,
     required this.geometry,
-    required this.glow,
+    required this.motion,
     required this.hasFocus,
     required this.onPress,
     required this.levels,
     required this.outline,
     required this.litLine,
     required this.window,
-    required this.mark,
     required this.hairline,
-  }) : super(repaint: glow);
-
-  // How much is seen of a day outside the stretch, when it is not lit.
-  static const double _outsideShare = 0.5;
+  }) : super(repaint: motion.ofDays);
 
   // The radius of a corner: a share of the side of the cell, and 1 px more.
   static const double _cornerShare = 0.16;
@@ -40,8 +39,8 @@ class HeatmapCellsPainter extends CustomPainter {
   /// Where each one goes.
   final HeatmapGeometry geometry;
 
-  /// How lit each one is.
-  final HeatmapGlow glow;
+  /// How each one is seen while it moves.
+  final HeatmapMotion motion;
 
   /// Whether the open day is read as the one that has the focus.
   final bool hasFocus;
@@ -61,9 +60,6 @@ class HeatmapCellsPainter extends CustomPainter {
   /// What is behind the cells.
   final Color window;
 
-  /// The color of the mark of today.
-  final Color mark;
-
   /// The thickness of the outline and of the line inside a lit day.
   final double hairline;
 
@@ -72,16 +68,23 @@ class HeatmapCellsPainter extends CustomPainter {
     final Offset(:dx, :dy) = geometry.grid.topLeft;
     canvas.translate(-dx, -dy);
     for (final (place, cell) in cells.all.indexed) {
-      final (:light, :line) = glow.at(place);
-      final share = cell.isInStretch
-          ? 1.0
-          : _outsideShare + (1 - _outsideShare) * light;
-      if (!cell.isFuture) {
-        _paintDay(canvas, cell, share);
-      }
-      if (!cell.isOpen && (cell.isFuture || line > 0)) {
-        _paintLine(canvas, cell, _lineOf(cell, line), share);
-      }
+      final pose = motion.poseOf(cell, place);
+      paintScaled(
+        canvas,
+        cell: geometry.cellAt(cell.column, cell.row),
+        scale: pose.scale,
+        paint: () => _paintCell(canvas, cell, pose),
+      );
+    }
+  }
+
+  void _paintCell(Canvas canvas, HeatmapCell cell, HeatmapPose pose) {
+    final (:share, :line, scale: _) = pose;
+    if (!cell.isFuture) {
+      _paintDay(canvas, cell, share);
+    }
+    if (!cell.isOpen && (cell.isFuture || line > 0)) {
+      _paintLine(canvas, cell, _lineOf(cell, line), share);
     }
   }
 
@@ -93,14 +96,13 @@ class HeatmapCellsPainter extends CustomPainter {
       return;
     }
     // Nothing is under the mark: at half, it lets the window be seen, and not
-    // the ground of its cell.
+    // the ground of its cell. When it is out, it paints that ground itself.
     final place = geometry.todayMarkAt(cell.column, cell.row);
     canvas
       ..save()
       ..clipRect(place, clipOp: ClipOp.difference, doAntiAlias: false)
       ..drawRRect(box, ground)
-      ..restore()
-      ..drawRect(place, Paint()..color = fadeColor(mark, share));
+      ..restore();
   }
 
   /// The line inside [cell] when [lit] of it is on. In a day that has not come,
@@ -144,12 +146,11 @@ class HeatmapCellsPainter extends CustomPainter {
   bool shouldRepaint(HeatmapCellsPainter oldDelegate) {
     return cells != oldDelegate.cells ||
         geometry != oldDelegate.geometry ||
-        glow != oldDelegate.glow ||
+        motion != oldDelegate.motion ||
         levels != oldDelegate.levels ||
         outline != oldDelegate.outline ||
         litLine != oldDelegate.litLine ||
         window != oldDelegate.window ||
-        mark != oldDelegate.mark ||
         hairline != oldDelegate.hairline;
   }
 

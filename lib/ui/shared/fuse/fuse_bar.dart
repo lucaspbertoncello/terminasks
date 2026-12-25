@@ -1,7 +1,7 @@
-import 'dart:async';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
+import 'package:terminasks/ui/shared/blink/blinking.dart';
 import 'package:terminasks/ui/theme/mix_colors.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -24,20 +24,7 @@ class FuseBar extends StatefulWidget {
 }
 
 class _FuseBarState extends State<FuseBar> {
-  // How much of the spark is seen at each step.
-  static const List<double> _glow = [1, 0.72, 0.45, 0.72];
-
-  late final AppLifecycleListener _lifecycle;
-  Timer? _timer;
-  int _step = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle = AppLifecycleListener(
-      onStateChange: (_) => setState(_syncBlink),
-    );
-  }
+  final Blinking _blinking = Blinking(steps: _Spark.glow.length);
 
   @override
   void didChangeDependencies() {
@@ -53,8 +40,7 @@ class _FuseBarState extends State<FuseBar> {
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _lifecycle.dispose();
+    _blinking.dispose();
     super.dispose();
   }
 
@@ -75,37 +61,29 @@ class _FuseBarState extends State<FuseBar> {
                 color: theme.colors.hot,
               ),
             ),
-            if (widget.fuse.isLit) _Spark(share: _glow[_step]),
+            if (widget.fuse.isLit) _Spark(_blinking),
           ],
         ),
       ),
     );
   }
 
-  /// Starts or stops the blinking: only a lit fuse has it, while the window is
-  /// seen and motion is not reduced.
+  /// Only a lit fuse blinks.
   void _syncBlink() {
-    final step = TerminalTheme.of(context).motion.sparkStep;
-    final isBlinking =
-        widget.fuse.isLit &&
-        step > Duration.zero &&
-        WidgetsBinding.instance.framesEnabled;
-    if (isBlinking) {
-      _timer ??= Timer.periodic(step, (_) => _blink());
-    } else {
-      _timer?.cancel();
-      _timer = null;
-      _step = 0;
-    }
+    _blinking.update(
+      pace: TerminalTheme.of(context).motion.sparkStep,
+      isOn: widget.fuse.isLit,
+    );
   }
-
-  void _blink() => setState(() => _step = (_step + 1) % _glow.length);
 }
 
 /// The spark, over the end of the line. It is painted apart from everything
 /// around it, since it changes many times in a second.
 class _Spark extends StatelessWidget {
-  const _Spark({required this.share});
+  const _Spark(this.step);
+
+  /// How much of it is seen at each step, from 0 to 1.
+  static const List<double> glow = [1, 0.72, 0.45, 0.72];
 
   static const double _side = 4;
 
@@ -113,8 +91,8 @@ class _Spark extends StatelessWidget {
   static const double _beyond = 2;
   static const double _above = 1;
 
-  // How much of it is seen, from 0 to 1.
-  final double share;
+  // The one of [glow] that is on.
+  final ValueListenable<int> step;
 
   @override
   Widget build(BuildContext context) {
@@ -126,9 +104,12 @@ class _Spark extends StatelessWidget {
       width: metrics.snap(_side),
       height: metrics.snap(_side),
       child: RepaintBoundary(
-        child: ColoredBox(
-          key: const ValueKey('spark'),
-          color: fadeColor(theme.colors.spark, share),
+        child: ValueListenableBuilder(
+          valueListenable: step,
+          builder: (_, step, _) => ColoredBox(
+            key: const ValueKey('spark'),
+            color: fadeColor(theme.colors.spark, glow[step]),
+          ),
         ),
       ),
     );
