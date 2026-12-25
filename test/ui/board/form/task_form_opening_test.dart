@@ -8,6 +8,7 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/agenda/agenda_provider.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
@@ -17,6 +18,7 @@ import '../../../support/tasks/sample_task.dart';
 
 final Day _saturday = Day(2026, 12, 26);
 final Day _nextWeek = Day(2026, 12, 29);
+final Day _lastWeek = Day(2026, 12, 17);
 
 Category _category(String id, CategoryColor color) {
   return Category(id: id, name: 'Assunto $id', color: color);
@@ -145,6 +147,18 @@ void main() {
 
     expect(container.read(categoriesProvider).value, hasLength(6));
     expect(scene.state, written);
+  });
+
+  test('one that lives in today opens over a week that is over', () async {
+    final late = sampleTask().copyWith(lateFromDay: () => _lastWeek);
+    final scene = await FormScene.of([late]);
+    final container = scene.board.container;
+    container
+      ..listen(agendaProvider, (_, _) {})
+      ..read(openDayProvider.notifier).open(_lastWeek);
+    await pumpEventQueue();
+
+    expect(container.read(taskFormProvider('t1')).task, late);
   });
 
   test('opening a task that is not in the open week is a mistake in the '

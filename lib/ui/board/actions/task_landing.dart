@@ -3,6 +3,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/actions/lands_in_agenda.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -14,6 +15,7 @@ import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// Tells where a task that was saved went, when the screen does not show it.
+/// The agenda does, except for a new one on another day.
 ///
 /// The open day of each method is the one the person acted on, which may not be
 /// open any more.
@@ -29,6 +31,9 @@ class TaskLanding {
   /// it when it is still in sight.
   void ofMove(Task before, Task after, {required Day openDay}) {
     _ref.read(announceProvider)(movedAnnouncement(after));
+    if (landsInAgenda(_ref)) {
+      return;
+    }
     final notice = landingNotice(
       before,
       after,
@@ -58,7 +63,7 @@ class TaskLanding {
   void ofCreation(Task task, Day openDay) {
     if (task.day != openDay) {
       _tellDay(task.day, createdNotice(task.day));
-    } else if (_isDayOpen(task) && !_isShown(task)) {
+    } else if (!landsInAgenda(_ref) && _isDayOpen(task) && !_isShown(task)) {
       _ref
           .read(statusMessageProvider.notifier)
           .show(createdOutsideFilterText, duration: _outsideFilterNotice);
@@ -67,7 +72,7 @@ class TaskLanding {
 
   /// Tells the day of the edited [task] when it is not [openDay].
   void ofEdit(Task task, Day openDay) {
-    if (task.day != openDay) {
+    if (task.day != openDay && !landsInAgenda(_ref)) {
       _tellDay(task.day, movedByEditNotice(task.day));
     }
   }

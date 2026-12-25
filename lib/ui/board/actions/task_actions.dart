@@ -12,6 +12,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -71,8 +72,14 @@ class TaskActions {
   /// Deletes the task with this [id], and says nothing: that is for who asked.
   ///
   /// Gives null when it is gone, and otherwise why it is not.
-  Future<WriteFailure?> remove(String id) {
-    return _write(() => _ref.read(tasksRepositoryProvider).delete(id));
+  Future<WriteFailure?> remove(String id) async {
+    final failure = await _write(
+      () => _ref.read(tasksRepositoryProvider).delete(id),
+    );
+    if (failure == null && _ref.mounted) {
+      deselectDeleted(_ref, id);
+    }
+    return failure;
   }
 
   Future<TaskChange?> _change(String id, _TaskRule rule) async {

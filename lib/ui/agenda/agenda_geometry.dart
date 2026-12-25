@@ -141,6 +141,11 @@ double hoursTop(AgendaWeek week, TerminalMetrics metrics) {
       lateHeight(week, metrics);
 }
 
+/// The height of the hours, from the first one to the end of the day.
+double hoursHeight(AgendaScale scale, TerminalMetrics metrics) {
+  return metrics.snap(minuteTop(Duration.minutesPerDay.toDouble(), scale));
+}
+
 /// The day and the minute under a point of what scrolls, whose days have
 /// [edges]. The day is null outside the seven.
 ({Day? day, double minute}) agendaPointAt(

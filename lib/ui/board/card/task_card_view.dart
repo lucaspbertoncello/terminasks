@@ -7,7 +7,7 @@ import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
-import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/categories/category_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -37,13 +37,7 @@ class TaskCardView extends ConsumerWidget {
     final next = isSkipped ? null : task.status.next;
     return TaskCard(
       task: task,
-      category: ref.watch(
-        categoriesProvider.select(
-          (categories) => categories.value
-              ?.where((category) => category.id == task.categoryId)
-              .firstOrNull,
-        ),
-      ),
+      category: ref.watch(categoryProvider(task.categoryId)),
       now: hasCount ? ref.watch(secondProvider) : minute,
       isNarrow: isNarrow,
       onToggle: () => unawaited(ref.read(taskActionsProvider).toggle(task.id)),

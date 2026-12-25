@@ -3,9 +3,8 @@ import 'package:terminasks/domain/agenda/agenda_block.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/task.dart';
-import 'package:terminasks/ui/agenda/item/agenda_plate.dart';
-import 'package:terminasks/ui/agenda/item/agenda_task_block.dart';
-import 'package:terminasks/ui/agenda/item/agenda_task_chip.dart';
+import 'package:terminasks/ui/agenda/item/agenda_item.dart';
+import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
 
 import '../look/agenda_state.dart';
 
@@ -18,55 +17,20 @@ typedef AgendaItems = ({
 /// The blocks, chips and plates of the app for [state], with the task of id
 /// [selected].
 AgendaItems agendaItemsOf(AgendaState state, {String? selected}) {
-  final now = state.scene.now;
+  AgendaItem itemIn(AgendaSpot spot) {
+    return AgendaItem(
+      spot: spot,
+      category: categoryOfTask(state, spot.task),
+      now: state.scene.now,
+      isSelected: spot.task.id == selected,
+      onToggle: () {},
+      onOpen: () {},
+    );
+  }
+
   return (
-    block: (block) {
-      final task = block.task;
-      final category = categoryOfTask(state, task);
-      if (block.outcome case final outcome?) {
-        return AgendaPlate(
-          task: task,
-          category: category,
-          now: now,
-          outcome: outcome,
-          span: block.span,
-          isSelected: task.id == selected,
-          onOpen: () {},
-        );
-      }
-      return AgendaTaskBlock(
-        block: block,
-        category: category,
-        now: now,
-        isSelected: task.id == selected,
-        onToggle: () {},
-        onOpen: () {},
-      );
-    },
-    chip: (chip, {required isLate}) {
-      final task = chip.task;
-      final category = categoryOfTask(state, task);
-      if (chip.outcome case final outcome?) {
-        return AgendaPlate(
-          task: task,
-          category: category,
-          now: now,
-          outcome: outcome,
-          span: null,
-          isSelected: task.id == selected,
-          onOpen: () {},
-        );
-      }
-      return AgendaTaskChip(
-        task: task,
-        category: category,
-        now: now,
-        isLate: isLate,
-        isSelected: task.id == selected,
-        onToggle: () {},
-        onOpen: () {},
-      );
-    },
+    block: (block) => itemIn(HoursSpot(block)),
+    chip: (chip, {required isLate}) => itemIn(StripSpot(chip, isLate: isLate)),
   );
 }
 

@@ -21,12 +21,14 @@ const int _manyTurns = 20;
 /// it is not given, with [tasks] in the database and the routines that have
 /// [parts], and waits for the board.
 ///
-/// The [categories] take the place of the five that a new database has. Gives
-/// the providers of the app.
+/// The [categories] take the place of the five that a new database has, and
+/// [removed] are the ids, among [tasks], of the ones that were then deleted from
+/// their day. Gives the providers of the app.
 Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
   List<RoutinePart> parts = const [],
+  Set<String> removed = const {},
   List<Category>? categories,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
@@ -43,6 +45,7 @@ Future<ProviderContainer> pumpDay(
       database,
       tasks: tasks,
       parts: parts,
+      removed: removed,
       categories: categories,
       now: now,
     ),

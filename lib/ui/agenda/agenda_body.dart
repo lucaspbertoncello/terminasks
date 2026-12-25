@@ -25,7 +25,6 @@ class AgendaBody extends StatelessWidget {
     final AgendaPane(:week, :openDay, :size) = pane;
     final weights = size.weightsFor(openDay);
     final days = [for (final day in week.days) day.day];
-    final hours = (Duration.hoursPerDay - week.firstHour) * size.hourHeight;
     return TerminalScrollArea(
       controller: pane.controller,
       header: SizedBox(
@@ -48,7 +47,10 @@ class AgendaBody extends StatelessWidget {
           if (week.hasLate)
             _Strip(key: const ValueKey(true), pane: pane, isLate: true),
           SizedBox(
-            height: metrics.snap(hours.toDouble()),
+            height: hoursHeight((
+              firstHour: week.firstHour,
+              hourHeight: size.hourHeight,
+            ), metrics),
             child: AgendaGrid(
               week: week,
               openDay: openDay,

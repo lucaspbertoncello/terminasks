@@ -1,13 +1,21 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Scrolls the column of [card], and then the board, until all of it is seen,
 /// and not more than that. It takes [duration] to get there.
 ///
-/// Of a card that is longer than its column, the start is what is seen.
-Future<void> revealCard(BuildContext card, {required Duration duration}) async {
-  final curve = TerminalTheme.of(card).motion.follow;
+/// The [margin] is what must be in sight around the card: in the agenda, the
+/// header that is over what scrolls, and the room of the ring. Of a card that
+/// does not fit, the start is what is seen.
+Future<void> revealCard(
+  BuildContext card, {
+  required Duration duration,
+  EdgeInsets margin = EdgeInsets.zero,
+}) async {
+  final TerminalThemeData(:metrics, :motion) = TerminalTheme.of(card);
   final arrivals = <Future<void>>[];
   final target = card.findRenderObject();
   BuildContext inside = card;
@@ -18,26 +26,35 @@ Future<void> revealCard(BuildContext card, {required Duration duration}) async {
       break;
     }
     final position = area.position;
-    final place = _nearest(position.pixels, seen, target);
+    final place = wholeScroll(
+      position,
+      _nearest(position.pixels, seen, target, margin),
+      metrics,
+    );
     // Also when it is already there: something may still be scrolling it.
     if (duration == Duration.zero) {
       position.jumpTo(place);
     } else {
-      arrivals.add(position.animateTo(place, duration: duration, curve: curve));
+      arrivals.add(
+        position.animateTo(place, duration: duration, curve: motion.follow),
+      );
     }
     inside = area.context;
   }
   await Future.wait(arrivals);
 }
 
-/// The least scroll from [pixels] that shows [target] whole in [seen].
+/// The least scroll from [pixels] that shows [target] and its [margin] whole in
+/// [seen].
 double _nearest(
   double pixels,
   RenderAbstractViewport seen,
   RenderObject target,
+  EdgeInsets margin,
 ) {
-  final atStart = seen.getOffsetToReveal(target, 0).offset;
-  final atEnd = seen.getOffsetToReveal(target, 1).offset;
+  final shown = margin.inflateRect(target.paintBounds);
+  final atStart = seen.getOffsetToReveal(target, 0, rect: shown).offset;
+  final atEnd = seen.getOffsetToReveal(target, 1, rect: shown).offset;
   return pixels
       .clamp(atEnd, double.infinity)
       .clamp(double.negativeInfinity, atStart);

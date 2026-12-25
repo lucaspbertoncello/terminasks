@@ -74,6 +74,9 @@ final class TerminalMotion {
   /// The box that pops when a task is completed.
   Duration get checkPop => _milliseconds(300);
 
+  /// The agenda that takes the place of the board.
+  Duration get agendaIn => _milliseconds(300);
+
   /// The cursor of the keyboard, from one card to another.
   Duration get cursorSlide => _milliseconds(200);
 
