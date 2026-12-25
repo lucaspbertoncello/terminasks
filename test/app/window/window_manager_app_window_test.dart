@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/window/window_manager_app_window.dart';
@@ -27,25 +28,42 @@ void main() {
 
   tearDown(() => _messenger.setMockMethodCallHandler(_channel, null));
 
-  test('opening hides the bar of the system and sets the least size', () async {
-    await WindowManagerAppWindow.open();
+  // On Windows, the borders that nobody sees are part of the least size.
+  for (final (platform, width, height) in [
+    (TargetPlatform.windows, 996, 649),
+    (TargetPlatform.linux, 980, 640),
+    (TargetPlatform.macOS, 980, 640),
+  ]) {
+    test('opening hides the bar of the system and sets the least size, on '
+        '${platform.name}', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
-    // Nothing here shows, moves or sizes the window: the native code does.
-    expect(calls, [
-      isMethodCall('ensureInitialized', arguments: null),
-      isMethodCall(
-        'setTitleBarStyle',
-        arguments: {'titleBarStyle': 'hidden', 'windowButtonVisibility': true},
-      ),
-      isA<MethodCall>()
-          .having((call) => call.method, 'method', 'setMinimumSize')
-          .having(
-            (call) => call.arguments,
-            'arguments',
-            allOf(containsPair('width', 980), containsPair('height', 640)),
-          ),
-    ]);
-  });
+      await WindowManagerAppWindow.open();
+
+      // Nothing here shows, moves or sizes the window: the native code does.
+      expect(calls, [
+        isMethodCall('ensureInitialized', arguments: null),
+        isMethodCall(
+          'setTitleBarStyle',
+          arguments: {
+            'titleBarStyle': 'hidden',
+            'windowButtonVisibility': true,
+          },
+        ),
+        isA<MethodCall>()
+            .having((call) => call.method, 'method', 'setMinimumSize')
+            .having(
+              (call) => call.arguments,
+              'arguments',
+              allOf(
+                containsPair('width', width),
+                containsPair('height', height),
+              ),
+            ),
+      ]);
+    });
+  }
 
   test('it follows the window being maximized and restored', () async {
     final window = await WindowManagerAppWindow.open();

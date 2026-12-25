@@ -46,17 +46,19 @@ void main() {
     expect(container.read(statusMessageProvider), isNull);
   });
 
-  testWidgets('with no duration it stays, even after one that had it', (
+  testWidgets('a long one stays for its own time, even after a short one', (
     tester,
   ) async {
     final container = ProviderContainer.test();
 
     container.read(statusMessageProvider.notifier)
       ..show('passa')
-      ..show('fica', duration: null);
-    await tester.pump(const Duration(hours: 1));
+      ..show('fica', duration: const Duration(hours: 1));
+    await tester.pump(const Duration(minutes: 59));
 
     expect(container.read(statusMessageProvider)?.text, 'fica');
+    await tester.pump(const Duration(minutes: 1));
+    expect(container.read(statusMessageProvider), isNull);
   });
 
   testWidgets('leaves no timer behind when disposed', (tester) async {

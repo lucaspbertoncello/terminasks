@@ -53,7 +53,12 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
 
   final ready = await load() as StartupReady;
   await tester.pumpWidget(
-    StartupGate(first: ready, load: load, window: FakeAppWindow()),
+    StartupGate(
+      first: ready,
+      load: load,
+      now: DateTime.now,
+      window: FakeAppWindow(),
+    ),
   );
   await tester.pump();
   return ready;

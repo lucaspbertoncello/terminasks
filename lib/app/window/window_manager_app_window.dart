@@ -11,7 +11,12 @@ import 'package:window_manager/window_manager.dart';
 final class WindowManagerAppWindow with WindowListener implements AppWindow {
   WindowManagerAppWindow._();
 
-  static const Size _minimumSize = Size(980, 640);
+  // What the app needs to draw itself.
+  static const Size _minimumAppSize = Size(980, 640);
+
+  // On Windows the least size is that of the whole window, and the library
+  // takes from the app up to 8 px at each side, 8 at the foot and 1 at the top.
+  static const Offset _windowsBorders = Offset(16, 9);
 
   final ValueNotifier<bool> _isMaximized = ValueNotifier(false);
 
@@ -25,6 +30,12 @@ final class WindowManagerAppWindow with WindowListener implements AppWindow {
     await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
     await windowManager.setMinimumSize(_minimumSize);
     return window;
+  }
+
+  static Size get _minimumSize {
+    return defaultTargetPlatform == TargetPlatform.windows
+        ? _minimumAppSize + _windowsBorders
+        : _minimumAppSize;
   }
 
   @override

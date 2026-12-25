@@ -33,6 +33,7 @@ const Map<String, List<String>> _forbidden = {
     'package:window_manager/window_manager.dart',
     'package:terminasks/data/tasks/task_repository.dart',
     'package:terminasks/data/tasks/tasks_provider_row.dart',
+    'package:terminasks/data/database/app_database_provider.dart',
   ],
   'lib/app/terminasks_app.dart': [
     'package:flutter/material.dart',
@@ -63,6 +64,7 @@ const Map<String, List<String>> _allowed = {
     'dart:ui',
     'package:terminasks/domain/tasks/task.dart',
     'package:terminasks/data/tasks/tasks_provider.dart',
+    'package:terminasks/data/settings/settings_repository_provider.dart',
   ],
   'lib/app/terminasks_app.dart': [
     'package:terminasks/ui/tasks/task_card.dart',

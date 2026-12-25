@@ -10,6 +10,9 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import '../../support/pump_bar_part.dart';
 import '../../support/style_of.dart';
 
+/// Longer than any of these tests.
+const Duration _long = Duration(hours: 1);
+
 const Widget _text = Align(
   alignment: Alignment.topLeft,
   child: SizedBox(width: 200, child: StatusMessageText()),
@@ -34,7 +37,7 @@ void main() {
         (StatusMessageKind.success, colors.green),
         (StatusMessageKind.failure, colors.red),
       ]) {
-        messages.show(kind.name, kind: kind, duration: null);
+        messages.show(kind.name, kind: kind, duration: _long);
         await tester.pump();
 
         final style = styleOf(tester, kind.name);
@@ -50,7 +53,7 @@ void main() {
     final container = await pumpBarPart(tester, _text);
     final long = 'uma mensagem comprida demais ' * 4;
 
-    container.read(statusMessageProvider.notifier).show(long, duration: null);
+    container.read(statusMessageProvider.notifier).show(long, duration: _long);
     await tester.pump();
 
     final paragraph = tester.renderObject<RenderParagraph>(find.text(long));
