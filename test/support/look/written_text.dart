@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/title/render_title.dart';
 
 final RegExp _spaces = RegExp(r'\s');
 
@@ -79,6 +80,10 @@ List<WrittenRun> _runsOf(RenderObject drawing) {
   return switch (drawing) {
     RenderParagraph(:final text) => _runsIn(text, drawing),
     RenderEditable(:final text?) => _runsIn(text, drawing),
+    // Whole, as the page of today's app has it, even when it is cut.
+    RenderTitle(:final text, :final style) => [
+      WrittenRun(box: drawing, start: 0, text: text, style: style),
+    ],
     _ => const [],
   };
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/shared/title/title_text.dart';
 
 import '../pump/pump_themed.dart';
 import 'written_text.dart';
@@ -80,6 +81,25 @@ void main() {
     expect(runs.single.style.color, _red);
   });
 
+  testWidgets('a title counts whole, also when not all of it is shown', (
+    tester,
+  ) async {
+    final runs = await _runsIn(
+      tester,
+      const TitleText(
+        'comprar pão e leite',
+        style: TextStyle(fontSize: 13, color: _red),
+        maxLines: 1,
+      ),
+      width: 100,
+    );
+
+    expect(runs.single.text, 'comprar pão e leite');
+    expect(runs.single.start, 0);
+    expect(runs.single.style.fontSize, 13);
+    expect(runs.single.style.color, _red);
+  });
+
   testWidgets('a text is cut out of its stretches, whatever the spaces', (
     tester,
   ) async {
@@ -102,7 +122,15 @@ void main() {
   });
 }
 
-Future<List<WrittenRun>> _runsIn(WidgetTester tester, Widget child) async {
-  await pumpThemed(tester, KeyedSubtree(key: _part, child: child));
+Future<List<WrittenRun>> _runsIn(
+  WidgetTester tester,
+  Widget child, {
+  double width = 1920,
+}) async {
+  await pumpThemed(
+    tester,
+    KeyedSubtree(key: _part, child: child),
+    physicalSize: Size(width, 1080),
+  );
   return writtenRuns(tester.element(find.byKey(_part)));
 }
