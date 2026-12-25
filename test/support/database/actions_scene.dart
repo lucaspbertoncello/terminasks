@@ -15,6 +15,7 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../fakes/watched_tasks_repository.dart';
 import 'board_container.dart';
+import 'refused_writes.dart';
 
 /// The board with some tasks, writing down what is saved and announced.
 final class ActionsScene {
@@ -73,10 +74,7 @@ final class ActionsScene {
 
   /// Makes the database refuse any change of the task with this [id].
   Future<void> refuseChangesOf(String id) {
-    return database.customStatement(
-      'CREATE TRIGGER refusal BEFORE UPDATE ON tasks '
-      "WHEN OLD.id = '$id' BEGIN SELECT RAISE(ABORT, 'refused'); END",
-    );
+    return refuseChanges(database, id);
   }
 
   /// Takes the tasks out of reach: every reading fails from now on.

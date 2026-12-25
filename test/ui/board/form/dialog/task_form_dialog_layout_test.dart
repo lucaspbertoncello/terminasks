@@ -82,7 +82,8 @@ void main() {
 
     final name = tester.getRect(formPart('name'));
     final field = tester.getRect(formPart('categoryField'));
-    expect(name.width, 216);
+    // The rounding of a letter is of each system.
+    expect(name.width, moreOrLessEquals(216, epsilon: 0.01));
     expect(name.right, lessThan(field.right - 20));
   }, variant: onWindows);
 

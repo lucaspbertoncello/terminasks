@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/focus/card_focus_node.dart';
 
 import '../../../support/input/click_on.dart';
 import '../../../support/input/press_tab.dart';
@@ -39,10 +40,10 @@ void main() {
   });
 
   group('with two columns that scroll', () {
-    late Map<String, FocusNode> nodes;
+    late Map<String, CardFocusNode> nodes;
     setUp(() {
       nodes = {
-        for (final id in ['a0', 'a9', 'b0']) id: FocusNode(),
+        for (final id in ['a0', 'a9', 'b0']) id: CardFocusNode(),
       };
     });
     tearDown(() {
@@ -108,6 +109,41 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      expect(_isWhole(tester, 'a9', 'todo'), isTrue);
+    });
+
+    testWidgets('a card focused quietly leaves the column where it is', (
+      tester,
+    ) async {
+      await show(tester);
+      await pressTab(tester);
+      final top = tester.getTopLeft(cardPart('a9'));
+
+      nodes['a9']!.requestQuietly();
+      await tester.pump();
+      await tester.pump();
+
+      expect(_focusedCard(), 'a9');
+      expect(tester.getTopLeft(cardPart('a9')), top);
+    });
+
+    testWidgets('and is shown whole the next time the keyboard goes there', (
+      tester,
+    ) async {
+      await show(tester);
+      await pressTab(tester);
+      nodes['a9']!.requestQuietly();
+      await tester.pump();
+
+      // To its box and back.
+      await pressTab(tester);
+      _scrollToStart(tester, 'a9');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await pressTab(tester);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+
+      expect(nodes['a9']!.hasPrimaryFocus, isTrue);
       expect(_isWhole(tester, 'a9', 'todo'), isTrue);
     });
 
@@ -188,6 +224,10 @@ bool _isWhole(WidgetTester tester, String id, String code) {
       .getRect(find.byKey(ValueKey('column:$code')))
       .deflate(8);
   return card.top >= column.top && card.bottom <= column.bottom;
+}
+
+void _scrollToStart(WidgetTester tester, String cardId) {
+  Scrollable.of(tester.element(cardPart(cardId))).position.jumpTo(0);
 }
 
 void _scrollToEnd(WidgetTester tester, String cardId) {

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/focus/card_focus_node.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -6,7 +7,7 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// fit.
 ///
 /// A card that gets the focus from the keyboard, or that has a button that gets
-/// it, is shown whole.
+/// it, is shown whole, unless it was asked for quietly.
 class CardList extends StatefulWidget {
   /// Creates the list of [cards].
   const CardList({required this.cards, super.key});
@@ -65,6 +66,10 @@ class _CardListState extends State<CardList> {
   void _showFocused() {
     if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
       // The mouse is already on it.
+      return;
+    }
+    final focus = FocusManager.instance.primaryFocus;
+    if (focus is CardFocusNode && focus.isQuiet) {
       return;
     }
     final card = _focusedCard();
