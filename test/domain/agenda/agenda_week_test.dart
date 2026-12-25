@@ -8,12 +8,11 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
 import '../../support/tasks/sample_task.dart';
+import '../../support/tasks/untimed.dart';
 
 final Day _monday = Day(2026, 12, 21);
 final Day _today = Day(2026, 12, 24);
 final Day _friday = Day(2026, 12, 25);
-
-Task _untimed(String id) => sampleTask(id: id).copyWith(hasNoTime: true);
 
 Task _lateFromMonday(String id) => sampleTask(id: id).copyWith(
   status: TaskStatus.late,
@@ -29,7 +28,7 @@ void main() {
   final tasks = [
     sampleTask(id: 'a'),
     sampleTask(id: 'b'),
-    _untimed('c'),
+    untimed(sampleTask(id: 'c')),
     _lateFromMonday('d'),
   ];
 

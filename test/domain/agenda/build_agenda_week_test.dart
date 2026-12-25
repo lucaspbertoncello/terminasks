@@ -8,6 +8,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
 import '../../support/tasks/sample_task.dart';
+import '../../support/tasks/untimed.dart';
 
 final Day _monday = Day(2026, 12, 21);
 final Day _tuesday = Day(2026, 12, 22);
@@ -24,12 +25,6 @@ Task _late(String id, {required Day from, ClockTime? start, ClockTime? end}) {
   );
 }
 
-Task _untimed(Task task) => task.copyWith(
-  startTime: () => ClockTime(8, 0),
-  endTime: ClockTime(23, 59),
-  hasNoTime: true,
-);
-
 AgendaWeek _week(List<Task> tasks, {Day? openDay}) =>
     agendaWeek(tasks, openDay: openDay ?? _today, today: _today);
 
@@ -43,8 +38,8 @@ void main() {
       sampleTask(id: 'c'),
       sampleTask(id: 'a'),
       sampleTask(id: 'b'),
-      _untimed(sampleTask(id: 'y')),
-      _untimed(sampleTask(id: 'x')),
+      untimed(sampleTask(id: 'y')),
+      untimed(sampleTask(id: 'x')),
       _late('n', from: _monday),
       _late('m', from: _monday),
     ];

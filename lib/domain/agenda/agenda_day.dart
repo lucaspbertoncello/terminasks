@@ -22,7 +22,8 @@ final class AgendaDay {
   /// The day of the calendar.
   final Day day;
 
-  /// The ones over the hours, by the hour.
+  /// The ones over the hours, by the hour. The one that moves goes last, to be
+  /// drawn over the others.
   final List<AgendaBlock> blocks;
 
   /// The ones that may be done at any time, in their order.
