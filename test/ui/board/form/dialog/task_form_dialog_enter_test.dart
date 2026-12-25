@@ -133,6 +133,19 @@ void main() {
     expect(shown.log, ['close', 'close']);
   }, variant: onWindows);
 
+  testWidgets('with no day to repeat on, the focus stays where it is', (
+    tester,
+  ) async {
+    await pumpTaskForm(tester, outcome: TaskFormOutcome.daysMissing);
+    await _enterField(tester, 'endField');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    final end = tester.widget<EditableText>(formEditable('endField'));
+    expect(end.focusNode.hasFocus, isTrue);
+  }, variant: onWindows);
+
   testWidgets('with no title, the focus goes to the title every time', (
     tester,
   ) async {

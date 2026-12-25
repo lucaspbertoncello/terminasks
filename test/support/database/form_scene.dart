@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -20,17 +21,22 @@ final class FormScene {
   FormScene._(this.board, this._taskId, this._screen);
 
   /// Opens the form of the task [taskId], or of a new one without it, over a
-  /// board with [tasks]. The [categories] take the place of the five of a new
+  /// board with [tasks], some of them [removed] from their day, and the routines
+  /// that have [parts]. The [categories] take the place of the five of a new
   /// database, and [openDay] the place of today.
   static Future<FormScene> of(
     List<Task> tasks, {
     String? taskId,
+    List<RoutinePart> parts = const [],
+    Set<String> removed = const {},
     List<Category>? categories,
     Day? openDay,
     List<Override> overrides = const [],
   }) async {
     final board = await ActionsScene.of(
       tasks,
+      parts: parts,
+      removed: removed,
       categories: categories,
       overrides: overrides,
     );

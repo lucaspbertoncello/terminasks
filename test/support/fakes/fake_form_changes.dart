@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
@@ -82,6 +83,23 @@ final class FakeFormChanges implements TaskFormChanges {
   void setCategory(Category? category) {
     log.add('category ${category?.name}');
     form.value = form.value.copyWith(category: () => category);
+  }
+
+  @override
+  void chooseRepetition(RepetitionKind kind) {
+    log.add('repeat ${kind.name}');
+    final TaskFormState(:repetition, :day) = form.value;
+    form.value = form.value.copyWith(
+      repetition: repetition.choosing(kind, weekday: day.weekday),
+    );
+  }
+
+  @override
+  void toggleWeekday(int weekday) {
+    log.add('weekday $weekday');
+    form.value = form.value.copyWith(
+      repetition: form.value.repetition.toggled(weekday),
+    );
   }
 
   @override

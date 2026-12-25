@@ -13,6 +13,7 @@ import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
+import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
@@ -163,16 +164,8 @@ class TaskActions {
   }
 
   /// Runs [write] in the queue, and gives why nothing was saved.
-  Future<WriteFailure?> _write(Future<void> Function() write) async {
-    try {
-      await _ref.read(writeQueueProvider).run(write);
-      return null;
-    } on WriteFailure catch (failure) {
-      return failure;
-    } on Exception catch (error) {
-      // A reading that failed before the write.
-      return WriteFailure(isDiskFull: false, cause: error);
-    }
+  Future<WriteFailure?> _write(Future<void> Function() write) {
+    return writeInQueue(_ref, write);
   }
 
   // The form does not let it get here.

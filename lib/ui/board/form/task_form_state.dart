@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
@@ -18,6 +19,8 @@ final class TaskFormState {
     required this.end,
     required this.priority,
     required this.category,
+    required this.repetition,
+    required this.openedRepetition,
     this.isTitleMissing = false,
     this.failure,
   });
@@ -33,13 +36,21 @@ final class TaskFormState {
       end: TaskTimes.anyTime.end,
       priority: TaskPriority.medium,
       category: category,
+      repetition: Repetition.none,
+      openedRepetition: Repetition.none,
     );
   }
 
   /// The form of [task], as it opens. Its [category] is null when it has none
-  /// or when the one it had is gone.
-  factory TaskFormState.of(Task task, {required Category? category}) {
+  /// or when the one it had is gone, and its [repetition] is null when it does
+  /// not repeat.
+  factory TaskFormState.of(
+    Task task, {
+    required Category? category,
+    Repetition? repetition,
+  }) {
     final hasNoTime = task.hasNoTime;
+    final opened = repetition ?? Repetition.none;
     return TaskFormState._(
       task: task,
       title: task.title,
@@ -49,6 +60,8 @@ final class TaskFormState {
       end: hasNoTime ? TaskTimes.anyTime.end : task.endTime,
       priority: task.priority,
       category: category,
+      repetition: opened,
+      openedRepetition: opened,
     );
   }
 
@@ -76,12 +89,25 @@ final class TaskFormState {
   /// The category, or null.
   final Category? category;
 
+  /// How it repeats.
+  final Repetition repetition;
+
+  /// How it repeated when the form opened.
+  final Repetition openedRepetition;
+
   /// Whether it was to be saved with no title, and still has the same one.
   final bool isTitleMissing;
 
   /// Why it was not saved or deleted, or null when nothing was refused since
   /// the last change.
   final String? failure;
+
+  /// Whether the task to edit is of a routine.
+  bool get isRoutine => task?.isRoutine ?? false;
+
+  /// Whether it repeats in another way than when the form opened: such a change
+  /// is never of a single day.
+  bool get hasNewRepetition => repetition != openedRepetition;
 
   /// The preset that the two hours make, or null when they make none.
   DayPreset? get preset => presetOf(start, end);
@@ -108,6 +134,7 @@ final class TaskFormState {
     ClockTime? end,
     TaskPriority? priority,
     Category? Function()? category,
+    Repetition? repetition,
     bool? isTitleMissing,
     String? Function()? failure,
   }) {
@@ -120,6 +147,8 @@ final class TaskFormState {
       end: end ?? this.end,
       priority: priority ?? this.priority,
       category: category == null ? this.category : category(),
+      repetition: repetition ?? this.repetition,
+      openedRepetition: openedRepetition,
       isTitleMissing: isTitleMissing ?? this.isTitleMissing,
       failure: failure == null ? this.failure : failure(),
     );
@@ -136,6 +165,8 @@ final class TaskFormState {
       other.end == end &&
       other.priority == priority &&
       other.category == category &&
+      other.repetition == repetition &&
+      other.openedRepetition == openedRepetition &&
       other.isTitleMissing == isTitleMissing &&
       other.failure == failure;
 
@@ -149,6 +180,8 @@ final class TaskFormState {
     end,
     priority,
     category,
+    repetition,
+    openedRepetition,
     isTitleMissing,
     failure,
   );
@@ -157,6 +190,7 @@ final class TaskFormState {
   String toString() =>
       'TaskFormState(task: $task, title: $title, description: $description, '
       'day: $day, start: $start, end: $end, priority: ${priority.name}, '
-      'category: $category, isTitleMissing: $isTitleMissing, '
+      'category: $category, repetition: $repetition, '
+      'openedRepetition: $openedRepetition, isTitleMissing: $isTitleMissing, '
       'failure: $failure)';
 }

@@ -3,6 +3,8 @@ import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
+import 'package:terminasks/domain/routines/repetition.dart';
+import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
@@ -78,6 +80,11 @@ void main() {
       _blank(category: _garden).copyWith(priority: TaskPriority.low),
     ),
     ('category', _blank(category: _garden).copyWith(category: () => null)),
+    (
+      'repetition',
+      _blank(category: _garden)
+          .copyWith(repetition: Repetition.of(Weekdays.everyDay)),
+    ),
     ('missing title', _blank(category: _garden).copyWith(isTitleMissing: true)),
     ('failure', _blank(category: _garden).copyWith(failure: () => 'cheio')),
   ]) {
@@ -86,6 +93,20 @@ void main() {
       expect('$other', isNot('${_blank(category: _garden)}'));
     });
   }
+
+  test('differs by the repetition it opened with alone', () {
+    final daily = Repetition.of(Weekdays.everyDay);
+    TaskFormState opened(Repetition repetition) {
+      return TaskFormState.of(
+        sampleTask(),
+        category: null,
+        repetition: repetition,
+      ).copyWith(repetition: daily);
+    }
+
+    expect(opened(daily), isNot(opened(Repetition.none)));
+    expect('${opened(daily)}', isNot('${opened(Repetition.none)}'));
+  });
 
   test('differs by the task alone', () {
     final task = sampleTask();

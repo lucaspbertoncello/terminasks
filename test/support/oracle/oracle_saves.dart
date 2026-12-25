@@ -23,14 +23,17 @@ const String oracleNewId = 'new';
 /// What was asked of today's app, by the names in the file.
 enum OracleSaveAction { create, onlyThisDay, all, stop, onlyThisDayOut, repeat }
 
+/// Where today's app told what it saved, by the names in the file.
+enum OracleNoticePlace { status, toast }
+
 /// A saved task, and whether it was removed from its day.
 typedef OracleSavedTask = ({Task task, bool isRemoved});
 
 /// All that is saved: the parts of the routines and the tasks.
 typedef OracleStore = ({List<RoutinePart> parts, List<OracleSavedTask> tasks});
 
-/// A save of today's app: what was open in the form, what it said, and what was
-/// saved before and after it.
+/// A save of today's app: what was open in the form, what it said, what was
+/// saved before and after it, and what the person was told and where.
 typedef OracleSave = ({
   String name,
   OracleSaveAction action,
@@ -41,6 +44,7 @@ typedef OracleSave = ({
   OracleStore before,
   OracleStore after,
   String notice,
+  OracleNoticePlace place,
 });
 
 /// The saves of `routine_rules.json` that did [action].
@@ -128,6 +132,7 @@ OracleSave _save(
 ) {
   final before = _store(json['before']);
   final weekdays = json['weekdays'] as List<Object?>?;
+  final notice = json['notice'] as Map<String, Object?>;
   return (
     name: json['name'] as String,
     action: action,
@@ -137,7 +142,8 @@ OracleSave _save(
     weekdays: weekdays == null ? null : Weekdays(weekdays.cast<int>()),
     before: before,
     after: _store(json['after']),
-    notice: (json['notice'] as Map<String, Object?>)['text'] as String,
+    notice: notice['text'] as String,
+    place: OracleNoticePlace.values.byName(notice['place'] as String),
   );
 }
 

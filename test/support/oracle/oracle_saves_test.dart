@@ -43,6 +43,7 @@ void main() {
     expect(save.after.parts.single.id, oracleNewId);
     expect(save.after.tasks.single.task.routineId, oracleNewId);
     expect(save.notice, 'virou tarefa fixa: seg a sex');
+    expect(save.place, OracleNoticePlace.toast);
   });
 
   test('tells the removed tasks, and opens a day that nobody saved', () {
