@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-const int _barCells = 18;
+/// How many cells the bar of the progress has.
+const int progressBarCells = 18;
+
 const int _fullPercent = 100;
 
 /// How far a day is: a done task counts whole, and one under way counts half.
@@ -46,18 +48,33 @@ final class DayProgress {
     return min(_fullPercent - 1, (_ratio * _fullPercent).round());
   }
 
-  /// How many of the 18 cells of the bar the done tasks fill.
-  int get doneCells => total == 0 ? 0 : (_barCells * (done / total)).round();
+  /// How many of the [progressBarCells] the done tasks fill.
+  int get doneCells =>
+      total == 0 ? 0 : (progressBarCells * (done / total)).round();
 
-  /// Up to which cell the tasks under way take the bar: at least one more than
-  /// [doneCells] when there is any, and the same when there is none.
+  /// Up to which cell the tasks under way take the bar: [doneCells] when there
+  /// is none, and at least one more when there is any, stopping at the last
+  /// cell.
   int get reachedCells {
     if (doing == 0) {
       return doneCells;
     }
-    final reached = max(doneCells + 1, (_barCells * _ratio).round());
-    return min(_barCells, reached);
+    final reached = max(doneCells + 1, (progressBarCells * _ratio).round());
+    return min(progressBarCells, reached);
   }
 
   double get _ratio => total == 0 ? 0 : (done + doing / 2) / total;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DayProgress &&
+      other.total == total &&
+      other.done == done &&
+      other.doing == doing;
+
+  @override
+  int get hashCode => Object.hash(total, done, doing);
+
+  @override
+  String toString() => 'DayProgress(total: $total, done: $done, doing: $doing)';
 }

@@ -23,9 +23,8 @@ Map<String, Color> oracleColors(Tone tone) {
 
 /// What the clock of today's app shows at each of the recorded moments.
 List<({DateTime now, String label})> oracleClockLabels() {
-  final labels = readOracleFile('clock_labels.json') as List<Object?>;
   return [
-    for (final entry in labels.cast<Map<String, Object?>>())
+    for (final entry in oracleEntries(readOracleFile('clock_labels.json')))
       (
         now: DateTime.parse(entry['now'] as String),
         label: entry['label'] as String,

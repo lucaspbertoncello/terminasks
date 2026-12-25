@@ -52,4 +52,37 @@ void main() {
     expect(progress.doneCells, 0);
     expect(progress.reachedCells, 1);
   });
+
+  test('a task under way never goes past the last cell', () {
+    final progress = _progressOf([
+      TaskStatus.doing,
+      ...List.filled(39, TaskStatus.done),
+    ]);
+
+    expect(progress.doneCells, progressBarCells);
+    expect(progress.reachedCells, progressBarCells);
+  });
+
+  test('is equal to the one of another day with the same counts', () {
+    final (todo, doing, done) = (
+      TaskStatus.todo,
+      TaskStatus.doing,
+      TaskStatus.done,
+    );
+    final progress = _progressOf([todo, doing, done]);
+
+    expect(progress, _progressOf([done, todo, doing]));
+    expect(progress.hashCode, _progressOf([done, todo, doing]).hashCode);
+    expect(progress, isNot(_progressOf([todo, todo, doing, done])));
+    expect(progress, isNot(_progressOf([done, doing, done])));
+    expect(progress, isNot(_progressOf([todo, doing, doing])));
+    expect(progress, isNot(_progressOf([todo, todo, done])));
+  });
+
+  test('shows its counts when written', () {
+    expect(
+      '${_progressOf([TaskStatus.doing, TaskStatus.done, TaskStatus.done])}',
+      'DayProgress(total: 3, done: 2, doing: 1)',
+    );
+  });
 }
