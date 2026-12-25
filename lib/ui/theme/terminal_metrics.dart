@@ -1,0 +1,47 @@
+import 'dart:math';
+
+import 'package:terminasks/ui/theme/character_width.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
+
+/// The measures that depend on the scale of the screen and on the font.
+final class TerminalMetrics {
+  /// Measures for a screen with [pixelRatio] physical pixels in each logical
+  /// one, and for the font of [typography].
+  factory TerminalMetrics({
+    required double pixelRatio,
+    required TerminalTypography typography,
+  }) {
+    return TerminalMetrics._(
+      pixelRatio,
+      bodyCharacter: characterWidth(typography.body),
+      smallCharacter: characterWidth(typography.small),
+    );
+  }
+
+  const TerminalMetrics._(
+    this._pixelRatio, {
+    required this.bodyCharacter,
+    required this.smallCharacter,
+  });
+
+  final double _pixelRatio;
+
+  /// The width of one character of the body text.
+  final double bodyCharacter;
+
+  /// The width of one character of the small text.
+  final double smallCharacter;
+
+  /// The thinnest line of the app.
+  double get hairline => stroke(1);
+
+  /// The thickness of a border of [width], or of the gap around it, as a
+  /// browser draws it: whole physical pixels, rounded down, never less than
+  /// one.
+  double stroke(double width) {
+    return max(1, (width * _pixelRatio).floor()) / _pixelRatio;
+  }
+
+  /// Moves [value] to the nearest whole physical pixel.
+  double snap(double value) => (value * _pixelRatio).round() / _pixelRatio;
+}
