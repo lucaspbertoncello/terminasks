@@ -6,7 +6,6 @@ or closed, or Windows refuses a call, it throws.
 Usage: . "$PSScriptRoot/window_api.ps1"
 #>
 
-$WindowTitle = 'terminasks'
 $OpenLimitMs = 20000
 $SettleMs = 2000
 $CloseLimitMs = 10000
@@ -91,13 +90,13 @@ function Get-OpeningState([System.Diagnostics.Process]$Process) {
   return "a window titled '$($Process.MainWindowTitle)'"
 }
 
-# Opens the app and waits for its window. Returns the process, the window, how
-# long it took to appear and the scale of the screen it is on.
-function Open-App([string]$Path) {
+# Opens the app and waits for its window, titled $Title. Returns the process, the
+# window, how long it took to appear and the scale of the screen it is on.
+function Open-App([string]$Path, [string]$Title) {
   $clock = [System.Diagnostics.Stopwatch]::StartNew()
   $process = Start-App $Path
   try {
-    $wanted = "a window titled '$WindowTitle'"
+    $wanted = "a window titled '$Title'"
     [void](Wait-Until $OpenLimitMs {
       $process.HasExited -or (Get-OpeningState $process) -ceq $wanted
     })

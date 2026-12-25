@@ -4,6 +4,13 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// linux/CMakeLists.txt defines TEST_BUILD in a build for tests.
+#ifdef TEST_BUILD
+static constexpr char kWindowTitle[] = "terminasks (teste)";
+#else
+static constexpr char kWindowTitle[] = "terminasks";
+#endif
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -42,7 +49,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "terminasks");
+  gtk_window_set_title(window, kWindowTitle);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(

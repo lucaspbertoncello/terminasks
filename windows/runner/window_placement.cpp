@@ -1,8 +1,9 @@
 #include "window_placement.h"
 
+#include "app_names.h"
+
 namespace {
 
-constexpr wchar_t kRegistryKey[] = L"Software\\terminasks";
 constexpr wchar_t kRegistryValue[] = L"WindowPlacement";
 
 }  // namespace

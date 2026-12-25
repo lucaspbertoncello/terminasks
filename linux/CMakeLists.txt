@@ -50,12 +50,24 @@ endfunction()
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
 
+# A build for tests, whose version is 0.0.0, has an identifier of its own: it
+# opens beside the published app, instead of bringing that one to the front. The
+# comparison ignores what comes after the three numbers.
+if(NOT FLUTTER_VERSION OR FLUTTER_VERSION VERSION_EQUAL "0.0.0")
+  set(IS_TEST_BUILD TRUE)
+  string(APPEND APPLICATION_ID ".teste")
+endif()
+
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
+if(IS_TEST_BUILD)
+  # my_application.cc picks the title of the window by it.
+  target_compile_definitions(${BINARY_NAME} PRIVATE TEST_BUILD)
+endif()
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)

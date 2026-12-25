@@ -2,6 +2,7 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include "app_names.h"
 #include "flutter_window.h"
 #include "single_instance.h"
 #include "utils.h"

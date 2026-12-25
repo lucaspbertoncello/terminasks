@@ -28,7 +28,7 @@ dart run drift_dev schema generate drift_schemas/ test/data/database/generated/
 dart format .
 ```
 
-On Windows, this opens and closes the built app several times, checks its window and saves three photos of it (`opened.png`, `reopened.png` and `written.png`). It forgets where the window was left, and expects the app in the dark. The last time, it presses the keys of the computer to write a task named `smoke` and random characters, which stays in the database of whoever runs it, on the open day. Do not type meanwhile, and delete the task afterwards:
+On Windows, this opens and closes the built app several times, checks its window and saves three photos of it (`opened.png`, `reopened.png` and `written.png`). It forgets where the window was left, and expects the app in the dark. The last time, it presses the keys of the computer to write a task named `smoke` and random characters, which stays on the open day, in the data of the builds for tests. The app built like this is one of them, so all of it stays away from [the real data](#data-and-secrets). Do not type meanwhile:
 
 ```
 flutter build windows --release
@@ -43,4 +43,14 @@ See [lib/README.md](lib/README.md).
 
 ## Data and secrets
 
-The app keeps its data in a local SQLite file, outside this repository. No credential, personal data or database file belongs in the code, in the tests or in the history.
+The app keeps its data in a local SQLite file, outside this repository. Only a published version, built with a number, opens the real one: the version in `pubspec.yaml` is always `0.0.0`, and what is built with it is a build for tests, with a folder of its own.
+
+| System | Published version | Build for tests |
+| --- | --- | --- |
+| Windows | `%APPDATA%\terminasks` | `%APPDATA%\terminasks-teste` |
+| Linux | `~/.local/share/terminasks` | `~/.local/share/terminasks-teste` |
+| macOS | `~/Library/Application Support/terminasks` | `~/Library/Application Support/terminasks-teste` |
+
+On Linux, `$XDG_DATA_HOME` takes the place of `~/.local/share` when it is set.
+
+No credential, personal data or database file belongs in the code, in the tests or in the history.
