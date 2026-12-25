@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
@@ -80,29 +81,65 @@ void main() {
     });
   }
 
-  testWidgets('another width does not measure the letters again', (
-    tester,
-  ) async {
+  group('the letters are measured', () {
     var count = 0;
     final scaler = _CountingScaler(() => count++);
-    Widget titleIn(double width) => MediaQuery(
-      data: MediaQueryData(textScaler: scaler),
-      child: _in(width, TitleText('Pagar o cartão', style: _style)),
-    );
-    await tester.pumpWidget(titleIn(200));
-    // The engine asks how large the letters are each time it writes them.
-    final before = count;
-    expect(before, isPositive);
-
-    // The title has one line in all of them, so it is not even written again.
-    await tester.pumpWidget(titleIn(210));
-    final box = tester.renderObject<RenderBox>(_text);
-    expect(box.size.width, 210);
-    for (final width in _widths) {
-      box.getMaxIntrinsicHeight(width);
+    Future<void> pumpTitle(WidgetTester tester, double width, TitleText title) {
+      return tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(textScaler: scaler),
+          child: _in(width, title),
+        ),
+      );
     }
 
-    expect(count, before);
+    // The title has one line in all of these, so it is not even written again.
+    // The engine asks how large the letters are each time it writes them.
+    final short = TitleText('Pagar o cartão', style: _style);
+
+    testWidgets('once, whatever the width', (tester) async {
+      await pumpTitle(tester, 200, short);
+      final before = count;
+      expect(before, isPositive);
+
+      await pumpTitle(tester, 210, short);
+      final box = tester.renderObject<RenderBox>(_text);
+      expect(box.size.width, 210);
+      for (final width in _widths) {
+        box.getMaxIntrinsicHeight(width);
+      }
+
+      expect(count, before);
+    });
+
+    testWidgets('once, whatever the lines it may have and how it is cut', (
+      tester,
+    ) async {
+      await pumpTitle(tester, 200, short);
+      final before = count;
+
+      await pumpTitle(
+        tester,
+        200,
+        TitleText(short.text, style: _style, maxLines: 2, splitsWords: false),
+      );
+
+      expect(count, before);
+    });
+
+    testWidgets('again when the fonts of the system change', (tester) async {
+      await pumpTitle(tester, 200, short);
+      final before = count;
+
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.system.name,
+        SystemChannels.system.codec.encodeMessage({'type': 'fontsChange'}),
+        (_) {},
+      );
+      await tester.pump();
+
+      expect(count, greaterThan(before));
+    });
   });
 }
 

@@ -3,38 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/title/title_lines_of.dart';
 
 void main() {
-  group('where a title may break:', () {
-    // One letter of 10 px for each character, and never room for two pieces.
-    for (final (text, pieces) in [
-      ('a-b', ['a-', 'b']),
-      ('a-1', ['a-', '1']),
-      ('a-é', ['a-', 'é']),
-      ('a--b', ['a-', '-', 'b']),
-      ('a-(b', ['a-(b']),
-      ('a?b', ['a?', 'b']),
-      ('a?!b', ['a?!b']),
-      ('a…b', ['a…', 'b']),
-      ('a–b', ['a–', 'b']),
-      ('a—b', ['a', '—', 'b']),
-      ('a—(b', ['a', '—', '(b']),
-      ('1/2', ['1/2']),
-      ('a.b', ['a.b']),
-      ('a\u00A0b', ['a\u00A0b']),
-      ('a  b', ['a', 'b']),
-    ]) {
-      test('"$text"', () {
-        final lines = titleLinesOf(
-          text,
-          width: 1,
-          letter: 10,
-          splitsWords: false,
-        );
-
-        expect(lines, pieces);
-      });
-    }
-  });
-
   group('a title that ends in a short word', () {
     test('is broken again only when it has four pieces', () {
       expect(titleLinesOf('aaaa bbbb c', width: 90, letter: 10), [

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
 
@@ -12,7 +13,7 @@ typedef _Measures = ({List<double> edges, double ellipsis, double line});
 ///
 /// The letters are measured once for each text and style: another width only
 /// counts the lines again, and another color only paints.
-class RenderTitle extends RenderBox {
+class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   /// Creates the drawing of a title.
   RenderTitle({
     required this._text,
@@ -28,8 +29,8 @@ class RenderTitle extends RenderBox {
   bool _splitsWords;
   TextScaler _textScaler;
 
-  // Null until somebody asks for a measure, and after anything but the color
-  // changes.
+  // Null until somebody asks for a measure, and after the text, how large it is
+  // or the fonts of the system change.
   _Measures? _measures;
 
   // It writes the lines as they were counted, with a line break between them.
@@ -63,7 +64,7 @@ class RenderTitle extends RenderBox {
   set maxLines(int? value) {
     if (value != _maxLines) {
       _maxLines = value;
-      _measureAgain();
+      markNeedsLayout();
     }
   }
 
@@ -71,7 +72,7 @@ class RenderTitle extends RenderBox {
   set splitsWords(bool value) {
     if (value != _splitsWords) {
       _splitsWords = value;
-      _measureAgain();
+      markNeedsLayout();
     }
   }
 
@@ -81,6 +82,13 @@ class RenderTitle extends RenderBox {
       _textScaler = value;
       _measureAgain();
     }
+  }
+
+  @override
+  void systemFontsDidChange() {
+    super.systemFontsDidChange();
+    _painter.markNeedsLayout();
+    _measureAgain();
   }
 
   @override
@@ -168,7 +176,7 @@ class RenderTitle extends RenderBox {
         boxes.fold(edges.last, (end, box) => end + box.right - box.left),
       );
     }
-    _write(painter, '…');
+    _write(painter, titleEllipsis);
     painter.layout();
     final measures = (
       edges: edges,

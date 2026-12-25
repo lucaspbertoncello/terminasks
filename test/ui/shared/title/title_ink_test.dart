@@ -51,6 +51,10 @@ void main() {
       physicalSize: Size(_photoWidth, height),
     );
 
+    for (final (:name, :title, :place, ink: _) in cases) {
+      final height = tester.getSize(find.byWidget(title)).height;
+      expect(height, place.height, reason: name);
+    }
     final photo = await capturePixels(tester);
 
     final areas = [for (final each in cases) ..._linesOf(each)];
