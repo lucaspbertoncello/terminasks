@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 
 import '../input/click_on.dart';
-import 'pump_day.dart';
+import 'pump_layers.dart';
 
 /// The box of the calendar of the board.
 final Finder calendarPanel = find.byKey(const ValueKey('calendar'));
@@ -29,8 +29,4 @@ Future<void> clickOnDate(WidgetTester tester) async {
 }
 
 /// Lets the calendar end its movement and the database answer.
-Future<void> settleCalendar(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-  await waitForDatabase(tester);
-}
+Future<void> settleCalendar(WidgetTester tester) => settleLayer(tester);

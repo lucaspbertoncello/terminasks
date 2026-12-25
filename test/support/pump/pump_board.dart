@@ -7,12 +7,14 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
 
 import '../input/add_mouse.dart';
 import '../look/today_look.dart';
 import '../look/today_scene.dart';
 import 'pump_day.dart';
 import 'pump_filter_bar.dart';
+import 'pump_layers.dart';
 
 /// Longer than any movement of the board: a lit fuse never stops, so nothing
 /// waits for the screen to be still.
@@ -49,6 +51,12 @@ Future<ProviderContainer> pumpBoard(
       container.read(searchFocusProvider).requestFocus();
       await tester.pump();
       tester.testTextInput.enterText('xyz');
+    case 'formNew':
+      layersOf(tester).open(const TaskFormLayer());
+      await settleLayer(tester);
+    case 'help':
+      layersOf(tester).open(const HelpLayer());
+      await settleLayer(tester);
   }
   await tester.pump();
   await tester.pump(_stillness);

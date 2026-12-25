@@ -2,9 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/focus/date_focus_provider.dart';
 import 'package:terminasks/ui/board/hero/day_date.dart';
 import 'package:terminasks/ui/board/hero/month_calendar_view.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
@@ -35,8 +37,14 @@ class CalendarDate extends ConsumerWidget {
       isOpen: isOpen,
       // Unlike the other lists, it stays when the window changes its size.
       onClose: (reason) {
-        if (reason != PopoverClose.resize) {
-          _close(ref);
+        switch (reason) {
+          case PopoverClose.escape:
+            _closeToDate(ref);
+          case PopoverClose.outside:
+            // The focus goes where the person pressed.
+            _close(ref);
+          case PopoverClose.resize:
+            break;
         }
       },
       gap: _gap,
@@ -50,13 +58,19 @@ class CalendarDate extends ConsumerWidget {
         today: ref.watch(todayProvider),
         clock: clock,
         isExpanded: isOpen,
+        focusNode: ref.watch(dateFocusProvider),
         onPressed: () => isOpen
-            ? _close(ref)
+            ? _closeToDate(ref)
             : ref
                   .read(openLayerProvider.notifier)
                   .open(const MonthCalendarLayer()),
       ),
     );
+  }
+
+  void _closeToDate(WidgetRef ref) {
+    _close(ref);
+    giveFocus(ref.read(dateFocusProvider));
   }
 
   /// Closes the calendar, and no other layer.

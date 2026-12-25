@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/brand/brand.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/window_buttons.dart';
 import 'package:terminasks/ui/window/window_drag_area.dart';
@@ -14,6 +15,11 @@ class TitleBar extends StatelessWidget {
   /// What fills the space between the brand and the buttons of the window, as
   /// high as they are. Where it has nothing to press, the window is dragged.
   final Widget? content;
+
+  /// How high the bar is, with the line under it.
+  static double heightOf(TerminalMetrics metrics) {
+    return metrics.titleBar + metrics.hairline;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +35,7 @@ class TitleBar extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        height: metrics.titleBar + metrics.hairline,
+        height: heightOf(metrics),
         child: Stack(
           children: [
             const Positioned.fill(child: WindowDragArea()),

@@ -58,11 +58,29 @@ final class TerminalMotion {
   /// A notice that leaves.
   Duration get toastOut => _milliseconds(220);
 
+  /// The dark ground behind a form that opens.
+  Duration get backdropIn => _milliseconds(260);
+
+  /// The dark ground behind a form that closes.
+  Duration get backdropOut => _milliseconds(220);
+
+  /// A form that opens.
+  Duration get dialogIn => _milliseconds(280);
+
+  /// A form that closes.
+  Duration get dialogOut => _milliseconds(170);
+
+  /// The help that opens.
+  Duration get helpIn => _milliseconds(260);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
   /// The curve of what changes place: leaves fast and lands slowly.
   Curve get glide => const Cubic(0.16, 1, 0.3, 1);
+
+  /// The curve of what goes away: leaves slowly and ends fast.
+  Curve get leave => const Cubic(0.4, 0, 1, 1);
 
   Duration _milliseconds(int milliseconds) {
     return _isReduced ? Duration.zero : Duration(milliseconds: milliseconds);
