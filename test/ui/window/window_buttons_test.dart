@@ -9,6 +9,7 @@ import 'package:terminasks/ui/window/window_buttons.dart';
 import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
 import '../../support/fake_app_window.dart';
+import '../../support/glyph_finder.dart';
 import '../../support/ground_of.dart';
 import '../../support/pressable_subject.dart';
 import '../../support/pump_themed.dart';
@@ -153,12 +154,7 @@ void main() {
 }
 
 Finder _glyphIn(Finder button) {
-  return find.descendant(
-    of: button,
-    matching: find.byWidgetPredicate(
-      (widget) => widget is CustomPaint && widget.painter is WindowGlyphPainter,
-    ),
-  );
+  return find.descendant(of: button, matching: windowGlyphs);
 }
 
 WindowGlyphPainter _painterOf(WidgetTester tester, Finder button) {

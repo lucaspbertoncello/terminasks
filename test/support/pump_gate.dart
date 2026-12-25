@@ -17,12 +17,11 @@ const StartupFailed failedStartup = StartupFailed(
 
 /// Shows the gate over the result of the [first] load, in the returned window.
 ///
-/// The clock stands at [now], or else at [measuredMoment].
+/// The clock stands at [measuredMoment].
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
   Future<StartupResult> Function()? load,
-  DateTime? now,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -30,7 +29,7 @@ Future<FakeAppWindow> pumpGate(
     StartupGate(
       first: first,
       load: load ?? () => throw StateError('Nobody asked to load again.'),
-      now: () => now ?? measuredMoment,
+      now: () => measuredMoment,
       window: window,
     ),
   );

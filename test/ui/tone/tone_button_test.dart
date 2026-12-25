@@ -79,6 +79,22 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('its ground has corners of 3', (tester) async {
+    await pumpBarPart(tester, _corner);
+    final mouse = await addMouse(tester);
+
+    await mouse.moveTo(tester.getCenter(_button));
+    await tester.pumpAndSettle();
+
+    expect(
+      _button,
+      paints..rrect(
+        color: clayPalette(Tone.dark).bg3,
+        rrect: RRect.fromLTRBR(0, 0, 97, 24, const Radius.circular(3)),
+      ),
+    );
+  });
+
   testWidgets('the name is never wrapped nor cut', (tester) async {
     await pumpBarPart(tester, _corner);
 

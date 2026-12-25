@@ -16,7 +16,7 @@ class WindowButton extends StatelessWidget {
     super.key,
   });
 
-  static const Size _size = Size(46, 40);
+  static const double _width = 46;
   static const double _glyphSide = 10;
 
   /// The drawing of the button. The one that closes lights up in red.
@@ -34,8 +34,8 @@ class WindowButton extends StatelessWidget {
     final colors = theme.colors;
     final metrics = theme.metrics;
     final motion = theme.motion;
-    final width = metrics.snap(_size.width);
-    final height = metrics.snap(_size.height);
+    final width = metrics.snap(_width);
+    final height = metrics.titleBar;
     final glyphSide = metrics.snap(_glyphSide);
     final (hoverGround, hoverInk) = glyph == WindowGlyph.close
         ? (colors.red, colors.onAccent)

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// A button with a label inside a border.
 class TerminalButton extends StatelessWidget {
@@ -13,7 +15,6 @@ class TerminalButton extends StatelessWidget {
   });
 
   static const double _height = 30;
-  static const double _labelHeight = 24;
   static const double _radius = 4;
 
   // At each side, in characters.
@@ -50,7 +51,9 @@ class TerminalButton extends StatelessWidget {
           // The container adds the border to this.
           padding: EdgeInsets.only(
             left: metrics.snap(_padding * character),
-            top: metrics.snap((height - _labelHeight) / 2) - border,
+            top:
+                metrics.snap((height - TerminalTypography.bodyLine) / 2) -
+                border,
             right: metrics.snap(_padding * character),
           ),
           decoration: BoxDecoration(
@@ -61,10 +64,8 @@ class TerminalButton extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(_radius),
           ),
-          // The width of the text in whole pixels: it is what puts the right
-          // side of the button on one.
-          child: SizedBox(
-            width: metrics.snap(character * label.length),
+          // It is what puts the right side of the button on a whole pixel.
+          child: WholeWidth(
             child: Text(
               label,
               softWrap: false,

@@ -5,16 +5,12 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
 import 'package:terminasks/ui/window/window_button.dart';
-import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
 import '../../support/fake_app_window.dart';
+import '../../support/glyph_finder.dart';
 import '../../support/layout_expectations.dart';
 
 const List<String> _pieces = ['titleBar', 'brand', 'brandMark', 'brandName'];
-
-final Finder _glyphs = find.byWidgetPredicate(
-  (widget) => widget is CustomPaint && widget.painter is WindowGlyphPainter,
-);
 
 void main() {
   for (final tone in Tone.values) {
@@ -71,7 +67,7 @@ void main() {
         tester.getRect(_piece('titleBar')),
         tester.getRect(_piece('brandMark')),
         ..._buttonRects(tester),
-        for (final glyph in _glyphs.evaluate())
+        for (final glyph in windowGlyphs.evaluate())
           tester.getRect(find.byWidget(glyph.widget)),
       ];
       expect(boxes, hasLength(8));

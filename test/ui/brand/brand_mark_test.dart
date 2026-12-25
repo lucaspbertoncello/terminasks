@@ -4,6 +4,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/brand/brand_mark.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../support/capture_pixels.dart';
 import '../../support/pump_themed.dart';
 
 /// The top left corner of each cell of the `t`, in the frame of the drawing.
@@ -52,6 +53,18 @@ void main() {
     });
   }
 
+  testWidgets('a new tone draws it again', (tester) async {
+    for (final tone in Tone.values) {
+      final colors = clayPalette(tone);
+      await _pumpMark(tester, tone: tone);
+
+      // What is on the screen, and not what a new drawing would be.
+      final pixels = await capturePixels(tester);
+      expect(pixels.column(4), contains(colors.accent), reason: tone.code);
+      expect(pixels.column(20).toSet(), {colors.fg}, reason: tone.code);
+    }
+  });
+
   testWidgets('its frame is 23 x 20, in whole pixels of the screen', (
     tester,
   ) async {
@@ -72,7 +85,9 @@ Future<void> _pumpMark(
 }) {
   return pumpThemed(
     tester,
-    const Center(child: BrandMark()),
+    const Center(
+      child: RepaintBoundary(key: capturedKey, child: BrandMark()),
+    ),
     tone: tone,
     pixelRatio: pixelRatio,
   );

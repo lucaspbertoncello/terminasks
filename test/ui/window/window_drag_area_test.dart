@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/window/window_drag_area.dart';
 
+import '../../support/drag_expectations.dart';
 import '../../support/fake_app_window.dart';
 
 const Offset _inside = Offset(200, 20);
@@ -31,12 +32,7 @@ void main() {
   ) async {
     final window = await _pumpArea(tester);
 
-    final fingers = await tester.createGesture(
-      kind: PointerDeviceKind.trackpad,
-    );
-    await fingers.panZoomStart(_inside);
-    await fingers.panZoomUpdate(_inside, pan: const Offset(0, 60));
-    await fingers.panZoomEnd();
+    await scrollWithTwoFingers(tester, _inside);
 
     expect(window.calls, isEmpty);
   });
@@ -64,12 +60,7 @@ void main() {
   testWidgets('the screen reader does not see it', (tester) async {
     await _pumpArea(tester);
 
-    expect(
-      find.semantics.byPredicate(
-        (node) => node.getSemanticsData().actions != 0,
-      ),
-      findsNothing,
-    );
+    expectNothingForScreenReader();
   });
 }
 

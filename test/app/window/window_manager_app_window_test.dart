@@ -86,9 +86,10 @@ void main() {
     expect(seen, [true, false]);
   });
 
-  test('it hears a window maximized while it is still opening', () async {
+  test('it hears a window maximized as soon as it starts to open', () async {
     _messenger.setMockMethodCallHandler(_channel, (call) async {
-      if (call.method == 'setMinimumSize') {
+      // The first thing the opening asks.
+      if (call.method == 'ensureInitialized') {
         await _emit('maximize');
       }
       return true;

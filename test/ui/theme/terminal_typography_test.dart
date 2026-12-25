@@ -7,6 +7,11 @@ import '../../support/ink.dart';
 
 void main() {
   const typography = TerminalTypography();
+  test('the lines are of 24 and 20 px', () {
+    expect(TerminalTypography.bodyLine, 24);
+    expect(TerminalTypography.smallLine, 20);
+  });
+
   final styles = {
     'body': (typography.body, size: 15.0, line: 24.0, FontWeight.w400),
     'small': (typography.small, size: 13.0, line: 20.0, FontWeight.w400),

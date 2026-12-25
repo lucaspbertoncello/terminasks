@@ -39,7 +39,10 @@ void main() {
       paints
         // The ground stops under the border, half a line inside.
         ..rrect(color: colors.bg)
-        ..drrect(color: colors.line2)
+        ..drrect(
+          color: colors.line2,
+          outer: RRect.fromLTRBR(0, 0, 30, 16, const Radius.circular(4)),
+        )
         ..rrect(
           color: colors.line2,
           rrect: RRect.fromLTRBR(4, 4, 12, 12, const Radius.circular(2)),
