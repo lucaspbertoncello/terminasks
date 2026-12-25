@@ -62,11 +62,26 @@ final class TerminalMotion {
   /// The cursor of the keyboard, when it goes away.
   Duration get cursorFade => _milliseconds(160);
 
+  /// The cards that make room for another one, or close the room it left.
+  Duration get makeRoom => _milliseconds(320);
+
+  /// What a card that comes in waits, while the others make room for it.
+  Duration get cardInDelay => _milliseconds(140);
+
+  /// A card that comes in, after [cardInDelay].
+  Duration get cardIn => _milliseconds(440);
+
+  /// A card that goes away.
+  Duration get cardOut => _milliseconds(200);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
   /// The curve of what changes place: leaves fast and lands slowly.
   Curve get glide => const Cubic(0.16, 1, 0.3, 1);
+
+  /// The curve of what goes away: starts slowly and leaves fast.
+  Curve get leave => const Cubic(0.4, 0, 1, 1);
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);

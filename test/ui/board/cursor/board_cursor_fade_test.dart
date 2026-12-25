@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../../../support/cursor/drawn_cursor.dart';
 import '../../../support/cursor/framed_card.dart';
+import '../../../support/motion/reduce_motion.dart';
 import '../../../support/pump/pump_cursor.dart';
 import '../../../support/pump/pump_day.dart';
 
@@ -85,9 +86,7 @@ void main() {
 
   testWidgets('with motion reduced it is in its place at once, and gone at '
       'once', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    reduceMotion(tester);
     final container = await pumpCursor(tester, selected: 'task0');
 
     container.read(selectedTaskProvider.notifier).select('done0');

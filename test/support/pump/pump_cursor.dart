@@ -10,6 +10,7 @@ import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 
 import '../cursor/framed_card.dart';
+import '../cursor/places_of.dart';
 import '../tasks/tasks_in_a_row.dart';
 import 'pump_cards.dart';
 import 'pump_columns.dart';
@@ -60,7 +61,8 @@ Future<void> pumpCursorAlone(
   );
 }
 
-/// The outside of the border of a cursor that is around the card [id].
+/// The outside of the border of a cursor that is around the place of the card
+/// [id], where the card may still be going to.
 Rect borderAround(WidgetTester tester, String id) {
-  return tester.getRect(cardPart(id)).inflate(cursorGap);
+  return placesOf(tester).slotOf(placeOfCard(id))!.inflate(cursorGap);
 }

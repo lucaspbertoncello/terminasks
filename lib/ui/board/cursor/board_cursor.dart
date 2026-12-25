@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/cursor_painter.dart';
+import 'package:terminasks/ui/shared/motion/hidden_window.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -48,6 +49,10 @@ class _BoardCursorState extends State<BoardCursor>
   // The ones that begin when this frame ends.
   final Set<AnimationController> _beginning = {};
 
+  late final HiddenWindow _window = HiddenWindow(
+    onHide: () => _slide.value = _fade.value = 1,
+  );
+
   MotionPlacesState? _places;
   ScrollNotificationObserverState? _scrolling;
   ScrollableState? _board;
@@ -75,6 +80,7 @@ class _BoardCursorState extends State<BoardCursor>
   @override
   void dispose() {
     _scrolling?.removeListener(_followScroll);
+    _window.dispose();
     _slide.dispose();
     _fade.dispose();
     super.dispose();
@@ -105,17 +111,18 @@ class _BoardCursorState extends State<BoardCursor>
   /// Where to draw it now. A painting may not begin a movement: it draws the
   /// first instant of one, which begins after the frame.
   CursorPlace? _placeIn(Size size, TerminalMotion motion) {
+    final isStill = motion.isReduced || _window.isHidden;
     final before = _rest;
     final now = _rest = _findRest(size);
     if (now == null) {
-      if (motion.isReduced) {
+      if (isStill) {
         _drawn = null;
       } else if (before != null) {
         _begin(_fade);
       }
       return _leavingPlace(motion);
     }
-    if (before == null || before.room != now.room || motion.isReduced) {
+    if (before == null || before.room != now.room || isStill) {
       _from = null;
     } else if (_isElsewhere(before, now)) {
       _from = _drawn?.translate(0, -now.contentTop);
