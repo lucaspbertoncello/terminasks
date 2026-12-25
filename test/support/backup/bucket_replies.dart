@@ -144,6 +144,8 @@ Reply slowAnswer(List<String> pieces, {required Duration pause}) {
 final Reply cutInBody = Reply((request) async {
   final socket = await _socketOf(request);
   await socket.first;
+  // To stop reading is not a cut: Linux goes on taking what comes.
+  socket.destroy();
 }, readsBody: false);
 
 /// Stops reading with the body of the request still on its way.
