@@ -5,7 +5,8 @@ import 'package:terminasks/domain/board/filter_options.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_option_name.dart';
 import 'package:terminasks/ui/board/filters/filter_option_row.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/popover/list_divider.dart';
 
 /// The lines of the list of a facet: the one of every option, and one for
 /// each. The arrows walk them and go around.
@@ -91,11 +92,8 @@ class _FilterListState extends State<FilterList> {
     return Semantics(
       container: true,
       label: widget.facet.label,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onKeyEvent: (_, event) => _walk(nodes, event),
+      child: HearKeys(
+        onKey: (event) => _walk(nodes, event),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,7 +106,7 @@ class _FilterListState extends State<FilterList> {
               focusNode: widget.firstFocusNode,
               onPressed: widget.onClear,
             ),
-            const _Divider(),
+            const ListDivider(),
             for (final (index, option) in options.indexed)
               FilterOptionRow(
                 key: ValueKey('option:${index + 1}'),
@@ -148,24 +146,5 @@ class _FilterListState extends State<FilterList> {
           : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
     );
     return KeyEventResult.handled;
-  }
-}
-
-/// The line between the option of all and the other ones.
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  static const double _room = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = TerminalTheme.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: theme.metrics.snap(_room)),
-      child: SizedBox(
-        height: theme.metrics.hairline,
-        child: ColoredBox(color: theme.colors.line),
-      ),
-    );
   }
 }

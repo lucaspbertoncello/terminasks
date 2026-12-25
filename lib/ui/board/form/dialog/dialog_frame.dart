@@ -1,11 +1,7 @@
-import 'dart:math';
-
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/floating/floating_box.dart';
+import 'package:terminasks/ui/shared/floating/dialog_box.dart';
+import 'package:terminasks/ui/shared/floating/dialog_place.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
-import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -25,11 +21,7 @@ class DialogFrame extends StatelessWidget {
 
   static const double _width = 600;
 
-  // The least that stays between the box and each side of the window.
-  static const double _edge = 16;
-
   static const double _mostOfHeight = 0.88;
-  static const double _radius = 8;
 
   // Around the body.
   static const double _bodyTop = 18;
@@ -52,27 +44,11 @@ class DialogFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    return LayoutBuilder(
-      builder: (context, room) => CustomSingleChildLayout(
-        delegate: _Middle(
-          metrics,
-          width: min(
-            metrics.snap(_width),
-            metrics.wholeWithin(room.maxWidth - 2 * metrics.snap(_edge)),
-          ),
-          maxHeight: metrics.wholeWithin(room.maxHeight * _mostOfHeight),
-        ),
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          role: SemanticsRole.dialog,
-          scopesRoute: true,
-          namesRoute: true,
-          label: name,
-          child: _Box(this),
-        ),
-      ),
+    return DialogPlace(
+      name: name,
+      width: _width,
+      mostOfHeight: _mostOfHeight,
+      child: _Box(this),
     );
   }
 }
@@ -94,16 +70,7 @@ class _Box extends StatelessWidget {
     );
     return Container(
       key: const ValueKey('form'),
-      decoration: floatingBox(
-        theme,
-        radius: DialogFrame._radius,
-        shadow: browserShadow(
-          color: colors.shadow,
-          down: 30,
-          blur: 60,
-          spread: -20,
-        ),
-      ),
+      decoration: dialogBox(theme),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,38 +98,5 @@ class _Box extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Puts the box in the middle of its room, on whole pixels.
-class _Middle extends SingleChildLayoutDelegate {
-  const _Middle(this._metrics, {required this.width, required this.maxHeight});
-
-  final TerminalMetrics _metrics;
-  final double width;
-  final double maxHeight;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    return BoxConstraints(
-      minWidth: width,
-      maxWidth: width,
-      maxHeight: maxHeight,
-    );
-  }
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    return Offset(
-      _metrics.snap((size.width - childSize.width) / 2),
-      _metrics.snap((size.height - childSize.height) / 2),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_Middle oldDelegate) {
-    return _metrics != oldDelegate._metrics ||
-        width != oldDelegate.width ||
-        maxHeight != oldDelegate.maxHeight;
   }
 }

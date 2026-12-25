@@ -1,17 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/mode_block.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
+import '../../support/oracle/layout_expectations.dart';
 import '../../support/pixels/ground_of.dart';
 import '../../support/pixels/style_of.dart';
 import '../../support/pump/pump_bar_part.dart';
 
 final Finder _mode = find.byKey(const ValueKey('mode'));
 
-const Widget _block = Align(alignment: Alignment.topLeft, child: ModeBlock());
+const Widget _block = Align(
+  alignment: Alignment.topLeft,
+  child: ModeBlock(AppMode.normal),
+);
+
+Widget _blockOf(AppMode mode) {
+  return Align(alignment: Alignment.topLeft, child: ModeBlock(mode));
+}
 
 void main() {
   for (final tone in Tone.values) {
@@ -59,5 +68,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(groundOf(tester, _mode), to);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  for (final tone in Tone.values) {
+    testWidgets('each mode has its ground, in ${tone.code}', (tester) async {
+      final colors = clayPalette(tone);
+      final grounds = {
+        AppMode.insert: colors.green,
+        AppMode.help: colors.yellow,
+        AppMode.move: colors.orange,
+      };
+      for (final MapEntry(key: mode, value: ground) in grounds.entries) {
+        await pumpBarPart(tester, _blockOf(mode), tone: tone);
+        await tester.pumpAndSettle();
+
+        expect(groundOf(tester, _mode), ground, reason: mode.label);
+        expect(styleOf(tester, mode.label)?.color, colors.onAccent);
+      }
+    });
+  }
+
+  testWidgets('its ground crosses to that of the new mode in 200 ms', (
+    tester,
+  ) async {
+    final colors = clayPalette(Tone.dark);
+    await pumpBarPart(tester, _block);
+
+    await pumpBarPart(tester, _blockOf(AppMode.insert));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(groundOf(tester, _mode), isNot(anyOf(colors.accent, colors.green)));
+    await tester.pump(const Duration(milliseconds: 101));
+    expect(groundOf(tester, _mode), colors.green);
+  });
+
+  testWidgets('a word wider than 9 characters still ends the block on a whole '
+      'pixel', (tester) async {
+    await pumpBarPart(tester, _blockOf(AppMode.insert), pixelRatio: 1.25);
+
+    final block = tester.getRect(_mode);
+    expect(block.width, greaterThan(70));
+    expectWholePixels([block], 1.25);
   });
 }

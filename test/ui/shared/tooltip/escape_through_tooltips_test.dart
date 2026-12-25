@@ -121,7 +121,7 @@ class _Scene extends StatelessWidget {
           if (onCloseList case final onClose?)
             Popover(
               isOpen: true,
-              onClose: onClose,
+              onClose: (_) => onClose(),
               builder: (_) => const SizedBox(width: 50, height: 30),
               child: const SizedBox(width: 60, height: 20),
             ),

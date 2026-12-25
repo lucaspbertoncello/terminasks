@@ -113,6 +113,8 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.forward => '→',
     TerminalGlyphShape.close => '×',
     TerminalGlyphShape.loop => '',
+    // Today's app draws its triangles too.
+    TerminalGlyphShape.previous || TerminalGlyphShape.next => '',
   };
 }
 

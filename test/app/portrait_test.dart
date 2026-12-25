@@ -27,6 +27,9 @@ void main() {
     ('board', 'board', Tone.light),
     ('filters', 'filters', Tone.dark),
     ('boardSmallest', 'smallest', Tone.dark),
+    ('formNew', 'form', Tone.dark),
+    ('formNew', 'form', Tone.light),
+    ('help', 'help', Tone.dark),
   ]) {
     testWidgets('draws the portrait of the $name in ${tone.code}', (
       tester,

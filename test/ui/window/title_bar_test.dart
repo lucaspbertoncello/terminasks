@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
 import 'package:terminasks/ui/window/window_button.dart';
 
@@ -56,6 +57,18 @@ void main() {
       Rect.fromLTWH(1874, 0, 46, 40),
     ]);
   });
+
+  for (final pixelRatio in [1.0, 1.25, 1.5]) {
+    testWidgets('who goes under it knows its height, at $pixelRatio', (
+      tester,
+    ) async {
+      await pumpInWindow(tester, const TitleBar(), pixelRatio: pixelRatio);
+
+      final bar = _piece('titleBar');
+      final metrics = TerminalTheme.of(tester.element(bar)).metrics;
+      expect(TitleBar.heightOf(metrics), tester.getSize(bar).height);
+    });
+  }
 
   for (final pixelRatio in [1.25, 1.5, 1.75]) {
     testWidgets('its boxes fill whole pixels on a screen at $pixelRatio', (

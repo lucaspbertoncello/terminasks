@@ -81,7 +81,8 @@ String? _baselineDifference(
   required double partMoved,
 }) {
   final baseline = part.baseline;
-  if (baseline == null) {
+  // Another system may lose the same ink in two rows, which tells nothing.
+  if (baseline == null || (row == null && !Platform.isWindows)) {
     return null;
   }
   final today = baseline + shift.dy;
