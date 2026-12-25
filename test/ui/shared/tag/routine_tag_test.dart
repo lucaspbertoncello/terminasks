@@ -34,7 +34,7 @@ void main() {
           tester.widget<TerminalGlyph>(_loop).shape,
           TerminalGlyphShape.loop,
         );
-        // Where the head of the arrow is thick, 3 px below the top of the tag.
+        // Where the head of the arrow is thick, 4 px below the top of the loop.
         final drawn = (await capturePixels(tester)).at(11, 7);
         expect(isCloseColor(drawn, ink, 3), isTrue, reason: colorCode(drawn));
       });

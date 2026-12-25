@@ -13,6 +13,7 @@ import '../look/routine_scene.dart';
 import '../look/today_scene.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
+import '../routines/days_taken.dart';
 import '../tasks/sample_task.dart';
 import 'pump_themed.dart';
 
@@ -73,10 +74,7 @@ TaskCard measuredRoutineCard(String id, {bool isNarrow = false}) {
     parts,
     Day(2026, 12, 21),
     Day(2026, 12, 27),
-    taken: {
-      for (final Task(:routineId, :day) in tasks)
-        if (routineId != null) (routineId: routineId, day: day),
-    },
+    taken: daysTakenBy(tasks),
   );
   final saved = tasks.where((task) => !removed.contains(task.id));
   final week = [...saved, ...untouched];
