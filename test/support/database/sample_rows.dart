@@ -98,16 +98,6 @@ const SampleRow taskRow = {
   'updated_at': savedAt,
 };
 
-/// A valid copy of the database.
-const SampleRow backupRunRow = {
-  'id': 'backup-1',
-  'day': '2026-12-24',
-  'reason': 'daily',
-  'file_name': 'backup-1.sqlite',
-  'created_at': savedAt,
-  'uploaded_at': savedAt,
-};
-
 /// Inserts [row] into [table] as it is, past the types of the app.
 Future<void> insertRow(AppDatabase database, String table, SampleRow row) {
   final columns = row.keys.join(', ');
