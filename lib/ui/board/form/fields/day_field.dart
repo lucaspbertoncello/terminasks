@@ -110,9 +110,11 @@ class _DayFieldState extends State<DayField> {
     return KeyEventResult.handled;
   }
 
-  /// The calendar is of who has the focus: Tab closes it on the way out.
+  /// The calendar is of who has the focus: Tab closes it on the way out. While
+  /// another window has the keyboard the root holds the focus, to give it back.
   void _closeWithoutFocus() {
-    if (!_focus.hasFocus) {
+    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
+    if (!_focus.hasFocus && primaryFocus != rootScope) {
       widget.onShow(isOpen: false);
     }
   }

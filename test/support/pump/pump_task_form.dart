@@ -80,15 +80,12 @@ Future<ShownTaskForm> pumpTaskForm(
     _overGround(
       shown,
       tone,
-      (form) => TaskFormDialog(
-        form: form,
+      (form) => _dialogOf(
+        form,
+        shown,
         changes: changes,
         categories: categories ?? todayScene().categories,
-        today: formToday,
-        titleFocus: shown.titleFocus,
-        onSave: () => _save(shown, outcome),
-        onClose: () => shown.log.add('close'),
-        onDelete: () => shown.log.add('delete'),
+        outcome: outcome,
       ),
     ),
     tone: tone,
@@ -100,6 +97,26 @@ Future<ShownTaskForm> pumpTaskForm(
     await tester.pumpAndSettle();
   }
   return shown;
+}
+
+/// The dialog of [form], which writes down in [shown] what it asks.
+Widget _dialogOf(
+  TaskFormState form,
+  ShownTaskForm shown, {
+  required TaskFormChanges changes,
+  required List<Category> categories,
+  required TaskFormOutcome outcome,
+}) {
+  return TaskFormDialog(
+    form: form,
+    changes: changes,
+    categories: categories,
+    today: formToday,
+    titleFocus: shown.titleFocus,
+    onSave: () => _save(shown, outcome),
+    onClose: () => shown.log.add('close'),
+    onDelete: () => shown.log.add('delete'),
+  );
 }
 
 /// Saves as the notifier of the form would, with this [outcome].

@@ -53,6 +53,7 @@ class _CategoryPickerState extends State<CategoryPicker> {
 
   final TextEditingController _search = TextEditingController();
   int _marked = 0;
+  bool _isMarkedByMouse = false;
   bool _isCreating = false;
 
   @override
@@ -100,7 +101,8 @@ class _CategoryPickerState extends State<CategoryPicker> {
               inUse: widget.inUse,
               // There may be fewer of them than when it was marked.
               marked: min(_marked, _countOf(choices) - 1),
-              onMark: _mark,
+              followsMark: !_isMarkedByMouse,
+              onMark: (index) => _mark(index, isByMouse: true),
               onPress: _take,
             ),
           ],
@@ -109,7 +111,12 @@ class _CategoryPickerState extends State<CategoryPicker> {
     );
   }
 
-  void _mark(int index) => setState(() => _marked = index);
+  void _mark(int index, {bool isByMouse = false}) {
+    setState(() {
+      _marked = index;
+      _isMarkedByMouse = isByMouse;
+    });
+  }
 
   KeyEventResult _hearKey(KeyEvent event) {
     final step = switch (event.logicalKey) {

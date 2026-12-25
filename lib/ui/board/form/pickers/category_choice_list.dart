@@ -11,14 +11,14 @@ import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// The lines of what the search of the categories found, with the marked one
-/// always in view.
+/// The lines of what the search of the categories found, one of them marked.
 class CategoryChoiceList extends StatefulWidget {
   /// Creates the lines of [choices].
   const CategoryChoiceList({
     required this.choices,
     required this.inUse,
     required this.marked,
+    required this.followsMark,
     required this.onMark,
     required this.onPress,
     super.key,
@@ -32,6 +32,10 @@ class CategoryChoiceList extends StatefulWidget {
 
   /// The marked line, from the first one.
   final int marked;
+
+  /// Whether the list scrolls to the marked line. It does not for the mouse,
+  /// which marks what is under it: the list would run from it.
+  final bool followsMark;
 
   /// Asks to mark a line.
   final ValueChanged<int> onMark;
@@ -51,8 +55,9 @@ class _CategoryChoiceListState extends State<CategoryChoiceList> {
   @override
   void didUpdateWidget(CategoryChoiceList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.marked != oldWidget.marked ||
-        widget.choices != oldWidget.choices) {
+    if (widget.followsMark &&
+        (widget.marked != oldWidget.marked ||
+            widget.choices != oldWidget.choices)) {
       // The list only knows how long it is after it is laid out.
       WidgetsBinding.instance.addPostFrameCallback((_) => _bringIntoView());
     }

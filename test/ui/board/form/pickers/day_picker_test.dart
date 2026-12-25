@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 
@@ -138,6 +139,25 @@ void main() {
 
     expect(_calendar, findsNothing);
     expect(hasFocus(tester, formPart('startField')), isTrue);
+  }, variant: onWindows);
+
+  testWidgets('it stays open while another window has the keyboard', (
+    tester,
+  ) async {
+    // In a test, the focus only follows the window after it is asked to.
+    FocusManager.instance.listenToApplicationLifecycleChangesIfSupported();
+    await pumpTaskForm(tester);
+    await clickOnForm(tester, 'dayField');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pumpAndSettle();
+    expect(hasFocus(tester, formPart('dayField')), isFalse);
+    expect(_calendar, findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(hasFocus(tester, formPart('dayField')), isTrue);
+    expect(_calendar, findsOneWidget);
   }, variant: onWindows);
 
   testWidgets('Esc closes it and leaves the focus on the button', (
