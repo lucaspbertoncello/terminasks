@@ -6,10 +6,10 @@ import 'package:terminasks/ui/board/form/dialog/failure_line.dart';
 import 'package:terminasks/ui/board/form/dialog/form_label.dart';
 import 'package:terminasks/ui/board/form/dialog/submit_on_enter.dart';
 import 'package:terminasks/ui/board/form/dialog/when_fields.dart';
+import 'package:terminasks/ui/board/form/dialog/word_fields.dart';
 import 'package:terminasks/ui/board/form/fields/category_field.dart';
-import 'package:terminasks/ui/board/form/fields/description_field.dart';
 import 'package:terminasks/ui/board/form/fields/priority_choice.dart';
-import 'package:terminasks/ui/board/form/fields/title_field.dart';
+import 'package:terminasks/ui/board/form/fields/repeat_field.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
@@ -63,28 +63,11 @@ class FormBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FormLabel(
-          'título:',
-          labelKey: const ValueKey('label:0'),
-          child: SubmitOnEnter(
-            onSubmit: onSubmit,
-            child: TitleField(
-              title: form.title,
-              focusNode: titleFocus,
-              isMissing: form.isTitleMissing,
-              onChanged: changes.setTitle,
-            ),
-          ),
-        ),
-        gap,
-        FormLabel(
-          'descrição:',
-          labelKey: const ValueKey('label:1'),
-          child: DescriptionField(
-            key: const ValueKey('descriptionField'),
-            description: form.description,
-            onChanged: changes.setDescription,
-          ),
+        WordFields(
+          form: form,
+          changes: changes,
+          titleFocus: titleFocus,
+          onSubmit: onSubmit,
         ),
         gap,
         WhenFields(
@@ -94,6 +77,12 @@ class FormBody extends StatelessWidget {
           picker: picker,
           onShow: onShow,
           onSubmit: onSubmit,
+        ),
+        gap,
+        RepeatField(
+          repetition: form.repetition,
+          onChoose: changes.chooseRepetition,
+          onToggle: changes.toggleWeekday,
         ),
         gap,
         _PriorityField(

@@ -11,9 +11,9 @@ import '../../../../support/input/press_tab.dart';
 import '../../../../support/platform/on_windows.dart';
 import '../../../../support/pump/pump_task_form.dart';
 
-// The description, the day, the two hours, the five stretches and the
-// priority.
-const int _tabsToPriority = 10;
+// The description, the day, the two hours, the five stretches, the four
+// choices of repetir and the priority.
+const int _tabsToPriority = 14;
 
 Future<ShownTaskForm> _pumpOnPriority(WidgetTester tester) async {
   final shown = await pumpTaskForm(tester);

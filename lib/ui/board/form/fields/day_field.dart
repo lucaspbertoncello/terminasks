@@ -1,19 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/domain/calendar/calendar_names.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/calendar/spoken_day.dart';
+import 'package:terminasks/ui/board/form/fields/day_words.dart';
 import 'package:terminasks/ui/board/form/fields/picker_button.dart';
 import 'package:terminasks/ui/board/form/pickers/day_picker.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 
 /// The day of the task, as a button that shows it and opens a calendar. The
-/// arrows change the day from the button, which keeps the focus.
+/// arrows change the day from the button, which keeps the focus. Locked, as the
+/// day of a fixed task is, it only shows the day.
 class DayField extends StatefulWidget {
   /// Creates the field of [day].
   const DayField({
@@ -22,6 +20,7 @@ class DayField extends StatefulWidget {
     required this.isOpen,
     required this.onShow,
     required this.onDay,
+    this.isLocked = false,
     super.key,
   });
 
@@ -40,6 +39,9 @@ class DayField extends StatefulWidget {
   /// Hears the day that is chosen.
   final ValueChanged<Day> onDay;
 
+  /// Whether the day does not change: it is out of Tab, and says why.
+  final bool isLocked;
+
   @override
   State<DayField> createState() => _DayFieldState();
 }
@@ -49,6 +51,8 @@ class _DayFieldState extends State<DayField> {
 
   // Below the field, for the calendar to open there.
   static const double _roomNeeded = 268;
+
+  static const double _lockedOpacity = 0.7;
 
   late final FocusNode _focus = FocusNode()..addListener(_closeWithoutFocus);
 
@@ -61,6 +65,23 @@ class _DayFieldState extends State<DayField> {
   @override
   Widget build(BuildContext context) {
     final DayField(:day, :today, :isOpen) = widget;
+    final label = 'Dia: ${openDateLabel(day, isToday: false)}';
+    final words = DayWords(day, isToday: day == today);
+    if (widget.isLocked) {
+      return TerminalTooltip(
+        text: 'tarefa fixa: o dia não muda',
+        child: Opacity(
+          opacity: _lockedOpacity,
+          child: PickerButton(
+            semanticLabel: label,
+            isOpen: false,
+            focusNode: _focus,
+            onPressed: null,
+            child: words,
+          ),
+        ),
+      );
+    }
     return Popover(
       isOpen: isOpen,
       onClose: (_) => widget.onShow(isOpen: false),
@@ -79,11 +100,11 @@ class _DayFieldState extends State<DayField> {
       child: HearKeys(
         onKey: _walk,
         child: PickerButton(
-          semanticLabel: 'Dia: ${openDateLabel(day, isToday: false)}',
+          semanticLabel: label,
           isOpen: isOpen,
           focusNode: _focus,
           onPressed: () => widget.onShow(isOpen: !isOpen),
-          child: _DayWords(day, isToday: day == today),
+          child: words,
         ),
       ),
     );
@@ -117,56 +138,5 @@ class _DayFieldState extends State<DayField> {
     if (!_focus.hasFocus && primaryFocus != rootScope) {
       widget.onShow(isOpen: false);
     }
-  }
-}
-
-/// A day in words: its weekday, its date and whether it is today.
-class _DayWords extends StatelessWidget {
-  const _DayWords(this.day, {required this.isToday});
-
-  static const double _gap = 8;
-
-  final Day day;
-  final bool isToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
-    final gap = SizedBox(width: metrics.snap(_gap));
-    return Row(
-      children: [
-        _Word(
-          weekdayShort(day.weekday),
-          ink: colors.fg3,
-          key: const ValueKey('weekday'),
-        ),
-        gap,
-        _Word('${dayMonthDigits(day)}/${day.year}', ink: colors.fg),
-        if (isToday) ...[
-          gap,
-          _Word('hoje', ink: colors.green, key: const ValueKey('today')),
-        ],
-      ],
-    );
-  }
-}
-
-/// One word of the day, on whole pixels.
-class _Word extends StatelessWidget {
-  const _Word(this.text, {required this.ink, super.key});
-
-  final String text;
-  final Color ink;
-
-  @override
-  Widget build(BuildContext context) {
-    final typography = TerminalTheme.of(context).typography;
-    return WholeWidth(
-      child: Text(
-        text,
-        softWrap: false,
-        style: typography.body.copyWith(color: ink),
-      ),
-    );
   }
 }

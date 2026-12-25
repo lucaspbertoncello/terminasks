@@ -7,12 +7,20 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 /// The top of the form: its title and the button that closes it.
 class FormHead extends StatelessWidget {
   /// Creates the top of the form of a new task or of one that exists.
-  const FormHead({required this.isNew, required this.onClose, super.key});
+  const FormHead({
+    required this.isNew,
+    required this.isRoutine,
+    required this.onClose,
+    super.key,
+  });
 
   static const double _vertical = 10;
 
   /// Whether the task does not exist yet.
   final bool isNew;
+
+  /// Whether the task is of a routine, a `tarefa fixa`.
+  final bool isRoutine;
 
   /// What the cross does.
   final VoidCallback onClose;
@@ -48,7 +56,13 @@ class FormHead extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                       ),
                     ),
-                    TextSpan(text: isNew ? 'nova tarefa' : 'editar tarefa'),
+                    TextSpan(
+                      text: isNew
+                          ? 'nova tarefa'
+                          : isRoutine
+                          ? 'editar tarefa fixa'
+                          : 'editar tarefa',
+                    ),
                   ],
                 ),
                 softWrap: false,

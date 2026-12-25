@@ -42,6 +42,9 @@ void main() {
             child: Container(
               key: ValueKey(own),
               alignment: Alignment.center,
+              // A browser has the letters of the input of a line of the form
+              // one pixel below the middle: two above move the middle by one.
+              padding: owner == 'form' ? const EdgeInsets.only(top: 2) : null,
               decoration: part.probes.isEmpty
                   ? null
                   : BoxDecoration(

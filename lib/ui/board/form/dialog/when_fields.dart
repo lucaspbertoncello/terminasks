@@ -69,6 +69,7 @@ class WhenFields extends StatelessWidget {
                 key: const ValueKey('dayField'),
                 day: form.day,
                 today: today,
+                isLocked: form.isRoutine,
                 isOpen: picker == FormPicker.day,
                 onShow: _showOf(FormPicker.day),
                 onDay: changes.setDay,

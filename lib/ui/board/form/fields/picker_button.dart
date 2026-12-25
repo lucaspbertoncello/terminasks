@@ -37,27 +37,34 @@ class PickerButton extends StatelessWidget {
   /// The focus of the button, which a click also gives.
   final FocusNode focusNode;
 
-  /// What a click, Enter or Space does.
-  final VoidCallback onPressed;
+  /// What a click, Enter or Space does. Null locks the field: it is out of
+  /// Tab, has no `▾` and the mouse says that it is forbidden.
+  final VoidCallback? onPressed;
 
   /// What was chosen.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final open = onPressed;
     return Pressable(
-      onPressed: () {
-        // A click does not give the focus by itself, as it does in a browser.
-        focusNode.requestFocus();
-        onPressed();
-      },
+      onPressed: open == null
+          ? null
+          : () {
+              // A click does not give the focus by itself, as it does in a
+              // browser.
+              focusNode.requestFocus();
+              open();
+            },
       semanticLabel: semanticLabel,
-      isExpanded: isOpen,
+      isExpanded: open == null ? null : isOpen,
+      disabledCursor: SystemMouseCursors.forbidden,
       focusNode: focusNode,
       // The box shows the focus of the keyboard itself.
       hasFocusRing: false,
       cornerRadius: TerminalCorners.control,
       builder: (_, states) => _Face(
+        isLocked: states.contains(WidgetState.disabled),
         isFocused: states.contains(WidgetState.focused),
         isHovered: states.contains(WidgetState.hovered),
         child: child,
@@ -69,11 +76,13 @@ class PickerButton extends StatelessWidget {
 /// The box of the button, with what was chosen and `▾`.
 class _Face extends StatelessWidget {
   const _Face({
+    required this.isLocked,
     required this.isFocused,
     required this.isHovered,
     required this.child,
   });
 
+  final bool isLocked;
   final bool isFocused;
   final bool isHovered;
   final Widget child;
@@ -93,7 +102,8 @@ class _Face extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: child),
-          TerminalGlyph(TerminalGlyphShape.expand, color: colors.fg3),
+          if (!isLocked)
+            TerminalGlyph(TerminalGlyphShape.expand, color: colors.fg3),
         ],
       ),
     );

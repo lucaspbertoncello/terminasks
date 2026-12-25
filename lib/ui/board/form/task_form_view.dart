@@ -91,22 +91,42 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       onSave: _save,
       onClose: () => widget.onClose(),
       onDelete: _delete,
+      onSaveOnlyThisDay: _saveOnlyThisDay,
+      onStop: _stop,
     );
   }
 
-  Future<TaskFormOutcome> _save() async {
-    final form = ref.read(taskFormProvider(widget.taskId).notifier);
-    final outcome = await form.save();
+  Future<TaskFormOutcome> _save() => _closeWhenSaved((form) => form.save());
+
+  Future<TaskFormOutcome> _saveOnlyThisDay() {
+    return _closeWhenSaved((form) => form.saveOnlyThisDay());
+  }
+
+  Future<void> _delete() => _closeWhenGone((form) => form.delete());
+
+  Future<void> _stop() => _closeWhenGone((form) => form.stopRepeating());
+
+  /// Saves by [save], and closes when it was saved.
+  Future<TaskFormOutcome> _closeWhenSaved(
+    Future<TaskFormOutcome> Function(TaskFormNotifier form) save,
+  ) async {
+    final outcome = await save(
+      ref.read(taskFormProvider(widget.taskId).notifier),
+    );
     if (mounted && outcome == TaskFormOutcome.saved) {
       widget.onClose();
     }
     return outcome;
   }
 
-  Future<void> _delete() async {
-    final form = ref.read(taskFormProvider(widget.taskId).notifier);
-    final isDeleted = await form.delete();
-    if (mounted && isDeleted) {
+  /// Takes the task away by [remove], and closes when it did.
+  Future<void> _closeWhenGone(
+    Future<bool> Function(TaskFormNotifier form) remove,
+  ) async {
+    final isGone = await remove(
+      ref.read(taskFormProvider(widget.taskId).notifier),
+    );
+    if (mounted && isGone) {
       widget.onClose();
     }
   }

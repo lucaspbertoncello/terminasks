@@ -4,13 +4,26 @@ import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// Deletes the task, after asking once.
+/// Deletes the task, after asking once. The question of a fixed task asks
+/// whether only its day goes or the routine stops.
 class DeleteZone extends StatefulWidget {
   /// Creates the zone.
-  const DeleteZone({required this.onDelete, super.key});
+  const DeleteZone({
+    required this.onDelete,
+    required this.onAsking,
+    this.onStop,
+    super.key,
+  });
 
-  /// Deletes the task: the answer to the question was yes.
+  /// Deletes the task, the one of a routine only from its day: the answer to
+  /// the question was yes.
   final VoidCallback onDelete;
+
+  /// Stops the routine of the task; null when it has none.
+  final VoidCallback? onStop;
+
+  /// Hears that the question opened or closed.
+  final ValueChanged<bool> onAsking;
 
   @override
   State<DeleteZone> createState() => _DeleteZoneState();
@@ -32,6 +45,7 @@ class _DeleteZoneState extends State<DeleteZone> {
   /// that takes the place of the one that was pressed.
   void _ask(bool isAsking) {
     setState(() => _isAsking = isAsking);
+    widget.onAsking(isAsking);
     final next = isAsking ? _confirmFocus : _deleteFocus;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -48,6 +62,7 @@ class _DeleteZoneState extends State<DeleteZone> {
           ? _Question(
               confirmFocus: _confirmFocus,
               onDelete: widget.onDelete,
+              onStop: widget.onStop,
               onKeep: () => _ask(false),
             )
           : TerminalButton(
@@ -61,16 +76,18 @@ class _DeleteZoneState extends State<DeleteZone> {
   }
 }
 
-/// The question, with the answer that deletes and the one that keeps.
+/// The question, with the answers that delete and the one that keeps.
 class _Question extends StatelessWidget {
   const _Question({
     required this.confirmFocus,
     required this.onDelete,
+    required this.onStop,
     required this.onKeep,
   });
 
   final FocusNode confirmFocus;
   final VoidCallback onDelete;
+  final VoidCallback? onStop;
   final VoidCallback onKeep;
 
   @override
@@ -79,27 +96,39 @@ class _Question extends StatelessWidget {
       context,
     );
     final gap = SizedBox(width: metrics.snap(metrics.smallCharacter));
+    final stop = onStop;
+    final isRoutine = stop != null;
     return Row(
       key: const ValueKey('deleteQuestion'),
       mainAxisSize: MainAxisSize.min,
       children: [
         WholeWidth(
           child: Text(
-            'Excluir de vez?',
+            isRoutine ? 'Excluir:' : 'Excluir de vez?',
             softWrap: false,
             style: typography.small.copyWith(color: colors.fg2),
           ),
         ),
         gap,
         TerminalButton(
-          key: const ValueKey('deleteConfirm'),
-          label: 'excluir',
+          key: ValueKey(isRoutine ? 'deleteDay' : 'deleteConfirm'),
+          label: isRoutine ? 'só este dia' : 'excluir',
           kind: TerminalButtonKind.danger,
           isSmall: true,
           focusNode: confirmFocus,
           onPressed: onDelete,
         ),
         gap,
+        if (stop != null) ...[
+          TerminalButton(
+            key: const ValueKey('deleteStop'),
+            label: 'parar de repetir',
+            kind: TerminalButtonKind.danger,
+            isSmall: true,
+            onPressed: stop,
+          ),
+          gap,
+        ],
         TerminalButton(
           key: const ValueKey('deleteKeep'),
           label: 'manter',

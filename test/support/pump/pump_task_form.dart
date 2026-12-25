@@ -116,15 +116,19 @@ Widget _dialogOf(
     onSave: () => _save(shown, outcome),
     onClose: () => shown.log.add('close'),
     onDelete: () => shown.log.add('delete'),
+    onSaveOnlyThisDay: () => _save(shown, outcome, 'saveOnlyThisDay'),
+    onStop: () => shown.log.add('stop'),
   );
 }
 
-/// Saves as the notifier of the form would, with this [outcome].
+/// Saves as the notifier of the form would, with this [outcome], and writes
+/// down what was [asked].
 Future<TaskFormOutcome> _save(
   ShownTaskForm shown,
-  TaskFormOutcome outcome,
-) async {
-  shown.log.add('save');
+  TaskFormOutcome outcome, [
+  String asked = 'save',
+]) async {
+  shown.log.add(asked);
   if (outcome == TaskFormOutcome.titleMissing) {
     shown.form.value = shown.form.value.copyWith(isTitleMissing: true);
   }
