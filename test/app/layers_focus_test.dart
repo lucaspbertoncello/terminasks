@@ -11,6 +11,7 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
+import '../support/input/is_with_frame.dart';
 import '../support/input/press_tone_key.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_calendar.dart';
@@ -29,9 +30,6 @@ Finder _focusable(Finder part) {
     matching: find.byType(FocusableActionDetector),
   );
 }
-
-/// Whether the focus is with the app itself, on nothing that is seen.
-bool _isWithFrame() => FocusManager.instance.primaryFocus is FocusScopeNode;
 
 Future<void> _clickAt(WidgetTester tester, Offset place) async {
   await tester.tapAt(place, kind: PointerDeviceKind.mouse);
@@ -108,7 +106,7 @@ void main() {
     await _clickAt(tester, _emptyPlace);
 
     expect(calendarPanel, findsNothing);
-    expect(_isWithFrame(), isTrue);
+    expect(isWithFrame(), isTrue);
     expect(await pressToneKey(tester), isTrue);
     expect(container.read(toneProvider), Tone.light);
   }, variant: onWindows);
@@ -140,7 +138,7 @@ void main() {
     layersOf(tester).close();
     await settleLayer(tester);
 
-    expect(_isWithFrame(), isTrue);
+    expect(isWithFrame(), isTrue);
     expect(await pressToneKey(tester), isTrue);
   }, variant: onWindows);
 
@@ -175,7 +173,7 @@ void main() {
 
     expect(formBox, findsNothing);
     expect(cardPart('t1'), findsNothing);
-    expect(_isWithFrame(), isTrue);
+    expect(isWithFrame(), isTrue);
     expect(await pressToneKey(tester), isTrue);
     await tester.pump(const Duration(seconds: 4));
   }, variant: onWindows);

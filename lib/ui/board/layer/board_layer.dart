@@ -1,3 +1,5 @@
+import 'package:terminasks/domain/tasks/task.dart';
+
 /// What is open above the board, one at a time.
 sealed class BoardLayer {
   /// Creates a layer.
@@ -26,6 +28,19 @@ final class HelpLayer extends BoardLayer {
 final class MonthCalendarLayer extends BoardLayer {
   /// Creates the calendar.
   const MonthCalendarLayer();
+
+  @override
+  bool get coversWindow => false;
+}
+
+/// The question of whether to delete a task, at the foot of the window. The
+/// board stays alive over it.
+final class DeleteQuestionLayer extends BoardLayer {
+  /// Creates the question about [task].
+  const DeleteQuestionLayer(this.task);
+
+  /// The task to delete.
+  final Task task;
 
   @override
   bool get coversWindow => false;
