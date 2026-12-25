@@ -116,6 +116,8 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.doneMark => '',
     TerminalGlyphShape.lateClock => '',
     TerminalGlyphShape.skippedDash => '',
+    // Today's app draws its triangles too.
+    TerminalGlyphShape.previous || TerminalGlyphShape.next => '',
   };
 }
 

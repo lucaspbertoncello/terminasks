@@ -4,6 +4,7 @@ import 'package:terminasks/ui/board/filters/filter_box.dart';
 import 'package:terminasks/ui/shared/field_box/field_box.dart';
 import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
@@ -129,11 +130,8 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :typography) = TerminalTheme.of(context);
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: _leaveWithEsc,
+    return HearKeys(
+      onKey: _leaveWithEsc,
       child: TerminalTextField(
         controller: controller,
         focusNode: search.focusNode,
@@ -147,7 +145,7 @@ class _Field extends StatelessWidget {
   }
 
   /// Esc clears what is written, if anything, and lets the field go.
-  KeyEventResult _leaveWithEsc(FocusNode node, KeyEvent event) {
+  KeyEventResult _leaveWithEsc(KeyEvent event) {
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;

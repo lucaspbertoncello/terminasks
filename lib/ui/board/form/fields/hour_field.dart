@@ -1,22 +1,31 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
+import 'package:terminasks/domain/tasks/form/time_options.dart';
 import 'package:terminasks/domain/tasks/form/typed_time.dart';
 import 'package:terminasks/ui/board/form/fields/line_field_box.dart';
+import 'package:terminasks/ui/board/form/pickers/hour_picker.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// An hour that is written. What was typed stays until the field is left, or
-/// Enter is pressed: then it becomes an hour, or goes back to the last one.
+/// An hour that is written, or chosen in the list that opens with the focus.
+/// What was typed stays until the field is left, or Enter is pressed: then it
+/// becomes an hour, or goes back to the last one.
 class HourField extends StatefulWidget {
   /// Creates the field over [time].
   const HourField({
     required this.time,
     required this.semanticLabel,
+    required this.options,
+    required this.isOpen,
+    required this.onShow,
     required this.onTime,
+    this.blockStart,
     this.onFocus,
     super.key,
   });
@@ -24,10 +33,22 @@ class HourField extends StatefulWidget {
   /// The hour of the form; null when it was never set.
   final ClockTime? time;
 
-  /// The name the screen reader says.
+  /// The name the screen reader says, of the field and of its list.
   final String semanticLabel;
 
-  /// Hears the hour that was written, when it is another one.
+  /// Gives the hours of the list.
+  final List<ClockTime> Function() options;
+
+  /// The start of the block, when the list says how long each hour makes it.
+  final ClockTime? blockStart;
+
+  /// Whether the list is open.
+  final bool isOpen;
+
+  /// Asks for the list to be open, or to close.
+  final void Function({required bool isOpen}) onShow;
+
+  /// Hears the hour that was written or chosen, when it is another one.
   final ValueChanged<ClockTime> onTime;
 
   /// Hears that the field took the focus.
@@ -51,7 +72,8 @@ class _HourFieldState extends State<HourField> {
   void didUpdateWidget(HourField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.time != oldWidget.time) {
-      _showFromForm(widget.time?.code ?? '');
+      // The end goes along with the start after Tab selected it.
+      _controller.showInPlace(widget.time?.code ?? '');
     }
   }
 
@@ -73,58 +95,91 @@ class _HourFieldState extends State<HourField> {
     } else {
       _accept();
     }
+    widget.onShow(isOpen: hasFocus);
   }
 
-  /// Shows the hour of the form. When all of the old one was selected, all of
-  /// the new one is: the end goes along with the start after Tab selected it.
-  void _showFromForm(String shown) {
-    final selection = _controller.selection;
-    final isAllSelected =
-        !selection.isCollapsed &&
-        selection.start == 0 &&
-        selection.end == _controller.text.length;
-    _controller.show(shown);
-    if (isAllSelected) {
-      _controller.selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: shown.length,
-      );
+  ClockTime? get _written => parseTypedTime(_controller.text) ?? widget.time;
+
+  void _accept() => _take(_written);
+
+  /// Writes [time] and, when it is another one, tells it.
+  void _take(ClockTime? time) {
+    _controller.show(time?.code ?? '');
+    if (time != null && time != widget.time) {
+      widget.onTime(time);
     }
   }
 
-  void _accept() {
-    final typed = parseTypedTime(_controller.text);
-    _controller.show((typed ?? widget.time)?.code ?? '');
-    if (typed != null && typed != widget.time) {
-      widget.onTime(typed);
+  void _choose(ClockTime time) {
+    _take(time);
+    widget.onShow(isOpen: false);
+  }
+
+  /// A click opens the list again when the focus was here already; if not, the
+  /// focus brings it.
+  void _hearPress(PointerDownEvent press) {
+    if (_hadFocus && press.buttons == kPrimaryButton) {
+      widget.onShow(isOpen: true);
     }
   }
 
-  /// Takes the hour before Enter goes on to who saves.
-  KeyEventResult _hearEnter(FocusNode node, KeyEvent event) {
-    if (isEnter(event) && event is KeyDownEvent) {
-      _accept();
+  KeyEventResult _hearKey(KeyEvent event) {
+    if (event is KeyUpEvent) {
+      return KeyEventResult.ignored;
     }
-    return KeyEventResult.ignored;
+    if (isEnter(event)) {
+      return event is KeyDownEvent ? _hearEnter() : KeyEventResult.ignored;
+    }
+    final isLater = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowDown => true,
+      LogicalKeyboardKey.arrowUp => false,
+      _ => null,
+    };
+    if (isLater == null) {
+      return KeyEventResult.ignored;
+    }
+    _take(steppedTime(_written, isLater: isLater));
+    return KeyEventResult.handled;
+  }
+
+  /// Takes the hour and closes the list. Only with the list closed, or with
+  /// Ctrl or the command key, Enter goes on to who saves.
+  KeyEventResult _hearEnter() {
+    _accept();
+    final keyboard = HardwareKeyboard.instance;
+    if (!widget.isOpen || keyboard.isControlPressed || keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    widget.onShow(isOpen: false);
+    return KeyEventResult.handled;
   }
 
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :typography) = TerminalTheme.of(context);
-    return LineFieldBox(
-      focusNode: _focus,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onKeyEvent: _hearEnter,
-        child: TerminalTextField(
-          controller: _controller,
+    return HourPicker(
+      semanticLabel: widget.semanticLabel,
+      options: widget.options,
+      chosen: widget.time,
+      blockStart: widget.blockStart,
+      isOpen: widget.isOpen,
+      onClose: () => widget.onShow(isOpen: false),
+      onChoose: _choose,
+      field: Listener(
+        onPointerDown: _hearPress,
+        child: LineFieldBox(
           focusNode: _focus,
-          semanticLabel: widget.semanticLabel,
-          style: typography.body.copyWith(color: colors.fg),
-          hint: 'hh:mm',
-          maxLength: _letters,
+          child: HearKeys(
+            onKey: _hearKey,
+            child: TerminalTextField(
+              controller: _controller,
+              focusNode: _focus,
+              semanticLabel: widget.semanticLabel,
+              style: typography.body.copyWith(color: colors.fg),
+              hint: 'hh:mm',
+              maxLength: _letters,
+            ),
+          ),
         ),
       ),
     );

@@ -13,6 +13,8 @@ class PickerButton extends StatelessWidget {
   /// Creates the button around [child].
   const PickerButton({
     required this.semanticLabel,
+    required this.isOpen,
+    required this.focusNode,
     required this.onPressed,
     required this.child,
     super.key,
@@ -29,6 +31,12 @@ class PickerButton extends StatelessWidget {
   /// What the screen reader says: the name of the field and what was chosen.
   final String semanticLabel;
 
+  /// Whether its list is open.
+  final bool isOpen;
+
+  /// The focus of the button, which a click also gives.
+  final FocusNode focusNode;
+
   /// What a click, Enter or Space does.
   final VoidCallback onPressed;
 
@@ -38,8 +46,14 @@ class PickerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Pressable(
-      onPressed: onPressed,
+      onPressed: () {
+        // A click does not give the focus by itself, as it does in a browser.
+        focusNode.requestFocus();
+        onPressed();
+      },
       semanticLabel: semanticLabel,
+      isExpanded: isOpen,
+      focusNode: focusNode,
       // The box shows the focus of the keyboard itself.
       hasFocusRing: false,
       cornerRadius: TerminalCorners.control,

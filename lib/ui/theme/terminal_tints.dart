@@ -30,6 +30,9 @@ final class TerminalTints {
       },
       chosenPreset: fadeColor(accent, 0.14),
       agenda: AgendaTints(colors),
+      chosenLength: fadeColor(onAccent, 0.7),
+      createBorder: fadeColor(accent, 0.55),
+      createGround: fadeColor(accent, 0.13),
     );
   }
 
@@ -47,6 +50,9 @@ final class TerminalTints {
     required this.lateDotOnAccent,
     required this.chosenPreset,
     required this.agenda,
+    required this.chosenLength,
+    required this.createBorder,
+    required this.createGround,
   });
 
   static const Color _white = Color(0xFFFFFFFF);
@@ -90,4 +96,13 @@ final class TerminalTints {
 
   /// The colors of the blocks and of the chips of the agenda.
   final AgendaTints agenda;
+
+  /// How long the block is, beside the hour that is chosen in a list.
+  final Color chosenLength;
+
+  /// The border of the `+` of the line that creates something in a list.
+  final Color createBorder;
+
+  /// The ground of the same line, when it is the marked one.
+  final Color createGround;
 }

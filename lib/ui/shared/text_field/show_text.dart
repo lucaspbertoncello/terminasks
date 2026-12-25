@@ -13,4 +13,16 @@ extension ShowText on TextEditingController {
       selection: TextSelection.collapsed(offset: shown.length),
     );
   }
+
+  /// As [show], but when all of the old text was selected, all of [shown] is.
+  void showInPlace(String shown) {
+    final isAllSelected =
+        !selection.isCollapsed &&
+        selection.start == 0 &&
+        selection.end == text.length;
+    show(shown);
+    if (isAllSelected) {
+      selection = TextSelection(baseOffset: 0, extentOffset: shown.length);
+    }
+  }
 }

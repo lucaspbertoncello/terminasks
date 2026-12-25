@@ -4,6 +4,8 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/card_list.dart';
 import 'package:terminasks/ui/board/columns/column_heading.dart';
 import 'package:terminasks/ui/board/columns/empty_column_note.dart';
+import 'package:terminasks/ui/board/columns/place_names.dart';
+import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -52,53 +54,75 @@ class BoardColumnPanel extends StatelessWidget {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        child: Stack(
-          key: ValueKey('column:${column.status.code}'),
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: AnimatedContainer(
-                duration: motion.columnBorder,
-                curve: motion.soft,
-                padding: EdgeInsets.fromLTRB(
-                  metrics.snap(_left),
-                  metrics.snap(_top) - reach,
-                  metrics.snap(_right),
-                  metrics.snap(_bottom) - reach,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: colors.line2,
-                    width: metrics.hairline,
+        child: MotionPlace(
+          name: placeOfColumn(column.status),
+          child: Stack(
+            key: ValueKey('column:${column.status.code}'),
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: AnimatedContainer(
+                  duration: motion.columnBorder,
+                  curve: motion.soft,
+                  padding: EdgeInsets.fromLTRB(
+                    metrics.snap(_left),
+                    metrics.snap(_top) - reach,
+                    metrics.snap(_right),
+                    metrics.snap(_bottom) - reach,
                   ),
-                  borderRadius: BorderRadius.circular(TerminalCorners.panel),
-                ),
-                child: switch (emptyText) {
-                  _ when column.tasks.isNotEmpty => CardList(
-                    cards: [for (final task in column.tasks) cardBuilder(task)],
-                  ),
-                  final text? => Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: EdgeInsets.only(top: reach),
-                      child: EmptyColumnNote(text),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: colors.line2,
+                      width: metrics.hairline,
                     ),
+                    borderRadius: BorderRadius.circular(TerminalCorners.panel),
                   ),
-                  null => null,
-                },
+                  child: MotionPlace(
+                    name: placeOfList(column.status),
+                    child: _ColumnContent(this),
+                  ),
+                ),
               ),
-            ),
-            Positioned(
-              left: side,
-              right: side,
-              top: metrics.hairline - metrics.snap(_headingRise),
-              child: ColumnHeading(
-                status: column.status,
-                count: column.tasks.length,
+              Positioned(
+                left: side,
+                right: side,
+                top: metrics.hairline - metrics.snap(_headingRise),
+                child: ColumnHeading(
+                  status: column.status,
+                  count: column.tasks.length,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// The cards of a [panel], or what it says without any.
+class _ColumnContent extends StatelessWidget {
+  const _ColumnContent(this.panel);
+
+  final BoardColumnPanel panel;
+
+  @override
+  Widget build(BuildContext context) {
+    final BoardColumnPanel(:column, :emptyText, :cardBuilder) = panel;
+    if (column.tasks.isNotEmpty) {
+      return CardList(
+        cards: [for (final task in column.tasks) cardBuilder(task)],
+      );
+    }
+    if (emptyText == null) {
+      return const SizedBox.shrink();
+    }
+    final reach = TerminalTheme.of(context).metrics.snap(CardList.reach);
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Padding(
+        padding: EdgeInsets.only(top: reach),
+        child: EmptyColumnNote(emptyText),
       ),
     );
   }

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/board/focus/card_focus_node.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -76,14 +79,7 @@ class _CardListState extends State<CardList> {
     if (card == null) {
       return;
     }
-    // Neither one moves what is already in sight. When it is higher than the
-    // column, its top is what stays.
-    for (final policy in [
-      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    ]) {
-      Scrollable.ensureVisible(card, alignmentPolicy: policy);
-    }
+    unawaited(revealCard(card, duration: Duration.zero));
   }
 
   /// The card of this list with the focus in it, or null.

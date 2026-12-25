@@ -1,7 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/popover/popover_close.dart';
+import 'package:terminasks/ui/shared/popover/popover_entrance.dart';
 import 'package:terminasks/ui/shared/popover/popover_layout.dart';
 import 'package:terminasks/ui/shared/popover/popover_panel.dart';
+import 'package:terminasks/ui/shared/popover/popover_placement.dart';
+import 'package:terminasks/ui/shared/popover/popover_watcher.dart';
 
 /// A list that hangs from [child].
 ///
@@ -16,8 +19,12 @@ class Popover extends StatefulWidget {
     required this.builder,
     required this.child,
     this.gap = 4,
+    this.indent = 0,
     this.minWidth = 0,
     this.mayOpenUpwards = false,
+    this.roomNeeded,
+    this.padding = const EdgeInsets.all(4),
+    this.entrance,
     this.panelKey,
     super.key,
   });
@@ -25,8 +32,8 @@ class Popover extends StatefulWidget {
   /// Whether the list is on the screen.
   final bool isOpen;
 
-  /// Asks who uses it to close the list.
-  final VoidCallback onClose;
+  /// Asks who uses it to close the list, and says why.
+  final ValueChanged<PopoverClose> onClose;
 
   /// Draws what is in the list. It gets the width of its widest line, and
   /// scrolls when it is higher than its room. That width is asked before the
@@ -39,12 +46,25 @@ class Popover extends StatefulWidget {
   /// How far from [child] the list starts.
   final double gap;
 
+  /// How far inside the left side of [child] the list starts.
+  final double indent;
+
   /// The least width of the list, which is never narrower than [child].
   final double minWidth;
 
   /// Whether the list goes above [child] when it does not fit below and there
-  /// is more room there.
+  /// is more room there. The side is decided as it opens, and stays.
   final bool mayOpenUpwards;
+
+  /// The room below that makes the list open there. Without it, the height that
+  /// the list has as it opens decides.
+  final double? roomNeeded;
+
+  /// What stays between the border and what is in the list.
+  final EdgeInsets padding;
+
+  /// How the list appears; without it, as every list does.
+  final PopoverEntrance? entrance;
 
   /// The key of the box with the border.
   final Key? panelKey;
@@ -53,18 +73,20 @@ class Popover extends StatefulWidget {
   State<Popover> createState() => _PopoverState();
 }
 
-class _PopoverState extends State<Popover> with WidgetsBindingObserver {
+class _PopoverState extends State<Popover> {
   // Always on: it cannot be turned on while the screen is being built, which is
   // when [Popover.isOpen] changes. While closed, it draws nothing.
   final OverlayPortalController _portal = OverlayPortalController()..show();
 
-  Size? _windowWhenOpened;
+  late final PopoverWatcher _watcher = PopoverWatcher(
+    (reason) => widget.onClose(reason),
+  );
 
   @override
   void initState() {
     super.initState();
     if (widget.isOpen) {
-      _listen();
+      _watcher.start();
     }
   }
 
@@ -73,25 +95,17 @@ class _PopoverState extends State<Popover> with WidgetsBindingObserver {
     super.didUpdateWidget(oldWidget);
     if (widget.isOpen != oldWidget.isOpen) {
       if (widget.isOpen) {
-        _listen();
+        _watcher.start();
       } else {
-        _stopListening();
+        _watcher.stop();
       }
     }
   }
 
   @override
   void dispose() {
-    _stopListening();
+    _watcher.stop();
     super.dispose();
-  }
-
-  @override
-  void didChangeMetrics() {
-    // It also comes with no change in the size.
-    if (_windowSize != _windowWhenOpened) {
-      widget.onClose();
-    }
   }
 
   @override
@@ -99,46 +113,25 @@ class _PopoverState extends State<Popover> with WidgetsBindingObserver {
     // The list and its owner are one: a press on one is not outside the other.
     return TapRegion(
       groupId: this,
-      onTapOutside: widget.isOpen ? (_) => widget.onClose() : null,
-      child: OverlayPortal.overlayChildLayoutBuilder(
-        controller: _portal,
-        overlayChildBuilder: (_, place) => widget.isOpen
-            ? _HangingList(widget, place: place, groupId: this)
-            : const SizedBox.shrink(),
-        child: widget.child,
-      ),
+      onTapOutside: widget.isOpen
+          ? (_) => widget.onClose(PopoverClose.outside)
+          : null,
+      // The two are the same widget, for what is in the owner to stay as it is.
+      // The first looks for the owner at each frame, and the window is painted
+      // again: not while there is no list.
+      child: widget.isOpen
+          ? OverlayPortal.overlayChildLayoutBuilder(
+              controller: _portal,
+              overlayChildBuilder: (_, place) =>
+                  _HangingList(widget, place: place, groupId: this),
+              child: widget.child,
+            )
+          : OverlayPortal(
+              controller: _portal,
+              overlayChildBuilder: (_) => const SizedBox.shrink(),
+              child: widget.child,
+            ),
     );
-  }
-
-  // The app has only one window.
-  Size? get _windowSize {
-    return WidgetsBinding
-        .instance
-        .platformDispatcher
-        .implicitView
-        ?.physicalSize;
-  }
-
-  void _listen() {
-    _windowWhenOpened = _windowSize;
-    WidgetsBinding.instance.addObserver(this);
-    FocusManager.instance.addEarlyKeyEventHandler(_closeWithEsc);
-  }
-
-  void _stopListening() {
-    WidgetsBinding.instance.removeObserver(this);
-    FocusManager.instance.removeEarlyKeyEventHandler(_closeWithEsc);
-  }
-
-  /// Runs before whatever has the focus hears the key.
-  KeyEventResult _closeWithEsc(KeyEvent event) {
-    if (event.logicalKey != LogicalKeyboardKey.escape) {
-      return KeyEventResult.ignored;
-    }
-    if (event is KeyDownEvent) {
-      widget.onClose();
-    }
-    return KeyEventResult.handled;
   }
 }
 
@@ -156,18 +149,29 @@ class _HangingList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final anchor = MatrixUtils.transformRect(
+      place.childPaintTransform,
+      Offset.zero & place.childSize,
+    );
     return PopoverLayout(
-      anchor: MatrixUtils.transformRect(
-        place.childPaintTransform,
-        Offset.zero & place.childSize,
+      anchor: anchor,
+      placeOf: (content, window, {isAbove}) => popoverRect(
+        anchor: anchor,
+        content: content,
+        window: window,
+        gap: asked.gap,
+        indent: asked.indent,
+        minWidth: asked.minWidth,
+        mayOpenUpwards: asked.mayOpenUpwards,
+        roomNeeded: asked.roomNeeded,
+        isAbove: isAbove,
       ),
-      gap: asked.gap,
-      minWidth: asked.minWidth,
-      mayOpenUpwards: asked.mayOpenUpwards,
       child: TapRegion(
         groupId: groupId,
         child: PopoverPanel(
           boxKey: asked.panelKey,
+          padding: asked.padding,
+          entrance: asked.entrance,
           child: Builder(builder: asked.builder),
         ),
       ),

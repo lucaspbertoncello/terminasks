@@ -5,42 +5,68 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Three columns side by side, the first one larger than the others, each one
-/// starting and ending on a whole pixel.
-class FormColumns extends MultiChildRenderObjectWidget {
-  /// Creates the three columns of [children].
-  const FormColumns({required super.children, super.key})
-    : assert(children.length == 3, 'the form has three columns');
+/// Columns side by side that share the whole width, each one starting and
+/// ending on a whole pixel. They ask for no width of their own, and all have
+/// the height that is asked of them, when one is.
+class WholeColumns extends MultiChildRenderObjectWidget {
+  /// Creates one column for each of [shares], with [children] in them.
+  const WholeColumns({
+    required this.shares,
+    required this.gap,
+    required super.children,
+    super.key,
+  }) : assert(children.length == shares.length, 'one child for each column');
+
+  /// How much of the width each column takes, beside the others.
+  final List<double> shares;
+
+  /// What stays between two columns.
+  final double gap;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
-    return _RenderFormColumns(TerminalTheme.of(context).metrics);
+    return _RenderWholeColumns(
+      TerminalTheme.of(context).metrics,
+      shares: shares,
+      gap: gap,
+    );
   }
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    (renderObject as _RenderFormColumns).metrics = TerminalTheme.of(context)
-        .metrics;
+    (renderObject as _RenderWholeColumns).update(
+      TerminalTheme.of(context).metrics,
+      shares: shares,
+      gap: gap,
+    );
   }
 }
 
 class _ColumnData extends ContainerBoxParentData<RenderBox> {}
 
-class _RenderFormColumns extends RenderBox
+class _RenderWholeColumns extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ColumnData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ColumnData> {
-  _RenderFormColumns(this._metrics);
-
-  // How much of the width each one takes, and what stays between two.
-  static const List<double> _shares = [1.35, 1, 1];
-  static const double _gap = 12;
+  _RenderWholeColumns(
+    this._metrics, {
+    required this._shares,
+    required this._gap,
+  });
 
   TerminalMetrics _metrics;
+  List<double> _shares;
+  double _gap;
 
-  set metrics(TerminalMetrics value) {
-    if (value != _metrics) {
-      _metrics = value;
+  void update(
+    TerminalMetrics metrics, {
+    required List<double> shares,
+    required double gap,
+  }) {
+    if (metrics != _metrics || shares != _shares || gap != _gap) {
+      _metrics = metrics;
+      _shares = shares;
+      _gap = gap;
       markNeedsLayout();
     }
   }
@@ -74,8 +100,12 @@ class _RenderFormColumns extends RenderBox
   double computeMaxIntrinsicHeight(double width) => _heightIn(width);
 
   double _heightIn(double width) {
+    // A popover asks before it knows its width.
+    final spans = width.isFinite
+        ? _spansIn(width)
+        : [for (final _ in _shares) (0.0, width)];
     var (height, child) = (0.0, firstChild);
-    for (final (start, end) in _spansIn(width)) {
+    for (final (start, end) in spans) {
       height = max(height, child?.getMaxIntrinsicHeight(end - start) ?? 0);
       child = child == null ? null : childAfter(child);
     }
@@ -85,12 +115,13 @@ class _RenderFormColumns extends RenderBox
   @override
   void performLayout() {
     var (height, child) = (0.0, firstChild);
+    final asked = constraints.hasTightHeight ? constraints.maxHeight : null;
     for (final (start, end) in _spansIn(constraints.maxWidth)) {
       if (child == null) {
         break;
       }
       child.layout(
-        BoxConstraints.tightFor(width: end - start),
+        BoxConstraints.tightFor(width: end - start, height: asked),
         parentUsesSize: true,
       );
       if (child.parentData case final _ColumnData data) {

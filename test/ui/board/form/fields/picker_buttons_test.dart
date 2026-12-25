@@ -57,6 +57,23 @@ void main() {
     expect(tester.getSize(formPart('swatch')), const Size(10, 10));
   }, variant: onWindows);
 
+  for (final (field, open) in [
+    ('dayField', 'calendar'),
+    ('categoryField', 'picker'),
+  ]) {
+    testWidgets('a second click on $field closes what the first one opened', (
+      tester,
+    ) async {
+      await pumpTaskForm(tester, form: essayForm());
+
+      await clickOnForm(tester, field);
+      expect(formPart(open), findsOneWidget);
+      await clickOnForm(tester, field);
+
+      expect(formPart(open), findsNothing);
+    }, variant: onWindows);
+  }
+
   testWidgets('a click has no ring, and the keyboard brings it', (
     tester,
   ) async {
@@ -67,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_hasRing(tester, 'dayField'), isFalse);
     expect(_hasRing(tester, 'categoryField'), isFalse);
-    // Who opens the pickers comes later: the click changes nothing here.
+    // It only opens the lists: nothing of the task changes.
     expect(shown.log, isEmpty);
 
     shown.titleFocus.requestFocus();
