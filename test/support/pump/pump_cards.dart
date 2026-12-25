@@ -19,7 +19,7 @@ TaskCard testCard(
   Category? category,
   bool isNarrow = false,
   VoidCallback onToggle = _ignore,
-  VoidCallback onMoveOn = _ignore,
+  VoidCallback? onMoveOn = _ignore,
   VoidCallback onSelect = _ignore,
   VoidCallback onEdit = _ignore,
   FocusNode? focusNode,

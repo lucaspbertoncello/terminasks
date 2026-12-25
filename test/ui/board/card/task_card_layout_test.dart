@@ -41,6 +41,15 @@ void main() {
     });
   }
 
+  testWidgets('a card that is given nowhere to go has no button', (
+    tester,
+  ) async {
+    await pumpCards(tester, [testCard(sampleTask(), onMoveOn: null)]);
+
+    expect(cardPart('t1', 'box'), findsOneWidget);
+    expect(cardPart('t1', 'move'), findsNothing);
+  });
+
   testWidgets('a title of 90 letters with no space breaks inside the card', (
     tester,
   ) async {

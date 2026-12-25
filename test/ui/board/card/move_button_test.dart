@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/move_button.dart';
+import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -12,7 +14,7 @@ import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_themed.dart';
 
 final Finder _button = find.byType(MoveButton);
-final Finder _arrow = find.text('→');
+final Finder _arrow = find.byType(TerminalGlyph);
 final _colors = clayPalette(Tone.dark);
 
 void main() {
@@ -30,6 +32,7 @@ void main() {
       expect(find.text(name), findsNothing);
       expect(_arrow, findsOneWidget);
       expect(tester.getSize(_button), const Size(27, 28));
+      expect(_arrowOf(tester).shape, TerminalGlyphShape.forward);
     });
   }
 
@@ -65,7 +68,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 81));
     expect(groundOf(tester, _button), _colors.accent);
     expect(styleOf(tester, 'iniciar')!.color, _colors.onAccent);
-    expect(styleOf(tester, '→')!.color, _colors.onAccent);
+    expect(_arrowOf(tester).color, _colors.onAccent);
     expect(tester.getTopLeft(_arrow).dx - start.dx, lessThan(3));
 
     await tester.pump(const Duration(milliseconds: 60));
@@ -83,6 +86,13 @@ void main() {
     expect(groundOf(tester, _button), _colors.accent);
     expect(tester.getTopLeft(_arrow) - start, const Offset(3, 0));
   });
+}
+
+GlyphPainter _arrowOf(WidgetTester tester) {
+  final drawing = tester.widget<CustomPaint>(
+    find.descendant(of: _arrow, matching: find.byType(CustomPaint)),
+  );
+  return drawing.painter! as GlyphPainter;
 }
 
 /// Shows the button in the middle of the screen, away from the mouse.

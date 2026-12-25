@@ -1,13 +1,19 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
-/// The glyphs that the font of the app does not have.
+/// The glyphs that the font of the app does not have, or that it draws in
+/// another way.
 enum TerminalGlyphShape {
   /// A triangle that points down: there is a list below.
   expand,
 
   /// A check mark.
   check,
+
+  /// An arrow to the right: this goes on.
+  forward,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -23,6 +29,10 @@ class GlyphPainter extends CustomPainter {
   // The room that the ink of each one takes.
   static const Size _triangle = Size(5, 4);
   static const Size _check = Size(8, 10);
+  static const double _arrowWidth = 7;
+
+  // How far the head of the arrow goes above its line, and below it.
+  static const double _wing = 2;
 
   // As heavy as the letters beside it, which no whole pixel is.
   static const double _checkLine = 1.2;
@@ -51,6 +61,8 @@ class GlyphPainter extends CustomPainter {
         _drawTriangle(canvas, size);
       case TerminalGlyphShape.check:
         _drawCheck(canvas, size);
+      case TerminalGlyphShape.forward:
+        _drawArrow(canvas, size);
     }
   }
 
@@ -81,6 +93,30 @@ class GlyphPainter extends CustomPainter {
         ..strokeWidth = _checkLine
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  void _drawArrow(Canvas canvas, Size size) {
+    final line = metrics.hairline;
+    final wing = metrics.snap(_wing);
+    final room = Size(metrics.snap(_arrowWidth), wing + line + wing);
+    final at = Offset(0, _middleOf(size, room)) & room;
+    // The two arms go at 45 degrees and end flat: this is their width in a row.
+    final arm = line * sqrt2;
+    final tip = at.right - line + arm / 2;
+    final end = tip - at.height / 2;
+    canvas.drawPath(
+      Path()
+        ..addRect(Rect.fromLTWH(at.left, at.top + wing, at.width, line))
+        ..addPolygon([
+          Offset(end - arm, at.top),
+          Offset(end, at.top),
+          Offset(tip, at.center.dy),
+          Offset(end, at.bottom),
+          Offset(end - arm, at.bottom),
+          Offset(tip - arm, at.center.dy),
+        ], true),
+      Paint()..color = color,
     );
   }
 

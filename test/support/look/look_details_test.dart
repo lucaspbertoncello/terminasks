@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 
+import '../pixels/compare_colors.dart';
 import 'drawn_part.dart';
 import 'look_differences.dart';
 import 'pump_and_compare.dart';
@@ -9,11 +12,14 @@ import 'pump_look.dart';
 import 'today_look.dart';
 
 const String _arrow = 'filter:shift/arrow';
+const Color _green = Color(0xFF00FF00);
 
 void main() {
   final look = TodayLook.read('board');
 
   group('the arrow of a list', () {
+    final ink = look.parts[_arrow]!.inkIn(Tone.dark)!;
+
     Widget arrow({Widget? child}) {
       return KeyedSubtree(
         key: const ValueKey('filter:shift'),
@@ -26,17 +32,36 @@ void main() {
       );
     }
 
-    testWidgets('is drawn, and only its place counts', (tester) async {
-      final differences = await pumpAndCompare(
-        tester,
-        look,
-        arrow(),
-        at: _arrow,
-        covers: {_arrow},
-      );
+    for (final (name, child, expected) in [
+      (
+        'is drawn, in the color of today',
+        TerminalGlyph(TerminalGlyphShape.expand, color: ink),
+        <Object>[],
+      ),
+      (
+        'differs in another color',
+        const TerminalGlyph(TerminalGlyphShape.expand, color: _green),
+        ['$_arrow: ink is #00FF00, not ${colorCode(ink)}'],
+      ),
+      (
+        'differs as another drawing',
+        TerminalGlyph(TerminalGlyphShape.check, color: ink),
+        [contains('$_arrow: text is "✓", not "▾"')],
+      ),
+      ('is missed', null, ['$_arrow: text is "", not "▾"']),
+    ]) {
+      testWidgets(name, (tester) async {
+        final differences = await pumpAndCompare(
+          tester,
+          look,
+          arrow(child: child),
+          at: _arrow,
+          covers: {_arrow},
+        );
 
-      expect(differences, isEmpty);
-    });
+        expect(differences, expected);
+      });
+    }
 
     testWidgets('is never written', (tester) async {
       final differences = await pumpAndCompare(
@@ -47,7 +72,7 @@ void main() {
         covers: {_arrow},
       );
 
-      expect(differences, ['$_arrow: text is "▾", not ""']);
+      expect(differences, [contains('"▾" is written, not drawn')]);
     });
   });
 

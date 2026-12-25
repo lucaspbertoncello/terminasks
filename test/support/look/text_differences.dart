@@ -21,7 +21,7 @@ const double _opacitySlack = 0.005;
 const double _baselineSlack = 0.75;
 
 // Geist Mono does not have them: they are drawn, never written.
-final RegExp _drawnGlyphs = RegExp('[▾✓]');
+final RegExp _missingLetters = RegExp('[▾✓]');
 
 /// What differs in the text of [part], which is [shift] away from its place in
 /// today's app: in its letters, in the row on which they stand and in how much
@@ -34,24 +34,26 @@ List<String> textDifferences(
   required Tone tone,
 }) {
   final text = part.text;
-  final today = _written(text ?? '');
+  final today = withoutSpaces(text ?? '');
   final now = withoutSpaces(found.runs.map((run) => run.text).join());
-  final letters = cutText(found.runs, _written(part.own ?? text ?? ''));
+  final letters = cutText(found.runs, part.own ?? text ?? '');
+  final written = letters.where((run) => !run.isDrawn);
   return [
     if (text != null && now != today) 'text is "$now", not "$today"',
+    for (final run in found.runs)
+      if (!run.isDrawn && run.text.contains(_missingLetters))
+        '"${run.text}" is written, not drawn',
     // A set: the stretches of the same text often differ in the same way.
-    ...{
-      for (final run in letters) ..._letterDifferences(part, run.style, tone),
-    },
+    ...{for (final run in letters) ..._letterDifferences(part, run, tone)},
     // From the letters: something inside the part may fade them.
     ...{
       if (letters.isEmpty) ?_opacityDifference(part, found.box),
       for (final run in letters) ?_opacityDifference(part, run.box),
     },
-    if (letters.isNotEmpty)
+    if (written.isNotEmpty)
       ?_baselineDifference(
         part,
-        lettersBaseline(photo, letters.first),
+        lettersBaseline(photo, written.first),
         shift: shift,
         partMoved: found.rect.top - part.rect.shift(shift).top,
       ),
@@ -81,20 +83,18 @@ String? _baselineDifference(
   return 'letters stand on row ${row ?? 'none'}, not ${today.round()}';
 }
 
-String _written(String text) {
-  return withoutSpaces(text).replaceAll(_drawnGlyphs, '');
-}
-
-List<String> _letterDifferences(LookPart part, TextStyle style, Tone tone) {
+List<String> _letterDifferences(LookPart part, WrittenRun run, Tone tone) {
+  final style = run.style;
   final weight = (style.fontWeight ?? FontWeight.normal).value;
   final color = style.color;
   final ink = part.inkIn(tone);
   final decoration = style.decoration ?? TextDecoration.none;
   final isStruck = decoration.contains(TextDecoration.lineThrough);
   return [
-    if (style.fontSize != part.size)
+    if (!run.isDrawn && style.fontSize != part.size)
       'size is ${style.fontSize}, not ${part.size}',
-    if (weight != part.weight) 'weight is $weight, not ${part.weight}',
+    if (!run.isDrawn && weight != part.weight)
+      'weight is $weight, not ${part.weight}',
     if (ink != null && (color == null || !isCloseColor(color, ink, _inkSlack)))
       'ink is ${colorCode(color)}, not ${colorCode(ink)}',
     if (isStruck != part.isStruck) 'struck is $isStruck, not ${part.isStruck}',

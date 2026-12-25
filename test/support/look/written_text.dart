@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
 
 final RegExp _spaces = RegExp(r'\s');
@@ -12,6 +13,7 @@ final class WrittenRun {
     required this.start,
     required this.text,
     required this.style,
+    this.isDrawn = false,
   });
 
   /// What draws it.
@@ -23,15 +25,19 @@ final class WrittenRun {
   /// What it says.
   final String text;
 
-  /// Its style, with everything that it inherits.
+  /// Its style, with everything that it inherits. What is drawn has only a
+  /// color.
   final TextStyle style;
+
+  /// Whether it is a glyph that this app draws in the place of a letter.
+  final bool isDrawn;
 }
 
 /// [text] without any space.
 String withoutSpaces(String text) => text.replaceAll(_spaces, '');
 
-/// Everything that is written inside [part], in the order of the components.
-/// What is offstage does not count.
+/// Everything that is written inside [part], in the order of the components,
+/// with the glyphs that are drawn. What is offstage does not count.
 List<WrittenRun> writtenRuns(Element part) {
   final runs = <WrittenRun>[];
   void visit(Element element) {
@@ -72,6 +78,7 @@ List<WrittenRun> cutText(List<WrittenRun> runs, String text) {
         start: run.start + places.first,
         text: run.text.substring(places.first, places.last + 1),
         style: run.style,
+        isDrawn: run.isDrawn,
       ),
   ];
 }
@@ -84,7 +91,25 @@ List<WrittenRun> _runsOf(RenderObject drawing) {
     RenderTitle(:final text, :final style) => [
       WrittenRun(box: drawing, start: 0, text: text, style: style),
     ],
+    RenderCustomPaint(painter: GlyphPainter(:final shape, :final color)) => [
+      WrittenRun(
+        box: drawing,
+        start: 0,
+        text: _letterOf(shape),
+        style: TextStyle(color: color),
+        isDrawn: true,
+      ),
+    ],
     _ => const [],
+  };
+}
+
+/// The letter that today's app has where this one draws [shape].
+String _letterOf(TerminalGlyphShape shape) {
+  return switch (shape) {
+    TerminalGlyphShape.expand => '▾',
+    TerminalGlyphShape.check => '✓',
+    TerminalGlyphShape.forward => '→',
   };
 }
 

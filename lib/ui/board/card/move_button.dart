@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
@@ -95,9 +97,6 @@ class _MoveContent extends StatelessWidget {
 
   static const double _gap = 8;
 
-  // What the arrow takes today, written in another font.
-  static const double _arrowWidth = 7.16;
-
   // How far the arrow goes under the mouse.
   static const double _arrowWay = 3;
 
@@ -126,13 +125,9 @@ class _MoveContent extends StatelessWidget {
             0,
             0,
           ),
-          child: _MoveLine(
-            key: const ValueKey('arrow'),
-            width: metrics.snap(_arrowWidth),
-            child: const OverflowBox(
-              maxWidth: double.infinity,
-              child: Text('→', softWrap: false),
-            ),
+          child: const _MoveLine(
+            key: ValueKey('arrow'),
+            child: TerminalGlyph(TerminalGlyphShape.forward),
           ),
         ),
       ],
@@ -142,15 +137,13 @@ class _MoveContent extends StatelessWidget {
 
 /// A part of the button, in the middle of a line that is higher than its own.
 class _MoveLine extends StatelessWidget {
-  const _MoveLine({required this.child, this.width, super.key});
+  const _MoveLine({required this.child, super.key});
 
   final Widget child;
-  final double? width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
       height: TerminalTypography.bodyLine,
       child: Align(widthFactor: 1, child: child),
     );
