@@ -1,0 +1,23 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+
+import 'look_differences.dart';
+import 'pump_look.dart';
+import 'today_look.dart';
+
+/// Shows [child] in the place of the part [at] of [look], moved by [shift], and
+/// tells what differs in the parts named in [covers].
+Future<List<String>> pumpAndCompare(
+  WidgetTester tester,
+  TodayLook look,
+  Widget child, {
+  required String at,
+  required Set<String> covers,
+  Offset shift = Offset.zero,
+  Tone tone = Tone.dark,
+}) async {
+  final place = look.parts[at]?.rect ?? (throw ArgumentError.value(at, 'at'));
+  await pumpLook(tester, look, child, at: place.shift(shift), tone: tone);
+  return lookDifferences(tester, look, tone: tone, covers: covers.contains);
+}
