@@ -23,6 +23,7 @@ Future<void> pumpTitle(
   Widget title, {
   required double width,
   TextScaler scaler = TextScaler.noScaling,
+  double pixelRatio = 1,
 }) {
   return pumpThemed(
     tester,
@@ -39,6 +40,7 @@ Future<void> pumpTitle(
         ),
       ),
     ),
-    physicalSize: titleScreen,
+    physicalSize: titleScreen * pixelRatio,
+    pixelRatio: pixelRatio,
   );
 }

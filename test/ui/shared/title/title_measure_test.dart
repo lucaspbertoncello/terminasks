@@ -1,7 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../../support/pixels/capture_pixels.dart';
@@ -148,9 +151,16 @@ final Finder _text = find.byType(TitleText);
 Widget _in(double width, Widget title) {
   return RepaintBoundary(
     key: capturedKey,
-    child: Align(
-      alignment: Alignment.topLeft,
-      child: SizedBox(width: width, child: title),
+    child: TerminalTheme(
+      data: TerminalThemeData(
+        tone: Tone.light,
+        pixelRatio: 1,
+        isMotionReduced: false,
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: width, child: title),
+      ),
     ),
   );
 }

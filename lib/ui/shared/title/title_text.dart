@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The title of a card, or of a block of the agenda, broken as in today's app.
 ///
@@ -38,6 +39,7 @@ class TitleText extends LeafRenderObjectWidget {
       maxLines: maxLines,
       splitsWords: splitsWords,
       textScaler: MediaQuery.textScalerOf(context),
+      metrics: TerminalTheme.of(context).metrics,
     );
   }
 
@@ -48,6 +50,7 @@ class TitleText extends LeafRenderObjectWidget {
       ..style = style
       ..maxLines = maxLines
       ..splitsWords = splitsWords
-      ..textScaler = MediaQuery.textScalerOf(context);
+      ..textScaler = MediaQuery.textScalerOf(context)
+      ..metrics = TerminalTheme.of(context).metrics;
   }
 }

@@ -1,11 +1,9 @@
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/single_spaces/single_spaces.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
-
-/// What was measured of a title: where each letter starts with everything on
-/// one line, how wide the ellipsis is and how high a line is.
-typedef _Measures = ({List<double> edges, double ellipsis, double line});
+import 'package:terminasks/ui/shared/title/title_measures.dart';
+import 'package:terminasks/ui/shared/title/title_strikes.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Breaks a title into lines, measures it and paints it.
 ///
@@ -19,6 +17,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     required this._maxLines,
     required this._splitsWords,
     required this._textScaler,
+    required this._metrics,
   });
 
   String _text;
@@ -26,10 +25,11 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   int? _maxLines;
   bool _splitsWords;
   TextScaler _textScaler;
+  TerminalMetrics _metrics;
 
   // Null until somebody asks for a measure, and after the text, how large it is
   // or the fonts of the system change.
-  _Measures? _measures;
+  TitleMeasures? _measures;
 
   // It writes the lines as they were counted, with a line break between them.
   final TextPainter _painter = TextPainter(textDirection: TextDirection.ltr);
@@ -53,7 +53,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     if (change == RenderComparison.layout) {
       _measureAgain();
     } else if (change == RenderComparison.paint) {
-      _write(_painter, _painter.plainText);
+      _write(_painter.plainText);
       markNeedsPaint();
     }
   }
@@ -82,6 +82,14 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     }
   }
 
+  /// The measures of the screen, which keep the line across it on whole pixels.
+  set metrics(TerminalMetrics value) {
+    if (value != _metrics) {
+      _metrics = value;
+      markNeedsPaint();
+    }
+  }
+
   @override
   void systemFontsDidChange() {
     super.systemFontsDidChange();
@@ -103,7 +111,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   @override
   void performLayout() {
     final lines = _linesIn(constraints.maxWidth);
-    _write(_painter, lines.join('\n'));
+    _write(lines.join('\n'));
     _painter.layout();
     size = _sizeOf(lines, constraints);
   }
@@ -111,15 +119,33 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (_splitsWords || _painter.width <= size.width) {
-      _painter.paint(context.canvas, offset);
+      _draw(context.canvas, offset);
       return;
     }
     context.pushClipRect(
       needsCompositing,
       offset,
       Offset.zero & size,
-      (context, offset) => _painter.paint(context.canvas, offset),
+      (context, offset) => _draw(context.canvas, offset),
     );
+  }
+
+  void _draw(Canvas canvas, Offset offset) {
+    _painter.paint(canvas, offset);
+    final TextStyle(:decoration, :decorationColor, :color, :fontSize) = _style;
+    final isStruck = decoration?.contains(TextDecoration.lineThrough) ?? false;
+    if (decorationColor ?? color case final color? when isStruck) {
+      final size = _textScaler.scale(fontSize ?? kDefaultFontSize);
+      final ink = Paint()..color = color;
+      for (final strike in titleStrikes(
+        _painter,
+        size: size,
+        ascent: _known.ascent,
+        metrics: _metrics,
+      )) {
+        canvas.drawRect(strike.shift(offset), ink);
+      }
+    }
   }
 
   @override
@@ -155,41 +181,15 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
 
   String get _shownText => withSingleSpaces(_text);
 
-  _Measures get _known => _measures ??= _measure();
-
-  _Measures _measure() {
-    final text = _shownText;
-    final painter = TextPainter(textDirection: TextDirection.ltr);
-    _write(painter, text);
-    painter.layout();
-    final edges = [0.0];
-    var at = 0;
-    for (final letter in text.characters) {
-      final boxes = painter.getBoxesForSelection(
-        TextSelection(baseOffset: at, extentOffset: at + letter.length),
-      );
-      at += letter.length;
-      // Added up, since a letter of another alphabet may stand elsewhere.
-      edges.add(
-        boxes.fold(edges.last, (end, box) => end + box.right - box.left),
-      );
-    }
-    _write(painter, titleEllipsis);
-    painter.layout();
-    final measures = (
-      edges: edges,
-      ellipsis: painter.width,
-      line: painter.preferredLineHeight,
+  TitleMeasures get _known {
+    return _measures ??= measureTitle(
+      _shownText,
+      style: _style,
+      scaler: _textScaler,
     );
-    painter.dispose();
-    return measures;
   }
 
-  void _write(TextPainter painter, String text) {
-    painter
-      ..textScaler = _textScaler
-      // The letters of another font, as an emoji, do not make a line higher.
-      ..strutStyle = StrutStyle.fromTextStyle(_style, forceStrutHeight: true)
-      ..text = TextSpan(text: text, style: _style);
+  void _write(String text) {
+    writeTitle(_painter, text, style: _style, scaler: _textScaler);
   }
 }

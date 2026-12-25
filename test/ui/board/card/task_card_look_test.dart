@@ -6,6 +6,8 @@ import '../../../support/input/add_mouse.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/pump_look.dart';
 import '../../../support/look/today_look.dart';
+import '../../../support/pixels/capture_pixels.dart';
+import '../../../support/pixels/compare_colors.dart';
 import '../../../support/pump/pump_cards.dart';
 
 const List<String> _boardCards = [
@@ -59,6 +61,30 @@ void main() {
         }
       });
     }
+
+    testWidgets('the line across a done title is the one of today, in '
+        '${tone.code}', (tester) async {
+      await _pumpInPlace(tester, TodayLook.read('board'), 'run', tone);
+
+      // Between two words, in the photo of today's app.
+      final column = (await capturePixels(tester)).column(1569);
+      final (ground, line) = switch (tone) {
+        Tone.dark => (const Color(0xFF2B2A27), const Color(0xFF7B7971)),
+        Tone.light => (const Color(0xFFFFFFFF), const Color(0xFF9D9B96)),
+      };
+      expect(
+        [
+          for (var y = 278; y < 302; y++)
+            if (!isCloseColor(column[y], ground, 3)) y,
+        ],
+        [289],
+      );
+      expect(
+        isCloseColor(column[289], line, 3),
+        isTrue,
+        reason: colorCode(column[289]),
+      );
+    });
 
     // Each of the two was measured with the mouse on it, one at a time.
     for (final (name, other) in [('box', 'move'), ('move', 'box')]) {
