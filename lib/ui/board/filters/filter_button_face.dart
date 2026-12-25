@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
 import 'package:terminasks/ui/board/filters/filter_words.dart';
-import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';

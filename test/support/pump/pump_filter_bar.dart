@@ -30,6 +30,9 @@ typedef ShownFilterBar = ({
 /// Where today's app has the bar, in a window of 1920.
 const Offset filterBarCorner = Offset(16, 177);
 
+/// Where the view switcher starts in the smallest window of today.
+const double besideLeft = 790;
+
 /// The list of options that is open.
 final Finder filterList = filterPart('filterList');
 
@@ -117,8 +120,9 @@ FilterBar _filterBar(
   );
 }
 
-/// Shows the bar where today's app has it, up to the right side of the window,
-/// over the ground of the app, ready to be captured.
+/// Shows the bar where today's app has it, up to the right side of the window or
+/// up to [roomEnd], over the ground of the app, ready to be captured. What is
+/// [beside] it starts at [besideLeft], on the same line.
 Future<ShownFilterBar> pumpFilterBar(
   WidgetTester tester, {
   BoardFilter filter = BoardFilter.empty,
@@ -126,6 +130,8 @@ Future<ShownFilterBar> pumpFilterBar(
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   bool isMotionReduced = false,
+  double? roomEnd,
+  Widget? beside,
 }) async {
   final shown = newFilterBar(filter: filter);
   // A layout puts what it draws on whole pixels, and so does this place.
@@ -141,10 +147,18 @@ Future<ShownFilterBar> pumpFilterBar(
             Positioned(
               left: whole(filterBarCorner.dx),
               top: whole(filterBarCorner.dy),
-              right: 0,
+              right: roomEnd == null
+                  ? 0
+                  : physicalSize.width / pixelRatio - roomEnd,
               height: 36,
               child: testFilterBar(shown, categories: categories),
             ),
+            if (beside != null)
+              Positioned(
+                left: whole(besideLeft),
+                top: whole(filterBarCorner.dy),
+                child: beside,
+              ),
           ],
         ),
       ),

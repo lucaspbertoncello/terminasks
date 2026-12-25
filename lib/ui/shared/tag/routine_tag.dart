@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';

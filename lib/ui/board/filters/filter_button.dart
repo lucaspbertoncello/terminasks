@@ -7,6 +7,8 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_button_face.dart';
 import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/board/filters/release_list_focus.dart';
+import 'package:terminasks/ui/board/filters/shown_whole.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
@@ -68,38 +70,41 @@ class FilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOpen = _isOpen;
-    return Popover(
+    return ShownWhole(
       isOpen: isOpen,
-      onClose: _close,
-      gap: _listGap,
-      minWidth: _listMinWidth,
-      panelKey: const ValueKey('filterList'),
-      builder: (_) => FilterList(
-        facet: facet,
-        categories: categories,
-        chosen: filter.chosen(facet),
-        counts: counts,
-        firstFocusNode: listFocusNode,
-        takesFocus: openFacet?.isByKeyboard ?? false,
-        onToggle: onToggle,
-        onClear: onClear,
-      ),
-      child: KeyedSubtree(
-        key: ValueKey('filter:${facet.code}'),
-        child: HearKeys(
-          onKey: _enterList,
-          child: Pressable(
-            onPressed: _press,
-            semanticLabel: 'filtrar por ${facet.label}: ${_spokenChoices()}',
-            isExpanded: isOpen,
-            focusNode: focusNode,
-            cornerRadius: TerminalCorners.panel,
-            builder: (_, states) => FilterButtonFace(
-              name: facet.label,
-              value: filterSummary(facet, filter, categories),
-              hasChoice: filter.chosen(facet).isNotEmpty,
-              isOpen: isOpen,
-              isHovered: states.contains(WidgetState.hovered),
+      child: Popover(
+        isOpen: isOpen,
+        onClose: _close,
+        gap: _listGap,
+        minWidth: _listMinWidth,
+        panelKey: const ValueKey('filterList'),
+        builder: (_) => FilterList(
+          facet: facet,
+          categories: categories,
+          chosen: filter.chosen(facet),
+          counts: counts,
+          firstFocusNode: listFocusNode,
+          takesFocus: openFacet?.isByKeyboard ?? false,
+          onToggle: onToggle,
+          onClear: onClear,
+        ),
+        child: KeyedSubtree(
+          key: ValueKey('filter:${facet.code}'),
+          child: HearKeys(
+            onKey: _enterList,
+            child: Pressable(
+              onPressed: _press,
+              semanticLabel: 'filtrar por ${facet.label}: ${_spokenChoices()}',
+              isExpanded: isOpen,
+              focusNode: focusNode,
+              cornerRadius: TerminalCorners.panel,
+              builder: (_, states) => FilterButtonFace(
+                name: facet.label,
+                value: filterSummary(facet, filter, categories),
+                hasChoice: filter.chosen(facet).isNotEmpty,
+                isOpen: isOpen,
+                isHovered: states.contains(WidgetState.hovered),
+              ),
             ),
           ),
         ),
@@ -138,13 +143,8 @@ class FilterButton extends StatelessWidget {
   /// screen with it, Flutter would hand it back to the button. The focus that is
   /// somewhere else, as on a card, stays there.
   void _close(PopoverClose reason) {
-    final focused = FocusManager.instance.primaryFocus;
-    if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() != null) {
-      if (reason == PopoverClose.escape) {
-        focusNode.requestFocus();
-      } else {
-        focused?.unfocus();
-      }
+    if (releaseListFocus() && reason == PopoverClose.escape) {
+      focusNode.requestFocus();
     }
     onOpenFacet(null);
   }

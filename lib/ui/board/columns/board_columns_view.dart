@@ -13,13 +13,17 @@ import 'package:terminasks/ui/shared/motion/motion_place.dart';
 /// of the keyboard goes over them.
 class BoardColumnsView extends StatelessWidget {
   /// Creates the columns, which fill their room.
-  const BoardColumnsView({super.key});
+  const BoardColumnsView({this.entersInMotion = false, super.key});
+
+  /// Whether the cards come in from the right, and are not there at once.
+  final bool entersInMotion;
 
   @override
   Widget build(BuildContext context) {
     // The cursor hears from it that a column or the board scrolled.
     return ScrollNotificationObserver(
       child: BoardMotion(
+        entersInMotion: entersInMotion,
         builder: (_, scene) => BoardColumns(
           columns: scene.columns,
           emptyText: scene.emptyText,

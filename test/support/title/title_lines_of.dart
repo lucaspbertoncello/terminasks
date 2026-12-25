@@ -9,6 +9,7 @@ List<String> titleLinesOf(
   required double letter,
   bool splitsWords = true,
   int? maxLines,
+  bool fillsLine = false,
 }) {
   return titleLines(
     text,
@@ -17,5 +18,6 @@ List<String> titleLinesOf(
     ellipsis: letter,
     splitsWords: splitsWords,
     maxLines: maxLines,
+    fillsLine: fillsLine,
   );
 }

@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/move_button.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 

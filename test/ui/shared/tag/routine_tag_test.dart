@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/tag/routine_tag.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 

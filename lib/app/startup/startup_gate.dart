@@ -10,6 +10,7 @@ import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
@@ -17,6 +18,7 @@ import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
+import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
@@ -96,6 +98,8 @@ class _StartupGateState extends State<StartupGate> {
           appDatabaseProvider.overrideWithValue(result.database),
           initialTodayProvider.overrideWithValue(result.today),
           initialFilterProvider.overrideWithValue(result.filter),
+          initialViewProvider.overrideWithValue(result.view),
+          initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
         ],
       ],
       child: TerminasksApp(

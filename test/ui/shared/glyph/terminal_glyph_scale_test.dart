@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pump/pump_glyph.dart';

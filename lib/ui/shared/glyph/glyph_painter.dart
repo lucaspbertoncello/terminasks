@@ -2,38 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/glyph/line_drawings.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
-
-/// The glyphs that the font of the app does not have, or that it draws in
-/// another way.
-enum TerminalGlyphShape {
-  /// A triangle that points down: there is a list below.
-  expand,
-
-  /// A check mark.
-  check,
-
-  /// An arrow to the right: this goes on.
-  forward,
-
-  /// A cross: this closes.
-  close,
-
-  /// An arrow that turns: this repeats itself.
-  loop,
-
-  /// A folder.
-  folder,
-
-  /// A sheet with its corner folded: a note.
-  note,
-
-  /// A full triangle that points to the left: the month before.
-  previous,
-
-  /// A full triangle that points to the right: the month after.
-  next,
-}
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
 /// another font.
@@ -92,6 +62,12 @@ class GlyphPainter extends CustomPainter {
         _drawLines(canvas, size, folderDrawing());
       case TerminalGlyphShape.note:
         _drawLines(canvas, size, noteDrawing());
+      case TerminalGlyphShape.doneMark:
+        _drawLines(canvas, size, doneDrawing());
+      case TerminalGlyphShape.lateClock:
+        _drawLines(canvas, size, lateDrawing());
+      case TerminalGlyphShape.skippedDash:
+        _drawLines(canvas, size, skippedDrawing());
       case TerminalGlyphShape.previous:
         _drawPointer(canvas, size, side: -1);
       case TerminalGlyphShape.next:

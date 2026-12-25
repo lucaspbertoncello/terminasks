@@ -35,7 +35,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('it tells the eight keys most used, in the order of today', (
+  testWidgets('it tells the nine keys most used, in the order of today', (
     tester,
   ) async {
     await _pump(tester);
@@ -51,6 +51,7 @@ void main() {
       ...['enter', 'editar'],
       ...['n', 'nova'],
       ...['/', 'buscar'],
+      ...['v', 'ver'],
       ...['?', 'ajuda'],
     ]);
   });
@@ -65,7 +66,7 @@ void main() {
     expect(first.left, 0);
     expect(second.left - first.right, 4);
     expect(name.left - second.right, 7);
-    for (var index = 1; index < 8; index++) {
+    for (var index = 1; index < 9; index++) {
       final gap =
           tester.getRect(_hint(index)).left -
           tester.getRect(_hint(index - 1)).right;
@@ -78,11 +79,11 @@ void main() {
   ) async {
     await _pump(tester);
 
-    // 16 letters in the caps wider than 20 and 44 in the names, of 7,8 each.
-    const exact = 16 * 7.8 + 4 * 12 + 5 * 20 + 20 + 44 * 7.8;
-    const gaps = 2 * 4 + 8 * 7 + 7 * 18;
+    // 16 letters in the caps wider than 20 and 47 in the names, of 7,8 each.
+    const exact = 16 * 7.8 + 4 * 12 + 6 * 20 + 20 + 47 * 7.8;
+    const gaps = 2 * 4 + 9 * 7 + 8 * 18;
     expect(
-      tester.getRect(_hint(7)).right,
+      tester.getRect(_hint(8)).right,
       moreOrLessEquals(exact + gaps, epsilon: 0.6),
     );
   });
@@ -91,7 +92,7 @@ void main() {
     await _pump(tester, pixelRatio: 1.25);
 
     expectWholePixels([
-      for (var index = 0; index < 8; index++) ...[
+      for (var index = 0; index < 9; index++) ...[
         tester.getRect(_hint(index)),
         tester.getRect(_inHint(index, 'key:0')),
       ],

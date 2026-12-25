@@ -14,7 +14,6 @@ final class TaskCardColors {
 
   bool get _isDone => _kind == DueKind.done;
   bool get _isSkipped => _kind == DueKind.skipped;
-  bool get _isPast => _kind == DueKind.late || _kind == DueKind.over;
 
   /// The title.
   Color get title {
@@ -33,7 +32,7 @@ final class TaskCardColors {
     if (_isDone) {
       return _colors.green;
     }
-    if (_isPast) {
+    if (_kind.isOverdue) {
       return _colors.red;
     }
     return isHovered && !_isSkipped ? _colors.fg : _colors.fg3;
@@ -44,7 +43,7 @@ final class TaskCardColors {
     return switch (part) {
       DueTextKind.overtime => _colors.red,
       DueTextKind.countdown => _colors.fg,
-      _ when _isPast => _colors.red,
+      _ when _kind.isOverdue => _colors.red,
       DueTextKind.relative => _colors.fg3,
       DueTextKind.plain => _isDone || _isSkipped ? _colors.fg3 : _colors.fg2,
     };

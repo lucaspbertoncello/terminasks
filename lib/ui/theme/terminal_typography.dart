@@ -14,6 +14,9 @@ final class TerminalTypography {
   /// The line of [small].
   static const double smallLine = 20;
 
+  /// The line of [block].
+  static const double blockLine = 18;
+
   /// The size of the small text.
   static const double smallSize = 13;
 
@@ -66,6 +69,11 @@ final class TerminalTypography {
   /// A notice that floats over the app: [small] on a line of 17.55.
   TextStyle get notice {
     return small.copyWith(height: (_noticeLine - _browserRounding) / 13);
+  }
+
+  /// The text of a block and of a chip of the agenda: [small] on a line of 18.
+  TextStyle get block {
+    return small.copyWith(height: (blockLine - _browserRounding) / 13);
   }
 
   /// The title of a card or of a screen: 16 px on a line of 24, semibold.

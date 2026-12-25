@@ -54,12 +54,12 @@ void main() {
 
     final box = tester.getRect(helpPart());
     expect(box.height, 344);
-    expect(tester.getRect(helpPart('line:19')).bottom, greaterThan(box.bottom));
+    expect(tester.getRect(helpPart('line:22')).bottom, greaterThan(box.bottom));
 
     await turnWheel(tester, box.center, const Offset(0, 500));
     await tester.pumpAndSettle();
 
-    expect(tester.getRect(helpPart('line:19')).bottom, lessThan(box.bottom));
+    expect(tester.getRect(helpPart('line:22')).bottom, lessThan(box.bottom));
     expect(tester.takeException(), isNull);
   });
 

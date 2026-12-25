@@ -30,7 +30,8 @@ const double _shortEndWaste = 1e12;
 /// [splitsWords]; without it, the word has a line of its own, whole.
 ///
 /// With [maxLines], a title that goes on ends in [titleEllipsis], which is
-/// [ellipsis] wide.
+/// [ellipsis] wide. With [fillsLine], there is one line only, which takes as
+/// many letters as fit before that ellipsis, and none of the rules above.
 List<String> titleLines(
   String text, {
   required List<double> edges,
@@ -38,13 +39,18 @@ List<String> titleLines(
   required double ellipsis,
   required bool splitsWords,
   int? maxLines,
+  bool fillsLine = false,
 }) {
   final letters = text.characters.toList();
+  String written(int start, int end) => letters.sublist(start, end).join();
+  final room = _Room(edges, width);
+  if (fillsLine) {
+    return [_filledLine(letters, room, ellipsis)];
+  }
   final pieces = titlePieces(letters);
   if (pieces.isEmpty) {
     return const [''];
   }
-  final room = _Room(edges, width);
   final all = room.fill(pieces, splitsWords: splitsWords);
   final kept = all.take(maxLines ?? all.length).toList();
   // For the last word to be short, the title ends where the lines do.
@@ -54,7 +60,6 @@ List<String> titleLines(
       ? room.withoutShortEnd(kept)
       : kept;
 
-  String written(int start, int end) => letters.sublist(start, end).join();
   final last = lines.last;
   final start = last.first.start;
   return [
@@ -65,6 +70,17 @@ List<String> titleLines(
     else
       written(start, room.lastFit(start, end, spare: ellipsis)) + titleEllipsis,
   ];
+}
+
+/// The one line that takes as many of [letters] as fit in [room], ending in
+/// the ellipsis, which is [ellipsis] wide, when the title goes on.
+String _filledLine(List<String> letters, _Room room, double ellipsis) {
+  final end = letters.length;
+  if (room.lastFit(0, end) == end) {
+    return letters.join();
+  }
+  final cut = room.lastFit(0, end, spare: ellipsis);
+  return letters.sublist(0, cut).join() + titleEllipsis;
 }
 
 /// The room that a title has: how wide its characters and its lines are.

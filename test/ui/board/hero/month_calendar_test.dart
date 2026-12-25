@@ -5,8 +5,8 @@ import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/hero/month_calendar.dart';
-import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/add_mouse.dart';

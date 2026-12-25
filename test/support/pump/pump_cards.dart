@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
-import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
@@ -14,7 +13,6 @@ import '../look/routine_scene.dart';
 import '../look/today_scene.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
-import '../routines/days_taken.dart';
 import '../tasks/sample_task.dart';
 import 'pump_themed.dart';
 
@@ -74,16 +72,9 @@ TaskCard measuredCard(String id, {bool isNarrow = false}) {
 /// The card of the task [id] in the week of [routineScene], with its category:
 /// a saved one, or a day of a routine that nobody touched.
 TaskCard measuredRoutineCard(String id, {bool isNarrow = false}) {
-  final (now: _, :categories, :parts, :tasks, :removed) = routineScene();
-  final untouched = occurrencesBetween(
-    parts,
-    Day(2026, 12, 21),
-    Day(2026, 12, 27),
-    taken: daysTakenBy(tasks),
-  );
-  final saved = tasks.where((task) => !removed.contains(task.id));
-  final week = [...saved, ...untouched];
-  return _cardAmong(week, categories, id, isNarrow: isNarrow);
+  final scene = routineScene();
+  final week = tasksOfScene(scene, Day.of(scene.now));
+  return _cardAmong(week, scene.categories, id, isNarrow: isNarrow);
 }
 
 TaskCard _cardAmong(

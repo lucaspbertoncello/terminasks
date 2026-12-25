@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/pinned_header_layout.dart';
 import 'package:terminasks/ui/shared/scroll/scroll_area_layout.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scrollbar.dart';
 import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
@@ -20,8 +21,9 @@ class TerminalScrollArea extends StatefulWidget {
     this.axis = Axis.vertical,
     this.padding = EdgeInsets.zero,
     this.controller,
+    this.header,
     super.key,
-  });
+  }) : assert(header == null || axis == Axis.vertical);
 
   /// What scrolls.
   final Widget child;
@@ -34,6 +36,10 @@ class TerminalScrollArea extends StatefulWidget {
 
   /// Who else scrolls it, when somebody does.
   final ScrollController? controller;
+
+  /// What is always at the top, over [child] and as wide as it, only along the
+  /// vertical axis. The bar runs beside both, and measures both.
+  final Widget? header;
 
   @override
   State<TerminalScrollArea> createState() => _TerminalScrollAreaState();
@@ -50,8 +56,12 @@ class _TerminalScrollAreaState extends State<TerminalScrollArea> {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalScrollArea(:child, :axis, :padding) = widget;
+    final TerminalScrollArea(:child, :axis, :padding, :header) = widget;
+    // Above a header, what scrolls would be seen in the room of the padding.
+    assert(header == null || padding.top == 0, 'the header is at the top');
     final controller = widget.controller ?? _ownController;
+    // Scrolling moves the drawing, without making it again.
+    final drawn = RepaintBoundary(child: child);
     return ScrollAreaLayout(
       axis: axis,
       content: ScrollConfiguration(
@@ -63,8 +73,12 @@ class _TerminalScrollAreaState extends State<TerminalScrollArea> {
           scrollDirection: axis,
           padding: padding,
           physics: WholePixelPhysics(TerminalTheme.of(context).metrics),
-          // Scrolling moves the drawing, without making it again.
-          child: RepaintBoundary(child: child),
+          child: header == null
+              ? drawn
+              : PinnedHeaderLayout(
+                  header: RepaintBoundary(child: header),
+                  content: drawn,
+                ),
         ),
       ),
       bar: TerminalScrollbar(

@@ -1,0 +1,56 @@
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// A row of the agenda: what is left of the days, in the column of the hours,
+/// and the seven days beside it, from Monday.
+///
+/// The header, the strips and the hours share its widths. It takes the size
+/// that it is given.
+class AgendaRow extends StatelessWidget {
+  /// Creates the row of [corner] and of the seven [days].
+  const AgendaRow({
+    required this.weights,
+    required this.corner,
+    required this.days,
+    super.key,
+  });
+
+  /// How much of the width each day takes, from Monday.
+  final List<double> weights;
+
+  /// What goes in the column of the hours.
+  final Widget corner;
+
+  /// What goes in each day.
+  final List<Widget> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final side = metrics.snap(agendaHoursWidth);
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        final edges = dayEdges(
+          width: constraints.maxWidth - side,
+          weights: weights,
+          metrics: metrics,
+        );
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(left: 0, top: 0, bottom: 0, width: side, child: corner),
+            for (final (index, day) in days.indexed)
+              Positioned(
+                left: side + edges[index],
+                top: 0,
+                bottom: 0,
+                width: edges[index + 1] - edges[index],
+                child: day,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

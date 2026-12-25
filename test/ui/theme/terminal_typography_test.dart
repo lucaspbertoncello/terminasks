@@ -30,6 +30,13 @@ void main() {
       baseline: 14,
       FontWeight.w400,
     ),
+    'block': (
+      typography.block,
+      size: 13.0,
+      line: 18,
+      baseline: 13,
+      FontWeight.w400,
+    ),
     'smallField': (
       typography.smallField,
       size: 13.0,

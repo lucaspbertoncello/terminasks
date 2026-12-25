@@ -26,10 +26,18 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// It also ends the trips of the tasks, whose cards fly over it.
 class BoardMotion extends ConsumerStatefulWidget {
   /// Creates the stage of what [builder] draws.
-  const BoardMotion({required this.builder, super.key});
+  const BoardMotion({
+    required this.builder,
+    this.entersInMotion = false,
+    super.key,
+  });
 
   /// Draws a scene. Each card is the `MotionPlace` of its task.
   final Widget Function(BuildContext context, BoardScene scene) builder;
+
+  /// Whether the first cards come in as the ones of a later day, and are not
+  /// there at once. Only the first answer counts.
+  final bool entersInMotion;
 
   @override
   ConsumerState<BoardMotion> createState() => _BoardMotionState();
@@ -38,8 +46,12 @@ class BoardMotion extends ConsumerStatefulWidget {
 class _BoardMotionState extends ConsumerState<BoardMotion> {
   late final BeforeFrame _beforeFrame;
   late final HiddenWindow _window;
+  late final DayChange _day;
   late final BoardStage _stage;
   late final BoardTrips _trips;
+
+  // Whether the first cards are still to come in.
+  late bool _isComing = widget.entersInMotion;
 
   @override
   void initState() {
@@ -47,18 +59,24 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     final flights = BoardFlights(ref, _land);
     _beforeFrame = BeforeFrame(_catchUp);
     _window = HiddenWindow(onHide: _hide);
-    _stage = BoardStage(
-      context,
-      ref.read(boardPictureProvider),
-      flights,
-      DayChange(() => setState(_stage.enterDay)),
-    );
+    _day = DayChange(() => setState(_stage.enterDay));
+    _stage = BoardStage(context, ref.read(boardPictureProvider), flights, _day);
     _trips = BoardTrips(ref, flights, () => _stage.picture.columns);
     // Before anything is built again, what is on the screen is still where it
     // was.
     ref
       ..listenManual(boardPictureProvider, (_, _) => _beforeFrame.ask())
       ..listenManual(openLayerProvider, (_, _) => _beforeFrame.ask());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = TerminalTheme.of(context).motion;
+    if (_isComing && !_window.isHidden && !motion.isReduced) {
+      _day.enter(_stage.picture, motion);
+    }
+    _isComing = false;
   }
 
   @override

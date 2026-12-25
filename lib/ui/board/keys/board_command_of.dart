@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:terminasks/domain/board/cursor_move.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 
@@ -35,6 +36,8 @@ const Map<String, BoardCommand> _byCharacter = {
   'f': FilterByCategory(),
   'F': ClearFilters(),
   'b': ToggleNotes(),
+  'v': SwitchView(isForward: true),
+  'V': SwitchView(isForward: false),
   'c': SwitchTone(),
   '?': ShowHelp(),
 };
@@ -56,15 +59,16 @@ final Map<LogicalKeyboardKey, BoardCommand> _byKeyWithShift = {
   LogicalKeyboardKey.arrowRight: const MoveTask(isForward: true),
 };
 
-/// What [event] asks of the board with the [pressed] keys down, or null when it
-/// asks for nothing.
+/// What [event] asks of the board with the [pressed] keys down and [view] on
+/// screen, or null when it asks for nothing.
 BoardCommand? boardCommandOf(
   KeyEvent event, {
   required Set<LogicalKeyboardKey> pressed,
+  required AppView view,
 }) {
   if (_byCharacter[typedCharacter(event, pressed: pressed)]
       case final command?) {
-    return command;
+    return command.isOfFilters && view == AppView.agenda ? null : command;
   }
   if (hasCommandKey(pressed)) {
     return null;

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -18,6 +19,7 @@ import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
+import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Does what the keys ask of the board. What acts on a task does nothing while
 /// no card on the screen is selected.
@@ -31,7 +33,10 @@ class BoardKeyActions {
   void run(BoardCommand command) {
     switch (command) {
       case MoveCursor(:final move):
-        _ref.read(cursorWalkProvider).walk(move);
+        // With the agenda on screen, the cards it would walk are not there.
+        if (_ref.read(viewProvider) == AppView.board) {
+          _ref.read(cursorWalkProvider).walk(move);
+        }
       case GoDays(:final count):
         _open(_ref.read(openDayProvider).addDays(count));
       case GoToWeekday(:final weekday):
@@ -57,6 +62,8 @@ class BoardKeyActions {
         _clearFilters();
       case ToggleNotes():
         _ref.read(notesPanelProvider.notifier).toggle();
+      case SwitchView(:final isForward):
+        _ref.read(viewProvider.notifier).step(isForward: isForward);
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
       case LetGo():

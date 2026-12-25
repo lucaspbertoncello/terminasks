@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/theme/agenda_tints.dart';
 import 'package:terminasks/ui/theme/mix_colors.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
@@ -28,6 +29,7 @@ final class TerminalTints {
         Tone.light => const Color(0xFFFFD9D4),
       },
       chosenPreset: fadeColor(accent, 0.14),
+      agenda: AgendaTints(colors),
       chosenLength: fadeColor(onAccent, 0.7),
       createBorder: fadeColor(accent, 0.55),
       createGround: fadeColor(accent, 0.13),
@@ -55,6 +57,7 @@ final class TerminalTints {
     required this.activeFilterGround,
     required this.lateDotOnAccent,
     required this.chosenPreset,
+    required this.agenda,
     required this.chosenLength,
     required this.createBorder,
     required this.createGround,
@@ -100,6 +103,9 @@ final class TerminalTints {
 
   /// The ground of the ready-made stretch of hours that is chosen.
   final Color chosenPreset;
+
+  /// The colors of the blocks and of the chips of the agenda.
+  final AgendaTints agenda;
 
   /// How long the block is, beside the hour that is chosen in a list.
   final Color chosenLength;

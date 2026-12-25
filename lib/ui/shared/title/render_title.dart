@@ -16,6 +16,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     required this._style,
     required this._maxLines,
     required this._splitsWords,
+    required this._fillsLine,
     required this._textScaler,
     required this._metrics,
   });
@@ -24,6 +25,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   TextStyle _style;
   int? _maxLines;
   bool _splitsWords;
+  bool _fillsLine;
   TextScaler _textScaler;
   TerminalMetrics _metrics;
 
@@ -74,6 +76,14 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     }
   }
 
+  /// Whether it is one line that takes as many letters as fit.
+  set fillsLine(bool value) {
+    if (value != _fillsLine) {
+      _fillsLine = value;
+      markNeedsLayout();
+    }
+  }
+
   /// How much larger than in its style the system wants the text.
   set textScaler(TextScaler value) {
     if (value != _textScaler) {
@@ -98,10 +108,10 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   }
 
   @override
-  double computeMinIntrinsicHeight(double width) => _heightIn(width);
+  double computeMinIntrinsicHeight(double width) => _heightOf(_linesIn(width));
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _heightIn(width);
+  double computeMaxIntrinsicHeight(double width) => _heightOf(_linesIn(width));
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
@@ -118,7 +128,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_splitsWords || _painter.width <= size.width) {
+    if (_splitsWords && !_fillsLine || _painter.width <= size.width) {
       _draw(context.canvas, offset);
       return;
     }
@@ -132,20 +142,15 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
 
   void _draw(Canvas canvas, Offset offset) {
     _painter.paint(canvas, offset);
-    final TextStyle(:decoration, :decorationColor, :color, :fontSize) = _style;
-    final isStruck = decoration?.contains(TextDecoration.lineThrough) ?? false;
-    if (decorationColor ?? color case final color? when isStruck) {
-      final size = _textScaler.scale(fontSize ?? kDefaultFontSize);
-      final ink = Paint()..color = color;
-      for (final strike in titleStrikes(
-        _painter,
-        size: size,
-        ascent: _known.ascent,
-        metrics: _metrics,
-      )) {
-        canvas.drawRect(strike.shift(offset), ink);
-      }
-    }
+    paintStrikes(
+      canvas,
+      offset,
+      _painter,
+      style: _style,
+      scaler: _textScaler,
+      ascent: _known.ascent,
+      metrics: _metrics,
+    );
   }
 
   @override
@@ -158,8 +163,6 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     _measures = null;
     markNeedsLayout();
   }
-
-  double _heightIn(double width) => _heightOf(_linesIn(width));
 
   double _heightOf(List<String> lines) => lines.length * _known.line;
 
@@ -176,6 +179,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
       ellipsis: measures.ellipsis,
       splitsWords: _splitsWords,
       maxLines: _maxLines,
+      fillsLine: _fillsLine,
     );
   }
 

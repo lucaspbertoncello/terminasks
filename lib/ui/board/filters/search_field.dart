@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/board/filters/shown_whole.dart';
 import 'package:terminasks/ui/shared/field_box/field_box.dart';
 import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
@@ -62,14 +63,16 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    return FieldTapArea(
-      key: const ValueKey('search'),
-      focusNode: widget.focusNode,
-      child: SizedBox(
-        width: metrics.snap(_width),
-        child: ListenableBuilder(
-          listenable: widget.focusNode,
-          builder: (_, _) => _SearchBox(widget, controller: _controller),
+    return ShownWhole(
+      child: FieldTapArea(
+        key: const ValueKey('search'),
+        focusNode: widget.focusNode,
+        child: SizedBox(
+          width: metrics.snap(_width),
+          child: ListenableBuilder(
+            listenable: widget.focusNode,
+            builder: (_, _) => _SearchBox(widget, controller: _controller),
+          ),
         ),
       ),
     );

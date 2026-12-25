@@ -25,6 +25,12 @@ void main() {
     expect(motion.calendarIn, const Duration(milliseconds: 240));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
+    expect(motion.blockGround, const Duration(milliseconds: 140));
+    expect(motion.blockRing, const Duration(milliseconds: 160));
+    expect(motion.boxFill, const Duration(milliseconds: 180));
+    expect(motion.gripIn, const Duration(milliseconds: 140));
+    expect(motion.viewSlide, const Duration(milliseconds: 340));
+    expect(motion.agendaIn, const Duration(milliseconds: 300));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
     expect(motion.keyScroll, const Duration(milliseconds: 100));
@@ -79,6 +85,12 @@ void main() {
     expect(motion.calendarIn, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
+    expect(motion.blockGround, Duration.zero);
+    expect(motion.blockRing, Duration.zero);
+    expect(motion.boxFill, Duration.zero);
+    expect(motion.gripIn, Duration.zero);
+    expect(motion.viewSlide, Duration.zero);
+    expect(motion.agendaIn, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
     expect(motion.keyScroll, Duration.zero);
@@ -117,6 +129,22 @@ void main() {
     const motion = TerminalMotion(isReduced: false);
 
     expect(motion.soft, Curves.ease);
+    expect(
+      motion.glide,
+      isA<Cubic>()
+          .having((curve) => curve.a, 'a', 0.16)
+          .having((curve) => curve.b, 'b', 1)
+          .having((curve) => curve.c, 'c', 0.3)
+          .having((curve) => curve.d, 'd', 1),
+    );
+    expect(
+      motion.back,
+      isA<Cubic>()
+          .having((curve) => curve.a, 'a', 0.34)
+          .having((curve) => curve.b, 'b', 1.42)
+          .having((curve) => curve.c, 'c', 0.64)
+          .having((curve) => curve.d, 'd', 1),
+    );
     expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
     expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
     expect(motion.leave, _isCubic(0.4, 0, 1, 1));

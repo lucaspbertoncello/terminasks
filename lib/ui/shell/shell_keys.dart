@@ -15,6 +15,7 @@ import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
 /// while it is open. A text field, a button and what is open over the board
@@ -77,7 +78,11 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   }
 
   KeyEventResult _press(KeyDownEvent event) {
-    final command = boardCommandOf(event, pressed: _pressed);
+    final command = boardCommandOf(
+      event,
+      pressed: _pressed,
+      view: ref.read(viewProvider),
+    );
     if (command == null || !_isBoardListening()) {
       return KeyEventResult.ignored;
     }

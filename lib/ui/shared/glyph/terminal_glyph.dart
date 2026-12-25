@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -25,6 +26,9 @@ class TerminalGlyph extends StatelessWidget {
   /// a line of text.
   static const double loopSide = 14;
 
+  /// The side of the box of the drawings of a day that is over.
+  static const double plateSide = 15;
+
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -39,6 +43,9 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
       TerminalGlyphShape.loop => const Size.square(loopSide),
+      TerminalGlyphShape.doneMark ||
+      TerminalGlyphShape.lateClock ||
+      TerminalGlyphShape.skippedDash => const Size.square(plateSide),
       TerminalGlyphShape.close ||
       TerminalGlyphShape.folder ||
       TerminalGlyphShape.note ||

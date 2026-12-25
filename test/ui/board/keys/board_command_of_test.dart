@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 
@@ -28,6 +29,7 @@ String? _wordsOf(BoardCommand? command) {
     SwitchTone() => 'tone',
     ShowHelp() => 'help',
     LetGo() => 'let go',
+    SwitchView(:final isForward) => isForward ? 'view on' : 'view back',
   };
 }
 
@@ -40,6 +42,7 @@ String? _askedByKey(
     boardCommandOf(
       keyPress(key, character: character),
       pressed: {...pressed, key},
+      view: AppView.board,
     ),
   );
 }
@@ -84,6 +87,8 @@ void main() {
     'b': 'notes',
     'c': 'tone',
     '?': 'help',
+    'v': 'view on',
+    'V': 'view back',
   };
   for (final MapEntry(key: character, value: words) in byCharacter.entries) {
     test('$character asks for $words', () {
@@ -180,6 +185,7 @@ void main() {
       final command = boardCommandOf(
         keyPress(keyOf(character), character: character),
         pressed: {keyOf(character)},
+        view: AppView.board,
       );
       expect(
         command?.mayRepeat,

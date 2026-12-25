@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -60,6 +61,18 @@ void main() {
 
     await turnWheel(tester, const Offset(200, 214), const Offset(40, 0));
     expect(controller.offset, 140);
+  }, variant: onWindows);
+
+  testWidgets('with Shift, the wheel over the bar beside goes nowhere', (
+    tester,
+  ) async {
+    await show(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await turnWheel(tester, const Offset(234, 200), const Offset(0, 100));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+
+    expect(controller.offset, 0);
   }, variant: onWindows);
 
   testWidgets('a finger drags the content, and the mouse does not', (

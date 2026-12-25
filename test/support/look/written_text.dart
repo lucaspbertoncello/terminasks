@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
 
 final RegExp _spaces = RegExp(r'\s');
@@ -116,6 +117,9 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.loop ||
     TerminalGlyphShape.folder ||
     TerminalGlyphShape.note ||
+    TerminalGlyphShape.doneMark ||
+    TerminalGlyphShape.lateClock ||
+    TerminalGlyphShape.skippedDash ||
     TerminalGlyphShape.previous ||
     TerminalGlyphShape.next => '',
   };

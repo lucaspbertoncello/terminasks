@@ -59,6 +59,24 @@ final class TerminalMotion {
   /// A notice that leaves.
   Duration get toastOut => _milliseconds(220);
 
+  /// The ground of a block of the agenda, and the look of its box.
+  Duration get blockGround => _milliseconds(140);
+
+  /// The ring around a block of the agenda.
+  Duration get blockRing => _milliseconds(160);
+
+  /// The inside of the box of a block, when the task is done.
+  Duration get boxFill => _milliseconds(180);
+
+  /// The grip at the foot of a block that shows.
+  Duration get gripIn => _milliseconds(140);
+
+  /// The marker of the view switcher, from one view to another.
+  Duration get viewSlide => _milliseconds(340);
+
+  /// The agenda that takes the place of the board.
+  Duration get agendaIn => _milliseconds(300);
+
   /// The cursor of the keyboard, from one card to another.
   Duration get cursorSlide => _milliseconds(200);
 

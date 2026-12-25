@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
@@ -61,6 +63,8 @@ StartupReady readyStartup({
   String? unknownTone,
   Day? today,
   BoardFilter filter = BoardFilter.empty,
+  AppView view = AppView.board,
+  AgendaSize agendaSize = AgendaSize.standard,
   int movedCount = 0,
   WriteFailure? rolloverFailure,
 }) {
@@ -70,6 +74,8 @@ StartupReady readyStartup({
     unknownTone: unknownTone,
     today: today ?? Day.of(measuredMoment),
     filter: filter,
+    view: view,
+    agendaSize: agendaSize,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,
   );

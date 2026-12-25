@@ -4,17 +4,17 @@ import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/clear_filters_button.dart';
 import 'package:terminasks/ui/board/filters/filter_button.dart';
+import 'package:terminasks/ui/board/filters/filter_scroller.dart';
 import 'package:terminasks/ui/board/filters/filter_words.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
-import 'package:terminasks/ui/board/filters/right_cut.dart';
 import 'package:terminasks/ui/board/filters/search_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The line of the filters: a button for each facet, the search, the button
 /// that takes them all away and how many tasks are shown.
 ///
-/// Who uses it gives it the room up to the right side of the window, with no
-/// margin there: what does not fit is cut at that side, as in today's app.
+/// In a room that is narrower than what it holds, it is cut at the right side
+/// and scrolls sideways.
 class FilterBar extends StatefulWidget {
   /// Creates the line of [filter].
   const FilterBar({
@@ -95,11 +95,15 @@ class _FilterBarState extends State<FilterBar> {
     super.dispose();
   }
 
-  /// As in today's app, it also closes the list that is open.
-  void _clearAll() {
+  void _closeList() {
     if (widget.openFacet != null) {
       widget.onOpenFacet(null);
     }
+  }
+
+  /// As in today's app, it also closes the list that is open.
+  void _clearAll() {
+    _closeList();
     widget.onClearAll();
   }
 
@@ -113,7 +117,8 @@ class _FilterBarState extends State<FilterBar> {
       container: true,
       explicitChildNodes: true,
       label: 'filtros',
-      child: RightCut(
+      child: FilterScroller(
+        onUserScroll: _closeList,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

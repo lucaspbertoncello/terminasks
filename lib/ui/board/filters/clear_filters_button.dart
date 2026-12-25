@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/board/filters/shown_whole.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
@@ -25,16 +26,18 @@ class ClearFiltersButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TerminalTooltip(
-      key: const ValueKey('clearFilters'),
-      text: 'tirar todos os filtros (shift + f)',
-      child: Pressable(
-        onPressed: isActive ? onClear : null,
-        semanticLabel: 'resetar',
-        cornerRadius: TerminalCorners.panel,
-        builder: (_, states) => _Face(
-          isActive: isActive,
-          isHovered: states.contains(WidgetState.hovered),
+    return ShownWhole(
+      child: TerminalTooltip(
+        key: const ValueKey('clearFilters'),
+        text: 'tirar todos os filtros (shift + f)',
+        child: Pressable(
+          onPressed: isActive ? onClear : null,
+          semanticLabel: 'resetar',
+          cornerRadius: TerminalCorners.panel,
+          builder: (_, states) => _Face(
+            isActive: isActive,
+            isHovered: states.contains(WidgetState.hovered),
+          ),
         ),
       ),
     );

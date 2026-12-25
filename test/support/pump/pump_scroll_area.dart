@@ -19,7 +19,7 @@ const Rect scrollAreaAt = Rect.fromLTWH(40, 20, 200, 200);
 const Key _contentKey = ValueKey('content');
 
 /// Shows an area of 200 x 200 with something [length] long in it, on a screen
-/// of 600 x 400, ready to be captured.
+/// of 600 x 400, ready to be captured. A [header] stays over it.
 Future<void> pumpScrollArea(
   WidgetTester tester, {
   required double length,
@@ -27,6 +27,7 @@ Future<void> pumpScrollArea(
   ScrollController? controller,
   double pixelRatio = 1,
   Widget content = const SizedBox.expand(),
+  Widget? header,
 }) {
   final isVertical = axis == Axis.vertical;
   return pumpThemed(
@@ -42,6 +43,7 @@ Future<void> pumpScrollArea(
               child: TerminalScrollArea(
                 axis: axis,
                 controller: controller,
+                header: header,
                 child: SizedBox(
                   key: _contentKey,
                   width: isVertical ? null : length,
