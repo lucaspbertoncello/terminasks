@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/glyph/line_drawings.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// The glyphs that the font of the app does not have, or that it draws in
@@ -49,20 +50,6 @@ class GlyphPainter extends CustomPainter {
     Offset(8.9, 3.7),
   ];
 
-  // The cross of today's icon: two lines of a box of 24, with round ends. It
-  // says no color of its own there, so its thickness is that of the other
-  // icons drawn by hand.
-  static const double _crossBox = 24;
-  static const double _crossLine = 1.6;
-  static const List<(Offset, Offset)> _crossArms = [
-    (Offset(6.5, 6.5), Offset(17.5, 17.5)),
-    (Offset(17.5, 6.5), Offset(6.5, 17.5)),
-  ];
-
-  // The loop of today's icon, in a box of 16.
-  static const double _loopBox = 16;
-  static const double _loopLine = 1.6;
-
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -82,9 +69,9 @@ class GlyphPainter extends CustomPainter {
       case TerminalGlyphShape.forward:
         _drawArrow(canvas, size);
       case TerminalGlyphShape.close:
-        _drawCross(canvas, size);
+        _drawLines(canvas, size, crossDrawing());
       case TerminalGlyphShape.loop:
-        _drawLoop(canvas, size);
+        _drawLines(canvas, size, loopDrawing());
     }
   }
 
@@ -116,41 +103,20 @@ class GlyphPainter extends CustomPainter {
     );
   }
 
-  void _drawCross(Canvas canvas, Size size) {
-    final scale = size.width / _crossBox;
+  void _drawLines(Canvas canvas, Size size, LineDrawing drawing) {
     final line = Paint()
       ..color = color
-      ..strokeWidth = _crossLine
-      ..strokeCap = StrokeCap.round;
-    for (final (from, to) in _crossArms) {
-      canvas.drawLine(from * scale, to * scale, line);
-    }
-  }
-
-  void _drawLoop(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(12.7, 7.3)
-      ..relativeCubicTo(-0.3, -2.6, -2.5, -4.5, -5.1, -4.4)
-      ..cubicTo(4.9, 3, 2.9, 5.3, 3, 8)
-      ..relativeCubicTo(0.1, 2.8, 2.4, 4.9, 5.1, 4.8)
-      ..relativeCubicTo(1.7, 0, 3.2, -0.9, 4.1, -2.3)
-      // The head of the arrow.
-      ..moveTo(13.3, 3.5)
-      ..relativeLineTo(-0.5, 3.8)
-      ..relativeLineTo(-3.6, -0.7);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = drawing.line
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
     canvas
       ..save()
-      ..scale(size.width / _loopBox)
-      ..drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _loopLine
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      )
-      ..restore();
+      ..scale(size.width / drawing.box);
+    for (final path in drawing.paths) {
+      canvas.drawPath(path, line);
+    }
+    canvas.restore();
   }
 
   void _drawArrow(Canvas canvas, Size size) {
