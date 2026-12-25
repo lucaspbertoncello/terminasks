@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/motion/motion_slides.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -26,6 +28,8 @@ class MotionPlaces extends StatefulWidget {
 class MotionPlacesState extends State<MotionPlaces>
     with TickerProviderStateMixin {
   final Map<String, RenderBox> _boxes = {};
+  // Who waits for a name to be without a place.
+  final Map<String, Completer<void>> _awaited = {};
   late final MotionSlides _slides = MotionSlides(this);
   final _Resized _resized = _Resized();
 
@@ -47,6 +51,15 @@ class MotionPlacesState extends State<MotionPlaces>
   Rect? shownOf(String name) {
     final box = _boxes[name];
     return box == null ? null : slotOf(name)?.shift(_slides.shiftOf(box));
+  }
+
+  /// Ends once there is no place called [name], and at once when there is none
+  /// already. A name that another box takes in the same frame goes on.
+  Future<void> gone(String name) {
+    if (!_boxes.containsKey(name)) {
+      return Future.value();
+    }
+    return (_awaited[name] ??= Completer<void>()).future;
   }
 
   /// Takes each place of [from] from where it was seen, in the window, to the
@@ -78,6 +91,16 @@ class MotionPlacesState extends State<MotionPlaces>
     _slides.forget(box);
     if (_boxes[name] == box) {
       _boxes.remove(name);
+      if (_awaited.containsKey(name)) {
+        // What takes the name over may only come later in this same frame.
+        scheduleMicrotask(() => _tellGone(name));
+      }
+    }
+  }
+
+  void _tellGone(String name) {
+    if (!_boxes.containsKey(name)) {
+      _awaited.remove(name)?.complete();
     }
   }
 

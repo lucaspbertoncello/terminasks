@@ -1,20 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
-import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/cursor_painter.dart';
+import 'package:terminasks/ui/board/cursor/cursor_rest.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
-import 'package:terminasks/ui/shared/motion/least_move.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-
-/// Where the selected card is at rest.
-///
-/// The [slot] is in the content of its column, from the top of its first card:
-/// scrolling moves the [contentTop], and only the layout moves the [slot]. Both
-/// are measured in the cursor, whose [room] is what is seen of the board.
-typedef _Rest = ({String id, Rect slot, double contentTop, Size room});
 
 /// The cursor of the keyboard: a frame around the selected card, drawn over all
 /// the columns, which it covers.
@@ -38,9 +29,6 @@ class BoardCursor extends StatefulWidget {
 
 class _BoardCursorState extends State<BoardCursor>
     with TickerProviderStateMixin {
-  // How much of the card may be out of what is seen of its column.
-  static const double _mayBeCut = 6;
-
   late final AnimationController _slide = AnimationController(vsync: this);
   late final AnimationController _fade = AnimationController(vsync: this);
 
@@ -57,7 +45,10 @@ class _BoardCursorState extends State<BoardCursor>
 
   // Where it was at rest in the last painting. Null when it was not seen, or
   // was on its way out.
-  _Rest? _rest;
+  CursorRest? _rest;
+
+  // Where it was at rest when it last began to go away.
+  CursorRest? _lost;
 
   // Where the slide began, in the content of the column; null without a slide.
   Rect? _from;
@@ -110,19 +101,23 @@ class _BoardCursorState extends State<BoardCursor>
   /// first instant of one, which begins after the frame.
   CursorPlace? _placeIn(Size size, TerminalMotion motion) {
     final isStill = motion.isReduced || _window.isHidden;
-    final before = _rest;
+    final seen = _rest;
     final now = _rest = _findRest(size);
     if (now == null) {
       if (isStill) {
         _drawn = null;
-      } else if (before != null) {
+      } else if (seen != null) {
+        _lost = seen;
         _begin(_fade);
       }
       return _leavingPlace(motion);
     }
+    // What lasted less than a frame was never seen: a cursor that has not begun
+    // to fade goes on from where it was.
+    final before = seen ?? (_progressOf(_fade) == 0 ? _lost : null);
     if (before == null || before.room != now.room || isStill) {
       _from = null;
-    } else if (_isElsewhere(before, now)) {
+    } else if (isElsewhere(before, now)) {
       _from = _drawn?.translate(0, -now.contentTop);
       _begin(_slide);
     }
@@ -142,41 +137,14 @@ class _BoardCursorState extends State<BoardCursor>
     return (card: card, opacity: 1 - gone);
   }
 
-  /// Where the selected card is, or null when it has to be without a cursor.
-  _Rest? _findRest(Size size) {
-    final id = widget.selected;
-    final column = widget.columns
-        .where((column) => column.tasks.any((task) => task.id == id))
-        .firstOrNull;
-    final cursor = context.findRenderObject();
-    if (id == null || column == null || cursor is! RenderBox) {
-      return null;
-    }
-    final card = _places?.slotOf(placeOfCard(id));
-    final first = _places?.slotOf(placeOfCard(column.tasks.first.id));
-    final list = _places?.slotOf(placeOfList(column.status));
-    if (card == null || first == null || list == null || _isCut(card, list)) {
-      return null;
-    }
-    final origin = cursor.localToGlobal(Offset.zero);
-    return (
-      id: id,
-      slot: card.shift(Offset(-origin.dx, -first.top)),
-      contentTop: first.top - origin.dy,
+  CursorRest? _findRest(Size size) {
+    return findCursorRest(
+      id: widget.selected,
+      columns: widget.columns,
+      places: _places,
+      cursor: context.findRenderObject(),
       room: Size(_board?.position.viewportDimension ?? size.width, size.height),
     );
-  }
-
-  bool _isCut(Rect card, Rect list) {
-    const most = _mayBeCut + precisionErrorTolerance;
-    return list.top - card.top > most || card.bottom - list.bottom > most;
-  }
-
-  bool _isElsewhere(_Rest before, _Rest now) {
-    final (a, b) = (before.slot, now.slot);
-    return before.id != now.id ||
-        (a.topLeft - b.topLeft).distance >= leastMove ||
-        (a.bottomRight - b.bottomRight).distance >= leastMove;
   }
 
   double _progressOf(AnimationController movement) {

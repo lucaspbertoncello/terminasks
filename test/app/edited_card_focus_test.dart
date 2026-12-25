@@ -26,8 +26,8 @@ Finder _cardIn(TaskStatus status) {
   return find.descendant(of: columnOf(status), matching: cardPart('t1'));
 }
 
-/// Moves the card to the column of what is to do, with no key and no mouse.
-Future<void> _moveByItself(WidgetTester tester) async {
+/// Saves the task as to be done, with no key and no mouse.
+Future<void> _saveAsToDo(WidgetTester tester) async {
   await tester.runAsync(
     () => tester
         .container()
@@ -35,6 +35,11 @@ Future<void> _moveByItself(WidgetTester tester) async {
         .save(_late.copyWith(status: TaskStatus.todo)),
   );
   await settleLayer(tester);
+}
+
+/// Moves the card to the column of what is to do, with no key and no mouse.
+Future<void> _moveByItself(WidgetTester tester) async {
+  await _saveAsToDo(tester);
   expect(_cardIn(TaskStatus.todo), findsOneWidget);
 }
 
@@ -77,8 +82,8 @@ void main() {
     }, variant: onWindows);
   }
 
-  testWidgets('a card that moves under a form opened after its own takes no '
-      'focus from it', (tester) async {
+  testWidgets('under a form opened after its own, a card stays where it is '
+      'until the form closes, and takes no focus from it', (tester) async {
     await pumpDay(tester, tasks: [_late]);
     await openTask(tester, 't1');
     layersOf(tester)
@@ -86,8 +91,15 @@ void main() {
       ..open(const TaskFormLayer());
     await settleLayer(tester);
 
-    await _moveByItself(tester);
+    await _saveAsToDo(tester);
 
     expect(hasFocus(tester, formPart('titleField')), isTrue);
+    expect(_cardIn(TaskStatus.late), findsOneWidget);
+    expect(_cardIn(TaskStatus.todo), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settleLayer(tester);
+
+    expect(_cardIn(TaskStatus.todo), findsOneWidget);
   }, variant: onWindows);
 }
