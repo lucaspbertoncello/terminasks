@@ -15,6 +15,7 @@ class WindowFrame extends StatelessWidget {
   const WindowFrame({
     required this.body,
     this.titleContent,
+    this.side,
     this.footer,
     this.layers = const [],
     super.key,
@@ -25,6 +26,10 @@ class WindowFrame extends StatelessWidget {
 
   /// What goes in the bar at the top, beside the brand.
   final Widget? titleContent;
+
+  /// What goes at the right side of the body and over it, as high as it is. Its
+  /// shadow falls on the bar at the top, and goes under the [footer].
+  final Widget? side;
 
   /// The bar at the bottom, when there is one.
   final Widget? footer;
@@ -52,7 +57,15 @@ class WindowFrame extends StatelessWidget {
                       duration: theme.motion.toneGround,
                       curve: theme.motion.soft,
                       color: theme.colors.bg,
-                      child: body,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        // The shadow of the side goes out of the body.
+                        clipBehavior: Clip.none,
+                        children: [
+                          body,
+                          Align(alignment: Alignment.topRight, child: side),
+                        ],
+                      ),
                     ),
                   ),
                   ?footer,

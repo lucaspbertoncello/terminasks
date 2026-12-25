@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
+import 'package:terminasks/ui/notes/panel/notes_panel.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
@@ -54,6 +55,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: WindowFrame(
           titleContent: BoardTopBar(),
           body: BoardScreen(),
+          side: NotesPanel(),
           footer: StatusBarView(),
           layers: [BoardLayers(), ToastStackView()],
         ),

@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
+
 /// What waits for a name or an answer in the panel. One at a time.
+@immutable
 sealed class NotesPrompt {
   const NotesPrompt();
 }
@@ -10,6 +13,12 @@ final class NamingFolder extends NotesPrompt {
 
   /// The folder being renamed; null for a new one.
   final String? id;
+
+  @override
+  bool operator ==(Object other) => other is NamingFolder && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(NamingFolder, id);
 }
 
 /// Whether a note is to be deleted is being asked.
@@ -19,6 +28,12 @@ final class AskingAboutNote extends NotesPrompt {
 
   /// The note asked about.
   final String id;
+
+  @override
+  bool operator ==(Object other) => other is AskingAboutNote && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(AskingAboutNote, id);
 }
 
 /// Whether a folder is to be deleted is being asked.
@@ -28,4 +43,12 @@ final class AskingAboutFolder extends NotesPrompt {
 
   /// The folder asked about.
   final String id;
+
+  @override
+  bool operator ==(Object other) {
+    return other is AskingAboutFolder && other.id == id;
+  }
+
+  @override
+  int get hashCode => Object.hash(AskingAboutFolder, id);
 }

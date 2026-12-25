@@ -4,9 +4,8 @@ import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/ui/notes/list/notes_empty.dart';
 import 'package:terminasks/ui/notes/list/notes_entries.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
+import 'package:terminasks/ui/notes/list/notes_list_area.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
-import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The folders and the notes of [book]. It draws and asks [actions] for what
 /// the person does.
@@ -21,10 +20,6 @@ class NotesList extends StatelessWidget {
     required this.controller,
     super.key,
   });
-
-  static const double _above = 6;
-  static const double _side = 10;
-  static const double _below = 16;
 
   /// The notes and the folders.
   final NoteBook book;
@@ -46,32 +41,22 @@ class NotesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
     final isNamingNew = switch (prompt) {
       NamingFolder(id: null) => true,
       _ => false,
     };
-    return KeyedSubtree(
-      key: const ValueKey('list'),
-      child: TerminalScrollArea(
-        controller: controller,
-        padding: EdgeInsets.fromLTRB(
-          metrics.snap(_side),
-          metrics.snap(_above),
-          metrics.snap(_side),
-          metrics.snap(_below),
-        ),
-        child: book.isEmpty && !isNamingNew
-            ? const NotesEmpty()
-            : NotesEntries(
-                book: book,
-                foldedFolders: foldedFolders,
-                isNamingNew: isNamingNew,
-                prompt: prompt,
-                today: today,
-                actions: actions,
-              ),
-      ),
+    return NotesListArea(
+      controller: controller,
+      child: book.isEmpty && !isNamingNew
+          ? const NotesEmpty()
+          : NotesEntries(
+              book: book,
+              foldedFolders: foldedFolders,
+              isNamingNew: isNamingNew,
+              prompt: prompt,
+              today: today,
+              actions: actions,
+            ),
     );
   }
 }

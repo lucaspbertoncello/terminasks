@@ -5,6 +5,7 @@ import 'package:terminasks/ui/shared/button/bar_button_face.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_switch.dart';
@@ -18,6 +19,14 @@ class ToneButton extends ConsumerWidget {
   static const double height = BarButtonFace.height;
 
   static const String _label = 'modo claro ou escuro';
+
+  /// How wide the button that shows [tone] is, before it is fitted to the
+  /// pixels of the screen.
+  static double widthOf(TerminalMetrics metrics, Tone tone) {
+    return ToneSwitch.size.width +
+        _Face._gap +
+        BarButtonFace.widthOf(metrics, tone.label);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

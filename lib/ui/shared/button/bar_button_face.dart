@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -37,6 +38,12 @@ class BarButtonFace extends StatelessWidget {
 
   /// What is drawn after the name, each placed from the top of the button.
   final List<Widget> after;
+
+  /// How wide a face with only [name] is, before it is fitted to the pixels of
+  /// the screen.
+  static double widthOf(TerminalMetrics metrics, String name) {
+    return (name.length + 2 * _padding) * metrics.smallCharacter;
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -83,6 +83,9 @@ final class TerminalMotion {
   /// The help that opens.
   Duration get helpIn => _milliseconds(260);
 
+  /// The panel of the notes that opens.
+  Duration get panelIn => _milliseconds(260);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

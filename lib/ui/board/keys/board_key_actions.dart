@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -8,14 +7,15 @@ import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
-import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
@@ -55,6 +55,8 @@ class BoardKeyActions {
             .open(FilterFacet.category, isByKeyboard: true);
       case ClearFilters():
         _clearFilters();
+      case ToggleNotes():
+        _ref.read(notesPanelProvider.notifier).toggle();
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
       case LetGo():
@@ -93,13 +95,7 @@ class BoardKeyActions {
     if (!_ref.read(boardFilterProvider).isActive) {
       return;
     }
-    // Taken off the screen with the focus, a line of the list would hand it
-    // back to a card, which would be selected.
-    final focused = FocusManager.instance.primaryFocus;
-    if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() != null) {
-      focused?.unfocus();
-    }
-    _ref.read(openFacetProvider.notifier).close();
+    closeFilterList(_ref);
     _ref.read(boardFilterProvider.notifier).clearAll();
   }
 }

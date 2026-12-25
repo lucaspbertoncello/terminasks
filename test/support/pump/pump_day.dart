@@ -21,13 +21,14 @@ const int _manyTurns = 20;
 /// it is not given, with [tasks] in the database and the routines that have
 /// [parts], and waits for the board.
 ///
-/// The [categories] take the place of the five that a new database has. Gives
-/// the providers of the app.
+/// The [categories] take the place of the five that a new database has, and
+/// [fill] puts in it what else there is. Gives the providers of the app.
 Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
   List<RoutinePart> parts = const [],
   List<Category>? categories,
+  Future<void> Function(AppDatabase database)? fill,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
   Tone tone = Tone.dark,
@@ -38,15 +39,16 @@ Future<ProviderContainer> pumpDay(
   final now = readNow ?? () => measuredMoment;
   final database = AppDatabase(screenConnection(), now: now);
   // In real time: many tasks would take as many turns of the false one.
-  await tester.runAsync(
-    () => fillBoard(
+  await tester.runAsync(() async {
+    await fillBoard(
       database,
       tasks: tasks,
       parts: parts,
       categories: categories,
       now: now,
-    ),
-  );
+    );
+    await fill?.call(database);
+  });
   await pumpShell(
     tester,
     tone: tone,
