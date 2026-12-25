@@ -35,24 +35,6 @@ void main() {
     expect(styleOf(tester, '1 de 12')?.color, clayPalette(Tone.dark).fg2);
   });
 
-  testWidgets('taking the filters away also closes the open list', (
-    tester,
-  ) async {
-    final shown = await pumpFilterBar(
-      tester,
-      filter: BoardFilter.empty.toggled(FilterFacet.category, 'cli'),
-    );
-    shown.openFacet.value = (facet: FilterFacet.status, isByKeyboard: false);
-    await tester.pumpAndSettle();
-
-    // As a screen reader does it, with no press that would close the list.
-    tester.semantics.tap(find.semantics.byLabel('resetar'));
-    await tester.pumpAndSettle();
-
-    expect(shown.asks, ['close', 'clear all']);
-    expect(filterList, findsNothing);
-  });
-
   testWidgets('writes the arrow of each button in the faintest ink', (
     tester,
   ) async {

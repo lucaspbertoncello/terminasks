@@ -60,6 +60,23 @@ void main() {
     expect(_seen(tester), 0.42);
   });
 
+  testWidgets('takes 200 ms to fade', (tester) async {
+    final shown = await pumpFilterBar(tester, filter: _active);
+    final fade = find.descendant(
+      of: _clear,
+      matching: find.byType(FadeTransition),
+    );
+    double seen() => tester.widget<FadeTransition>(fade).opacity.value;
+
+    shown.filter.value = BoardFilter.empty;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 180));
+    expect(seen(), greaterThan(0.42));
+
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(seen(), 0.42);
+  });
+
   testWidgets('lights up under the mouse', (tester) async {
     await pumpFilterBar(tester, filter: _active);
     final colors = clayPalette(Tone.dark);
