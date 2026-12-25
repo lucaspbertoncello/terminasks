@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/clock_text.dart';
 import 'package:terminasks/ui/status_bar/mode_block.dart';
 import 'package:terminasks/ui/status_bar/status_message_text.dart';
@@ -8,8 +9,11 @@ import 'package:terminasks/ui/tone/tone_button.dart';
 /// The bar at the bottom of the app: the mode, the clock, the messages and the
 /// switch of the tone.
 class StatusBar extends StatelessWidget {
-  /// Creates a bar as wide as the room it is given.
-  const StatusBar({super.key});
+  /// Creates a bar as wide as the room it is given, which names [mode].
+  const StatusBar({required this.mode, super.key});
+
+  /// The mode of the keys.
+  final AppMode mode;
 
   // The line at the top is part of this.
   static const double _height = 34;
@@ -52,7 +56,7 @@ class StatusBar extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(padding: line, child: const ModeBlock()),
+              Padding(padding: line, child: ModeBlock(mode)),
               gap,
               Padding(padding: line, child: const ClockText()),
               gap,

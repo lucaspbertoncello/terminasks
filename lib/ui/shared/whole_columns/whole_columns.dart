@@ -6,7 +6,8 @@ import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Columns side by side that share the whole width, each one starting and
-/// ending on a whole pixel. They ask for no width of their own.
+/// ending on a whole pixel. They ask for no width of their own, and all have
+/// the height that is asked of them, when one is.
 class WholeColumns extends MultiChildRenderObjectWidget {
   /// Creates one column for each of [shares], with [children] in them.
   const WholeColumns({
@@ -114,12 +115,13 @@ class _RenderWholeColumns extends RenderBox
   @override
   void performLayout() {
     var (height, child) = (0.0, firstChild);
+    final asked = constraints.hasTightHeight ? constraints.maxHeight : null;
     for (final (start, end) in _spansIn(constraints.maxWidth)) {
       if (child == null) {
         break;
       }
       child.layout(
-        BoxConstraints.tightFor(width: end - start),
+        BoxConstraints.tightFor(width: end - start, height: asked),
         parentUsesSize: true,
       );
       if (child.parentData case final _ColumnData data) {

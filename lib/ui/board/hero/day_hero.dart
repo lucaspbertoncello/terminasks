@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/ui/board/day/open_day_provider.dart';
-import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/hero/calendar_date.dart';
 import 'package:terminasks/ui/board/hero/day_clock.dart';
 import 'package:terminasks/ui/board/hero/day_date.dart';
 import 'package:terminasks/ui/board/hero/day_summary.dart';
@@ -36,13 +35,7 @@ class DayHero extends ConsumerWidget {
         children: [
           Padding(
             padding: EdgeInsets.only(top: metrics.snap(_dateTop)),
-            child: DayDate(
-              day: ref.watch(openDayProvider),
-              today: ref.watch(todayProvider),
-              clock: const _Clock(),
-              // There is no calendar to open yet.
-              onPressed: null,
-            ),
+            child: const CalendarDate(clock: _Clock()),
           ),
           SizedBox(
             width:

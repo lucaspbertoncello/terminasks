@@ -12,3 +12,15 @@ final class TaskFormLayer extends BoardLayer {
   /// The task to edit, or null for a new one.
   final String? taskId;
 }
+
+/// The help with the keys of the app.
+final class HelpLayer extends BoardLayer {
+  /// Creates the help.
+  const HelpLayer();
+}
+
+/// The calendar of the month, under the date. The board stays alive under it.
+final class MonthCalendarLayer extends BoardLayer {
+  /// Creates the calendar.
+  const MonthCalendarLayer();
+}

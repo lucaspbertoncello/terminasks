@@ -5,6 +5,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
@@ -102,6 +104,23 @@ void main() {
       expect(known, [isNotNull]);
     },
   );
+
+  testWidgets('the block at the foot says the mode of what is open', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+    final layers = tester.container().read(openLayerProvider.notifier);
+    expect(find.text('NORMAL'), findsOneWidget);
+
+    layers.open(const HelpLayer());
+    await tester.pump();
+    expect(find.text('AJUDA'), findsOneWidget);
+
+    layers.close();
+    await tester.pump();
+    expect(find.text('NORMAL'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('a toast floats over the foot of the window for 3 s', (
     tester,

@@ -3,13 +3,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/day_text.dart';
-import 'package:terminasks/domain/calendar/month_days.dart';
 import 'package:terminasks/ui/shared/button/arrow_button.dart';
 import 'package:terminasks/ui/shared/month_grid/month_grid.dart';
-import 'package:terminasks/ui/shared/whole_center/whole_center.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/shared/month_grid/month_head.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The calendar of the form, a month at a time. It opens on the month of the
 /// chosen day and follows that day.
@@ -44,7 +41,6 @@ class DayPicker extends StatefulWidget {
 
 class _DayPickerState extends State<DayPicker> {
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(12, 10, 12, 12);
-  static const double _headGap = 8;
 
   late Day _month = widget.chosen.monthStart;
 
@@ -74,12 +70,19 @@ class _DayPickerState extends State<DayPicker> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Head(
-                title: monthTitle(_month),
-                onPrevious: () => _show(_month.addDays(-1)),
-                onNext: () => _show(_month.monthEnd.addDays(1)),
+              MonthHead(
+                month: _month,
+                previous: ArrowButton(
+                  '«',
+                  semanticLabel: previousMonthLabel,
+                  onPressed: () => _show(_month.addDays(-1)),
+                ),
+                next: ArrowButton(
+                  '»',
+                  semanticLabel: nextMonthLabel,
+                  onPressed: () => _show(_month.monthEnd.addDays(1)),
+                ),
               ),
-              SizedBox(height: snap(_headGap)),
               MonthGrid(
                 month: _month,
                 chosen: widget.chosen,
@@ -99,67 +102,4 @@ class _DayPickerState extends State<DayPicker> {
   /// The owner lets its focus go in this same event, because the press is
   /// outside of it, and takes it back before anybody hears.
   void _keepFocus() => scheduleMicrotask(widget.ownerFocus.requestFocus);
-}
-
-/// The name of the month between the arrows that change it.
-class _Head extends StatelessWidget {
-  const _Head({
-    required this.title,
-    required this.onPrevious,
-    required this.onNext,
-  });
-
-  static const double _side = 28;
-
-  final String title;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
-      context,
-    );
-    final side = metrics.snap(_side);
-    return SizedBox(
-      height: side,
-      child: Row(
-        children: [
-          SizedBox.square(
-            key: const ValueKey('previous'),
-            dimension: side,
-            child: ArrowButton(
-              '«',
-              semanticLabel: 'Mês anterior',
-              onPressed: onPrevious,
-            ),
-          ),
-          Expanded(
-            child: WholeCenter(
-              child: WholeWidth(
-                key: const ValueKey('title'),
-                child: Text(
-                  title,
-                  softWrap: false,
-                  style: typography.body.copyWith(
-                    color: colors.fg,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox.square(
-            key: const ValueKey('next'),
-            dimension: side,
-            child: ArrowButton(
-              '»',
-              semanticLabel: 'Próximo mês',
-              onPressed: onNext,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
