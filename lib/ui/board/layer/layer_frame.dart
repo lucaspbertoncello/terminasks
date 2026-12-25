@@ -88,8 +88,8 @@ class LayerFrame extends StatelessWidget {
     // Only a new press: a held Esc may have closed a list of the box.
     if (event is KeyDownEvent) {
       onClose();
-      return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    // Nor does a repeat go on: a text field would fail to answer it.
+    return KeyEventResult.handled;
   }
 }
