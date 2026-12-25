@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show ApplyInterceptorConnection;
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/database/late_read_ends.dart';
 
 /// How long a query waits for a file that another program is using.
 const Duration _busyTimeout = Duration(seconds: 2);
@@ -20,7 +22,10 @@ const Duration _busyPause = Duration(milliseconds: 20);
 AppDatabase openAppDatabase(File file, {required DateTime Function() now}) {
   // Without WAL: the data stays in a single file, simple to copy as a backup.
   return AppDatabase(
-    NativeDatabase.createInBackground(file, setup: waitWhenBusy),
+    NativeDatabase.createBackgroundConnection(
+      file,
+      setup: waitWhenBusy,
+    ).interceptWith(LateReadEnds()),
     now: now,
   );
 }
