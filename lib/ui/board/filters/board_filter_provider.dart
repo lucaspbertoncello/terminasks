@@ -5,6 +5,7 @@ import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
@@ -37,9 +38,7 @@ class BoardFilterNotifier extends Notifier<BoardFilter> {
     if (categories is! AsyncData<List<Category>>) {
       return filter;
     }
-    final kept = filter.onlyWith({
-      for (final category in categories.value) category.id,
-    });
+    final kept = filter.onlyWith(categoryIds(categories.value));
     if (kept != filter) {
       unawaited(_save(kept));
     }

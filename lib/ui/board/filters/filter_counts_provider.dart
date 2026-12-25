@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
@@ -19,12 +20,7 @@ final filterCountsProvider = Provider.family<Map<String, int>, FilterFacet>((
   final filter = ref.watch(boardFilterProvider);
   return switch ((tasks, categories)) {
     (AsyncData(value: final tasks), AsyncData(value: final categories)) =>
-      filterCounts(
-        tasks,
-        filter,
-        facet,
-        categoryIds: {for (final category in categories) category.id},
-      ),
+      filterCounts(tasks, filter, facet, categoryIds: categoryIds(categories)),
     _ => const {},
   };
 });

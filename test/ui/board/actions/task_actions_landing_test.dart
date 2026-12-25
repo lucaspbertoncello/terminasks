@@ -134,19 +134,29 @@ void main() {
     expect(scene.toasts, hasLength(1));
   });
 
-  test('a task moved in its day did not go anywhere, even when another day '
-      'was opened before it was saved', () async {
-    final scene = await ActionsScene.of([sampleTask()]);
-    await boardLoaded(scene.container);
-    final ahead = Completer<void>();
-    unawaited(scene.container.read(writeQueueProvider).run(() => ahead.future));
+  for (final (name, filter) in [
+    ('did not go anywhere', BoardFilter.empty),
+    ('is not told to have left the filter', _onlyToDo),
+  ]) {
+    test('a task moved in its day $name, and takes no selection, when another '
+        'day was opened before it was saved', () async {
+      final scene = await ActionsScene.of([sampleTask()], filter: filter);
+      await boardLoaded(scene.container);
+      final ahead = Completer<void>();
+      unawaited(
+        scene.container.read(writeQueueProvider).run(() => ahead.future),
+      );
 
-    final change = scene.actions.move('t1', TaskStatus.doing);
-    scene.open(_saturday);
-    ahead.complete();
-    await change;
+      final change = scene.actions.move('t1', TaskStatus.doing);
+      scene
+        ..open(_saturday)
+        ..select('t2');
+      ahead.complete();
+      await change;
 
-    expect(scene.toasts, isEmpty);
-    expect(scene.announced, ['Regar as plantas: Fazendo.']);
-  });
+      expect(scene.selected, 't2');
+      expect(scene.toasts, isEmpty);
+      expect(scene.announced, ['Regar as plantas: Fazendo.']);
+    });
+  }
 }

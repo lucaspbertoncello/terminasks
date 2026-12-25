@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/move_task.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
@@ -116,6 +117,9 @@ class TaskActions {
       _ref.read(toastProvider.notifier).show(notice);
       return;
     }
+    if (_ref.read(openDayProvider) != after.day) {
+      return; // Another day was opened before the write ended.
+    }
     final selection = _ref.read(selectedTaskProvider.notifier);
     if (_isShown(after)) {
       selection.select(after.id);
@@ -131,9 +135,6 @@ class TaskActions {
     final categories = _ref.read(categoriesProvider).value ?? const [];
     return _ref
         .read(boardFilterProvider)
-        .matches(
-          task,
-          categoryIds: {for (final category in categories) category.id},
-        );
+        .matches(task, categoryIds: categoryIds(categories));
   }
 }

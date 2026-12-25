@@ -24,7 +24,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   void initState() {
     super.initState();
     if (widget.unknownTone case final unknownTone?) {
-      // The screen reader only hears a message that comes after the bar.
+      // A provider cannot change while the screen is being built.
       WidgetsBinding.instance.addPostFrameCallback((_) => _tell(unknownTone));
     }
   }
