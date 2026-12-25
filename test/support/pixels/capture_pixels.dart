@@ -21,13 +21,13 @@ final class ScreenPixels {
   // Four bytes each: red, green, blue and opacity.
   final ByteData _bytes;
 
-  /// The colors of the column [x], from top to bottom.
-  List<Color> column(int x) {
-    return [
-      for (var y = 0; y < height; y++)
-        Color(_rgbaToArgb(_bytes.getUint32((y * width + x) * 4))),
-    ];
+  /// The color of the pixel in the column [x] and in the row [y].
+  Color at(int x, int y) {
+    return Color(_rgbaToArgb(_bytes.getUint32((y * width + x) * 4)));
   }
+
+  /// The colors of the column [x], from top to bottom.
+  List<Color> column(int x) => [for (var y = 0; y < height; y++) at(x, y)];
 
   static int _rgbaToArgb(int rgba) => (rgba & 0xFF) << 24 | rgba >> 8;
 }
