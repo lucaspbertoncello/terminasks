@@ -23,7 +23,7 @@ List<FilterOption> filterOptions(FilterFacet facet, List<Category> categories) {
     ],
     FilterFacet.priority => [
       for (final priority in TaskPriority.values.reversed)
-        (code: '${priority.level}', name: '!${priority.label}'),
+        (code: '${priority.level}', name: priority.tag),
     ],
     FilterFacet.shift => [
       for (final shift in DayShift.values)

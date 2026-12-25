@@ -34,7 +34,7 @@ class PriorityTag extends StatelessWidget {
     };
     final text = WholeWidth(
       child: Text(
-        '!${priority.label}',
+        priority.tag,
         softWrap: false,
         style: typography.small.copyWith(
           color: ink,
