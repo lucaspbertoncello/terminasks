@@ -19,6 +19,7 @@ class DayDate extends StatelessWidget {
     required this.clock,
     required this.onPressed,
     required this.isExpanded,
+    this.focusNode,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class DayDate extends StatelessWidget {
   /// Whether what it opens is open.
   final bool isExpanded;
 
+  /// The focus of the date, when somebody else needs to give it.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final isToday = day == today;
@@ -48,6 +52,7 @@ class DayDate extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: 'escolher data. ${openDateLabel(day, isToday: isToday)}',
       isExpanded: isExpanded,
+      focusNode: focusNode,
       cornerRadius: TerminalCorners.panel,
       builder: (_, states) => _DateBox(
         day: day,

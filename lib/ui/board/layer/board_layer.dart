@@ -2,6 +2,9 @@
 sealed class BoardLayer {
   /// Creates a layer.
   const BoardLayer();
+
+  /// Whether it darkens the whole window, and nothing behind it answers.
+  bool get coversWindow => true;
 }
 
 /// The form of a task.
@@ -23,4 +26,7 @@ final class HelpLayer extends BoardLayer {
 final class MonthCalendarLayer extends BoardLayer {
   /// Creates the calendar.
   const MonthCalendarLayer();
+
+  @override
+  bool get coversWindow => false;
 }

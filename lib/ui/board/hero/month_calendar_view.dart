@@ -4,8 +4,10 @@ import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/focus/date_focus_provider.dart';
 import 'package:terminasks/ui/board/hero/month_calendar.dart';
 import 'package:terminasks/ui/board/hero/month_marks_provider.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 
 /// The [MonthCalendar] on the screen: it starts on the month of the open day,
@@ -66,5 +68,6 @@ class _MonthCalendarViewState extends ConsumerState<MonthCalendarView> {
   void _open(Day day) {
     ref.read(openLayerProvider.notifier).close();
     ref.read(openDayProvider.notifier).open(day);
+    giveFocus(ref.read(dateFocusProvider));
   }
 }

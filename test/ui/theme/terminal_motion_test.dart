@@ -26,6 +26,11 @@ void main() {
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
     expect(motion.isReduced, isFalse);
+    expect(motion.backdropIn, const Duration(milliseconds: 260));
+    expect(motion.backdropOut, const Duration(milliseconds: 220));
+    expect(motion.dialogIn, const Duration(milliseconds: 280));
+    expect(motion.dialogOut, const Duration(milliseconds: 170));
+    expect(motion.helpIn, const Duration(milliseconds: 260));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -51,6 +56,11 @@ void main() {
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
     expect(motion.isReduced, isTrue);
+    expect(motion.backdropIn, Duration.zero);
+    expect(motion.backdropOut, Duration.zero);
+    expect(motion.dialogIn, Duration.zero);
+    expect(motion.dialogOut, Duration.zero);
+    expect(motion.helpIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {
@@ -59,6 +69,7 @@ void main() {
     expect(motion.soft, Curves.ease);
     expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
     expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
+    expect(motion.leave, _isCubic(0.4, 0, 1, 1));
   });
 }
 
