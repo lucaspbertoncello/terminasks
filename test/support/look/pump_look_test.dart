@@ -5,6 +5,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 import '../pixels/capture_pixels.dart';
+import 'pump_and_compare.dart';
 import 'pump_look.dart';
 import 'today_look.dart';
 
@@ -53,4 +54,36 @@ void main() {
       expect(TerminalTheme.of(tester.element(find.byKey(_child))).tone, tone);
     });
   }
+
+  testWidgets('motion is reduced only when it is asked for', (tester) async {
+    const child = SizedBox(key: _child);
+    bool isReduced() {
+      final context = tester.element(find.byKey(_child));
+      return TerminalTheme.of(context).motion.isReduced;
+    }
+
+    for (final isMotionReduced in [true, false]) {
+      await pumpLook(
+        tester,
+        look,
+        child,
+        at: _at,
+        tone: Tone.dark,
+        isMotionReduced: isMotionReduced,
+      );
+      expect(isReduced(), isMotionReduced);
+
+      await pumpAndCompare(
+        tester,
+        look,
+        child,
+        at: 'date',
+        covers: {'date'},
+        isMotionReduced: !isMotionReduced,
+      );
+      expect(isReduced(), !isMotionReduced);
+    }
+    await pumpLook(tester, look, child, at: _at, tone: Tone.dark);
+    expect(isReduced(), isFalse);
+  });
 }

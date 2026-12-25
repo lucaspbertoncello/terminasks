@@ -21,6 +21,7 @@ Future<void> pumpLook(
   required Rect at,
   required Tone tone,
   bool fills = false,
+  bool isMotionReduced = false,
 }) {
   return pumpThemed(
     tester,
@@ -45,5 +46,6 @@ Future<void> pumpLook(
     ),
     tone: tone,
     physicalSize: look.window,
+    isMotionReduced: isMotionReduced,
   );
 }

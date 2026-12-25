@@ -16,8 +16,16 @@ Future<List<String>> pumpAndCompare(
   required Set<String> covers,
   Offset shift = Offset.zero,
   Tone tone = Tone.dark,
+  bool isMotionReduced = false,
 }) async {
   final place = look.parts[at]?.rect ?? (throw ArgumentError.value(at, 'at'));
-  await pumpLook(tester, look, child, at: place.shift(shift), tone: tone);
+  await pumpLook(
+    tester,
+    look,
+    child,
+    at: place.shift(shift),
+    tone: tone,
+    isMotionReduced: isMotionReduced,
+  );
   return lookDifferences(tester, look, tone: tone, covers: covers.contains);
 }
