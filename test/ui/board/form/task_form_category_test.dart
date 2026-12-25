@@ -50,6 +50,22 @@ void main() {
     expect(scene.board.message, isNull);
   });
 
+  test('two categories asked in a row do not run over each other', () async {
+    var made = 0;
+    final scene = await FormScene.of(
+      [],
+      overrides: [newIdProvider.overrideWithValue(() => 'new${++made}')],
+    );
+
+    final created = await Future.wait([
+      scene.form.createCategory('Jardim'),
+      scene.form.createCategory('jardim'),
+    ]);
+
+    expect(created, [true, false]);
+    expect(scene.board.message?.text, 'já existe uma categoria com esse nome');
+  });
+
   for (final (name, text) in [
     ('  ', 'dê um nome à categoria'),
     ('a' * 25, 'use até 24 letras'),
