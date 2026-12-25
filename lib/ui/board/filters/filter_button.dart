@@ -7,6 +7,7 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_button_face.dart';
 import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
@@ -85,11 +86,8 @@ class FilterButton extends StatelessWidget {
       ),
       child: KeyedSubtree(
         key: ValueKey('filter:${facet.code}'),
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onKeyEvent: _enterList,
+        child: HearKeys(
+          onKey: _enterList,
           child: Pressable(
             onPressed: _press,
             semanticLabel: 'filtrar por ${facet.label}: ${_spokenChoices()}',
@@ -122,7 +120,7 @@ class FilterButton extends StatelessWidget {
   }
 
   /// Arrow down goes into the list, which it opens when needed.
-  KeyEventResult _enterList(FocusNode node, KeyEvent event) {
+  KeyEventResult _enterList(KeyEvent event) {
     if (event is KeyUpEvent ||
         event.logicalKey != LogicalKeyboardKey.arrowDown) {
       return KeyEventResult.ignored;
