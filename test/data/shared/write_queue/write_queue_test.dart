@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue.dart';
 
+import '../../../support/fakes/recorded_errors.dart';
+
 void main() {
   test('runs one at a time, in the order they were asked', () async {
-    final queue = WriteQueue();
+    final queue = WriteQueue(report: RecordedErrors().report);
     final gates = [for (var i = 0; i < 3; i++) Completer<void>()];
     final events = <String>[];
     final results = [
@@ -32,7 +34,7 @@ void main() {
   });
 
   test('gives a failure to who asked, and runs the next', () async {
-    final queue = WriteQueue();
+    final queue = WriteQueue(report: RecordedErrors().report);
     final failure = Exception('disk full');
 
     final failed = queue.run<void>(() async => throw failure);
@@ -46,8 +48,27 @@ void main() {
     ]);
   });
 
+  test(
+    'tells of a write that fails, and still gives it to who asked',
+    () async {
+      final errors = RecordedErrors();
+      final queue = WriteQueue(report: errors.report);
+      final failure = Exception('disk full');
+      final stack = StackTrace.fromString('#0 here');
+
+      await queue.run(() async => 'saved');
+      expect(errors.all, isEmpty);
+
+      await expectLater(
+        queue.run<void>(() => Future.error(failure, stack)),
+        throwsA(same(failure)),
+      );
+      expect(errors.all, [(failure, stack)]);
+    },
+  );
+
   test('runs what is asked after it was empty', () async {
-    final queue = WriteQueue();
+    final queue = WriteQueue(report: RecordedErrors().report);
 
     expect(await queue.run(() async => 1), 1);
     expect(await queue.run(() async => 2), 2);
@@ -56,7 +77,10 @@ void main() {
   group('settled', () {
     test('is done at once when nothing was asked', () async {
       var isSettled = false;
-      unawaited(WriteQueue().settled.then((_) => isSettled = true));
+      unawaited(
+        WriteQueue(report: RecordedErrors().report).settled
+            .then((_) => isSettled = true),
+      );
 
       await pumpEventQueue();
 
@@ -64,7 +88,7 @@ void main() {
     });
 
     test('waits for the last write asked, also when one fails', () async {
-      final queue = WriteQueue();
+      final queue = WriteQueue(report: RecordedErrors().report);
       final gates = [for (var i = 0; i < 3; i++) Completer<void>()];
       for (final gate in gates) {
         queue.run(() => gate.future).ignore();
@@ -83,14 +107,14 @@ void main() {
     });
 
     test('is no error when the last write fails', () async {
-      final queue = WriteQueue();
+      final queue = WriteQueue(report: RecordedErrors().report);
       queue.run<void>(() async => throw Exception('disk full')).ignore();
 
       await expectLater(queue.settled, completes);
     });
 
     test('does not wait for a write asked after it', () async {
-      final queue = WriteQueue();
+      final queue = WriteQueue(report: RecordedErrors().report);
       final before = Completer<void>();
       unawaited(queue.run(() => before.future));
       var isSettled = false;

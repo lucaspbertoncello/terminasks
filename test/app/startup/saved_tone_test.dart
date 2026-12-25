@@ -12,6 +12,7 @@ import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 import '../../support/fakes/fake_app_window.dart';
+import '../../support/fakes/recorded_errors.dart';
 import '../../support/input/press_tone_key.dart';
 import '../../support/pump/pump_themed.dart';
 
@@ -47,8 +48,13 @@ void main() {
 
 /// Opens the app over the database in [file], as `main` does.
 Future<StartupReady> _open(WidgetTester tester, File file) async {
+  final errors = RecordedErrors();
   Future<StartupResult> load() {
-    return loadStartup(databaseFile: () => file, now: DateTime.now);
+    return loadStartup(
+      databaseFile: () => file,
+      now: DateTime.now,
+      report: errors.report,
+    );
   }
 
   final ready = await load() as StartupReady;
@@ -59,6 +65,7 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
       now: DateTime.now,
       asksForLessMotion: () => false,
       window: FakeAppWindow(),
+      report: errors.report,
     ),
   );
   await tester.pump();

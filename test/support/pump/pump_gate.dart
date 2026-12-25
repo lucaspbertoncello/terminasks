@@ -9,6 +9,7 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
+import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
 
@@ -21,12 +22,14 @@ const StartupFailed failedStartup = StartupFailed(
 /// Shows the gate over the result of the [first] load, in the returned window.
 ///
 /// The clock stands at [measuredMoment]. The system does not ask for less
-/// motion, whatever the computer says, unless [asksForLessMotion] does.
+/// motion, whatever the computer says, unless [asksForLessMotion] does. What
+/// the app reports goes to [errors], when they are given.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
   Future<StartupResult> Function()? load,
   bool Function()? asksForLessMotion,
+  RecordedErrors? errors,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -37,6 +40,7 @@ Future<FakeAppWindow> pumpGate(
       now: () => measuredMoment,
       asksForLessMotion: asksForLessMotion ?? () => false,
       window: window,
+      report: (errors ?? RecordedErrors()).report,
     ),
   );
   return window;

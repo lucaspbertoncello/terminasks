@@ -4,6 +4,7 @@ import 'package:terminasks/app/startup/failure_reason.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
+import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
@@ -15,11 +16,14 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 /// Opens the database in [databaseFile], reads the saved tone and filter, and
 /// takes what was left open to the late ones of the day that [now] gives.
 ///
+/// Tells [report] why the data did not open, or why nothing moved.
+///
 /// Never throws: any error at all becomes a [StartupFailed]. Without a window
 /// to show it, the app would be alive and look dead.
 Future<StartupResult> loadStartup({
   required File Function() databaseFile,
   required DateTime Function() now,
+  required ReportError report,
 }) async {
   String? location;
   AppDatabase? opened;
@@ -37,6 +41,7 @@ Future<StartupResult> loadStartup({
     final (:movedCount, :failure) = await _rollOver(
       TasksRepository(database, now: now),
       today,
+      report,
     );
     return StartupReady(
       database: database,
@@ -47,7 +52,8 @@ Future<StartupResult> loadStartup({
       movedCount: movedCount,
       rolloverFailure: failure,
     );
-  } on Object catch (error) {
+  } on Object catch (error, stackTrace) {
+    report(error, stackTrace);
     await _release(opened);
     return StartupFailed(location: location, reason: failureReason(error));
   }
@@ -58,11 +64,14 @@ Future<StartupResult> loadStartup({
 Future<({int movedCount, WriteFailure? failure})> _rollOver(
   TasksRepository tasks,
   Day today,
+  ReportError report,
 ) async {
   try {
     final moved = await tasks.rollOverTo(today);
     return (movedCount: moved.length, failure: null);
-  } on WriteFailure catch (failure) {
+  } on WriteFailure catch (failure, stackTrace) {
+    // It does not go through the queue of writes, which would tell of it.
+    report(failure, stackTrace);
     return (movedCount: 0, failure: failure);
   }
 }

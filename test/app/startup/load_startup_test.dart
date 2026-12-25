@@ -10,20 +10,28 @@ import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../../support/fakes/recorded_errors.dart';
+
 final DateTime _now = DateTime.utc(2026, 12, 24, 17, 36);
 
 void main() {
   late Directory folder;
   late File file;
+  late RecordedErrors errors;
 
   setUp(() {
+    errors = RecordedErrors();
     folder = Directory.systemTemp.createTempSync('terminasks-startup-');
     file = File('${folder.path}/terminasks/terminasks.sqlite');
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
   Future<StartupResult> load() {
-    return loadStartup(databaseFile: () => file, now: () => _now);
+    return loadStartup(
+      databaseFile: () => file,
+      now: () => _now,
+      report: errors.report,
+    );
   }
 
   /// Loads a file that opens, and closes the database when the test ends.
@@ -126,6 +134,7 @@ void main() {
     final result = await loadStartup(
       databaseFile: () => throw StateError('APPDATA is not set'),
       now: () => _now,
+      report: errors.report,
     );
 
     final failed = result as StartupFailed;
