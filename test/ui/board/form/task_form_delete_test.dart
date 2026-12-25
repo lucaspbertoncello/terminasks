@@ -28,7 +28,7 @@ void main() {
     expect(await scene.form.delete(), isFalse);
     expect(scene.state, written.copyWith(failure: () => _refused));
     expect(await scene.board.find('t1'), sampleTask());
-    expect(scene.board.announced, isEmpty);
+    expect(scene.board.announced, [_refused]);
 
     await acceptWrites(database);
     expect(await scene.form.delete(), isTrue);

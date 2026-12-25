@@ -18,6 +18,7 @@ import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_opening.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
@@ -185,10 +186,13 @@ class TaskFormNotifier extends Notifier<TaskFormState>
     if (failure == null) {
       return true;
     }
+    final why = writeFailureText(failure);
     if (ref.mounted && _isOnScreen) {
-      state = state.copyWith(failure: () => writeFailureText(failure));
+      state = state.copyWith(failure: () => why);
+      // Here and not where it is drawn: the same refusal twice is told twice.
+      ref.read(announceProvider)(why);
     } else {
-      messages.showFailure(writeFailureText(failure));
+      messages.showFailure(why);
     }
     return false;
   }

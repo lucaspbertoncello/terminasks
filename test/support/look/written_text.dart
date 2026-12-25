@@ -110,6 +110,7 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.expand => '▾',
     TerminalGlyphShape.check => '✓',
     TerminalGlyphShape.forward => '→',
+    TerminalGlyphShape.close => '×',
   };
 }
 

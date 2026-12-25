@@ -98,7 +98,7 @@ void main() {
 
       expect(await scene.form.save(), TaskFormOutcome.refused);
       expect(scene.state, written.copyWith(failure: () => _refused));
-      expect(scene.board.announced, isEmpty);
+      expect(scene.board.announced, [_refused]);
 
       await acceptWrites(database);
       expect(await scene.form.save(), TaskFormOutcome.saved);
@@ -106,6 +106,18 @@ void main() {
       expect(titles, contains('Podar a roseira'));
     });
   }
+
+  test('a second refusal with nothing edited is told to the screen reader '
+      'again', () async {
+    final scene = await FormScene.of([]);
+    scene.form.setTitle('Podar');
+    await refuseWrites(scene.board.database, 'tasks');
+
+    await scene.form.save();
+    await scene.form.save();
+
+    expect(scene.board.announced, [_refused, _refused]);
+  });
 
   test('a second save before the first ends is the same one: a single '
       'task', () async {
