@@ -1,9 +1,12 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
 
+/// What the screen calls the day with no set hour, wherever it says it.
+const String anyTimeLabel = 'qualquer momento';
+
 /// A ready-made stretch of the day that the form offers.
 enum DayPreset {
   /// The day with no set hour.
-  any('qualquer momento', (8, 0), (23, 59)),
+  any(anyTimeLabel, (8, 0), (23, 59)),
 
   /// The working hours.
   office('expediente', (9, 0), (17, 0)),

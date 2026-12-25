@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
+import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 final ClockTime _noon = ClockTime(12, 0);
@@ -16,7 +17,7 @@ enum DayShift {
   evening(code: 'evening', label: 'noite'),
 
   /// With no set hour.
-  any(code: 'any', label: 'qualquer momento');
+  any(code: 'any', label: anyTimeLabel);
 
   const DayShift({required this.code, required this.label});
 

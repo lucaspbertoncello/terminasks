@@ -3,6 +3,7 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/due_text.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
+import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 /// What a screen reader says of the card of [task] at [now], with its
@@ -36,7 +37,7 @@ String _spokenDue(Task task, DueKind kind, DateTime now) {
           : 'venceu ${_spokenDueDay(task)}, $end',
       ?delayText(task, now: now),
     ].join(', '),
-    _ when task.hasNoTime => 'qualquer momento do dia',
+    _ when task.hasNoTime => '$anyTimeLabel do dia',
     DueKind.over => 'terminou às $end',
     _ => start == null ? '$end' : 'das $start às $end',
   };

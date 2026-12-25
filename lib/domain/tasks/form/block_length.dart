@@ -1,22 +1,13 @@
 import 'dart:math';
 
 import 'package:terminasks/domain/calendar/clock_time.dart';
+import 'package:terminasks/domain/calendar/length_text.dart';
 
 /// How long a block is, in minutes, when nothing says otherwise.
 const int usualBlockMinutes = 60;
 
 /// The minute of the day at 23:59, the latest a task may end.
 const int latestEndMinute = Duration.minutesPerDay - 1;
-
-/// How long [minutes] are, as `30min`, `1h` or `1h15`.
-String lengthText(int minutes) {
-  final hours = minutes ~/ Duration.minutesPerHour;
-  final rest = minutes % Duration.minutesPerHour;
-  if (hours == 0) {
-    return '${rest}min';
-  }
-  return rest == 0 ? '${hours}h' : '${hours}h${'$rest'.padLeft(2, '0')}';
-}
 
 /// How long the block from [start] to [end] is, as `1h15`.
 String blockLength(ClockTime start, ClockTime end) {

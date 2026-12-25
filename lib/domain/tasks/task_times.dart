@@ -1,5 +1,6 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
+import 'package:terminasks/domain/tasks/form/day_preset.dart';
 
 final ClockTime _usualEnd = ClockTime(18, 0);
 
@@ -25,8 +26,8 @@ final class TaskTimes {
 
   /// The hours of a task that may be done at any time: 08:00 to 23:59.
   static final TaskTimes anyTime = TaskTimes._(
-    ClockTime(8, 0),
-    ClockTime.ofMinute(latestEndMinute),
+    DayPreset.any.start,
+    DayPreset.any.end,
   );
 
   /// When the task starts, or null when it has only a deadline.

@@ -1,9 +1,10 @@
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/elapsed_text.dart';
+import 'package:terminasks/domain/calendar/length_text.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/due/task_deadline.dart';
-import 'package:terminasks/domain/tasks/form/block_length.dart';
+import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 /// What a part of the due line tells, which gives its color.
@@ -38,7 +39,7 @@ List<DueText> dueTexts(Task task, {required DateTime now}) {
   return switch (dueKind(task, now: now)) {
     DueKind.skipped => [_plain('pulada')],
     DueKind.late => _withRelative(_dueMoment(task), delayText(task, now: now)),
-    _ when task.hasNoTime => [_plain('qualquer momento')],
+    _ when task.hasNoTime => [_plain(anyTimeLabel)],
     DueKind.over => _withRelative(_hours(task), 'venceu'),
     DueKind.soon => _withRelative(_hours(task), _distance(task, now)),
     DueKind.done || DueKind.future => [_plain(_hours(task))],
