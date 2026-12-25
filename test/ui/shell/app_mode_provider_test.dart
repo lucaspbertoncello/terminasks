@@ -5,6 +5,8 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shell/app_mode_provider.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
 
+import '../../support/tasks/sample_task.dart';
+
 void main() {
   test('the mode follows what is open over the board', () {
     final container = ProviderContainer.test();
@@ -17,6 +19,8 @@ void main() {
     layers.open(const HelpLayer());
     expect(mode(), AppMode.help);
     layers.open(const MonthCalendarLayer());
+    expect(mode(), AppMode.normal);
+    layers.open(DeleteQuestionLayer(sampleTask()));
     expect(mode(), AppMode.normal);
     layers.close();
     expect(mode(), AppMode.normal);

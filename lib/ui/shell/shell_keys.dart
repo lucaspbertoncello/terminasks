@@ -1,11 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/keys/board_command.dart';
+import 'package:terminasks/ui/board/keys/board_command_of.dart';
+import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
+import 'package:terminasks/ui/board/keys/deletion_answer.dart';
+import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
-import 'package:terminasks/ui/tone/tone_provider.dart';
+import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/typed_character.dart';
 
-/// Answers the keys that work anywhere in the app: `c` changes the tone. With
-/// something open over the board, the keys are of what is open.
+/// Gives the keys to the board, or to the question of whether to delete a task
+/// while it is open. A text field, a button and what is open over the board
+/// have their own keys first.
 ///
 /// It takes the focus when it appears, so the keys work with no click before,
 /// and gets it back when what is inside lets it go.
@@ -21,60 +32,103 @@ class ShellKeys extends ConsumerStatefulWidget {
 }
 
 class _ShellKeysState extends ConsumerState<ShellKeys> {
-  // The letter and not the key: a capital C is another one.
-  static const String _toneLetter = 'c';
+  // The keys that are down and what each one asked for. With null, its repeats
+  // are for nobody: `n` held to open the form would write in the title.
+  final Map<LogicalKeyboardKey, BoardCommand?> _held = {};
 
-  // The keys that were down when something opened or closed over the board, and
-  // still are. Their repeats are for nobody: Space held on the button of a new
-  // task would write in the title.
-  Set<LogicalKeyboardKey> _spent = {};
+  Set<LogicalKeyboardKey> get _pressed =>
+      HardwareKeyboard.instance.logicalKeysPressed;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(
-      openLayerProvider,
-      (_, _) => _spent = {...HardwareKeyboard.instance.logicalKeysPressed},
-    );
+    // Also the keys that a button or a layer took.
+    ref.listenManual(openLayerProvider, (_, _) {
+      for (final key in _pressed) {
+        _held[key] = null;
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return FocusScope(
       autofocus: true,
-      onKeyEvent: (_, event) => _answer(event),
+      onKeyEvent: (_, event) => _hear(event),
       child: widget.child,
     );
   }
 
-  KeyEventResult _answer(KeyEvent event) {
-    if (event is KeyRepeatEvent && _spent.contains(event.logicalKey)) {
-      return KeyEventResult.handled;
+  KeyEventResult _hear(KeyEvent event) {
+    if (event is KeyRepeatEvent) {
+      return _repeat(event.logicalKey);
     }
-    _spent.remove(event.logicalKey);
-    // Holding a key sends events of another type.
-    final isPress = event is KeyDownEvent;
-    final hasLayer = ref.read(openLayerProvider) != null;
-    if (!isPress || hasLayer || _hasModifier() || _isWriting()) {
+    _held.remove(event.logicalKey);
+    if (event is! KeyDownEvent || _isWriting() || _isOfButton(event)) {
       return KeyEventResult.ignored;
     }
-    if (event.character != _toneLetter) {
+    return switch (ref.read(openLayerProvider)) {
+      DeleteQuestionLayer(:final task) => _answer(task, event),
+      _ => _press(event),
+    };
+  }
+
+  KeyEventResult _press(KeyDownEvent event) {
+    final command = boardCommandOf(event, pressed: _pressed);
+    if (command == null || !_isBoardListening()) {
       return KeyEventResult.ignored;
     }
-    ref.read(toneProvider.notifier).toggle();
+    _held[event.logicalKey] = command;
+    ref.read(boardKeyActionsProvider).run(command);
     return KeyEventResult.handled;
   }
 
-  bool _hasModifier() {
-    final keyboard = HardwareKeyboard.instance;
-    return keyboard.isControlPressed ||
-        keyboard.isAltPressed ||
-        keyboard.isMetaPressed;
+  KeyEventResult _repeat(LogicalKeyboardKey key) {
+    if (!_held.containsKey(key)) {
+      return KeyEventResult.ignored;
+    }
+    final command = _held[key];
+    if (command != null && command.mayRepeat && _isBoardListening()) {
+      ref.read(boardKeyActionsProvider).run(command);
+    }
+    return KeyEventResult.handled;
+  }
+
+  KeyEventResult _answer(Task task, KeyDownEvent event) {
+    final deletion = ref.read(taskDeletionProvider);
+    switch (deletionAnswerOf(event, pressed: _pressed)) {
+      case null:
+        return KeyEventResult.ignored;
+      case DeletionAnswer.confirm:
+        unawaited(deletion.confirm(task));
+      case DeletionAnswer.cancel:
+        deletion.cancel();
+    }
+    // A shortcut is also for who it is for: Alt+F4 closes the window.
+    return hasCommandKey(_pressed)
+        ? KeyEventResult.ignored
+        : KeyEventResult.handled;
+  }
+
+  /// Whether the keys are of the board now. All that takes them from it is
+  /// here.
+  bool _isBoardListening() {
+    return ref.read(openLayerProvider) == null && !_isWriting();
   }
 
   /// Whether the focus is in a text field, where every key is text.
   bool _isWriting() {
     final focused = FocusManager.instance.primaryFocus?.context;
     return focused?.findAncestorWidgetOfExactType<EditableText>() != null;
+  }
+
+  /// Whether [event] presses the button that has the focus.
+  bool _isOfButton(KeyEvent event) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    final isPress =
+        isEnter(event) || event.logicalKey == LogicalKeyboardKey.space;
+    return isPress &&
+        focused != null &&
+        Actions.maybeFind<ActivateIntent>(focused) != null;
   }
 }

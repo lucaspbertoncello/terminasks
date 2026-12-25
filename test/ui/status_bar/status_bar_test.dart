@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
-import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
@@ -23,8 +23,18 @@ const List<String> _pieces = [
 
 const Widget _bar = Align(
   alignment: Alignment.bottomCenter,
-  child: StatusBar(mode: AppMode.normal),
+  child: StatusBar(mode: AppMode.normal, message: null),
 );
+
+Widget _barSaying(String text) {
+  return Align(
+    alignment: Alignment.bottomCenter,
+    child: StatusBar(
+      mode: AppMode.normal,
+      message: StatusMessage(text, kind: StatusMessageKind.info),
+    ),
+  );
+}
 
 void main() {
   for (final tone in Tone.values) {
@@ -80,34 +90,27 @@ void main() {
   testWidgets('the message comes 1,6 characters after the clock', (
     tester,
   ) async {
-    final container = await pumpBarPart(tester, _bar);
-
-    container.read(statusMessageProvider.notifier).show('salvo');
-    await tester.pump();
+    await pumpBarPart(tester, _barSaying('salvo'));
 
     final message = tester.getRect(find.text('salvo'));
     final clock = tester.getRect(_piece('clock'));
-    expect(message.left - clock.right, moreOrLessEquals(12, epsilon: 0.5));
+    expect(message.left - clock.right, moreOrLessEquals(12.48, epsilon: 1));
     expect(message.top, clock.top);
-    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('a long message stops before the button, which stays', (
     tester,
   ) async {
-    final container = await pumpBarPart(tester, _bar);
+    await pumpBarPart(tester, _bar);
     final before = tester.getRect(_piece('toneButton'));
     final long = 'uma mensagem comprida demais ' * 20;
 
-    container
-        .read(statusMessageProvider.notifier)
-        .show(long, duration: const Duration(hours: 1));
-    await tester.pump();
+    await pumpBarPart(tester, _barSaying(long));
 
     expect(tester.getRect(_piece('toneButton')), before);
     expect(
       before.left - tester.getRect(find.text(long)).right,
-      moreOrLessEquals(12, epsilon: 0.5),
+      moreOrLessEquals(12.48, epsilon: 1),
     );
   });
 

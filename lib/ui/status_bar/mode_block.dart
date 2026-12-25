@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -20,6 +23,17 @@ class ModeBlock extends StatelessWidget {
 
   // In em. It spaces letters and paints no box, so it is not snapped.
   static const double _letterSpacing = 0.06;
+
+  /// How wide the block of [mode] is, before it is fitted to the pixels of the
+  /// screen.
+  static double widthOf(TerminalMetrics metrics, AppMode mode) {
+    final character = metrics.smallCharacter;
+    final letter = character + _letterSpacing * TerminalTypography.smallSize;
+    return max(
+      _minCharacters * character,
+      mode.label.length * letter + 2 * character,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

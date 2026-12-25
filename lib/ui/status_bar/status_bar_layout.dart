@@ -1,0 +1,88 @@
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
+
+/// The parts of the status bar, from left to right.
+enum StatusBarPart {
+  /// The mode of the keys.
+  mode,
+
+  /// The day and the time.
+  clock,
+
+  /// What there is to say.
+  message,
+
+  /// The keys most used, which a narrow bar does not have.
+  hints,
+
+  /// The switch of the tone.
+  tone,
+}
+
+/// Puts the parts of the status bar one after the other, and the switch of the
+/// tone at the right side.
+///
+/// The places are counted in exact pixels, as today's app lays them out, and
+/// only then moved to whole ones. The message keeps its gaps when it is empty.
+class StatusBarLayout extends MultiChildLayoutDelegate {
+  /// Creates the layout of a bar whose mode is [modeWidth] wide, before the
+  /// rounding.
+  StatusBarLayout(this.metrics, {required this.modeWidth});
+
+  /// The measures of the screen.
+  final TerminalMetrics metrics;
+
+  /// How wide the block of the mode is.
+  final double modeWidth;
+
+  // Between the parts, in characters.
+  static const double _gap = 1.6;
+
+  @override
+  void performLayout(Size size) {
+    final gap = _gap * metrics.smallCharacter;
+    final free = BoxConstraints.loose(size);
+    final tone = layoutChild(StatusBarPart.tone, free);
+    final toneLeft = metrics.snap(size.width - tone.width);
+    _place(StatusBarPart.tone, toneLeft, size, tone);
+    // What is left for the others.
+    final end = toneLeft - gap;
+
+    final mode = layoutChild(StatusBarPart.mode, free);
+    _place(StatusBarPart.mode, 0, size, mode);
+    final clockLeft = modeWidth + gap;
+    final clock = layoutChild(StatusBarPart.clock, free);
+    _place(StatusBarPart.clock, clockLeft, size, clock);
+
+    final messageLeft = clockLeft + clock.width + gap;
+    final message = layoutChild(
+      StatusBarPart.message,
+      BoxConstraints(maxWidth: max(0, end - messageLeft)),
+    );
+    _place(StatusBarPart.message, messageLeft, size, message);
+
+    if (hasChild(StatusBarPart.hints)) {
+      final hintsLeft = metrics.snap(messageLeft + message.width + gap);
+      final room = Size(max(0, metrics.snap(end) - hintsLeft), mode.height);
+      final hints = layoutChild(
+        StatusBarPart.hints,
+        BoxConstraints.tight(room),
+      );
+      _place(StatusBarPart.hints, hintsLeft, size, hints);
+    }
+  }
+
+  /// Puts [part], which has the size [own], at [left] and in the middle of the
+  /// height of [bar].
+  void _place(StatusBarPart part, double left, Size bar, Size own) {
+    final top = metrics.snap((bar.height - own.height) / 2);
+    positionChild(part, Offset(metrics.snap(left), top));
+  }
+
+  @override
+  bool shouldRelayout(StatusBarLayout oldDelegate) {
+    return metrics != oldDelegate.metrics || modeWidth != oldDelegate.modeWidth;
+  }
+}
