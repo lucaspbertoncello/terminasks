@@ -4,10 +4,12 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/notice/toast_provider.dart';
 
 import '../support/database/refused_writes.dart';
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
+import '../support/pixels/capture_pixels.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
@@ -104,6 +106,45 @@ void main() {
       () => container.read(tasksRepositoryProvider).ofDay(Day(2026, 12, 24)),
     );
     expect(left, isEmpty);
+    await tester.pump(const Duration(seconds: 4));
+  }, variant: onWindows);
+
+  testWidgets('a refused deletion keeps the form open and says why, and the '
+      'card stays', (tester) async {
+    final container = await pumpDay(tester, tasks: [sampleTask()]);
+    final database = container.read(appDatabaseProvider);
+    await tester.runAsync(() => refuseWrites(database, 'tasks'));
+    await openTask(tester, 't1');
+
+    await clickOnForm(tester, 'delete');
+    await clickOn(tester, formPart('deleteConfirm'));
+    await settleLayer(tester);
+
+    expect(formBox, findsOneWidget);
+    expect(find.text(_refused), findsOneWidget);
+    expect(cardPart('t1'), findsOneWidget);
+    expect(shownToasts, findsNothing);
+  }, variant: onWindows);
+
+  testWidgets('a notice in sight is not darkened by the form that opens', (
+    tester,
+  ) async {
+    final container = await pumpDay(tester);
+    container.read(toastProvider.notifier).show('tarefa criada');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    // Inside of its border, where there are no letters.
+    final corner = tester.getTopLeft(shownToasts) + const Offset(6, 4);
+    Future<Color> colorOfNotice() async {
+      final pixels = await capturePixels(tester);
+      return pixels.at(corner.dx.round(), corner.dy.round());
+    }
+
+    final before = await colorOfNotice();
+    await openNewTask(tester);
+
+    expect(backdrop, findsOneWidget);
+    expect(await colorOfNotice(), before);
     await tester.pump(const Duration(seconds: 4));
   }, variant: onWindows);
 }
