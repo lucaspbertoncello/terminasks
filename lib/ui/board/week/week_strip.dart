@@ -1,15 +1,18 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/ui/board/week/day_tab.dart';
+import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/board/week/week_arrow.dart';
+import 'package:terminasks/ui/board/week/week_box.dart';
+import 'package:terminasks/ui/board/week/week_days.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
-import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/board/week/week_places.dart';
+import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The week of the open day: its seven tabs, between the buttons of the week
-/// before and after.
+/// before and after. The tabs of another week come in from its side.
 class WeekStrip extends StatelessWidget {
   /// Creates the strip of the week of [openDay].
   const WeekStrip({
@@ -17,6 +20,7 @@ class WeekStrip extends StatelessWidget {
     required this.today,
     required this.marks,
     required this.onOpen,
+    this.pulse,
     this.isCompact = false,
     super.key,
   });
@@ -32,6 +36,9 @@ class WeekStrip extends StatelessWidget {
 
   /// Asks for a day, of this week or of another.
   final ValueChanged<Day> onOpen;
+
+  /// The last jump of a tab, to show where a task went; null without any.
+  final DayPulse? pulse;
 
   /// Whether the names of the weekdays are left out, to take less room.
   final bool isCompact;
@@ -69,36 +76,36 @@ class WeekStrip extends StatelessWidget {
       height: metrics.snap(WeekLayout.height),
       child: Stack(
         children: [
-          _Marker(
-            // Another one of these is another marker, which does not slide
-            // from where the old one was.
-            key: ValueKey((monday, todayIndex, isCompact)),
-            place: layout.tabs[days.indexOf(openDay)],
-          ),
-          _Placed(
+          WeekBox(
             layout.previous,
-            child: WeekArrow.previous(
-              key: const ValueKey('weekPrevious'),
-              onPressed: () => _openAway(-DateTime.daysPerWeek),
-            ),
-          ),
-          for (final (index, day) in days.indexed)
-            _Placed(
-              layout.tabs[index],
-              child: DayTab(
-                day: day,
-                mark: marks[day],
-                isOpen: day == openDay,
-                isToday: day == today,
-                isCompact: isCompact,
-                onPressed: () => onOpen(day),
+            child: MotionPlace(
+              name: previousWeekPlace,
+              child: WeekArrow.previous(
+                key: const ValueKey('weekPrevious'),
+                onPressed: () => _openAway(-DateTime.daysPerWeek),
               ),
             ),
-          _Placed(
+          ),
+          Positioned.fill(
+            child: WeekDays(
+              days: days,
+              layout: layout,
+              openDay: openDay,
+              todayIndex: todayIndex,
+              marks: marks,
+              pulse: pulse,
+              isCompact: isCompact,
+              onOpen: onOpen,
+            ),
+          ),
+          WeekBox(
             layout.next,
-            child: WeekArrow.next(
-              key: const ValueKey('weekNext'),
-              onPressed: () => _openAway(DateTime.daysPerWeek),
+            child: MotionPlace(
+              name: nextWeekPlace,
+              child: WeekArrow.next(
+                key: const ValueKey('weekNext'),
+                onPressed: () => _openAway(DateTime.daysPerWeek),
+              ),
             ),
           ),
         ],
@@ -108,50 +115,4 @@ class WeekStrip extends StatelessWidget {
 
   /// Asks for the day that is [count] days from the open one.
   void _openAway(int count) => onOpen(openDay.addDays(count));
-}
-
-/// A box of the strip in its place, as high as the strip.
-class _Placed extends StatelessWidget {
-  const _Placed(this.place, {required this.child});
-
-  final WeekPlace place;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      left: place.left,
-      width: place.width,
-      top: 0,
-      bottom: 0,
-      child: child,
-    );
-  }
-}
-
-/// The ground of the accent behind the open tab, which slides to another one.
-class _Marker extends StatelessWidget {
-  const _Marker({required this.place, super.key});
-
-  final WeekPlace place;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = TerminalTheme.of(context);
-    return AnimatedPositioned(
-      duration: theme.motion.dayIndicator,
-      curve: theme.motion.glide,
-      left: place.left,
-      width: place.width,
-      top: 0,
-      bottom: 0,
-      child: DecoratedBox(
-        key: const ValueKey('dayIndicator'),
-        decoration: BoxDecoration(
-          color: theme.colors.accent,
-          borderRadius: BorderRadius.circular(TerminalCorners.control),
-        ),
-      ),
-    );
-  }
 }

@@ -94,10 +94,22 @@ class _CardFrameState extends State<CardFrame> {
     );
   }
 
+  /// Where [shadow] comes from.
+  BoxShadow _unseen(BoxShadow shadow) {
+    return BoxShadow(color: shadow.color.withValues(alpha: 0));
+  }
+
   BoxDecoration _decorationIn(TerminalThemeData theme) {
     final CardFrame(:isHovered, :isLifted) = widget;
     final TerminalThemeData(:colors, :metrics) = theme;
     final hairline = metrics.hairline;
+    final shadow = browserShadow(
+      color: colors.shadow,
+      down: 18,
+      blur: 40,
+      spread: -14,
+    );
+    final ring = BoxShadow(color: colors.accent, spreadRadius: hairline);
     final line = isHovered ? colors.line2 : colors.line;
     return BoxDecoration(
       color: isHovered || isLifted ? colors.bg3 : colors.bg2,
@@ -106,12 +118,9 @@ class _CardFrameState extends State<CardFrame> {
         width: hairline,
       ),
       borderRadius: BorderRadius.circular(TerminalCorners.panel),
-      boxShadow: [
-        if (isLifted) ...[
-          browserShadow(color: colors.shadow, down: 18, blur: 40, spread: -14),
-          BoxShadow(color: colors.accent, spreadRadius: hairline),
-        ],
-      ],
+      // At rest they are there without a color, for it to come little by
+      // little, as in a browser.
+      boxShadow: isLifted ? [shadow, ring] : [_unseen(shadow), _unseen(ring)],
     );
   }
 }

@@ -72,6 +72,22 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the Tab gets to a card whose copy is still in the air', (
+    tester,
+  ) async {
+    await pumpDay(tester, tasks: tasksInARow(TaskStatus.todo, 1));
+    await _takeOff(tester);
+    await tester.pump(const Duration(milliseconds: 30));
+
+    var tabs = 0;
+    while (!hasFocus(tester, cardPart('task0')) && tabs++ < 40) {
+      await pressTab(tester);
+    }
+
+    expect(hasFocus(tester, cardPart('task0')), isTrue);
+    expect(flyingCopy('task0'), findsOneWidget);
+  });
+
   testWidgets('a card that is not seen yet takes no click', (tester) async {
     final container = await pumpDay(
       tester,

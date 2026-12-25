@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/motion/curve_after.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Brings a card in: once the others made room for it, it comes from a little
@@ -65,12 +66,10 @@ class _CardEntranceState extends State<CardEntrance>
   @override
   Widget build(BuildContext context) {
     final motion = TerminalTheme.of(context).motion;
-    final whole = motion.cardInDelay + motion.cardIn;
-    final start = whole == Duration.zero
-        ? 0.0
-        : motion.cardInDelay.inMilliseconds / whole.inMilliseconds;
     final way = _entrance.drive(
-      CurveTween(curve: Interval(start, 1, curve: motion.glide)),
+      CurveTween(
+        curve: curveAfter(motion.cardInDelay, motion.cardIn, motion.glide),
+      ),
     );
     return FadeTransition(
       opacity: way,

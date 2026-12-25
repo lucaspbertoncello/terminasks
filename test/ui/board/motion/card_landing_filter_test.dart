@@ -85,9 +85,7 @@ void main() {
       expect(flyingCopy('t1'), findsOneWidget);
       expect(_messageOf(container), isNull);
 
-      while (flyingCopy('t1').evaluate().isNotEmpty) {
-        await tester.pump(_step);
-      }
+      await landCopy(tester, 't1');
       await tester.pump(Duration.zero);
       expect(_messageOf(container), _outOfSight);
       expect(

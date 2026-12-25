@@ -16,6 +16,7 @@ class BoardColumns extends StatelessWidget {
     required this.columns,
     required this.emptyText,
     required this.cardBuilder,
+    this.dressNote,
     this.above,
     super.key,
   });
@@ -34,6 +35,9 @@ class BoardColumns extends StatelessWidget {
 
   /// Draws the card of a task. Its key keeps its state when others come and go.
   final Widget Function(Task task, {required bool isNarrow}) cardBuilder;
+
+  /// Moves what the empty column of a status says; null leaves it still.
+  final Widget Function(TaskStatus status, Widget note)? dressNote;
 
   /// Drawn over the columns, from the first to the last one. It goes sideways
   /// with them, and no list cuts it.
@@ -79,7 +83,7 @@ class _ColumnRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BoardColumns(:columns, :emptyText, :cardBuilder) = board;
+    final BoardColumns(:columns, :emptyText, :cardBuilder, :dressNote) = board;
     final count = columns.length;
     final isNarrow = hasNarrowCards(available: available, count: count);
     final places = columnPlaces(
@@ -101,6 +105,7 @@ class _ColumnRow extends StatelessWidget {
               column: column,
               emptyText: emptyText(column.status),
               cardBuilder: (task) => cardBuilder(task, isNarrow: isNarrow),
+              dressNote: (note) => dressNote?.call(column.status, note) ?? note,
             ),
           ),
         ],

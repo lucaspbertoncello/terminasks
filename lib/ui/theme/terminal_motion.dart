@@ -80,6 +80,50 @@ final class TerminalMotion {
   /// The box of a task that was just done.
   Duration get checkPop => _milliseconds(300);
 
+  /// The cards of a day that gives its place to another one.
+  Duration get dayOut => _milliseconds(140);
+
+  /// What the cards of the new day wait, while the ones of before go away.
+  Duration get dayInDelay => _milliseconds(130);
+
+  /// A card of the new day that comes in.
+  Duration get dayIn => _milliseconds(380);
+
+  /// How much later the cards of a column come in than the ones of the column
+  /// before it.
+  Duration get dayInColumnStep => _milliseconds(34);
+
+  /// How much later a card of the new day comes in than the one above it.
+  Duration get dayInRowStep => _milliseconds(26);
+
+  /// What the text of an empty column waits, on a new day.
+  Duration get emptyTextInDelay => _milliseconds(80);
+
+  /// The text of an empty column, after [emptyTextInDelay].
+  Duration get emptyTextIn => _milliseconds(320);
+
+  /// The seven days of another week.
+  Duration get weekIn => _milliseconds(320);
+
+  /// Each cell of the number of a new day.
+  Duration get digitIn => _milliseconds(240);
+
+  /// How much later a cell of the number comes in than the one beside it or
+  /// above it.
+  Duration get digitInStep => _milliseconds(15);
+
+  /// What the text beside the number of a new day waits.
+  Duration get dateTextInDelay => _milliseconds(60);
+
+  /// The text beside the number of a new day, after [dateTextInDelay].
+  Duration get dateTextIn => _milliseconds(300);
+
+  /// The jump of the tab of a day that got a task.
+  Duration get tabPulse => _milliseconds(460);
+
+  /// A card that flies to another day.
+  Duration get flyAway => _milliseconds(660);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
@@ -91,6 +135,10 @@ final class TerminalMotion {
 
   /// The curve of what jumps: goes a little past the end and comes back.
   Curve get back => const Cubic(0.34, 1.42, 0.64, 1);
+
+  /// The curve of what flies to another day: speeds up, and slows down at the
+  /// end.
+  Curve get away => const Cubic(0.5, 0, 0.35, 1);
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Takes a card away: it fades and shrinks a little, in its place.
+/// Takes a card away: it fades and shrinks a little, in its place. Or only out
+/// of reach, when something else takes it away.
 class CardExit extends StatefulWidget {
   /// Creates the exit of [child].
   const CardExit({
@@ -9,6 +10,7 @@ class CardExit extends StatefulWidget {
     required this.onGone,
     required this.isSettled,
     required this.child,
+    this.isAway = false,
     super.key,
   });
 
@@ -17,6 +19,10 @@ class CardExit extends StatefulWidget {
   /// Whether the card is on its way out. It takes neither the mouse nor the
   /// focus then. One that stays after all comes back from how it is seen.
   final bool isLeaving;
+
+  /// Whether the card is already out of reach, though it does not fade. It
+  /// takes neither the mouse nor the focus then.
+  final bool isAway;
 
   /// Whether a card that stays is whole at once, also when it was coming back.
   final bool isSettled;
@@ -27,6 +33,8 @@ class CardExit extends StatefulWidget {
 
   /// The card.
   final Widget child;
+
+  bool get _isOutOfReach => isLeaving || isAway;
 
   @override
   State<CardExit> createState() => _CardExitState();
@@ -41,6 +49,9 @@ class _CardExitState extends State<CardExit>
   @override
   void didUpdateWidget(CardExit oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget._isOutOfReach && !oldWidget._isOutOfReach) {
+      _letFocusGo();
+    }
     if (widget.isSettled && !widget.isLeaving) {
       if (!_exit.isDismissed) {
         _exit.value = 0;
@@ -52,7 +63,6 @@ class _CardExitState extends State<CardExit>
     }
     _exit.duration = TerminalTheme.of(context).motion.cardOut;
     if (widget.isLeaving) {
-      _letFocusGo();
       _exit.forward();
     } else {
       _exit.reverse();
@@ -76,13 +86,13 @@ class _CardExitState extends State<CardExit>
           Tween<double>(begin: 1, end: CardExit._lastScale).chain(curve),
         ),
         child: IgnorePointer(
-          ignoring: widget.isLeaving,
+          ignoring: widget._isOutOfReach,
           child: Focus(
             focusNode: _inside,
             canRequestFocus: false,
             skipTraversal: true,
             includeSemantics: false,
-            descendantsAreFocusable: !widget.isLeaving,
+            descendantsAreFocusable: !widget._isOutOfReach,
             child: widget.child,
           ),
         ),

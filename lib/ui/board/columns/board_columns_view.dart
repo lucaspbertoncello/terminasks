@@ -1,11 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/domain/board/empty_column_text.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
-import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/task_card_view.dart';
 import 'package:terminasks/ui/board/columns/board_columns.dart';
-import 'package:terminasks/ui/board/columns/board_provider.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/board_cursor.dart';
 import 'package:terminasks/ui/board/motion/board_motion.dart';
@@ -15,23 +11,23 @@ import 'package:terminasks/ui/shared/motion/motion_place.dart';
 /// The columns of the open day. They are empty while it loads, and say why when
 /// the reading fails. The cards move from one state to the next, and the cursor
 /// of the keyboard goes over them.
-class BoardColumnsView extends ConsumerWidget {
+class BoardColumnsView extends StatelessWidget {
   /// Creates the columns, which fill their room.
   const BoardColumnsView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final board = ref.watch(boardProvider);
+  Widget build(BuildContext context) {
     // The cursor hears from it that a column or the board scrolled.
     return ScrollNotificationObserver(
       child: BoardMotion(
         builder: (_, scene) => BoardColumns(
           columns: scene.columns,
-          emptyText: (status) => _emptyText(board, status),
+          emptyText: scene.emptyText,
+          dressNote: scene.dressNote,
           cardBuilder: (task, {required isNarrow}) => MotionPlace(
             key: ValueKey(task.id),
             name: placeOfCard(task.id),
-            child: scene.dress(
+            child: scene.dressCard(
               task.id,
               // While a card moves, it is not painted again.
               RepaintBoundary(child: TaskCardView(task, isNarrow: isNarrow)),
@@ -39,24 +35,17 @@ class BoardColumnsView extends ConsumerWidget {
           ),
           // Selecting another task draws no card again.
           above: Consumer(
-            builder: (_, ref, _) => BoardCursor(
-              columns: scene.columns,
-              selected: ref.watch(selectedTaskProvider),
-            ),
+            builder: (_, ref, _) {
+              final selected = ref.watch(selectedTaskProvider);
+              final isAway = selected != null && scene.isAway(selected);
+              return BoardCursor(
+                columns: scene.columns,
+                selected: isAway ? null : selected,
+              );
+            },
           ),
         ),
       ),
     );
-  }
-
-  String? _emptyText(AsyncValue<BoardView> board, TaskStatus status) {
-    return switch (board) {
-      AsyncData(:final value) => emptyColumnText(
-        status,
-        isFiltered: value.isFiltered,
-      ),
-      AsyncError() => readFailureText,
-      _ => null,
-    };
   }
 }

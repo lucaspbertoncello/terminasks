@@ -186,7 +186,10 @@ void main() {
     expect(_idsOn(container)[TaskStatus.todo], isEmpty);
     final trips = container.read(taskTripsProvider.notifier);
 
-    final number = trips.start(task.copyWith(status: TaskStatus.done));
+    final number = trips.start(
+      task.copyWith(status: TaskStatus.done),
+      before: task,
+    );
     expect(_idsOn(container)[TaskStatus.todo], ['t1']);
 
     trips.end('t1', number);

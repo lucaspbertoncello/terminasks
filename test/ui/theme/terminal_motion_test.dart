@@ -32,6 +32,20 @@ void main() {
     expect(motion.cardOut, const Duration(milliseconds: 200));
     expect(motion.lift, const Duration(milliseconds: 240));
     expect(motion.checkPop, const Duration(milliseconds: 300));
+    expect(motion.dayOut, const Duration(milliseconds: 140));
+    expect(motion.dayInDelay, const Duration(milliseconds: 130));
+    expect(motion.dayIn, const Duration(milliseconds: 380));
+    expect(motion.dayInColumnStep, const Duration(milliseconds: 34));
+    expect(motion.dayInRowStep, const Duration(milliseconds: 26));
+    expect(motion.emptyTextInDelay, const Duration(milliseconds: 80));
+    expect(motion.emptyTextIn, const Duration(milliseconds: 320));
+    expect(motion.weekIn, const Duration(milliseconds: 320));
+    expect(motion.digitIn, const Duration(milliseconds: 240));
+    expect(motion.digitInStep, const Duration(milliseconds: 15));
+    expect(motion.dateTextInDelay, const Duration(milliseconds: 60));
+    expect(motion.dateTextIn, const Duration(milliseconds: 300));
+    expect(motion.tabPulse, const Duration(milliseconds: 460));
+    expect(motion.flyAway, const Duration(milliseconds: 660));
     expect(motion.isReduced, isFalse);
   });
 
@@ -62,6 +76,20 @@ void main() {
     expect(motion.cardOut, Duration.zero);
     expect(motion.lift, Duration.zero);
     expect(motion.checkPop, Duration.zero);
+    expect(motion.dayOut, Duration.zero);
+    expect(motion.dayInDelay, Duration.zero);
+    expect(motion.dayIn, Duration.zero);
+    expect(motion.dayInColumnStep, Duration.zero);
+    expect(motion.dayInRowStep, Duration.zero);
+    expect(motion.emptyTextInDelay, Duration.zero);
+    expect(motion.emptyTextIn, Duration.zero);
+    expect(motion.weekIn, Duration.zero);
+    expect(motion.digitIn, Duration.zero);
+    expect(motion.digitInStep, Duration.zero);
+    expect(motion.dateTextInDelay, Duration.zero);
+    expect(motion.dateTextIn, Duration.zero);
+    expect(motion.tabPulse, Duration.zero);
+    expect(motion.flyAway, Duration.zero);
     expect(motion.isReduced, isTrue);
   });
 
@@ -73,10 +101,11 @@ void main() {
     expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
     expect(motion.leave, _isCubic(0.4, 0, 1, 1));
     expect(motion.back, _isCubic(0.34, 1.42, 0.64, 1));
+    expect(motion.away, _isCubic(0.5, 0, 0.35, 1));
   });
 
-  test('what glides, what leaves and what jumps back goes along the way as in '
-      'the browser', () {
+  test('what glides, what leaves, what jumps back and what flies away goes '
+      'along the way as in the browser', () {
     const motion = TerminalMotion(isReduced: false);
     final file = readOracleFile('motion.json') as Map<String, Object?>;
     final measured = {
@@ -88,6 +117,7 @@ void main() {
       ('out', motion.glide),
       ('in', motion.leave),
       ('back', motion.back),
+      ('away', motion.away),
     ]) {
       final values = measured[name]!;
       expect(values, hasLength(11));

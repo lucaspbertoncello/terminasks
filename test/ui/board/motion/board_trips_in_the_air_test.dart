@@ -13,6 +13,7 @@ import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import '../../../support/database/board_container.dart';
 import '../../../support/motion/change_board.dart';
 import '../../../support/motion/flying_cards.dart';
+import '../../../support/motion/moving_card.dart';
 import '../../../support/motion/trip_scene.dart';
 import '../../../support/platform/window_visibility.dart';
 import '../../../support/pump/pump_cards.dart';
@@ -21,6 +22,7 @@ import '../../../support/pump/pump_day.dart';
 import '../../../support/pump/pump_themed.dart';
 import '../../../support/pump/pump_until_done.dart';
 import '../../../support/tasks/sample_task.dart';
+import '../../../support/tasks/tasks_in_a_row.dart';
 
 void main() {
   testWidgets('a task that is deleted in the air takes its copy along, and '
@@ -34,6 +36,33 @@ void main() {
     await tester.pump(wholeFlight);
     expect(cardPart('t1'), findsNothing);
     expect(container.selected, isNull);
+    expectAllLanded(tester, container);
+  });
+
+  testWidgets('a card whose task is deleted in the air is not seen in its '
+      'place either, and the others close its room at once', (tester) async {
+    final container = await pumpDay(
+      tester,
+      tasks: [
+        ...tasksInARow(TaskStatus.doing, 1),
+        ...tasksInARow(TaskStatus.done, 2, name: 'done'),
+      ],
+    );
+    final top = topOf(tester, 'done0');
+    await pumpUntilDone(tester, () => container.toggle('task0'));
+    await waitForDatabase(tester);
+    await tester.pump(const Duration(milliseconds: 330));
+    final below = topOf(tester, 'done0');
+    expect(below, greaterThan(top + 50));
+
+    await changeBoard(tester, container, (tasks) => tasks.delete('task0'));
+
+    expect(flyingCopy('task0'), findsNothing);
+    expect(cardPart('task0'), findsNothing);
+    expect(slotOf(tester, 'done0').top, top);
+    expect(topOf(tester, 'done0'), closeTo(below, 0.001));
+    await tester.pump(wholeFlight);
+    expect(topOf(tester, 'done0'), top);
     expectAllLanded(tester, container);
   });
 
@@ -69,6 +98,9 @@ void main() {
       expectAllLanded(tester, container);
       container.open(today);
       await waitForDatabase(tester);
+      expectAllLanded(tester, container);
+      await tester.pump(wholeFlight);
+      await tester.pump(wholeFlight);
       expectAllLanded(tester, container);
     });
   }

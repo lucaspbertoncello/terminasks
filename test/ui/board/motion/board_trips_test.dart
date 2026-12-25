@@ -2,20 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
+import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 
+import '../../../support/motion/change_board.dart';
 import '../../../support/motion/flying_cards.dart';
 import '../../../support/motion/moving_card.dart';
 import '../../../support/motion/trip_scene.dart';
 import '../../../support/pump/pump_cards.dart';
+import '../../../support/pump/pump_columns.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/pump/pump_until_done.dart';
 import '../../../support/tasks/sample_task.dart';
-
-const Duration _exit = Duration(milliseconds: 200);
 
 void main() {
   testWidgets('a trip whose write comes together with another filter ends at '
@@ -69,9 +70,9 @@ void main() {
       'waits for the write', (tester) async {
     final container = await pumpTwoTasks(tester);
     final trips = container.read(taskTripsProvider.notifier);
-    final after = sampleTask(id: 't2').copyWith(position: -1);
+    final before = sampleTask(id: 't2');
 
-    final number = trips.start(after);
+    final number = trips.start(before.copyWith(position: -1), before: before);
     await waitForDatabase(tester);
     expect(container.read(taskTripsProvider), contains('t2'));
     expect(container.selected, isNull);
@@ -82,18 +83,85 @@ void main() {
     expectAllLanded(tester, container);
   });
 
-  testWidgets('a task that goes to another day leaves in its place, and gets '
-      'no selection', (tester) async {
+  testWidgets('it waits too while the card only shows what was saved before '
+      'the trip', (tester) async {
+    final container = await pumpTwoTasks(tester);
+    final trips = container.read(taskTripsProvider.notifier);
+    final retitled = sampleTask().copyWith(title: 'Podar as plantas');
+
+    final number = trips.start(
+      retitled.copyWith(status: TaskStatus.done),
+      before: retitled,
+    );
+    await changeBoard(tester, container, (tasks) => tasks.save(retitled));
+
+    expect(container.read(taskTripsProvider), contains('t1'));
+    expect(container.selected, isNull);
+    trips.end('t1', number);
+    await tester.pump();
+    expectAllLanded(tester, container);
+  });
+
+  testWidgets('and while it shows what an earlier trip of the task saved', (
+    tester,
+  ) async {
+    final container = await pumpTwoTasks(tester);
+    final trips = container.read(taskTripsProvider.notifier);
+    final (first, second) = (
+      sampleTask().copyWith(position: -1),
+      sampleTask().copyWith(position: -2),
+    );
+    trips
+      ..start(first, before: sampleTask())
+      ..start(second, before: first);
+    final number = trips.start(
+      sampleTask().copyWith(position: -3),
+      before: second,
+    );
+
+    await changeBoard(tester, container, (tasks) => tasks.save(first));
+
+    expect(container.read(taskTripsProvider), contains('t1'));
+    trips.end('t1', number);
+    await tester.pump();
+    expectAllLanded(tester, container);
+  });
+
+  testWidgets('a trip saved under the form ends where a later edit took the '
+      'card', (tester) async {
+    final container = await pumpTwoTasks(tester);
+    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    await tester.pump();
+
+    await pumpUntilDone(tester, () => container.toggle('t1'));
+    await changeBoard(tester, container, (tasks) async {
+      final task = await tasks.find('t1');
+      await tasks.save(
+        task!.copyWith(status: TaskStatus.doing, doneOnDay: () => null),
+      );
+    });
+    container.read(openLayerProvider.notifier).close();
+    await tester.pump();
+    await tester.pump(wholeFlight);
+    await tester.pump();
+
+    expect(
+      find.descendant(of: columnOf(TaskStatus.doing), matching: cardPart('t1')),
+      findsOneWidget,
+    );
+    expectLanded(tester, container);
+  });
+
+  testWidgets('a task that goes to another day keeps its place until its copy '
+      'gets there, and gets no selection', (tester) async {
     final container = await pumpTwoTasks(tester, day: saturday);
     final place = tester.getRect(cardPart('t1'));
 
     await pumpUntilDone(tester, () => container.toggle('t1'));
     await waitForDatabase(tester);
 
-    expect(flyingCopy('t1'), findsNothing);
+    expect(copyOf(tester, 't1'), place);
     expect(slotOf(tester, 't1'), place);
-    await tester.pump(_exit * 0.5);
-    expect(opacityOf(tester, 't1'), inExclusiveRange(0.5, 1));
     await tester.pump(wholeFlight);
     await tester.pump(wholeFlight);
     expect(cardPart('t1'), findsNothing);

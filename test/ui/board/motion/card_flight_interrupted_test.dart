@@ -73,7 +73,7 @@ void main() {
     final flight = container.read(cardFlightsProvider).single;
     final trips = container.read(taskTripsProvider.notifier);
     final back = tasksInARow(TaskStatus.todo, 2).first;
-    final number = trips.start(back);
+    final number = trips.start(back, before: flight.task);
 
     container.read(cardFlightsProvider.notifier).land(flight.id);
     await tester.pump();

@@ -35,6 +35,7 @@ void main() {
       final after = (await act(scene))!.after;
 
       final (:trips, :savedCount) = changes.single;
+      expect(trips['t1']?.before, sampleTask());
       expect(trips['t1']?.after, after);
       expect(savedCount, 0);
       expect(scene.saved, [after]);

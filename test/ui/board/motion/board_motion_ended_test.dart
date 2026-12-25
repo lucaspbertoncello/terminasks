@@ -167,9 +167,13 @@ void main() {
 
     container.read(openDayProvider.notifier).open(day.addDays(-1));
     await waitForDatabase(tester);
+    await tester.pump(_whole);
     expect(cardPart('new'), findsNothing);
     container.read(openDayProvider.notifier).open(day);
     await waitForDatabase(tester);
+    // It comes in with its day, from its own height.
+    expect(topOf(tester, 'new'), slotOf(tester, 'new').top);
+    await tester.pump(_whole);
 
     _expectNewAtRest(tester);
   });

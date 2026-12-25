@@ -19,7 +19,8 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
   @override
   List<CardFlight> build() => const [];
 
-  /// Takes a copy of the card of [task] off, as it is seen in [from].
+  /// Takes a copy of the card of [task] off, as it is seen in [from], to the
+  /// place called [target] or, without one, to the place of the card.
   ///
   /// Gives true once it lands, and false when it is dropped or another flight
   /// of the task takes its place.
@@ -28,6 +29,7 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
     required bool isNarrow,
     required Rect from,
     required FlightKind kind,
+    String? target,
   }) {
     final flight = CardFlight(
       id: ++_lastId,
@@ -35,6 +37,7 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
       isNarrow: isNarrow,
       from: from,
       kind: kind,
+      target: target,
     );
     final end = _ends[flight.id] = Completer<bool>();
     final before = state;

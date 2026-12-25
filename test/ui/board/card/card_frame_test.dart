@@ -95,6 +95,30 @@ void main() {
     }
   });
 
+  testWidgets('the shadow and the line around a lifted card come from '
+      'transparent, and go back to it', (tester) async {
+    await pumpCards(tester, [testCard(sampleTask())]);
+    final whole = [_colors.shadow.a, _colors.accent.a];
+    for (final (isLifted, halfway, last) in [
+      (true, Curves.ease.transform(0.5), 1.0),
+      (false, 1 - Curves.ease.transform(0.5), 0.0),
+    ]) {
+      await pumpCards(tester, [testCard(sampleTask(), isLifted: isLifted)]);
+      for (final seen in [halfway, last]) {
+        await tester.pump(const Duration(milliseconds: 120));
+
+        final shadows = shadowsOf(tester, cardPart('t1')) ?? const [];
+        expect(
+          [for (final shadow in shadows) shadow.color.a],
+          [
+            for (final alpha in whole)
+              moreOrLessEquals(alpha * seen, epsilon: 0.01),
+          ],
+        );
+      }
+    }
+  });
+
   testWidgets('a card takes 240 ms to be lifted, and as long to be put back', (
     tester,
   ) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
@@ -28,8 +29,8 @@ final class AnotherDay extends BoardChange {
   final bool isAnotherWeek;
 }
 
-/// Cards come in, go away and fly to another column, and the others slide to
-/// their new places.
+/// Cards come in, go away and fly to another column or to another day, and the
+/// others slide to their new places.
 final class CardsMove extends BoardChange {
   /// Creates the movement of the cards. Without any that comes, goes or flies,
   /// only their order is new.
@@ -37,17 +38,23 @@ final class CardsMove extends BoardChange {
     this.added = const {},
     this.removed = const {},
     this.crossing = const {},
+    this.departed = const {},
   });
 
   /// The ids of the tasks that were not on the board.
   final Set<String> added;
 
-  /// The ids of the tasks that are not on the board anymore.
+  /// The ids of the tasks that are not on the board anymore, without the ones
+  /// that [departed].
   final Set<String> removed;
 
   /// The ids of the tasks on a trip that are now in another column. Their
   /// cards fly there.
   final Set<String> crossing;
+
+  /// The ids of the tasks on a trip to another day, which are not on the board
+  /// anymore. Their cards fly to that day.
+  final Set<String> departed;
 }
 
 /// A card and the column it is in.
@@ -93,10 +100,16 @@ BoardChange boardChange(
   final idsBefore = {for (final card in cardsBefore) card.id};
   final idsAfter = {for (final card in cardsAfter) card.id};
   final added = idsAfter.difference(idsBefore);
-  final removed = idsBefore.difference(idsAfter);
+  final gone = idsBefore.difference(idsAfter);
+  final departed = _departed(gone, trips, after.day);
   final crossing = _crossing(cardsBefore, cardsAfter, trips);
-  if (added.isNotEmpty || removed.isNotEmpty || crossing.isNotEmpty) {
-    return CardsMove(added: added, removed: removed, crossing: crossing);
+  if (added.isNotEmpty || gone.isNotEmpty || crossing.isNotEmpty) {
+    return CardsMove(
+      added: added,
+      removed: gone.difference(departed),
+      crossing: crossing,
+      departed: departed,
+    );
   }
   final isOnlyAnotherOrder =
       setEquals(cardsBefore.toSet(), cardsAfter.toSet()) &&
@@ -104,6 +117,18 @@ BoardChange boardChange(
   return isOnlyAnotherOrder && !after.filter.isActive
       ? const CardsMove()
       : const NothingMoves();
+}
+
+/// The tasks that are [gone] on a trip to a day that is not the [openDay].
+Set<String> _departed(
+  Set<String> gone,
+  Map<String, TaskTrip> trips,
+  Day openDay,
+) {
+  return {
+    for (final id in gone)
+      if (trips[id]?.after.day case final day? when day != openDay) id,
+  };
 }
 
 /// The tasks of [trips] that are in one column in [before] and in another one

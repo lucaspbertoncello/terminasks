@@ -1,5 +1,3 @@
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
@@ -9,6 +7,8 @@ import 'package:terminasks/ui/shared/motion/motion_place.dart';
 
 import '../../../support/motion/change_board.dart';
 import '../../../support/motion/moving_card.dart';
+import '../../../support/motion/watch_builds.dart';
+import '../../../support/motion/watch_paints.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/tasks/sample_task.dart';
@@ -32,18 +32,14 @@ void main() {
       ),
     );
     final before = topOf(tester, 'task199');
-    final built = <Type>{};
-    final painted = <RenderObject>[];
-    debugOnRebuildDirtyWidget = (element, _) =>
-        built.add(element.widget.runtimeType);
-    debugOnProfilePaint = painted.add;
+    final built = watchBuilds();
 
     // Past the wait of the new card, which is seen by then.
-    for (var frame = 0; frame < 6; frame++) {
-      await tester.pump(_frame);
-    }
-    debugOnRebuildDirtyWidget = null;
-    debugOnProfilePaint = null;
+    final painted = await watchPaints(() async {
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(_frame);
+      }
+    });
 
     expect(topOf(tester, 'task199'), greaterThan(before + 50));
     expect(opacityOf(tester, 'new'), greaterThan(0));

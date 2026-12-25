@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
+import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
@@ -70,6 +71,7 @@ class _Week extends ConsumerWidget {
     final openDay = ref.watch(openDayProvider);
     final today = ref.watch(todayProvider);
     final marks = ref.watch(dayMarksProvider);
+    final pulse = ref.watch(dayPulseProvider);
     final wholeWidth = WeekStrip.width(
       metrics,
       hasToday: openDay.weekStart == today.weekStart,
@@ -90,6 +92,7 @@ class _Week extends ConsumerWidget {
               openDay: openDay,
               today: today,
               marks: marks,
+              pulse: pulse,
               isCompact: wholeWidth > room.maxWidth,
               onOpen: (day) => ref.read(openDayProvider.notifier).open(day),
             ),

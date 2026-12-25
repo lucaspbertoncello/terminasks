@@ -5,10 +5,14 @@ import 'package:terminasks/domain/tasks/task.dart';
 enum FlightKind {
   /// Its place in another column of the same day.
   toColumn,
+
+  /// The tab of another day, or the button of the week that has it.
+  toDay,
 }
 
-/// The copy of a card in the air. The card itself is already in its new place,
-/// where it is not seen until the copy lands.
+/// The copy of a card in the air. The card itself is not seen until the copy
+/// lands: it is already in its new column or, when it goes to another day,
+/// still in the place it leaves.
 final class CardFlight {
   /// Creates the flight of the card of [task].
   const CardFlight({
@@ -17,6 +21,7 @@ final class CardFlight {
     required this.isNarrow,
     required this.from,
     required this.kind,
+    this.target,
   });
 
   /// What tells it from another flight, also of the same task.
@@ -33,4 +38,8 @@ final class CardFlight {
 
   /// Where it goes.
   final FlightKind kind;
+
+  /// What the place where it lands is called; null in a flight to a column,
+  /// which ends in the place of the card.
+  final String? target;
 }

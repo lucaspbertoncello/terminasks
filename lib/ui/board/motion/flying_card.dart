@@ -1,15 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/card/task_card_view.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/motion/card_flight.dart';
+import 'package:terminasks/ui/board/motion/day_flight_path.dart';
+import 'package:terminasks/ui/board/motion/flight_copy.dart';
 import 'package:terminasks/ui/board/motion/flight_path.dart';
-import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The copy of a card on its way, in a layer that fills the window.
 ///
-/// It looks for the place of the card at each painting: a column that scrolls
-/// takes the arrival along.
+/// It looks for the place where it lands at each painting: a column that
+/// scrolls takes the arrival along.
 class FlyingCard extends StatefulWidget {
   /// Creates the copy of [flight].
   const FlyingCard({required this.flight, required this.onLand, super.key});
@@ -40,6 +42,11 @@ class _FlyingCardState extends State<FlyingCard>
   Duration? _time;
 
   late double _width = widget.flight.from.width;
+
+  // How large the flight before this one left it. It gets to its size along the
+  // way.
+  double _firstScale = 1;
+
   bool _isLifted = false;
   bool _isMeasuring = false;
 
@@ -62,6 +69,7 @@ class _FlyingCardState extends State<FlyingCard>
   void didUpdateWidget(FlyingCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.flight.id != oldWidget.flight.id) {
+      _firstScale = _poseOf(oldWidget.flight).scale;
       _time = null;
       _clock.forward(from: 0);
       _measureAfterFrame();
@@ -78,40 +86,42 @@ class _FlyingCardState extends State<FlyingCard>
   @override
   Widget build(BuildContext context) {
     final CardFlight(:task, :isNarrow) = widget.flight;
-    return Flow(
-      delegate: _FlightDelegate(_findPose, width: _width, repaint: _clock),
-      clipBehavior: Clip.none,
-      children: [
-        // Who takes the card from here is told its place, not how large the
-        // flight makes it.
-        MotionPlace(
-          name: placeOfFlight(task.id),
-          child: MatrixTransition(
-            animation: _clock,
-            onTransform: (_) {
-              final scale = _findPose().scale;
-              return Matrix4.diagonal3Values(scale, scale, 1);
-            },
-            child: RepaintBoundary(
-              child: TaskCardView.copy(
-                task,
-                isNarrow: isNarrow,
-                isLifted: _isLifted,
-              ),
-            ),
-          ),
-        ),
-      ],
+    return FlightCopy(
+      task: task,
+      isNarrow: isNarrow,
+      isLifted: _isLifted,
+      width: _width,
+      clock: _clock,
+      findPose: () => _poseOf(widget.flight),
     );
   }
 
-  Rect? _findArrival() {
-    return _places?.shownOf(placeOfCard(widget.flight.task.id));
+  Rect? _findArrival(CardFlight flight) {
+    return _places?.shownOf(flight.target ?? placeOfCard(flight.task.id));
   }
 
-  ({Offset at, double scale}) _findPose() {
-    final from = widget.flight.from.topLeft;
-    return flightPose(from, _findArrival()?.topLeft ?? from, _progress);
+  FlightCopyPose _poseOf(CardFlight flight) {
+    final CardFlight(:from, :kind) = flight;
+    final to = _findArrival(flight) ?? from;
+    final progress = _progress;
+    final leftOver = (_firstScale - 1) * (1 - clampDouble(progress, 0, 1));
+    switch (kind) {
+      case FlightKind.toColumn:
+        final (:at, :scale) = flightPose(from.topLeft, to.topLeft, progress);
+        return (at: at, scale: scale + leftOver, degrees: 0, opacity: 1);
+      case FlightKind.toDay:
+        final (:by, :scale, :degrees, :opacity) = departurePose(
+          from,
+          to,
+          progress,
+        );
+        return (
+          at: from.topLeft + by,
+          scale: scale + leftOver,
+          degrees: degrees,
+          opacity: opacity,
+        );
+    }
   }
 
   /// The part of the time of the flight that is gone.
@@ -122,6 +132,15 @@ class _FlyingCardState extends State<FlyingCard>
         : (longestFlight * _clock.value).inMicroseconds / time.inMicroseconds;
   }
 
+  /// The part of its time during which it is lifted: one that goes to another
+  /// day is so until it is not seen.
+  double get _liftedShare {
+    return switch (widget.flight.kind) {
+      FlightKind.toColumn => liftedShare,
+      FlightKind.toDay => 1,
+    };
+  }
+
   void _follow() {
     if (_time == null) {
       return;
@@ -129,7 +148,7 @@ class _FlyingCardState extends State<FlyingCard>
     final progress = _progress;
     if (progress >= 1) {
       widget.onLand();
-    } else if (_isLifted && progress >= liftedShare) {
+    } else if (_isLifted && progress >= _liftedShare) {
       setState(() => _isLifted = false);
     }
   }
@@ -150,42 +169,19 @@ class _FlyingCardState extends State<FlyingCard>
   }
 
   void _measure() {
-    final from = widget.flight.from;
-    final to = _findArrival() ?? from;
-    _time ??= flightDuration((to.topLeft - from.topLeft).distance);
-    final isLifted = _progress < liftedShare;
-    if (to.width != _width || isLifted != _isLifted) {
+    final CardFlight(:from, :kind) = widget.flight;
+    final to = _findArrival(widget.flight) ?? from;
+    final isToColumn = kind == FlightKind.toColumn;
+    _time ??= isToColumn
+        ? flightDuration((to.topLeft - from.topLeft).distance)
+        : TerminalTheme.of(context).motion.flyAway;
+    final width = isToColumn ? to.width : from.width;
+    final isLifted = _progress < _liftedShare;
+    if (width != _width || isLifted != _isLifted) {
       setState(() {
-        _width = to.width;
+        _width = width;
         _isLifted = isLifted;
       });
     }
   }
-}
-
-/// Puts the copy, [width] wide, where the flight is.
-class _FlightDelegate extends FlowDelegate {
-  _FlightDelegate(this.findPose, {required this.width, super.repaint});
-
-  final ({Offset at, double scale}) Function() findPose;
-  final double width;
-
-  @override
-  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) {
-    return BoxConstraints.tightFor(width: width);
-  }
-
-  @override
-  void paintChildren(FlowPaintingContext context) {
-    final Offset(:dx, :dy) = findPose().at;
-    context.paintChild(0, transform: Matrix4.translationValues(dx, dy, 0));
-  }
-
-  @override
-  bool shouldRelayout(_FlightDelegate oldDelegate) {
-    return width != oldDelegate.width;
-  }
-
-  @override
-  bool shouldRepaint(_FlightDelegate oldDelegate) => false;
 }

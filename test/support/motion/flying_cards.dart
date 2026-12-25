@@ -15,6 +15,8 @@ import 'seen_through_fades.dart';
 /// Longer than any flight, and than what comes after it.
 const Duration wholeFlight = Duration(seconds: 2);
 
+const Duration _step = Duration(milliseconds: 20);
+
 /// The copy of the card of the task [id] that is in the air.
 Finder flyingCopy(String id) {
   return find.descendant(
@@ -27,6 +29,13 @@ Finder flyingCopy(String id) {
 /// there is told.
 Rect copyOf(WidgetTester tester, String id) {
   return placesOf(tester).shownOf(placeOfFlight(id))!;
+}
+
+/// Lets time go on until the copy of the task [id] lands.
+Future<void> landCopy(WidgetTester tester, String id) async {
+  while (flyingCopy(id).evaluate().isNotEmpty) {
+    await tester.pump(_step);
+  }
 }
 
 /// Whether the card [shown] has its place and is not drawn in it.

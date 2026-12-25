@@ -19,6 +19,7 @@ class BoardColumnPanel extends StatelessWidget {
     required this.column,
     required this.emptyText,
     required this.cardBuilder,
+    required this.dressNote,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class BoardColumnPanel extends StatelessWidget {
 
   /// Draws the card of a task.
   final Widget Function(Task task) cardBuilder;
+
+  /// Moves what it says without any task.
+  final Widget Function(Widget note) dressNote;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +129,7 @@ class _ColumnContent extends StatelessWidget {
       alignment: Alignment.topLeft,
       child: Padding(
         padding: EdgeInsets.only(top: reach),
-        child: EmptyColumnNote(emptyText),
+        child: panel.dressNote(EmptyColumnNote(emptyText)),
       ),
     );
   }

@@ -79,6 +79,8 @@ void main() {
     expect(drawnCursor(tester)?.opacity, 0);
     days.open(day);
     await waitForDatabase(tester);
+    // The card comes in with its day.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(container.read(selectedTaskProvider), 'task1');
     expect(await isFramed(tester, 'task1'), isTrue);

@@ -8,15 +8,6 @@ import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/tasks/tasks_in_a_row.dart';
 
-const Duration _step = Duration(milliseconds: 20);
-
-/// Lets time go on until the copy of the task [id] lands.
-Future<void> _land(WidgetTester tester, String id) async {
-  while (flyingCopy(id).evaluate().isNotEmpty) {
-    await tester.pump(_step);
-  }
-}
-
 void main() {
   for (final (part, status, scale) in [
     ('box', TaskStatus.done, greaterThan(1.05)),
@@ -29,7 +20,7 @@ void main() {
       await waitForDatabase(tester);
       expect(boxScaleOf(tester, 'task0'), 1);
 
-      await _land(tester, 'task0');
+      await landCopy(tester, 'task0');
       expect(boxScaleOf(tester, 'task0'), scale);
 
       await tester.pump(const Duration(milliseconds: 301));

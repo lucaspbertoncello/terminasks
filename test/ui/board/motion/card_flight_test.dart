@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/motion/flight_path.dart';
 import '../../../support/input/click_on.dart';
 import '../../../support/motion/flying_cards.dart';
 import '../../../support/motion/moving_card.dart';
+import '../../../support/motion/watch_builds.dart';
 import '../../../support/pump/pump_board.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_columns.dart';
@@ -181,14 +182,11 @@ void main() {
     await tester.pump(_frame);
     await tester.pump(_frame);
     final before = copyOf(tester, 'task0');
-    final built = <Type>{};
-    debugOnRebuildDirtyWidget = (element, _) =>
-        built.add(element.widget.runtimeType);
+    final built = watchBuilds();
 
     for (var frame = 0; frame < 10; frame++) {
       await tester.pump(_frame);
     }
-    debugOnRebuildDirtyWidget = null;
 
     expect(copyOf(tester, 'task0').left, greaterThan(before.left + 5));
     expect(built, isNot(contains(TaskCardView)));

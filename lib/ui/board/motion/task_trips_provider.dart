@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
-/// A task on its way to another column or to another day: how it will be
-/// [after], and the [number] that tells this trip from another one of the task.
-typedef TaskTrip = ({int number, Task after});
+/// A task on its way to another column or to another day: how it was saved
+/// [before], how it will be [after], and the [number] that tells this trip from
+/// another one of the task.
+typedef TaskTrip = ({int number, Task before, Task after});
 
 /// The trips under way, by the ids of their tasks.
 ///
@@ -20,11 +21,17 @@ class TaskTripsNotifier extends Notifier<Map<String, TaskTrip>> {
   @override
   Map<String, TaskTrip> build() => const {};
 
-  /// Starts the trip that leaves the task as [after], in place of another one
-  /// of the same task, and gives its number.
-  int start(Task after) {
+  /// Starts the trip that takes the task from how it is saved, [before], to
+  /// [after], in place of another one of the same task, and gives its number.
+  ///
+  /// The board may be behind the database: a card that only now comes to show
+  /// [before] is still waiting for the write of this trip.
+  int start(Task after, {required Task before}) {
     final number = ++_lastNumber;
-    state = {...state, after.id: (number: number, after: after)};
+    state = {
+      ...state,
+      after.id: (number: number, before: before, after: after),
+    };
     return number;
   }
 

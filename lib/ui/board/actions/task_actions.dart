@@ -114,15 +114,16 @@ class TaskActions {
       return null;
     }
     final after = placeOnTop(changed, await tasks.ofDay(changed.day));
-    await _saveOnTrip(after);
+    await _saveOnTrip(before, after);
     return (before: before, after: after);
   }
 
-  /// Saves [after], which begins its trip. A write that is refused ends it.
-  Future<void> _saveOnTrip(Task after) async {
+  /// Saves [after] in the place of [before], which begins its trip. A write
+  /// that is refused ends it.
+  Future<void> _saveOnTrip(Task before, Task after) async {
     final trips = _ref.read(taskTripsProvider.notifier);
     final tasks = _ref.read(tasksRepositoryProvider);
-    final number = trips.start(after);
+    final number = trips.start(after, before: before);
     try {
       await tasks.save(after);
     } on Object {

@@ -62,6 +62,16 @@ Future<void> takeOff(WidgetTester tester, ProviderContainer container) async {
   expect(container.read(taskTripsProvider), contains('t1'));
 }
 
+/// How long a card flies to another day.
+const Duration dayFlight = Duration(milliseconds: 660);
+
+/// Completes `t1`, which goes from the open day to [today]: its copy is then in
+/// the air, in the first instant of its flight.
+Future<void> depart(WidgetTester tester, ProviderContainer container) async {
+  await pumpUntilDone(tester, () => container.toggle('t1'));
+  await waitForDatabase(tester);
+}
+
 /// Expects `t1` to be in its place, selected and with the focus, and nothing on
 /// its way.
 void expectLanded(WidgetTester tester, ProviderContainer container) {
