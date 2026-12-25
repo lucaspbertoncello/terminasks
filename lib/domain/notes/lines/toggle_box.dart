@@ -6,9 +6,6 @@ import 'package:terminasks/domain/notes/lines/note_line_kind.dart';
 // turns it either way.
 final RegExp _box = RegExp(r'^(\s*)\[([ xX])\]');
 
-// The mark of an item, with the space that tells it is one.
-final RegExp _itemMark = RegExp(r'^(\s*)-\s');
-
 /// What Ctrl+Enter does on the line of [caret]: an open box is done, a done one
 /// is opened, and an item becomes a box. Null: the line has nothing to turn.
 NoteEdit? toggleAtCaret(String text, int caret) {
@@ -52,6 +49,11 @@ String? _turnedBox(String line) {
 }
 
 String? _boxedItem(String line) {
-  final mark = _itemMark.firstMatch(line);
-  return mark == null ? null : '${mark[1]}[ ] ${line.substring(mark.end)}';
+  final (:kind, :indent, :markLength) = noteLineHead(line);
+  final markEnd = indent + markLength;
+  // A dash with no space after it is not yet an item to turn.
+  if (kind != NoteLineKind.item || markEnd == line.length) {
+    return null;
+  }
+  return '${line.substring(0, indent)}[ ] ${line.substring(markEnd + 1)}';
 }

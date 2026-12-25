@@ -68,6 +68,11 @@ void main() {
     expect(toggleAtCaret('casa - rua', 10), isNull);
   });
 
+  test('a dash alone is not yet an item to turn', () {
+    expect(toggleAtCaret('-', 1), isNull);
+    expect(toggleAtCaret('  -', 3), isNull);
+  });
+
   test('an item with a tab after the dash becomes a box', () {
     expect(toggleAtCaret('-\ta', 3), (text: '[ ] a', caret: 5));
   });
