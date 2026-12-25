@@ -64,6 +64,25 @@ void main() {
     }, variant: onWindows);
   }
 
+  testWidgets('Esc held after it closed a list does not close the form', (
+    tester,
+  ) async {
+    await pumpDay(tester);
+    await openNewTask(tester);
+    await clickOn(tester, formPart('startField'));
+    await settleLayer(tester);
+    expect(formPart('picker'), findsOneWidget);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    await settleLayer(tester);
+
+    expect(formPart('picker'), findsNothing);
+    expect(formBox, findsOneWidget);
+  }, variant: onWindows);
+
   testWidgets('with the hint of a ready-made hour in sight, the first Esc '
       'closes the form', (tester) async {
     await pumpDay(tester);

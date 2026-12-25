@@ -5,7 +5,9 @@ import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_view.dart';
+import 'package:terminasks/ui/board/hero/month_calendar_view.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/edited_card_focus.dart';
 import 'package:terminasks/ui/board/layer/help_layer_view.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -32,6 +34,7 @@ final class _Shown {
 }
 
 class _BoardLayersState extends ConsumerState<BoardLayers> {
+  late final EditedCardFocus _editedCard = EditedCardFocus(ref);
   _Shown? _open;
 
   // The forms on their way out, the first to leave at the bottom.
@@ -43,12 +46,19 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(openLayerProvider, (from, to) => _change(from, to));
+    ref.listenManual(
+      // The question is at the foot of the window: here, nothing opened.
+      openLayerProvider.select(
+        (layer) => layer is DeleteQuestionLayer ? null : layer,
+      ),
+      (from, to) => _change(from, to),
+    );
     FocusManager.instance.addEarlyKeyEventHandler(_hearKey);
   }
 
   @override
   void dispose() {
+    _editedCard.stop();
     FocusManager.instance.removeEarlyKeyEventHandler(_hearKey);
     super.dispose();
   }
@@ -73,7 +83,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         onGone: () => setState(() => _leaving.remove(shown)),
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
-      MonthCalendarLayer() => const SizedBox.shrink(),
+      MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
     };
   }
 
@@ -85,7 +95,13 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   }
 
   void _change(BoardLayer? from, BoardLayer? to) {
-    releaseFocus(FocusScope.of(context, createDependency: false));
+    _editedCard.stop();
+    // The calendar also closes with the focus away from it, as on a button that
+    // changed the day: there, nothing leaves the screen with the focus.
+    final isCalendarClosing = from is MonthCalendarLayer && to == null;
+    if (!isCalendarClosing || _isFocusInCalendar()) {
+      releaseFocus(FocusScope.of(context, createDependency: false));
+    }
     if (to case TaskFormLayer(:final taskId)) {
       // What was saved before cannot be saved again, and the form before this
       // one may not have been let go yet.
@@ -106,19 +122,24 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
     }
   }
 
+  bool _isFocusInCalendar() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    return focused?.findAncestorWidgetOfExactType<MonthCalendarView>() != null;
+  }
+
   /// The calendar gives the focus by itself: it depends on how it closed.
   void _giveFocusBack(BoardLayer? closed) {
-    final focus = switch (closed) {
-      TaskFormLayer(taskId: null) => ref.read(newTaskFocusProvider),
-      TaskFormLayer(:final taskId?) => ref.read(cardFocusProvider(taskId)),
-      HelpLayer() => switch (ref.read(selectedCardProvider)) {
-        final task? => ref.read(cardFocusProvider(task.id)),
-        null => null,
-      },
-      MonthCalendarLayer() || null => null,
-    };
-    if (focus != null) {
-      giveFocus(focus);
+    switch (closed) {
+      case TaskFormLayer(taskId: null):
+        giveFocus(ref.read(newTaskFocusProvider));
+      case TaskFormLayer(:final taskId?):
+        _editedCard.give(taskId);
+      case HelpLayer():
+        if (ref.read(selectedCardProvider) case final task?) {
+          giveFocus(ref.read(cardFocusProvider(task.id)));
+        }
+      case MonthCalendarLayer() || DeleteQuestionLayer() || null:
+        break;
     }
   }
 

@@ -37,7 +37,23 @@ void main() {
     expect(_toneOf(tester), Tone.dark);
   });
 
-  testWidgets('another key does nothing', (tester) async {
+  testWidgets('a key that the board does not know does nothing', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+
+    final wasTaken = await tester.sendKeyEvent(
+      LogicalKeyboardKey.keyZ,
+      character: 'z',
+    );
+
+    expect(wasTaken, isFalse);
+    expect(_toneOf(tester), Tone.dark);
+  });
+
+  testWidgets('a key of the board is taken also with no card for it', (
+    tester,
+  ) async {
     await pumpShell(tester);
 
     final wasTaken = await tester.sendKeyEvent(
@@ -45,7 +61,7 @@ void main() {
       character: 'x',
     );
 
-    expect(wasTaken, isFalse);
+    expect(wasTaken, isTrue);
     expect(_toneOf(tester), Tone.dark);
   });
 
