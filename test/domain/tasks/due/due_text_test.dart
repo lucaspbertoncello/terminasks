@@ -127,6 +127,15 @@ void main() {
     ]);
   });
 
+  test('a done task that was never late has no delay', () {
+    final task = sampleTask().copyWith(
+      dueDay: Day(2026, 12, 23),
+      status: TaskStatus.done,
+    );
+
+    expect(delayText(task, now: now), isNull);
+  });
+
   test('a delay that starts today has no distance yet', () {
     final task = sampleTask().copyWith(
       status: TaskStatus.late,

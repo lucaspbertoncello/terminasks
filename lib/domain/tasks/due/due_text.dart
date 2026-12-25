@@ -3,6 +3,7 @@ import 'package:terminasks/domain/calendar/elapsed_text.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/due/task_deadline.dart';
+import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 /// What a part of the due line tells, which gives its color.
@@ -44,10 +45,11 @@ List<DueText> dueTexts(Task task, {required DateTime now}) {
   };
 }
 
-/// How long [task] has been late at [now], as `há 4 dias`, or null when its
-/// delay did not start before today.
+/// How long [task] has been late at [now], as `há 4 dias`, or null when it has
+/// no delay or it did not start before today.
 String? delayText(Task task, {required DateTime now}) {
-  final elapsed = elapsedText(task.lateFromDay ?? task.dueDay, Day.of(now));
+  final from = task.lateFromDay;
+  final elapsed = from == null ? null : elapsedText(from, Day.of(now));
   return elapsed == null ? null : 'há $elapsed';
 }
 
@@ -79,7 +81,5 @@ String _distance(Task task, DateTime now) {
   if (minutes < Duration.minutesPerHour) {
     return 'em $minutes min';
   }
-  final hours = minutes ~/ Duration.minutesPerHour;
-  final rest = minutes % Duration.minutesPerHour;
-  return rest == 0 ? 'em ${hours}h' : 'em ${hours}h${'$rest'.padLeft(2, '0')}';
+  return 'em ${lengthText(minutes)}';
 }

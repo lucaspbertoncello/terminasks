@@ -1,9 +1,6 @@
-import 'dart:math';
-
 import 'package:terminasks/domain/calendar/clock_time.dart';
+import 'package:terminasks/domain/tasks/form/block_length.dart';
 
-const int _minutesOfBlock = 60;
-final ClockTime _lastTime = ClockTime(23, 59);
 final ClockTime _usualEnd = ClockTime(18, 0);
 
 /// The hours of a task, always with an end that comes after the start.
@@ -18,14 +15,19 @@ final class TaskTimes {
       return TaskTimes._(null, end ?? _usualEnd);
     }
     final isBlock = end != null && start.isBefore(end);
-    final fixedEnd = isBlock ? end : _blockEnd(start);
+    final fixedEnd = isBlock
+        ? end
+        : carriedEnd(start, minutes: usualBlockMinutes);
     return TaskTimes._(start.isBefore(fixedEnd) ? start : null, fixedEnd);
   }
 
   const TaskTimes._(this.start, this.end);
 
   /// The hours of a task that may be done at any time: 08:00 to 23:59.
-  static final TaskTimes anyTime = TaskTimes._(ClockTime(8, 0), _lastTime);
+  static final TaskTimes anyTime = TaskTimes._(
+    ClockTime(8, 0),
+    ClockTime.ofMinute(latestEndMinute),
+  );
 
   /// When the task starts, or null when it has only a deadline.
   final ClockTime? start;
@@ -35,11 +37,6 @@ final class TaskTimes {
 
   /// Whether these are the hours of [anyTime].
   bool get hasNoTime => this == anyTime;
-
-  static ClockTime _blockEnd(ClockTime start) {
-    final minute = start.minuteOfDay + _minutesOfBlock;
-    return ClockTime.ofMinute(min(minute, _lastTime.minuteOfDay));
-  }
 
   @override
   bool operator ==(Object other) =>
