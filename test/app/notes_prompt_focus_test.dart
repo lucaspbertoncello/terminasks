@@ -86,7 +86,7 @@ void main() {
     expect(container.read(openLayerProvider), isNull);
   }, variant: onWindows);
 
-  testWidgets('Esc takes away a question that its folder hides, and the focus '
+  testWidgets('folding the folder of a question takes it away, and the focus '
       'is on the folder', (tester) async {
     const house = (spot: NotesSpot.folder, id: 'house');
     final container = await pumpNotes(tester);
@@ -97,17 +97,14 @@ void main() {
       await tester.pump();
     }
     await _press(tester, LogicalKeyboardKey.enter);
+
     expect(container.read(notesPanelProvider).foldedFolders, {'house'});
-    expect(placeInFocus(tester), house);
-
-    await _press(tester, LogicalKeyboardKey.escape);
-
     expect(container.read(notesPanelProvider).prompt, isNull);
-    expect(notesPanel, findsOneWidget);
     expect(placeInFocus(tester), house);
-    // The focus is really there: the folder opens again.
+    // The focus is really there: the folder opens again, without the question.
     await _press(tester, LogicalKeyboardKey.enter);
     expect(container.read(notesPanelProvider).foldedFolders, isEmpty);
+    expect(listPart('question'), findsNothing);
   }, variant: onWindows);
 
   for (final (asker, answer) in const [

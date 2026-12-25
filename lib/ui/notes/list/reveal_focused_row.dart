@@ -39,7 +39,8 @@ class _RevealFocusedRowState extends State<RevealFocusedRow> {
   void _showFocused() {
     final isByKey =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    if (!isByKey && !(_panel?.isGiven ?? false)) {
+    final isGiven = _panel?.isGiven ?? false;
+    if ((_panel?.isQuiet ?? false) || (!isByKey && !isGiven)) {
       // The mouse is already on it.
       return;
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
@@ -8,6 +10,7 @@ import 'package:terminasks/ui/notes/list/notes_list_view.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/panel/notes_head.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel_frame.dart';
+import 'package:terminasks/ui/notes/panel/open_new_note.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
@@ -46,14 +49,13 @@ class NotesPanelView extends ConsumerWidget {
         onClose: panel.close,
         actions: [
           NotesFocusSpot(
-            place: (spot: NotesSpot.addNote, id: null),
+            place: newNotePlace,
             builder: (_, focus) => NotesChip(
               key: const ValueKey('newNote'),
               label: _newNote,
               kind: NotesChipKind.head,
               focusNode: focus,
-              // Writing the notes is still to come.
-              onPressed: () {},
+              onPressed: () => unawaited(openNewNote(context, ref)),
             ),
           ),
           NotesFocusSpot(

@@ -31,6 +31,9 @@ class NotesFocusState extends ConsumerState<NotesFocus> {
   // The last place that was asked for, until the focus goes to another.
   NotesPlace? _given;
 
+  // The last one that was given the focus to stay where it is in the list.
+  NotesPlace? _quiet;
+
   /// The place that was asked for and is not on the screen yet.
   ValueListenable<NotesPlace?> get awaited => _awaited;
 
@@ -45,6 +48,9 @@ class NotesFocusState extends ConsumerState<NotesFocus> {
   /// Whether what has the focus was given it, and not reached with a key or
   /// with the mouse.
   bool get isGiven => _given != null && _given == current;
+
+  /// Whether what has the focus is not to be brought into sight.
+  bool get isQuiet => _quiet != null && _quiet == current;
 
   @override
   void initState() {
@@ -76,9 +82,11 @@ class NotesFocusState extends ConsumerState<NotesFocus> {
 
   /// Gives the focus to [place], in the place of who was asked for before. One
   /// that is not on the screen gets it as it appears, unless the focus goes
-  /// elsewhere first; until then the panel itself holds it.
-  void give(NotesPlace place) {
+  /// elsewhere first; until then the panel itself holds it. With [isQuiet] the
+  /// list does not scroll to it: the mouse, which asked, is already on it.
+  void give(NotesPlace place, {bool isQuiet = false}) {
     _given = place;
+    _quiet = isQuiet ? place : null;
     final node = _nodes[place];
     _awaited.value = node == null ? place : null;
     (node ?? _panel).requestFocus();
@@ -116,6 +124,9 @@ class NotesFocusState extends ConsumerState<NotesFocus> {
     _awaited.value = null;
     if (!isGiven) {
       _given = null;
+    }
+    if (!isQuiet) {
+      _quiet = null;
     }
   }
 }

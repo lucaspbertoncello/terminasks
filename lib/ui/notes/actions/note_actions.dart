@@ -1,0 +1,105 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/data/notes/notes_repository_provider.dart';
+import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
+import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
+import 'package:terminasks/domain/notes/note_name.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/ui/status_bar/failure_notice.dart';
+import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+
+/// What is asked of the notes, each one in the queue of what is saved. A refusal
+/// says why in the status bar.
+class NoteActions {
+  /// Creates the actions over the providers of the app.
+  NoteActions(this._ref);
+
+  final Ref _ref;
+
+  bool _isAddingNote = false;
+
+  /// Whether a new note is still on its way to the database. What asks for one
+  /// is on the screen until then, and another would be left over.
+  bool get isAddingNote => _isAddingNote;
+
+  /// Creates a note in [folderId], or at the root without it.
+  ///
+  /// Gives its id, or null when it was refused.
+  Future<String?> addNote({String? folderId}) async {
+    final notes = _ref.read(notesRepositoryProvider);
+    final note = NewNote(id: _ref.read(newIdProvider)());
+    _isAddingNote = true;
+    try {
+      return await _write(
+        () => notes.add(note, folderId: folderId),
+        saved: note.id,
+        refused: null,
+      );
+    } finally {
+      _isAddingNote = false;
+    }
+  }
+
+  /// Creates a folder called [name].
+  ///
+  /// Gives its id, or null when it was refused.
+  Future<String?> addFolder(String name) {
+    final notes = _ref.read(notesRepositoryProvider);
+    final id = _ref.read(newIdProvider)();
+    final cleaned = cleanNoteName(name, whenEmpty: unnamedFolder);
+    return _write(
+      () => notes.addFolder(id: id, name: cleaned),
+      saved: id,
+      refused: null,
+    );
+  }
+
+  /// Gives the folder [id] the name [name]. An empty one keeps the old.
+  ///
+  /// Gives false when it was refused.
+  Future<bool> renameFolder(String id, String name) {
+    final cleaned = cleanNoteName(name, whenEmpty: '');
+    if (cleaned.isEmpty) {
+      return Future.value(true);
+    }
+    final notes = _ref.read(notesRepositoryProvider);
+    return _write(
+      () => notes.renameFolder(id, name: cleaned),
+      saved: true,
+      refused: false,
+    );
+  }
+
+  /// Deletes the note [id]. Gives false when it was refused.
+  Future<bool> deleteNote(String id) {
+    final notes = _ref.read(notesRepositoryProvider);
+    return _write(() => notes.delete(id), saved: true, refused: false);
+  }
+
+  /// Deletes the folder [id], whose notes go to the root. Gives false when it
+  /// was refused.
+  Future<bool> deleteFolder(String id) {
+    final notes = _ref.read(notesRepositoryProvider);
+    return _write(() => notes.deleteFolder(id), saved: true, refused: false);
+  }
+
+  /// Runs [write] in the queue, and gives [saved], or [refused] when the
+  /// database did not take it.
+  Future<T> _write<T>(
+    Future<void> Function() write, {
+    required T saved,
+    required T refused,
+  }) async {
+    final status = _ref.read(statusMessageProvider.notifier);
+    try {
+      await _ref.read(writeQueueProvider).run(write);
+      return saved;
+    } on WriteFailure catch (failure) {
+      if (_ref.mounted) {
+        status.showFailure(writeFailureText(failure));
+      }
+      return refused;
+    }
+  }
+}
