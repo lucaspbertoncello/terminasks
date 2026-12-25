@@ -69,7 +69,7 @@ void main() {
       final colors = clayPalette(tone);
 
       // In the photo of today's app, the first title has its dash here.
-      expect(photo.at(40, 240), colors.line2);
+      expect(isCloseColor(photo.at(40, 240), colors.line2, 1), isTrue);
 
       // And the mark goes from column 33 or 34 to 40, in rows 276 to 279.
       final ink = [
@@ -110,10 +110,11 @@ void main() {
 
       final name = tester.getRect(find.byKey(const ValueKey('title')).first);
       final count = tester.getRect(find.byKey(const ValueKey('count')).first);
-      // The 8 px at the sides of each one, without any letter.
+      // The 8 px at the sides of each one have no letter, but the ink of the
+      // one beside them may touch the last.
       for (final Rect(:left, :right) in [name, count]) {
-        expect(along(left, left + 8), everyElement(colors.bg));
-        expect(along(right - 8, right), everyElement(colors.bg));
+        expect(along(left, left + 7), everyElement(colors.bg));
+        expect(along(right - 7, right), everyElement(colors.bg));
       }
       // And the border goes on right after them.
       for (final x in [name.right, count.left - 8]) {

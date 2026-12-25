@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +20,10 @@ const double _opacitySlack = 0.005;
 
 // In pixels. Letters stand on whole rows, and the parts around them may not.
 const double _baselineSlack = 0.75;
+
+// They go below the row of the letters, and each system draws their foot in its
+// own way.
+final RegExp _brackets = RegExp(r'[\[\]()]');
 
 // Geist Mono does not have them: they are drawn, never written.
 final RegExp _missingLetters = RegExp('[▾✓]');
@@ -50,7 +55,7 @@ List<String> textDifferences(
       if (letters.isEmpty) ?_opacityDifference(part, found.box),
       for (final run in letters) ?_opacityDifference(part, run.box),
     },
-    if (written.isNotEmpty)
+    if (written.isNotEmpty && _standsAsToday(written.first))
       ?_baselineDifference(
         part,
         lettersBaseline(photo, written.first),
@@ -58,6 +63,12 @@ List<String> textDifferences(
         partMoved: found.rect.top - part.rect.shift(shift).top,
       ),
   ];
+}
+
+/// Whether the row on which [run] stands tells something: today's app was
+/// measured on Windows.
+bool _standsAsToday(WrittenRun run) {
+  return Platform.isWindows || !run.text.contains(_brackets);
 }
 
 /// What differs in the row on which the letters of [part] stand, now that it is

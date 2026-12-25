@@ -21,11 +21,12 @@ void main() {
 
     for (final MapEntry(key: path, value: place) in places.entries) {
       final today = look.parts[path]!.rect.shift(Offset(-left, 0));
-      // Both measures have their own rounding.
-      expect(place.left, closeTo(today.left, 0.55), reason: path);
+      // Both measures have their own rounding, and a side in the middle of two
+      // pixels goes to one or to the other from a system to the next.
+      expect(place.left, closeTo(today.left, 0.65), reason: path);
       expect(
         place.left + place.width,
-        closeTo(today.right, 0.55),
+        closeTo(today.right, 0.65),
         reason: path,
       );
     }

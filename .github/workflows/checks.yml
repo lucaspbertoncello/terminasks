@@ -78,9 +78,16 @@ jobs:
         run: echo "TZ=America/New_York" >> "$GITHUB_ENV"
 
       - name: Test
+        id: test
         run: >-
           bash tool/ci/report.sh "test (${{ matrix.system }})"
           flutter test --reporter failures-only
+          --file-reporter json:build/tests.json
+      - name: Tell every test that failed
+        if: ${{ failure() && steps.test.outcome == 'failure' }}
+        run: >-
+          dart tool/ci/failed_tests.dart
+          "failed tests (${{ matrix.system }})" build/tests.json
       - name: Build
         run: >-
           bash tool/ci/report.sh "build (${{ matrix.system }})"
