@@ -29,7 +29,13 @@ class NowNotifier extends Notifier<DateTime> {
     return _toMinute(readNow());
   }
 
-  DateTime _toMinute(DateTime moment) {
-    return moment.copyWith(second: 0, millisecond: 0, microsecond: 0);
-  }
+  // Not built again without the seconds: in the hour that repeats when summer
+  // time ends, that could be the other one.
+  DateTime _toMinute(DateTime moment) => moment.subtract(
+    Duration(
+      seconds: moment.second,
+      milliseconds: moment.millisecond,
+      microseconds: moment.microsecond,
+    ),
+  );
 }

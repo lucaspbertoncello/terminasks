@@ -40,12 +40,18 @@ class SecondNotifier extends Notifier<DateTime> {
   // Not a periodic timer: it would tell each second as late as the first one,
   // and go on being late after a clock that was set.
   void _waitForNext(DateTime now) {
-    _timer = Timer(_second - now.difference(_toSecond(now)), _tick);
+    _timer = Timer(_second - _goneOf(now), _tick);
   }
 
   void _stop() => _timer?.cancel();
 
-  DateTime _toSecond(DateTime moment) {
-    return moment.copyWith(millisecond: 0, microsecond: 0);
-  }
+  DateTime _toSecond(DateTime moment) => moment.subtract(_goneOf(moment));
+
+  // How much of its second has gone. Not from a moment built again without the
+  // fraction: in the hour that repeats when summer time ends, that one may be
+  // an hour away.
+  Duration _goneOf(DateTime moment) => Duration(
+    milliseconds: moment.millisecond,
+    microseconds: moment.microsecond,
+  );
 }
