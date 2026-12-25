@@ -111,6 +111,16 @@ void main() {
     expect(deletedText, 'tarefa excluída');
   });
 
+  test('deleteQuestionText asks by the title, in the words of today', () {
+    final task = sampleTask().copyWith(title: 'Comprar pão');
+
+    expect(
+      deleteQuestionText(task),
+      'excluir "Comprar pão"? s confirma, outra tecla cancela',
+    );
+    expect(deletionCancelledText, 'cancelado');
+  });
+
   test('rolloverNotice counts one or many', () {
     expect(rolloverNotice(1), 'virou o dia: 1 tarefa foi para atrasado');
     expect(rolloverNotice(3), 'virou o dia: 3 tarefas foram para atrasado');

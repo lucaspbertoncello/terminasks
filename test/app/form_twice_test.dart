@@ -138,8 +138,10 @@ void main() {
     expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isTrue);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
 
-    expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.enter), isFalse);
-    expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter), isFalse);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    // The next one is for the board, which opens the selected task.
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settleLayer(tester);
+    expect(formBox, findsOneWidget);
   }, variant: onWindows);
 }

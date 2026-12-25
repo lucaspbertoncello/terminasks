@@ -46,7 +46,13 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(openLayerProvider, (from, to) => _change(from, to));
+    ref.listenManual(
+      // The question is at the foot of the window: here, nothing opened.
+      openLayerProvider.select(
+        (layer) => layer is DeleteQuestionLayer ? null : layer,
+      ),
+      (from, to) => _change(from, to),
+    );
     FocusManager.instance.addEarlyKeyEventHandler(_hearKey);
   }
 
@@ -77,7 +83,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         onGone: () => setState(() => _leaving.remove(shown)),
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
-      MonthCalendarLayer() => const SizedBox.shrink(),
+      MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
     };
   }
 
@@ -132,7 +138,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));
         }
-      case MonthCalendarLayer() || null:
+      case MonthCalendarLayer() || DeleteQuestionLayer() || null:
         break;
     }
   }

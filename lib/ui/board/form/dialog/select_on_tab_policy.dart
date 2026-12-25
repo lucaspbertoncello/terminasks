@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 
 /// Moves the focus in the order of reading and, as a browser does, selects the
 /// whole text of a field of one line that it reaches.
@@ -20,9 +21,6 @@ class SelectOnTabPolicy extends ReadingOrderTraversalPolicy {
       duration: duration,
       curve: curve,
     );
-    final field = node.context?.findAncestorStateOfType<EditableTextState>();
-    if (field != null && field.widget.maxLines == 1) {
-      field.selectAll(SelectionChangedCause.keyboard);
-    }
+    selectWholeLine(node);
   }
 }
