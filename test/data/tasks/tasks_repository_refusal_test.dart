@@ -20,7 +20,10 @@ const int _tooMany = 200;
 AppDatabase _openInBackground() {
   final folder = Directory.systemTemp.createTempSync('terminasks-refusal-');
   addTearDown(() => folder.deleteSync(recursive: true));
-  return openAppDatabase(File('${folder.path}/terminasks.sqlite'));
+  return openAppDatabase(
+    File('${folder.path}/terminasks.sqlite'),
+    now: () => savedMoment,
+  );
 }
 
 /// A task with the longest description.

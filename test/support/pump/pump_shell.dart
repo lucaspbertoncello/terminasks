@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/board/day/initial_today_provider.dart';
+import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
@@ -33,6 +37,8 @@ Future<void> pumpShell(
       overrides: [
         appWindowProvider.overrideWithValue(FakeAppWindow()),
         initialToneProvider.overrideWithValue(tone),
+        initialTodayProvider.overrideWithValue(Day.of(measuredMoment)),
+        initialFilterProvider.overrideWithValue(BoardFilter.empty),
         readNowProvider.overrideWithValue(() => measuredMoment),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
       ],
