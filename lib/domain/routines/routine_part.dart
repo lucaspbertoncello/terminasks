@@ -27,11 +27,14 @@ final class RoutinePart {
   /// What the routine asks for in the stretch.
   final RoutineContent content;
 
-  /// Whether [day] is inside the stretch, both ends counting.
-  bool covers(Day day) {
+  /// Whether the stretch is over before [day].
+  bool endsBefore(Day day) {
     final last = untilDay;
-    return !day.isBefore(sinceDay) && (last == null || !day.isAfter(last));
+    return last != null && last.isBefore(day);
   }
+
+  /// Whether [day] is inside the stretch, both ends counting.
+  bool covers(Day day) => !day.isBefore(sinceDay) && !endsBefore(day);
 
   /// Whether the routine falls on [day] because of this part.
   bool fallsOn(Day day) {

@@ -13,6 +13,10 @@ RoutinePart samplePart({
   Day? sinceDay,
   Day? untilDay,
   Weekdays? weekdays,
+  String title = 'Regar as plantas',
+  ClockTime? startTime,
+  ClockTime? endTime,
+  bool hasNoTime = false,
 }) {
   return RoutinePart(
     id: id,
@@ -20,13 +24,13 @@ RoutinePart samplePart({
     sinceDay: sinceDay ?? Day(2026, 12, 1),
     untilDay: untilDay,
     content: RoutineContent(
-      title: 'Regar as plantas',
+      title: title,
       description: 'As da varanda.',
       categoryId: 'c1',
       priority: TaskPriority.high,
-      startTime: ClockTime(9, 0),
-      endTime: ClockTime(10, 0),
-      hasNoTime: false,
+      startTime: startTime ?? ClockTime(9, 0),
+      endTime: endTime ?? ClockTime(10, 0),
+      hasNoTime: hasNoTime,
       weekdays: weekdays ?? Weekdays.everyDay,
     ),
   );

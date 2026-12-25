@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/calendar/elapsed_text.dart';
+import 'package:terminasks/domain/calendar/hours_text.dart';
 import 'package:terminasks/domain/calendar/length_text.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
@@ -63,10 +64,7 @@ List<DueText> _withRelative(String text, String? relative) {
       : [_plain('$text '), (text: relative, kind: DueTextKind.relative)];
 }
 
-String _hours(Task task) {
-  final start = task.startTime;
-  return start == null ? '${task.endTime}' : '$start–${task.endTime}';
-}
+String _hours(Task task) => hoursText(task.startTime, task.endTime);
 
 String _dueMoment(Task task) {
   final day = dayMonthDigits(task.dueDay);
