@@ -21,7 +21,11 @@ enum DueKind {
   soon,
 
   /// It is for another day.
-  future,
+  future;
+
+  /// Whether the task is overdue or late: its deadline went by, and it is
+  /// still owed.
+  bool get isOverdue => this == late || this == over;
 }
 
 /// How [task] stands at [now]: the first kind that fits, in the order in which

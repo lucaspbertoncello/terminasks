@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/agenda/item/agenda_item_measures.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -45,8 +46,6 @@ enum _Part { tag, title }
 class _TagThenTitle extends MultiChildLayoutDelegate {
   _TagThenTitle({required this.metrics, required this.isCentered});
 
-  static const double _gap = 8;
-
   final TerminalMetrics metrics;
   final bool isCentered;
 
@@ -56,7 +55,7 @@ class _TagThenTitle extends MultiChildLayoutDelegate {
     if (hasChild(_Part.tag)) {
       final tag = layoutChild(_Part.tag, const BoxConstraints());
       positionChild(_Part.tag, Offset(0, _topOf(tag, size)));
-      left = tag.width + metrics.snap(_gap);
+      left = tag.width + metrics.snap(agendaGap);
     }
     final width = max<double>(0, size.width - left);
     final title = layoutChild(

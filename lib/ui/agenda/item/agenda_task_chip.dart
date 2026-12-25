@@ -119,7 +119,6 @@ class _ChipFace extends StatelessWidget {
     final theme = TerminalTheme.of(context);
     final ink = isLate ? theme.colors.red : agendaInk(category, theme.colors);
     final isDone = task.status == TaskStatus.done;
-    final kind = dueKind(task, now: now);
     return AgendaItemFrame(
       ground: theme.tints.agenda.ground(
         ink,
@@ -127,13 +126,14 @@ class _ChipFace extends StatelessWidget {
         isDone: isDone,
       ),
       isRinged: isRinged,
+      cutsAboveAndBelow: false,
       child: AgendaChipLine(
         title: task.title,
         semanticLabel: taskLabel(task, now: now, category: category),
         ink: ink,
         isDone: isDone,
         isExtreme: task.priority == TaskPriority.extreme,
-        isOverdue: isLate || kind == DueKind.late || kind == DueKind.over,
+        isOverdue: isLate || dueKind(task, now: now).isOverdue,
         isPopping: chip.isPopping,
         focusNode: chip.focusNode,
         onToggle: chip.onToggle,

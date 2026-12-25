@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/item/agenda_extreme_tag.dart';
+import 'package:terminasks/ui/agenda/item/agenda_item_measures.dart';
 import 'package:terminasks/ui/agenda/item/agenda_tag_and_title.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_box.dart';
 import 'package:terminasks/ui/agenda/item/agenda_title.dart';
@@ -23,9 +24,6 @@ class AgendaChipLine extends StatelessWidget {
     this.focusNode,
     super.key,
   });
-
-  static const double _sides = 9;
-  static const double _gap = 8;
 
   /// What the task is called.
   final String title;
@@ -67,11 +65,8 @@ class AgendaChipLine extends StatelessWidget {
         );
         return Stack(
           children: [
-            Positioned(
-              left: metrics.snap(_sides) - metrics.snap(AgendaTaskBox.reach),
-              top: boxTop - metrics.snap(AgendaTaskBox.reach),
-              width: metrics.snap(AgendaTaskBox.area),
-              height: metrics.snap(AgendaTaskBox.area),
+            Positioned.fromRect(
+              rect: agendaBoxArea(boxTop, metrics),
               child: AgendaTaskBox(
                 title: title,
                 ink: ink,
@@ -82,8 +77,8 @@ class AgendaChipLine extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: metrics.snap(_sides + AgendaTaskBox.side + _gap),
-              right: metrics.snap(_sides),
+              left: metrics.snap(agendaSides + AgendaTaskBox.side + agendaGap),
+              right: metrics.snap(agendaSides),
               top: 0,
               bottom: 0,
               child: _TagAndButton(line: this),
@@ -116,7 +111,6 @@ class _TagAndButton extends StatelessWidget {
         onPressed: line.onOpen,
         semanticLabel: line.semanticLabel,
         focusNode: line.focusNode,
-        hasFocusRing: false,
         builder: (_, _) => SizedBox(
           key: const ValueKey('title'),
           height: metrics.snap(_titleHeight),

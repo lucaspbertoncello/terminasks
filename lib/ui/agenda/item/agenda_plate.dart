@@ -9,6 +9,7 @@ import 'package:terminasks/ui/agenda/item/agenda_plate_face.dart';
 import 'package:terminasks/ui/agenda/item/span_hours.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 
 /// What a task of a day that is over left: a small plate with a drawing of what
 /// became of it. It takes the frame it is given, and opens the task.
@@ -101,7 +102,7 @@ class _StripPlate extends StatelessWidget {
         onPressed: plate.onOpen,
         semanticLabel: label,
         focusNode: plate.focusNode,
-        hasFocusRing: false,
+        cornerRadius: TerminalCorners.panel,
         builder: (_, states) => AgendaPlateFace(
           outcome: plate.outcome,
           isHovered: states.contains(WidgetState.hovered),

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -43,7 +44,7 @@ class AgendaExtremeTag extends StatelessWidget {
           height: metrics.snap(_height),
           padding: EdgeInsets.symmetric(horizontal: metrics.snap(_sides)),
           child: Text(
-            isMarkOnly ? '!' : '!extreme',
+            isMarkOnly ? '!' : TaskPriority.extreme.tag,
             softWrap: false,
             style: typography.block.copyWith(
               fontWeight: FontWeight.w700,

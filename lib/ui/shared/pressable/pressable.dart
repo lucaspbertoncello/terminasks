@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/shared/pressable/tap_inside.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -154,24 +155,8 @@ class _PressableState extends State<Pressable> {
     },
   };
 
-  /// A tap that no distance cancels: a GestureDetector gives up after 18 px.
   GestureRecognizerFactory get _click =>
-      GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
-        () => TapGestureRecognizer(
-          preAcceptSlopTolerance: null,
-          postAcceptSlopTolerance: null,
-        ),
-        (tap) => tap.onTapUp = _pressIfInside,
-      );
-
-  void _pressIfInside(TapUpDetails details) {
-    final box = context.findRenderObject();
-    // Where the box is now: it may have moved since the mouse went down.
-    if (box is RenderBox &&
-        box.size.contains(box.globalToLocal(details.globalPosition))) {
-      widget.onPressed?.call();
-    }
-  }
+      tapInside(context, (_) => widget.onPressed?.call());
 
   /// Takes the repeats of a held key. One that is only ignored goes up to the
   /// shortcuts of the WidgetsApp, which press again.

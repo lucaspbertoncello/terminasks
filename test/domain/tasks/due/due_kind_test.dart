@@ -71,4 +71,11 @@ void main() {
 
     expect(dueKind(task, now: now), DueKind.late);
   });
+
+  test('only a late one and one whose deadline came are overdue', () {
+    expect(DueKind.values.where((kind) => kind.isOverdue), [
+      DueKind.late,
+      DueKind.over,
+    ]);
+  });
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_builder.dart';
+import 'package:terminasks/ui/shared/pressable/tap_inside.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 
 /// What the hours of the agenda hold: a block, or the plate of a day that is
@@ -86,10 +87,10 @@ class _AgendaHourItemState extends State<AgendaHourItem> {
                 onExit: (_) => setState(() => _isHovered = false),
                 child: Listener(
                   onPointerDown: _press,
-                  child: GestureDetector(
+                  child: RawGestureDetector(
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
-                    onTapUp: _tap,
+                    gestures: {TapGestureRecognizer: tapInside(context, _tap)},
                     child: KeyboardFocusBuilder(
                       focusNode: _focus,
                       builder: (context, {required isShown}) => widget.builder(

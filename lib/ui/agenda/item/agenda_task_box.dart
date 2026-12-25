@@ -122,6 +122,13 @@ class _PoppingBox extends StatelessWidget {
   final Animation<double> pop;
   final Set<WidgetState> states;
 
+  double _popped(Curve curve) {
+    return Tween<double>(
+      begin: _popScale,
+      end: 1,
+    ).transform(curve.transform(pop.value));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
@@ -130,25 +137,29 @@ class _PoppingBox extends StatelessWidget {
     final ring = states.contains(WidgetState.focused)
         ? FocusRingPainter(theme, cornerRadius: AgendaTaskBoxFace.radius)
         : null;
-    return ScaleTransition(
-      scale: pop
-          .drive(CurveTween(curve: motion.back))
-          .drive(Tween(begin: _popScale, end: 1)),
-      child: AnimatedScale(
-        scale: isHovered ? _hoverScale : 1,
-        duration: motion.hover,
-        curve: motion.soft,
-        child: CustomPaint(
-          key: const ValueKey('box'),
-          foregroundPainter: ring,
-          child: SizedBox.square(
-            dimension: metrics.snap(AgendaTaskBox.side),
-            child: AgendaTaskBoxFace(
-              ink: box.ink,
-              isDone: box.isDone,
-              isOverdue: box.isOverdue,
-              isHovered: isHovered,
-            ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: isHovered ? _hoverScale : 1),
+      duration: motion.hover,
+      curve: motion.soft,
+      builder: (_, underMouse, child) => ListenableBuilder(
+        listenable: pop,
+        // While the pop runs it is the only scale, as in a browser.
+        builder: (_, child) => Transform.scale(
+          scale: pop.value < 1 ? _popped(motion.back) : underMouse,
+          child: child,
+        ),
+        child: child,
+      ),
+      child: CustomPaint(
+        key: const ValueKey('box'),
+        foregroundPainter: ring,
+        child: SizedBox.square(
+          dimension: metrics.snap(AgendaTaskBox.side),
+          child: AgendaTaskBoxFace(
+            ink: box.ink,
+            isDone: box.isDone,
+            isOverdue: box.isOverdue,
+            isHovered: isHovered,
           ),
         ),
       ),

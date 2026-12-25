@@ -45,10 +45,7 @@ List<String> titleLines(
   String written(int start, int end) => letters.sublist(start, end).join();
   final room = _Room(edges, width);
   if (fillsLine) {
-    final end = letters.length;
-    final isWhole = room.lastFit(0, end) == end;
-    final cut = isWhole ? end : room.lastFit(0, end, spare: ellipsis);
-    return [written(0, cut) + (isWhole ? '' : titleEllipsis)];
+    return [_filledLine(letters, room, ellipsis)];
   }
   final pieces = titlePieces(letters);
   if (pieces.isEmpty) {
@@ -73,6 +70,17 @@ List<String> titleLines(
     else
       written(start, room.lastFit(start, end, spare: ellipsis)) + titleEllipsis,
   ];
+}
+
+/// The one line that takes as many of [letters] as fit in [room], ending in
+/// the ellipsis, which is [ellipsis] wide, when the title goes on.
+String _filledLine(List<String> letters, _Room room, double ellipsis) {
+  final end = letters.length;
+  if (room.lastFit(0, end) == end) {
+    return letters.join();
+  }
+  final cut = room.lastFit(0, end, spare: ellipsis);
+  return letters.sublist(0, cut).join() + titleEllipsis;
 }
 
 /// The room that a title has: how wide its characters and its lines are.

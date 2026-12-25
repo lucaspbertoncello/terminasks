@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/pressable/tap_inside.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -28,11 +30,12 @@ class AgendaGrip extends StatelessWidget {
     );
     return MouseRegion(
       cursor: SystemMouseCursors.resizeUpDown,
-      child: GestureDetector(
+      child: RawGestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
-        // Takes the click, which would open the task behind it.
-        onTap: () {},
+        // Takes the click, which would open the task behind it, however far
+        // the mouse slips from here.
+        gestures: {TapGestureRecognizer: tapInside(context, (_) {})},
         child: LayoutBuilder(
           builder: (_, constraints) => Stack(
             children: [

@@ -84,12 +84,11 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final task = item.block.task;
-    final kind = dueKind(task, now: item.now);
     return AgendaTaskBox(
       title: task.title,
       ink: ink,
       isDone: task.status == TaskStatus.done,
-      isOverdue: kind == DueKind.late || kind == DueKind.over,
+      isOverdue: dueKind(task, now: item.now).isOverdue,
       isPopping: item.isPopping,
       onPressed: item.onToggle,
     );
