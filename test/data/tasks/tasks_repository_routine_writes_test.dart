@@ -13,9 +13,6 @@ import '../../support/database/save_parts.dart';
 import '../../support/routines/sample_part.dart';
 import '../../support/tasks/sample_task.dart';
 
-const String _later = '2026-12-24T17:40:00.000Z';
-final DateTime _laterMoment = DateTime.utc(2026, 12, 24, 17, 40);
-
 void main() {
   final today = Day(2026, 12, 24);
   final yesterday = Day(2026, 12, 23);
@@ -41,14 +38,14 @@ void main() {
   group('save', () {
     test('a day is born when it is first saved, and then only '
         'changes', () async {
-      now = _laterMoment;
+      now = laterMoment;
       await tasks.save(occurrence.copyWith(title: 'Podar'));
       final born = (await rowsOf(database, 'tasks')).single;
-      expect(born['created_at'], _later);
-      expect(born['updated_at'], _later);
+      expect(born['created_at'], savedLater);
+      expect(born['updated_at'], savedLater);
       expect(born['removed'], 0);
 
-      now = _laterMoment.add(const Duration(minutes: 1));
+      now = laterMoment.add(const Duration(minutes: 1));
       await tasks.save(occurrence.copyWith(title: 'Colher'));
 
       expect(await rowsOf(database, 'tasks'), [
@@ -109,12 +106,12 @@ void main() {
       );
       await tasks.save(done);
       final before = (await rowsOf(database, 'tasks')).single;
-      now = _laterMoment;
+      now = laterMoment;
 
       await tasks.delete(done.id);
 
       expect(await rowsOf(database, 'tasks'), [
-        {...before, 'removed': 1, 'updated_at': _later},
+        {...before, 'removed': 1, 'updated_at': savedLater},
       ]);
       expect(await tasks.ofDay(today), isEmpty);
     });
@@ -133,7 +130,7 @@ void main() {
       await tasks.delete(occurrence.id);
       final before = await rowsOf(database, 'tasks');
       expect(before, hasLength(1));
-      now = _laterMoment;
+      now = laterMoment;
 
       await tasks.delete(occurrence.id);
 
