@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -68,8 +69,6 @@ class TerminalTooltip extends StatelessWidget {
 class _TooltipBox extends StatelessWidget {
   const _TooltipBox(this.text);
 
-  static const double _radius = 4;
-
   // Above the text and below it. At its sides there is one character.
   static const double _padding = 4;
 
@@ -85,7 +84,7 @@ class _TooltipBox extends StatelessWidget {
           horizontal: metrics.snap(metrics.smallCharacter),
           vertical: metrics.snap(_padding),
         ),
-        decoration: floatingBox(theme, radius: _radius),
+        decoration: floatingBox(theme, radius: TerminalCorners.control),
         child: WholeWidth(
           child: Text(
             text,

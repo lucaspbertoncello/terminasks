@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -21,7 +22,6 @@ class TerminalButton extends StatelessWidget {
   });
 
   static const double _height = 30;
-  static const double _radius = 4;
   static const double _disabledOpacity = 0.4;
 
   // At each side, in characters.
@@ -56,7 +56,7 @@ class TerminalButton extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: semanticLabel ?? label,
       hasInitialFocus: hasInitialFocus,
-      cornerRadius: _radius,
+      cornerRadius: TerminalCorners.control,
       builder: (_, states) {
         final (:ground, :border) = _colorsIn(
           theme,
@@ -75,7 +75,7 @@ class TerminalButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: ground,
               border: Border.all(color: border, width: metrics.hairline),
-              borderRadius: BorderRadius.circular(_radius),
+              borderRadius: BorderRadius.circular(TerminalCorners.control),
             ),
             child: _ButtonContent(
               label: label,

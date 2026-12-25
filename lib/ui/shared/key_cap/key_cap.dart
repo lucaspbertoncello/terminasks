@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -12,7 +13,6 @@ class KeyCap extends StatelessWidget {
   /// the pixels of the screen.
   static const double size = 20;
 
-  static const double _radius = 4;
   static const double _padding = 5;
   static const double _edge = 1;
   static const double _base = 2;
@@ -45,7 +45,7 @@ class KeyCap extends StatelessWidget {
           right: edge,
           bottom: edge.copyWith(width: metrics.stroke(_base)),
         ),
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(TerminalCorners.control),
       ),
       child: Align(
         widthFactor: 1,

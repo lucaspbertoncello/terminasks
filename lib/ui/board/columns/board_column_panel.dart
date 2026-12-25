@@ -4,6 +4,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/card_list.dart';
 import 'package:terminasks/ui/board/columns/column_heading.dart';
 import 'package:terminasks/ui/board/columns/empty_column_note.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -18,8 +19,6 @@ class BoardColumnPanel extends StatelessWidget {
     required this.cardBuilder,
     super.key,
   });
-
-  static const double _radius = 6;
 
   // Inside the border.
   static const double _left = 12;
@@ -68,7 +67,7 @@ class BoardColumnPanel extends StatelessWidget {
                     color: colors.line2,
                     width: metrics.hairline,
                   ),
-                  borderRadius: BorderRadius.circular(_radius),
+                  borderRadius: BorderRadius.circular(TerminalCorners.panel),
                 ),
                 child: switch (emptyText) {
                   _ when column.tasks.isNotEmpty => CardList(

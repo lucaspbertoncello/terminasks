@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/week/week_layout.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The button that goes one week back or forth, written with its glyph.
@@ -32,7 +32,7 @@ class WeekArrow extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      cornerRadius: WeekLayout.corner,
+      cornerRadius: TerminalCorners.control,
       builder: (_, states) {
         final isHovered = states.contains(WidgetState.hovered);
         return AnimatedContainer(
@@ -41,7 +41,7 @@ class WeekArrow extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isHovered ? colors.bg3 : null,
-            borderRadius: BorderRadius.circular(WeekLayout.corner),
+            borderRadius: BorderRadius.circular(TerminalCorners.control),
           ),
           child: AnimatedDefaultTextStyle(
             duration: motion.button,

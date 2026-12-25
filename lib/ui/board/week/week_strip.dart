@@ -4,6 +4,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/week/day_tab.dart';
 import 'package:terminasks/ui/board/week/week_arrow.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -148,7 +149,7 @@ class _Marker extends StatelessWidget {
         key: const ValueKey('dayIndicator'),
         decoration: BoxDecoration(
           color: theme.colors.accent,
-          borderRadius: BorderRadius.circular(WeekLayout.corner),
+          borderRadius: BorderRadius.circular(TerminalCorners.control),
         ),
       ),
     );

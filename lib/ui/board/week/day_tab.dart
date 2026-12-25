@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/week/day_name.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -52,7 +53,7 @@ class DayTab extends StatelessWidget {
         onPressed: onPressed,
         semanticLabel: dayTabLabel(day, mark),
         isToggled: isOpen,
-        cornerRadius: WeekLayout.corner,
+        cornerRadius: TerminalCorners.control,
         builder: (_, states) {
           // The open one does not change with the mouse.
           final isLit = !isOpen && states.contains(WidgetState.hovered);
@@ -61,7 +62,7 @@ class DayTab extends StatelessWidget {
             curve: theme.motion.soft,
             decoration: BoxDecoration(
               color: isLit ? theme.colors.bg3 : null,
-              borderRadius: BorderRadius.circular(WeekLayout.corner),
+              borderRadius: BorderRadius.circular(TerminalCorners.control),
             ),
             child: _TabContent(tab: this, isLit: isLit),
           );

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The box of a popover, which comes down as it appears.
@@ -8,7 +9,6 @@ class PopoverPanel extends StatelessWidget {
   /// Creates the box around [child].
   const PopoverPanel({required this.child, this.boxKey, super.key});
 
-  static const double _radius = 6;
   static const double _padding = 4;
 
   // From how far above it comes.
@@ -39,7 +39,7 @@ class PopoverPanel extends StatelessWidget {
         padding: EdgeInsets.all(theme.metrics.snap(_padding)),
         decoration: floatingBox(
           theme,
-          radius: _radius,
+          radius: TerminalCorners.panel,
           shadow: browserShadow(
             color: theme.colors.shadow,
             down: 18,

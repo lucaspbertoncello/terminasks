@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The base of everything that is pressed: buttons, tabs, cards and options.
@@ -20,7 +21,7 @@ class Pressable extends StatefulWidget {
     this.hasInitialFocus = false,
     this.hasFocusRing = true,
     this.focusNode,
-    this.cornerRadius = 3,
+    this.cornerRadius = TerminalCorners.block,
     super.key,
   });
 

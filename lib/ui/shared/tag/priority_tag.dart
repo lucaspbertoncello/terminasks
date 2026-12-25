@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -12,7 +13,6 @@ class PriorityTag extends StatelessWidget {
 
   // Of the block of an extreme.
   static const double _padding = 6;
-  static const double _radius = 2;
 
   /// The priority that is written.
   final TaskPriority priority;
@@ -48,7 +48,7 @@ class PriorityTag extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: isDone ? colors.fg3 : colors.hot,
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(TerminalCorners.tag),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: metrics.snap(_padding)),

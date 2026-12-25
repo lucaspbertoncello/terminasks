@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/hero/date_digits.dart';
 import 'package:terminasks/ui/board/hero/date_text.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -19,8 +20,6 @@ class DayDate extends StatelessWidget {
     required this.onPressed,
     super.key,
   });
-
-  static const double _radius = 6;
 
   /// The day that is shown.
   final Day day;
@@ -55,7 +54,7 @@ class DayDate extends StatelessWidget {
           : Pressable(
               onPressed: onPressed,
               semanticLabel: 'escolher data. $label',
-              cornerRadius: _radius,
+              cornerRadius: TerminalCorners.panel,
               builder: (_, states) =>
                   box(isHovered: states.contains(WidgetState.hovered)),
             ),
@@ -89,7 +88,7 @@ class _DateBox extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: isHovered ? colors.bg1 : null,
-        borderRadius: BorderRadius.circular(DayDate._radius),
+        borderRadius: BorderRadius.circular(TerminalCorners.panel),
       ),
       // The ground ends on a whole pixel, whatever the text takes.
       child: WholeWidth(

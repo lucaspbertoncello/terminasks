@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/ui/shared/fuse/fuse_bar.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -13,8 +14,6 @@ class CardFrame extends StatelessWidget {
     required this.child,
     super.key,
   });
-
-  static const double _radius = 6;
 
   // Inside the border.
   static const double _left = 12;
@@ -48,7 +47,7 @@ class CardFrame extends StatelessWidget {
           color: isHovered ? colors.line2 : colors.line,
           width: metrics.hairline,
         ),
-        borderRadius: BorderRadius.circular(_radius),
+        borderRadius: BorderRadius.circular(TerminalCorners.panel),
       ),
       // What goes past the edge ends inside the border. Nothing reaches the
       // corners, so they need no round cut.

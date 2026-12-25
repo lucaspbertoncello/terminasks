@@ -49,10 +49,6 @@ final class WeekLayout {
   /// The side of the dot of a day.
   static const double dotSide = 6;
 
-  /// The radius of the corners of a tab, of the marker behind it and of a
-  /// button.
-  static const double corner = 4;
-
   // The side of the buttons of the week before and after.
   static const double _arrowSide = 28;
 

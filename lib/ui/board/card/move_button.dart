@@ -5,6 +5,7 @@ import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -21,7 +22,6 @@ class MoveButton extends StatelessWidget {
   });
 
   static const double _height = 28;
-  static const double _radius = 4;
   static const double _padding = 12;
   static const double _narrowPadding = 9;
 
@@ -47,7 +47,7 @@ class MoveButton extends StatelessWidget {
       child: Pressable(
         onPressed: onPressed,
         semanticLabel: label,
-        cornerRadius: _radius,
+        cornerRadius: TerminalCorners.control,
         builder: (_, states) {
           final isHovered = states.contains(WidgetState.hovered);
           return AnimatedContainer(
@@ -60,7 +60,7 @@ class MoveButton extends StatelessWidget {
                 color: isHovered ? colors.accent : colors.line2,
                 width: metrics.hairline,
               ),
-              borderRadius: BorderRadius.circular(_radius),
+              borderRadius: BorderRadius.circular(TerminalCorners.control),
             ),
             child: AnimatedDefaultTextStyle(
               duration: motion.hover,
