@@ -11,23 +11,11 @@ import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
+import '../../../support/pump/pump_until_done.dart';
 import '../../../support/tasks/sample_task.dart';
 
 const String _refused = 'o banco recusou a gravação; a mudança foi desfeita';
 const String _unread = 'não deu para ler as tarefas agora.';
-
-/// More turns than any of these actions takes.
-const int _manyTurns = 1000;
-
-/// Waits for what [act] gives, with the clock of the test standing still.
-Future<T> _finish<T>(WidgetTester tester, Future<T> Function() act) async {
-  final results = <T>[];
-  unawaited(act().then(results.add));
-  for (var turn = 0; turn < _manyTurns && results.isEmpty; turn++) {
-    await tester.pump(Duration.zero);
-  }
-  return results.single;
-}
 
 void main() {
   for (final (name, spoil, text) in [
@@ -56,14 +44,14 @@ void main() {
     });
 
     testWidgets('$name is told for 7 s', (tester) async {
-      final scene = await _finish(
+      final scene = await pumpUntilDone(
         tester,
         () => ActionsScene.of([sampleTask()]),
       );
       final container = scene.container;
-      await _finish(tester, () => spoil(scene));
+      await pumpUntilDone(tester, () => spoil(scene));
 
-      await _finish(tester, () => scene.actions.toggle('t1'));
+      await pumpUntilDone(tester, () => scene.actions.toggle('t1'));
 
       await tester.pump(const Duration(milliseconds: 6999));
       expect(container.read(statusMessageProvider)?.text, text);
@@ -73,7 +61,7 @@ void main() {
   }
 
   testWidgets('a task out of the filter is told for 2,6 s', (tester) async {
-    final scene = await _finish(
+    final scene = await pumpUntilDone(
       tester,
       () => ActionsScene.of([
         sampleTask(),
@@ -81,7 +69,7 @@ void main() {
     );
     final container = scene.container;
 
-    await _finish(tester, () => scene.actions.toggle('t1'));
+    await pumpUntilDone(tester, () => scene.actions.toggle('t1'));
 
     await tester.pump(const Duration(milliseconds: 2599));
     expect(container.read(statusMessageProvider), isNotNull);

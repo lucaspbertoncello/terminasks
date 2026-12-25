@@ -16,6 +16,26 @@ Future<void> freeDisk(AppDatabase database) {
   return database.customStatement('PRAGMA max_page_count = 1000000');
 }
 
+const List<String> _writes = ['INSERT', 'UPDATE', 'DELETE'];
+
+/// Makes [database] refuse whatever would change [table], until
+/// [acceptWrites].
+Future<void> refuseWrites(AppDatabase database, String table) async {
+  for (final write in _writes) {
+    await database.customStatement(
+      'CREATE TRIGGER refused_$write BEFORE $write ON $table '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+  }
+}
+
+/// Lets [database] change again the table given to [refuseWrites].
+Future<void> acceptWrites(AppDatabase database) async {
+  for (final write in _writes) {
+    await database.customStatement('DROP TRIGGER refused_$write');
+  }
+}
+
 /// A write that the database refused, with its own error as the cause.
 Matcher isWriteFailure({required bool isDiskFull}) {
   return isA<WriteFailure>()
