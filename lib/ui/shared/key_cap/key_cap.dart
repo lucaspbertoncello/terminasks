@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -22,6 +25,13 @@ class KeyCap extends StatelessWidget {
 
   /// Whether what is behind it is the accent, as in a primary button.
   final bool isOnAccent;
+
+  /// How wide the cap of the key called [name] is, before it is fitted to the
+  /// pixels of the screen.
+  static double widthOf(TerminalMetrics metrics, String name) {
+    final letters = name.length * metrics.smallCharacter;
+    return max(size, letters + 2 * (_padding + _edge));
+  }
 
   @override
   Widget build(BuildContext context) {

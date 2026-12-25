@@ -20,10 +20,3 @@ LogicalKeyboardKey keyOf(String character) {
 Future<bool> pressCharacter(WidgetTester tester, String character) {
   return tester.sendKeyEvent(keyOf(character), character: character);
 }
-
-/// Presses and releases [key] with Shift held down.
-Future<void> pressWithShift(WidgetTester tester, LogicalKeyboardKey key) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-  await tester.sendKeyEvent(key);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-}

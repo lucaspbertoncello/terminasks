@@ -101,9 +101,10 @@ void main() {
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.tab), isTrue);
     await tester.pump();
 
-    expect(tester.container().read(openLayerProvider), isNull);
-    expect(hasFocus(tester, cardPart('task1')), isTrue);
-    expect(FocusManager.instance.primaryFocus, isNotNull);
+    final container = tester.container();
+    expect(container.read(openLayerProvider), isNull);
+    // The card itself, and not the box inside of it.
+    expect(container.read(cardFocusProvider('task1')).hasPrimaryFocus, isTrue);
   }, variant: onWindows);
 
   testWidgets('Shift alone does not answer', (tester) async {

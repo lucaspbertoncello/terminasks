@@ -6,6 +6,7 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
+import '../support/motion/reduce_motion.dart';
 import '../support/pump/pump_shell.dart';
 
 const Widget _home = SizedBox();
@@ -51,9 +52,7 @@ void main() {
   testWidgets('nothing moves when the system asks for less motion', (
     tester,
   ) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    reduceMotion(tester);
 
     await pumpShell(tester, home: _home);
 

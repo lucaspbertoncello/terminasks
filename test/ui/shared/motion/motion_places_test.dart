@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
@@ -29,6 +31,13 @@ Future<void> _pump(WidgetTester tester, List<Widget> children) {
       ),
     ),
   );
+}
+
+/// Tells whether the place [name] is gone, as heard since this was called.
+bool Function() _watchGone(WidgetTester tester, String name) {
+  var isGone = false;
+  unawaited(placesOf(tester).gone(name).then((_) => isGone = true));
+  return () => isGone;
 }
 
 void main() {
@@ -63,15 +72,16 @@ void main() {
     ('before', ['x', 'thing'], ['thing', 'x']),
     ('after', ['thing', 'x'], ['x', 'thing']),
   ]) {
+    List<Widget> groups(List<String> names) => [
+      for (final name in names)
+        SizedBox(
+          height: 100,
+          child: KeyedSubtree(key: ValueKey(name), child: _box(name)),
+        ),
+    ];
+
     testWidgets('a name stays with the new one, which came $name the old one '
         'left', (tester) async {
-      List<Widget> groups(List<String> names) => [
-        for (final name in names)
-          SizedBox(
-            height: 100,
-            child: KeyedSubtree(key: ValueKey(name), child: _box(name)),
-          ),
-      ];
       await _pump(tester, groups(before));
 
       await _pump(tester, groups(after));
@@ -81,7 +91,41 @@ void main() {
         10 + 100 * after.indexOf('thing'),
       );
     });
+
+    testWidgets('a place whose name was taken by one that came $name it left '
+        'is not gone', (tester) async {
+      await _pump(tester, groups(before));
+      final isGone = _watchGone(tester, 'thing');
+
+      await _pump(tester, groups(after));
+      expect(isGone(), isFalse);
+
+      await _pump(tester, []);
+      expect(isGone(), isTrue);
+    });
   }
+
+  testWidgets('a place is gone when it leaves the screen, and not before', (
+    tester,
+  ) async {
+    await _pump(tester, [_box('a'), _box('b')]);
+    final isGone = _watchGone(tester, 'a');
+    await tester.pump();
+    expect(isGone(), isFalse);
+
+    await _pump(tester, [_box('b')]);
+
+    expect(isGone(), isTrue);
+  });
+
+  testWidgets('a name without a place is gone at once', (tester) async {
+    await _pump(tester, [_box('a')]);
+    final isGone = _watchGone(tester, 'c');
+
+    await tester.idle();
+
+    expect(isGone(), isTrue);
+  });
 
   testWidgets('says that a place changed its size while the window is being '
       'laid out, and not that it only moved', (tester) async {

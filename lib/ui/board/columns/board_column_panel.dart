@@ -110,8 +110,11 @@ class _ColumnContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final BoardColumnPanel(:column, :emptyText, :cardBuilder) = panel;
     if (column.tasks.isNotEmpty) {
-      return CardList(
-        cards: [for (final task in column.tasks) cardBuilder(task)],
+      // A card that comes from beside or from above is seen only in here.
+      return ClipRect(
+        child: CardList(
+          cards: [for (final task in column.tasks) cardBuilder(task)],
+        ),
       );
     }
     if (emptyText == null) {

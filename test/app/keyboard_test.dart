@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/focus/date_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
@@ -26,6 +27,19 @@ Future<void> _press(WidgetTester tester, String character) async {
 Future<void> _pressKey(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await settleLayer(tester);
+}
+
+/// Goes to the date of the board and opens the calendar of the month.
+Future<void> _openCalendar(WidgetTester tester) async {
+  tester.container().read(dateFocusProvider).requestFocus();
+  await tester.pump();
+  await _pressKey(tester, LogicalKeyboardKey.enter);
+}
+
+/// Whether something is open over the board.
+bool _isAnyOpen(WidgetTester tester) {
+  return tester.container().read(openLayerProvider) != null ||
+      filterList.evaluate().isNotEmpty;
 }
 
 /// Expects `Esc` and `j` to select the first card: the board has the keys.
@@ -124,17 +138,18 @@ void main() {
     ('the form of a new task', (tester) => _press(tester, 'n')),
     ('the form of a task', (tester) => _press(tester, 'e')),
     ('the help', (tester) => _press(tester, '?')),
+    ('the calendar', _openCalendar),
     ('the question', (tester) => _press(tester, 'd')),
     ('the list of a filter', (tester) => _press(tester, 'f')),
   ]) {
     testWidgets('the board answers after Esc closes $name', (tester) async {
-      final container = await pumpCursor(tester, selected: 'task1');
+      await pumpCursor(tester, selected: 'task1');
       await open(tester);
+      expect(_isAnyOpen(tester), isTrue);
 
       await _pressKey(tester, LogicalKeyboardKey.escape);
 
-      expect(container.read(openLayerProvider), isNull);
-      expect(filterList, findsNothing);
+      expect(_isAnyOpen(tester), isFalse);
       await _expectBoardAnswers(tester);
     }, variant: onWindows);
   }

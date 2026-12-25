@@ -7,6 +7,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
+import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../look/routine_scene.dart';
@@ -25,6 +26,8 @@ TaskCard testCard(
   Task task, {
   Category? category,
   bool isNarrow = false,
+  bool isLifted = false,
+  int boxPops = 0,
   VoidCallback onToggle = _ignore,
   VoidCallback? onMoveOn = _ignore,
   VoidCallback onSelect = _ignore,
@@ -38,6 +41,8 @@ TaskCard testCard(
     category: category,
     now: measuredMoment,
     isNarrow: isNarrow,
+    isLifted: isLifted,
+    boxPops: boxPops,
     onToggle: onToggle,
     onMoveOn: isSkipped || task.status.next == null ? null : onMoveOn,
     onSelect: onSelect,
@@ -97,9 +102,16 @@ TaskCard _cardAmong(
   );
 }
 
-/// The card of the task [id], or the part of it called [part].
+/// The card of the task [id], or the part of it called [part]. The copy of one
+/// that flies is not it: see `flyingCopy`.
 Finder cardPart(String id, [String? part]) {
-  final card = find.byKey(ValueKey('card:$id'));
+  final key = ValueKey('card:$id');
+  final card = find.byElementPredicate(
+    (element) =>
+        element.widget.key == key &&
+        element.findAncestorWidgetOfExactType<CardFlightsLayer>() == null,
+    description: 'the card of $id',
+  );
   return part == null
       ? card
       : find.descendant(of: card, matching: find.byKey(ValueKey(part)));

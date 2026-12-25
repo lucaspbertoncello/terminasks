@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../support/input/has_focus.dart';
 import '../support/input/press_character.dart';
+import '../support/input/press_with_shift.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_columns.dart';

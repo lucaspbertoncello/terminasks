@@ -124,6 +124,18 @@ void main() {
     );
   });
 
+  testWidgets('lifted, it looks like any other card', (tester) async {
+    await pumpCards(tester, [testCard(skippedTask, isLifted: true)]);
+
+    expect(_dashes, findsNothing);
+    expect(groundOf(tester, cardPart('t1')), _colors.bg3);
+    expect(borderOf(tester, cardPart('t1')), _colors.accent);
+    expect(shadowsOf(tester, cardPart('t1')), hasLength(2));
+
+    await pumpCards(tester, [testCard(skippedTask)]);
+    expect(_dashes, findsOneWidget);
+  });
+
   testWidgets('its facts take the room of the button', (tester) async {
     double endOf(Finder part) => tester.getRect(part).right;
     final (title, facts) = (cardPart('t1', 'title'), find.byType(TaskFacts));

@@ -13,6 +13,7 @@ import '../../../support/tasks/draft_of.dart';
 import '../../../support/tasks/sample_task.dart';
 
 const Duration _slide = Duration(milliseconds: 200);
+const Duration _makeRoom = Duration(milliseconds: 320);
 
 const Curve _follow = Cubic(0.2, 0.8, 0.2, 1);
 
@@ -186,6 +187,9 @@ void main() {
 
     _expectOnTheWay(tester, from, to, 0.5);
     await tester.pump(_slide * 0.5);
+    _expectOnTheWay(tester, from, to, 1);
+    // The card itself takes longer to get there.
+    await tester.pump(_makeRoom - _slide);
     expect(await isFramed(tester, 'task0'), isTrue);
   });
 }

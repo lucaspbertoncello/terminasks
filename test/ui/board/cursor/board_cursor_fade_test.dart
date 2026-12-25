@@ -5,10 +5,12 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../../../support/cursor/drawn_cursor.dart';
 import '../../../support/cursor/framed_card.dart';
+import '../../../support/motion/reduce_motion.dart';
 import '../../../support/pump/pump_cursor.dart';
 import '../../../support/pump/pump_day.dart';
 
 const Duration _fade = Duration(milliseconds: 160);
+const Duration _slide = Duration(milliseconds: 200);
 
 void main() {
   testWidgets('it goes away in 160 ms, where it was, with its task', (
@@ -66,6 +68,46 @@ void main() {
     expect(await isFramed(tester, 'done0'), isTrue);
   });
 
+  testWidgets('one frame without its card, which nobody saw, and it slides '
+      'from where it was', (tester) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    final selection = container.read(selectedTaskProvider.notifier);
+    final (from, to) = (
+      borderAround(tester, 'task1'),
+      borderAround(tester, 'done0'),
+    );
+
+    selection.clear();
+    await tester.pump();
+    selection.select('done0');
+    await tester.pump();
+
+    expect(await isFramed(tester, 'task1'), isTrue);
+    await tester.pump();
+    await tester.pump(_slide * 0.5);
+    final (:border, :opacity, corner: _, ring: _) = drawnCursor(tester)!;
+    final way = const Cubic(0.2, 0.8, 0.2, 1).transform(0.5);
+    final expected = Rect.lerp(from, to, way)!;
+    expect(border, rectMoreOrLessEquals(expected, epsilon: 0.01));
+    expect(opacity, 1);
+  });
+
+  testWidgets('once it has begun to go away, it appears in the new place', (
+    tester,
+  ) async {
+    final container = await pumpCursor(tester, selected: 'task1');
+    final selection = container.read(selectedTaskProvider.notifier);
+    selection.clear();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    selection.select('done0');
+    await tester.pump();
+
+    expect(await isFramed(tester, 'done0'), isTrue);
+  });
+
   testWidgets('another day takes it away, and the day of the task brings it '
       'back', (tester) async {
     final container = await pumpCursor(tester, selected: 'task1');
@@ -85,9 +127,7 @@ void main() {
 
   testWidgets('with motion reduced it is in its place at once, and gone at '
       'once', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    reduceMotion(tester);
     final container = await pumpCursor(tester, selected: 'task0');
 
     container.read(selectedTaskProvider.notifier).select('done0');

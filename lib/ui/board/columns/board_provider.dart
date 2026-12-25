@@ -6,6 +6,7 @@ import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 
 /// The open day on the board: its columns, how many tasks they show, how many
@@ -21,11 +22,12 @@ typedef BoardView = ({
 ///
 /// It is loading until the categories come too: without them, every task would
 /// pass for one with no category. A failure is worth more than what was read
-/// before it.
+/// before it. A task on a trip passes the filter until it gets there.
 final Provider<AsyncValue<BoardView>> boardProvider = Provider((ref) {
   final tasks = ref.watch(dayTasksProvider);
   final categories = ref.watch(categoriesProvider);
   final filter = ref.watch(boardFilterProvider);
+  final trips = ref.watch(taskTripsProvider);
   return switch ((tasks, categories)) {
     (AsyncError(:final error, :final stackTrace), _) ||
     (
@@ -33,7 +35,7 @@ final Provider<AsyncValue<BoardView>> boardProvider = Provider((ref) {
       AsyncError(:final error, :final stackTrace),
     ) => AsyncError(error, stackTrace),
     (AsyncData(value: final tasks), AsyncData(value: final categories)) =>
-      AsyncData(_viewOf(tasks, categories, filter)),
+      AsyncData(_viewOf(tasks, categories, filter, trips.keys.toSet())),
     _ => const AsyncLoading(),
   };
 });
@@ -42,11 +44,13 @@ BoardView _viewOf(
   List<Task> dayTasks,
   List<Category> categories,
   BoardFilter filter,
+  Set<String> travelers,
 ) {
   final columns = boardColumns(
     dayTasks,
     filter,
     categoryIds: categoryIds(categories),
+    alwaysKept: travelers,
   );
   return (
     columns: columns,

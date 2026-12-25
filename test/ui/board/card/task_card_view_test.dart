@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import '../../../support/input/click_on.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/look/today_scene.dart';
+import '../../../support/motion/flying_cards.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_columns.dart';
@@ -29,6 +30,7 @@ void main() {
     await clickOn(tester, cardPart('t1', 'box'));
     await waitForDatabase(tester);
     expect(_cardIn(TaskStatus.done, 't1'), findsOneWidget);
+    await tester.pump(wholeFlight);
 
     await clickOn(tester, cardPart('t1', 'box'));
     await waitForDatabase(tester);
@@ -43,6 +45,7 @@ void main() {
     await clickOn(tester, cardPart('t1', 'move'));
     await waitForDatabase(tester);
     expect(_cardIn(TaskStatus.doing, 't1'), findsOneWidget);
+    await tester.pump(wholeFlight);
 
     await clickOn(tester, cardPart('t1', 'move'));
     await waitForDatabase(tester);

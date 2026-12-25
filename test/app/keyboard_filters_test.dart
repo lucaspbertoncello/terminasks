@@ -90,6 +90,25 @@ void main() {
     expect(hasFocus(tester, filterOption(0)), isTrue);
   }, variant: onWindows);
 
+  testWidgets('after j leaves an open list, Esc closes it and the card keeps '
+      'the focus', (tester) async {
+    await _pump(tester);
+    await pressCharacter(tester, 'f');
+    await settleLayer(tester);
+    await pressCharacter(tester, 'j');
+    await settleLayer(tester);
+    expect(filterList, findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settleLayer(tester);
+
+    expect(filterList, findsNothing);
+    expect(hasFocus(tester, cardPart('t1')), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settleLayer(tester);
+    expect(formBox, findsOneWidget);
+  }, variant: onWindows);
+
   testWidgets('F takes every filter away and closes the list, and the focus '
       'does not go back to a card', (tester) async {
     final container = await _pump(tester);

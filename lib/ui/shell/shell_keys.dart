@@ -12,6 +12,7 @@ import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
@@ -64,7 +65,7 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
       return _repeat(event.logicalKey);
     }
     _held.remove(event.logicalKey);
-    if (event is! KeyDownEvent || _isWriting() || _isOfButton(event)) {
+    if (event is! KeyDownEvent || !_isListening() || _isOfButton(event)) {
       return KeyEventResult.ignored;
     }
     return switch (ref.read(openLayerProvider)) {
@@ -110,16 +111,13 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
         : KeyEventResult.handled;
   }
 
-  /// Whether the keys are of the board now. All that takes them from it is
-  /// here.
-  bool _isBoardListening() {
-    return ref.read(openLayerProvider) == null && !_isWriting();
-  }
+  /// Whether the keys do anything now, the answer to the question included. All
+  /// that silences every one of them is here.
+  bool _isListening() => !isWriting();
 
-  /// Whether the focus is in a text field, where every key is text.
-  bool _isWriting() {
-    final focused = FocusManager.instance.primaryFocus?.context;
-    return focused?.findAncestorWidgetOfExactType<EditableText>() != null;
+  /// Whether the keys are of the board now, and not of what is open over it.
+  bool _isBoardListening() {
+    return _isListening() && ref.read(openLayerProvider) == null;
   }
 
   /// Whether [event] presses the button that has the focus.

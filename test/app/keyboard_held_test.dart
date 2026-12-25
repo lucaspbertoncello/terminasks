@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
+import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../support/input/has_focus.dart';
@@ -66,6 +67,27 @@ void main() {
     expect(await _hold(tester, '?'), isTrue);
 
     expect(helpBox, findsOneWidget);
+  }, variant: onWindows);
+
+  testWidgets('a held Tab cancels the question, and the focus stays', (
+    tester,
+  ) async {
+    const tab = LogicalKeyboardKey.tab;
+    final container = await pumpCursor(tester, selected: 'task0');
+    await pressCharacter(tester, 'j');
+    await pressCharacter(tester, 'd');
+    await tester.pump();
+
+    await tester.sendKeyDownEvent(tab);
+    await tester.pump();
+    final wasTaken = await tester.sendKeyRepeatEvent(tab);
+    await tester.pump();
+    await tester.sendKeyUpEvent(tab);
+
+    expect(find.text('cancelado'), findsOneWidget);
+    expect(wasTaken, isTrue);
+    // The card itself, and not the box inside of it.
+    expect(container.read(cardFocusProvider('task1')).hasPrimaryFocus, isTrue);
   }, variant: onWindows);
 
   testWidgets('a held x completes the task once', (tester) async {

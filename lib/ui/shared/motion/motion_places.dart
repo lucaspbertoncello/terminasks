@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/motion/motion_slides.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Where named things are in the window, for what moves between them.
 ///
@@ -19,10 +23,14 @@ class MotionPlaces extends StatefulWidget {
   State<MotionPlaces> createState() => MotionPlacesState();
 }
 
-/// Finds a place by its name. It answers once the window is laid out, also
-/// while it is being painted.
-class MotionPlacesState extends State<MotionPlaces> {
+/// Finds a place by its name, and slides it to another slot. It answers once
+/// the window is laid out, also while it is being painted.
+class MotionPlacesState extends State<MotionPlaces>
+    with TickerProviderStateMixin {
   final Map<String, RenderBox> _boxes = {};
+  // Who waits for a name to be without a place.
+  final Map<String, Completer<void>> _awaited = {};
+  late final MotionSlides _slides = MotionSlides(this);
   final _Resized _resized = _Resized();
 
   /// Tells that one of the places changed its size. It does so while the window
@@ -38,18 +46,61 @@ class MotionPlacesState extends State<MotionPlaces> {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  /// Where [name] is seen, in the window. Null when it is not there.
+  /// Where [name] is seen, in the window: away from its slot while it slides to
+  /// it. Null when it is not there.
+  Rect? shownOf(String name) {
+    final box = _boxes[name];
+    return box == null ? null : slotOf(name)?.shift(_slides.shiftOf(box));
+  }
+
+  /// Ends once there is no place called [name], and at once when there is none
+  /// already. A name that another box takes in the same frame goes on.
+  Future<void> gone(String name) {
+    if (!_boxes.containsKey(name)) {
+      return Future.value();
+    }
+    return (_awaited[name] ??= Completer<void>()).future;
+  }
+
+  /// Takes each place of [from] from where it was seen, in the window, to the
+  /// slot that the next layout gives it, in [duration].
   ///
-  /// Nothing is seen away from its slot yet.
-  Rect? shownOf(String name) => slotOf(name);
+  /// What gets the name of one of them only in that layout does not slide.
+  void slide(Map<String, Rect> from, Duration duration) {
+    _slides.start(
+      {
+        for (final MapEntry(key: name, value: seen) in from.entries)
+          ?_boxes[name]: seen.topLeft,
+      },
+      duration: duration,
+      curve: TerminalTheme.of(context).motion.glide,
+    );
+  }
+
+  /// How far from its slot [box] is seen now.
+  Offset shiftOf(RenderBox box) => _slides.shiftOf(box);
+
+  /// The window is laid out, and [box] is about to be painted.
+  void aim(RenderBox box) => _slides.aim(box);
 
   /// Gives [name] to [box], also when another one still has it.
   void add(String name, RenderBox box) => _boxes[name] = box;
 
   /// Forgets [box], unless [name] is already of another one.
   void remove(String name, RenderBox box) {
+    _slides.forget(box);
     if (_boxes[name] == box) {
       _boxes.remove(name);
+      if (_awaited.containsKey(name)) {
+        // What takes the name over may only come later in this same frame.
+        scheduleMicrotask(() => _tellGone(name));
+      }
+    }
+  }
+
+  void _tellGone(String name) {
+    if (!_boxes.containsKey(name)) {
+      _awaited.remove(name)?.complete();
     }
   }
 
@@ -58,6 +109,7 @@ class MotionPlacesState extends State<MotionPlaces> {
 
   @override
   void dispose() {
+    _slides.dispose();
     _resized.dispose();
     super.dispose();
   }
