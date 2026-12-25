@@ -11,6 +11,7 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 
 import '../../support/fakes/fake_settings_repository.dart';
 import '../../support/input/add_mouse.dart';
+import '../../support/input/show_tooltip.dart';
 import '../../support/oracle/layout_expectations.dart';
 import '../../support/pixels/ground_of.dart';
 import '../../support/pixels/style_of.dart';
@@ -136,11 +137,8 @@ void main() {
       tester,
       const Align(alignment: Alignment.bottomRight, child: ToneButton()),
     );
-    final mouse = await addMouse(tester);
 
-    await mouse.moveTo(tester.getCenter(_button));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
+    await showTooltip(tester, tester.getCenter(_button));
 
     final tip = find.ancestor(
       of: find.text('modo claro ou escuro (c)'),

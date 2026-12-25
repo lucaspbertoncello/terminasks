@@ -1,9 +1,10 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
+import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -92,14 +93,23 @@ void main() {
     expect(tester.getRect(find.byKey(list)).top, lessThan(41));
   });
 
-  testWidgets('the ring goes when the mouse is pressed', (tester) async {
-    await pumpInWindow(tester, const WindowFrame(body: SizedBox()));
+  // The app of these tests has them too, so what they do would not tell.
+  for (final part in [KeyboardFocusRing, EscapeThroughTooltips]) {
+    testWidgets('the whole window is inside of the $part', (tester) async {
+      await pumpInWindow(tester, const WindowFrame(body: SizedBox(key: _body)));
 
-    await tester.tapAt(const Offset(960, 540), kind: PointerDeviceKind.mouse);
-    expect(FocusManager.instance.highlightMode, FocusHighlightMode.touch);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
-    expect(FocusManager.instance.highlightMode, FocusHighlightMode.traditional);
-  });
+      expect(
+        find.ancestor(
+          of: find.byKey(_body),
+          matching: find.descendant(
+            of: find.byType(WindowFrame),
+            matching: find.byType(part),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('the edges that resize come over the bar, and the body under '
       'them is still pressed', (tester) async {

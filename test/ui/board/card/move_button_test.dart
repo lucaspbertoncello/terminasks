@@ -9,6 +9,7 @@ import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/add_mouse.dart';
+import '../../../support/input/show_tooltip.dart';
 import '../../../support/pixels/ground_of.dart';
 import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_themed.dart';
@@ -40,9 +41,7 @@ void main() {
     testWidgets('its tooltip tells the key: ${to.label}', (tester) async {
       await _pump(tester, to: to);
 
-      await (await addMouse(tester)).moveTo(tester.getCenter(_button));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
+      await showTooltip(tester, tester.getCenter(_button));
 
       expect(find.text('mover para ${to.label} (shift + →)'), findsOneWidget);
     });

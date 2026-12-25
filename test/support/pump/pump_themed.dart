@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
+import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -21,8 +22,8 @@ void useScreen(
 /// Shows [child] alone on a screen, inside the theme and with the keys of an
 /// app (Tab, Enter, Space).
 ///
-/// As in the frame of the window, lists and tooltips open over the [child], and
-/// the focus ring follows the keyboard.
+/// As in the frame of the window, lists and tooltips open over the [child],
+/// Escape goes through the tooltips, and the focus ring follows the keyboard.
 ///
 /// The [child] is given the size of the whole screen. The screen goes back to
 /// normal when the test ends.
@@ -49,7 +50,9 @@ Future<void> pumpThemed(
         autofocus: true,
         child: TerminalTheme(
           data: theme,
-          child: KeyboardFocusRing(child: Overlay.wrap(child: child)),
+          child: KeyboardFocusRing(
+            child: EscapeThroughTooltips(child: Overlay.wrap(child: child)),
+          ),
         ),
       ),
     ),

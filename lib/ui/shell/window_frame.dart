@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
+import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
 import 'package:terminasks/ui/window/window_resize_edges.dart';
@@ -7,8 +8,8 @@ import 'package:terminasks/ui/window/window_resize_edges.dart';
 /// What every screen of the app has around it: the bar at the top, the ground
 /// and the edges that resize the window.
 ///
-/// Lists and tooltips open over all of it, and the focus ring follows the
-/// keyboard.
+/// Lists and tooltips open over all of it, Escape goes through the tooltips,
+/// and the focus ring follows the keyboard.
 class WindowFrame extends StatelessWidget {
   /// Creates a frame around [body] that fills the window.
   const WindowFrame({required this.body, this.footer, super.key});
@@ -23,28 +24,30 @@ class WindowFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     return KeyboardFocusRing(
-      child: Overlay.wrap(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const TitleBar(),
-                Expanded(
-                  child: AnimatedContainer(
-                    key: const ValueKey('ground'),
-                    duration: theme.motion.toneGround,
-                    curve: theme.motion.soft,
-                    color: theme.colors.bg,
-                    child: body,
+      child: EscapeThroughTooltips(
+        child: Overlay.wrap(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const TitleBar(),
+                  Expanded(
+                    child: AnimatedContainer(
+                      key: const ValueKey('ground'),
+                      duration: theme.motion.toneGround,
+                      curve: theme.motion.soft,
+                      color: theme.colors.bg,
+                      child: body,
+                    ),
                   ),
-                ),
-                ?footer,
-              ],
-            ),
-            const Positioned.fill(child: WindowResizeEdges()),
-          ],
+                  ?footer,
+                ],
+              ),
+              const Positioned.fill(child: WindowResizeEdges()),
+            ],
+          ),
         ),
       ),
     );

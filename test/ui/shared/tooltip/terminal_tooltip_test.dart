@@ -6,6 +6,7 @@ import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/add_mouse.dart';
+import '../../../support/input/show_tooltip.dart';
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/ground_of.dart';
 import '../../../support/pixels/style_of.dart';
@@ -70,7 +71,7 @@ void main() {
     tester,
   ) async {
     await _pumpTooltip(tester);
-    await _hover(tester, _middle.center);
+    await showTooltip(tester, _middle.center);
 
     final tip = tester.getRect(_tip);
     expect(tip.top, _middle.bottom + 6);
@@ -81,7 +82,7 @@ void main() {
   testWidgets('with no room below it is 6 px above', (tester) async {
     const low = Rect.fromLTWH(400, 570, 80, 24);
     await _pumpTooltip(tester, at: low);
-    await _hover(tester, low.center);
+    await showTooltip(tester, low.center);
 
     expect(tester.getRect(_tip).bottom, low.top - 6);
   });
@@ -94,7 +95,7 @@ void main() {
       tester,
     ) async {
       await _pumpTooltip(tester, at: at);
-      await _hover(tester, at.center);
+      await showTooltip(tester, at.center);
 
       final tip = tester.getRect(_tip);
       expect(name == 'left' ? tip.left : tip.right, side);
@@ -107,7 +108,7 @@ void main() {
     ) async {
       final colors = clayPalette(tone);
       await _pumpTooltip(tester, tone: tone);
-      await _hover(tester, _middle.center);
+      await showTooltip(tester, _middle.center);
 
       expect(groundOf(tester, _tip), colors.bg1);
       final style = styleOf(tester, _text);
@@ -129,7 +130,7 @@ void main() {
   ) async {
     var presses = 0;
     await _pumpTooltip(tester, onGround: () => presses++);
-    await _hover(tester, _middle.center);
+    await showTooltip(tester, _middle.center);
 
     await tester.tapAt(tester.getCenter(_tip), kind: PointerDeviceKind.mouse);
 
@@ -138,7 +139,7 @@ void main() {
 
   testWidgets('the screen reader does not hear it', (tester) async {
     await _pumpTooltip(tester);
-    await _hover(tester, _middle.center);
+    await showTooltip(tester, _middle.center);
 
     expect(find.semantics.byLabel(_text), findsNothing);
     expect(tester.getSemantics(find.byKey(_child)).tooltip, isEmpty);
@@ -173,12 +174,4 @@ Future<void> _pumpTooltip(
     tone: tone,
     physicalSize: const Size(1000, 600),
   );
-}
-
-/// Stops a mouse [at] a point until the tooltip shows.
-Future<void> _hover(WidgetTester tester, Offset at) async {
-  final mouse = await addMouse(tester);
-  await mouse.moveTo(at);
-  await tester.pump(_wait);
-  await tester.pump();
 }
