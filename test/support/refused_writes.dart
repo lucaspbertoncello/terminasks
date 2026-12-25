@@ -1,0 +1,24 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+
+/// Leaves [database] with no page to grow into, as on a full disk, until
+/// [freeDisk]. What fits in the pages it already has still enters.
+Future<void> fillDisk(AppDatabase database) async {
+  final row = await database.customSelect('PRAGMA page_count').getSingle();
+  final pages = row.read<int>('page_count');
+  await database.customStatement('PRAGMA max_page_count = $pages');
+}
+
+/// Gives [database] room to grow again.
+Future<void> freeDisk(AppDatabase database) {
+  return database.customStatement('PRAGMA max_page_count = 1000000');
+}
+
+/// A write that the database refused, with its own error as the cause.
+Matcher isWriteFailure({required bool isDiskFull}) {
+  return isA<WriteFailure>()
+      .having((failure) => failure.isDiskFull, 'isDiskFull', isDiskFull)
+      .having((failure) => failure.cause, 'cause', isA<SqliteException>());
+}

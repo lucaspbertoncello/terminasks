@@ -1,7 +1,10 @@
 /// The preferences that the app saves.
 enum SettingKey {
   /// The dark or light mode.
-  mode('mode');
+  mode('mode'),
+
+  /// The options chosen in the filter of the board.
+  boardFilter('board_filter');
 
   const SettingKey(this.code);
 

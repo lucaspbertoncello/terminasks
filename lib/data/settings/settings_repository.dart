@@ -1,4 +1,5 @@
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/database/guard_write.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 
 /// Reads and saves the preferences.
@@ -18,8 +19,12 @@ class SettingsRepository {
   }
 
   /// Saves [value] under [key], in place of the one before.
-  Future<void> write(SettingKey key, String value) async {
+  ///
+  /// Throws a `WriteFailure` when the database refuses it.
+  Future<void> write(SettingKey key, String value) {
     final row = SettingRow(key: key.code, value: value, updatedAt: _now());
-    await _database.into(_database.settingsTable).insertOnConflictUpdate(row);
+    return guardWrite(
+      () => _database.into(_database.settingsTable).insertOnConflictUpdate(row),
+    );
   }
 }

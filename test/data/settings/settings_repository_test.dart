@@ -4,6 +4,8 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 
+import '../../support/refused_writes.dart';
+
 void main() {
   late AppDatabase database;
   late DateTime now;
@@ -43,5 +45,16 @@ void main() {
         'updated_at': '2026-12-24T17:40:00.000Z',
       },
     ]);
+  });
+
+  test('a full disk refuses the value and keeps the one before', () async {
+    await settings.write(SettingKey.mode, 'light');
+    await fillDisk(database);
+
+    await expectLater(
+      settings.write(SettingKey.mode, 'a' * 100000),
+      throwsA(isWriteFailure(isDiskFull: true)),
+    );
+    expect(await settings.read(SettingKey.mode), 'light');
   });
 }
