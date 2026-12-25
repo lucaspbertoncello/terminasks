@@ -11,13 +11,15 @@ import 'package:terminasks/ui/board/keys/deletion_answer.dart';
 import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
 /// while it is open. A text field, a button and what is open over the board
-/// have their own keys first.
+/// have their own keys first, and the panel of the notes all of them while the
+/// focus is in it.
 ///
 /// It takes the focus when it appears, so the keys work with no click before,
 /// and gets it back when what is inside lets it go.
@@ -113,7 +115,9 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
 
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.
-  bool _isListening() => !isWriting();
+  bool _isListening() {
+    return !isWriting() && !ref.read(notesPanelFocusProvider).hasFocus;
+  }
 
   /// Whether the keys are of the board now, and not of what is open over it.
   bool _isBoardListening() {

@@ -19,6 +19,7 @@ Future<void> _pump(
     Align(
       alignment: Alignment.topLeft,
       child: NotesQuestion(
+        id: 'gifts',
         text: 'excluir a nota?',
         onConfirm: onConfirm ?? () {},
         onKeep: onKeep ?? () {},

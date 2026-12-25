@@ -9,7 +9,7 @@ import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/board/focus/card_focus_node.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/focus/card_reach_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -126,7 +126,7 @@ class CursorWalk {
   /// Whether the focus is still with the cards, or with nobody.
   bool _isFocusFree() {
     final focused = FocusManager.instance.primaryFocus;
-    return _ref.read(openLayerProvider) == null &&
+    return _ref.read(cardReachProvider)() == CardReach.focus &&
         (focused == null || focused is FocusScopeNode || _isInCard(focused));
   }
 

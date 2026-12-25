@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
+import 'package:terminasks/ui/shared/focus/tab_part.dart';
 import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
@@ -9,7 +10,8 @@ import 'package:terminasks/ui/window/window_resize_edges.dart';
 /// and the edges that resize the window.
 ///
 /// Lists and tooltips open over all of it, Escape goes through the tooltips,
-/// and the focus ring follows the keyboard.
+/// and the focus ring follows the keyboard. Tab goes through the bar at the top,
+/// the body, the footer and the side, in this order.
 class WindowFrame extends StatelessWidget {
   /// Creates a frame around [body] that fills the window.
   const WindowFrame({
@@ -47,29 +49,36 @@ class WindowFrame extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TitleBar(content: titleContent),
-                  Expanded(
-                    child: AnimatedContainer(
-                      key: const ValueKey('ground'),
-                      duration: theme.motion.toneGround,
-                      curve: theme.motion.soft,
-                      color: theme.colors.bg,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        // The shadow of the side goes out of the body.
-                        clipBehavior: Clip.none,
-                        children: [
-                          body,
-                          Align(alignment: Alignment.topRight, child: side),
-                        ],
+              FocusTraversalGroup(
+                policy: OrderedTraversalPolicy(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TabPart(0, child: TitleBar(content: titleContent)),
+                    Expanded(
+                      child: AnimatedContainer(
+                        key: const ValueKey('ground'),
+                        duration: theme.motion.toneGround,
+                        curve: theme.motion.soft,
+                        color: theme.colors.bg,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          // The shadow of the side goes out of the body.
+                          clipBehavior: Clip.none,
+                          children: [
+                            TabPart(1, child: body),
+                            if (side case final side?)
+                              Align(
+                                alignment: Alignment.topRight,
+                                child: TabPart(3, child: side),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  ?footer,
-                ],
+                    if (footer case final footer?) TabPart(2, child: footer),
+                  ],
+                ),
               ),
               ...layers,
               const Positioned.fill(child: WindowResizeEdges()),

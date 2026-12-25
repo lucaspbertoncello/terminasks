@@ -51,6 +51,7 @@ class FolderBlock extends StatelessWidget {
         if (isRenaming)
           FolderNameRow(
             key: const ValueKey('row'),
+            id: folder.id,
             name: folder.name,
             actions: actions,
           )
