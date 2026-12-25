@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/heatmap/heat_unit.dart';
 import 'package:terminasks/domain/heatmap/heat_year.dart';
 import 'package:terminasks/domain/heatmap/heatmap.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cell.dart';
@@ -6,6 +7,9 @@ import 'package:terminasks/ui/heatmap/map/heatmap_cell.dart';
 /// A month in the grid: its first day, the column where it starts and whether
 /// the open day is in it.
 typedef HeatmapMonthPlace = ({Day first, int column, bool isOpen});
+
+/// The cells from [first] to [last], by their places in the year, from 0.
+typedef HeatmapStretch = ({int first, int last});
 
 /// The year of a heatmap read once, day by day, so that drawing it asks
 /// nothing of the calendar.
@@ -16,6 +20,7 @@ final class HeatmapCells {
     final all = _read(heatmap);
     return HeatmapCells._(
       year: year,
+      unit: heatmap.choice.unit,
       all: all,
       open: all.singleWhere((cell) => cell.isOpen),
       months: List.unmodifiable([
@@ -27,6 +32,7 @@ final class HeatmapCells {
 
   const HeatmapCells._({
     required this.year,
+    required this.unit,
     required this.all,
     required this.open,
     required this.months,
@@ -34,6 +40,9 @@ final class HeatmapCells {
 
   /// The grid that the cells are in.
   final HeatYear year;
+
+  /// What one click chooses.
+  final HeatUnit unit;
 
   /// One cell for each day, from the 1st of January on.
   final List<HeatmapCell> all;
@@ -43,6 +52,24 @@ final class HeatmapCells {
 
   /// The twelve months.
   final List<HeatmapMonthPlace> months;
+
+  /// The cell of [day], a day of this year.
+  HeatmapCell cellOf(Day day) => all[_placeOf(day)];
+
+  /// The cells that a click on [day] would choose, or null with the whole year,
+  /// which leaves none out. Only the ones of this year count.
+  HeatmapStretch? stretchOf(Day day) {
+    if (unit == HeatUnit.year) {
+      return null;
+    }
+    final (:first, :last) = unit.stretchOf(day);
+    return (
+      first: first.year < year.year ? 0 : _placeOf(first),
+      last: last.year > year.year ? all.length - 1 : _placeOf(last),
+    );
+  }
+
+  int _placeOf(Day day) => all.first.day.daysUntil(day);
 }
 
 // Column by column, as the days go by.

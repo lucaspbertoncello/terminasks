@@ -12,6 +12,8 @@ import 'package:terminasks/ui/heatmap/map/heatmap_month.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_tints.dart';
 
+import '../../../support/heatmap/measured_heatmap.dart';
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/compare_colors.dart';
 import '../../../support/pump/pump_heatmap_map.dart';

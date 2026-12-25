@@ -28,6 +28,7 @@ Map<String, Color> _today(Tone tone) {
     'chosenLength': onAccent.withValues(alpha: 0.7),
     'createBorder': accent.withValues(alpha: 0.55),
     'createGround': accent.withValues(alpha: 0.13),
+    'litCellLine': colors.fg.withValues(alpha: 0.26),
   };
 }
 
@@ -62,5 +63,6 @@ Map<String, Color> _byName(TerminalTints tints) {
     'chosenLength': tints.chosenLength,
     'createBorder': tints.createBorder,
     'createGround': tints.createGround,
+    'litCellLine': tints.litCellLine,
   };
 }

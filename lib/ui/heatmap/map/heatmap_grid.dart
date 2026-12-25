@@ -1,18 +1,29 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/heatmap/map/heatmap_brackets_painter.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
-import 'package:terminasks/ui/heatmap/map/heatmap_cells_painter.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_drawing.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_glow.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_pointer.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_tip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// The days of a year, one cell for each, as a single drawing.
+/// The days of a year, one cell for each, with one focus for all of them.
 ///
-/// Only the tone changes little by little, and only in the grounds of the
-/// cells.
-class HeatmapGrid extends StatelessWidget {
+/// It tells about one day at a time: the one that the mouse entered or, when
+/// the focus arrives or the open day changes with the focus here, the open one.
+/// The last of them decides. The stretch that a click on that day would choose
+/// is lit with it.
+class HeatmapGrid extends StatefulWidget {
   /// Draws [cells] in the box of the grid of [geometry].
-  const HeatmapGrid({required this.cells, required this.geometry, super.key});
+  const HeatmapGrid({
+    required this.cells,
+    required this.geometry,
+    required this.focusNode,
+    required this.onOpenDay,
+    super.key,
+  });
 
   /// The days.
   final HeatmapCells cells;
@@ -20,50 +31,125 @@ class HeatmapGrid extends StatelessWidget {
   /// Where each one goes in the map.
   final HeatmapGeometry geometry;
 
+  /// The focus of the grid.
+  final FocusNode focusNode;
+
+  /// Hears the day that was pressed, also the open one.
+  final ValueChanged<Day> onOpenDay;
+
+  @override
+  State<HeatmapGrid> createState() => _HeatmapGridState();
+}
+
+class _HeatmapGridState extends State<HeatmapGrid>
+    with SingleTickerProviderStateMixin {
+  late final HeatmapGlow _glow = HeatmapGlow(this);
+
+  // The day that the tip tells about.
+  Day? _told;
+
+  // The day under the mouse, as it was heard.
+  Day? _pointed;
+  bool _hasFocus = false;
+
+  @override
+  void didUpdateWidget(HeatmapGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final (cells, before) = (widget.cells, oldWidget.cells);
+    final isSameDay = cells.open.day == before.open.day;
+    if (isSameDay && cells.unit == before.unit) {
+      return;
+    }
+    if (cells.year.year != before.year.year) {
+      // The mouse is over another day now: it tells about it when it moves.
+      _pointed = null;
+      _told = null;
+    }
+    if (!isSameDay && _hasFocus) {
+      _told = cells.open.day;
+    }
+    _glow.show(_toldStretch);
+  }
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :motion, :tints) =
-        TerminalTheme.of(context);
-    final open = geometry.cellAt(cells.open.column, cells.open.row);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: 'Dias de ${cells.year.year}',
-      child: TweenAnimationBuilder(
-        tween: _LevelsTween(end: tints.heatLevels),
-        duration: motion.toneGround,
-        curve: motion.soft,
-        builder: (_, levels, _) => CustomPaint(
-          size: Size.infinite,
-          painter: HeatmapCellsPainter(
-            cells: cells,
-            geometry: geometry,
-            levels: levels,
-            outline: colors.line,
-            mark: colors.fg,
-            hairline: metrics.hairline,
-          ),
-          foregroundPainter: HeatmapBracketsPainter(
-            cell: open.shift(-geometry.grid.topLeft),
-            color: colors.fg,
-            metrics: metrics,
+    final HeatmapGrid(:cells, :geometry) = widget;
+    final told = switch (_told) {
+      final day? => cells.cellOf(day),
+      null => null,
+    };
+    return TapRegion(
+      // As in a browser: a click anywhere else takes the focus away.
+      onTapOutside: (_) => widget.focusNode.unfocus(),
+      child: Focus(
+        focusNode: widget.focusNode,
+        // The open day is the one that has it, for the screen reader.
+        includeSemantics: false,
+        onFocusChange: _hearFocus,
+        onKeyEvent: _keepSpace,
+        child: HeatmapPointer(
+          geometry: geometry,
+          onPoint: _point,
+          onPress: _press,
+          child: HeatmapTip(
+            content: told == null
+                ? null
+                : (
+                    text: told.text,
+                    cell: geometry
+                        .cellAt(told.column, told.row)
+                        .shift(-geometry.grid.topLeft),
+                  ),
+            child: HeatmapDrawing(
+              cells: cells,
+              geometry: geometry,
+              glow: _glow,
+              hasFocus: _hasFocus,
+              onPress: _press,
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-/// From the grounds of one tone to the ones of the other, level by level.
-class _LevelsTween extends Tween<List<Color>> {
-  _LevelsTween({required List<Color> super.end});
+  HeatmapStretch? get _toldStretch => switch (_told) {
+    final day? => widget.cells.stretchOf(day),
+    null => null,
+  };
 
-  @override
-  List<Color> lerp(double t) {
-    final (begin, end) = (this.begin ?? const [], this.end ?? const []);
-    return [
-      for (final (level, color) in end.indexed)
-        Color.lerp(begin.elementAtOrNull(level), color, t) ?? color,
-    ];
+  void _tell(Day? day) {
+    setState(() => _told = day);
+    _glow.moveTo(_toldStretch, TerminalTheme.of(context).motion);
+  }
+
+  void _point(Day? day) {
+    if (day != _pointed) {
+      _pointed = day;
+      _tell(day);
+    }
+  }
+
+  void _press(Day day) {
+    widget.focusNode.requestFocus();
+    widget.onOpenDay(day);
+  }
+
+  void _hearFocus(bool hasFocus) {
+    _hasFocus = hasFocus;
+    _tell(hasFocus ? widget.cells.open.day : null);
+  }
+
+  /// Takes Space, which would go up to the keys of the app.
+  KeyEventResult _keepSpace(FocusNode node, KeyEvent event) {
+    return event.logicalKey == LogicalKeyboardKey.space
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 }

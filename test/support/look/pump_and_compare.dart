@@ -7,7 +7,8 @@ import 'pump_look.dart';
 import 'today_look.dart';
 
 /// Shows [child] in the place of the part [at] of [look], moved by [shift], and
-/// tells what differs in the parts named in [covers].
+/// tells what differs in the parts named in [covers]. What [prepare] does, such
+/// as moving the mouse, comes before the comparison.
 Future<List<String>> pumpAndCompare(
   WidgetTester tester,
   TodayLook look,
@@ -17,6 +18,7 @@ Future<List<String>> pumpAndCompare(
   Offset shift = Offset.zero,
   Tone tone = Tone.dark,
   bool isMotionReduced = false,
+  Future<void> Function()? prepare,
 }) async {
   final place = look.parts[at]?.rect ?? (throw ArgumentError.value(at, 'at'));
   await pumpLook(
@@ -27,5 +29,6 @@ Future<List<String>> pumpAndCompare(
     tone: tone,
     isMotionReduced: isMotionReduced,
   );
+  await prepare?.call();
   return lookDifferences(tester, look, tone: tone, covers: covers.contains);
 }

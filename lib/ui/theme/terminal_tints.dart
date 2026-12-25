@@ -31,6 +31,7 @@ final class TerminalTints {
       chosenLength: fadeColor(onAccent, 0.7),
       createBorder: fadeColor(accent, 0.55),
       createGround: fadeColor(accent, 0.13),
+      litCellLine: fadeColor(colors.fg, 0.26),
       heatLevels: List.unmodifiable([
         colors.bg2,
         mixColors(accent, 0.24, colors.bg2),
@@ -57,6 +58,7 @@ final class TerminalTints {
     required this.chosenLength,
     required this.createBorder,
     required this.createGround,
+    required this.litCellLine,
     required this.heatLevels,
   });
 
@@ -107,6 +109,9 @@ final class TerminalTints {
 
   /// The ground of the same line, when it is the marked one.
   final Color createGround;
+
+  /// The line inside a day of the heatmap that a click would choose.
+  final Color litCellLine;
 
   /// The five colors of a day of the heatmap, from an empty one to the
   /// strongest.

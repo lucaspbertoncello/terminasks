@@ -17,16 +17,24 @@ class HeatmapMap extends StatefulWidget {
   /// Draws the year of [heatmap].
   const HeatmapMap({
     required this.heatmap,
+    required this.gridFocusNode,
     required this.onChooseMonth,
+    required this.onOpenDay,
     super.key,
   });
 
   /// What is drawn.
   final Heatmap heatmap;
 
+  /// The focus of the days, which are one stop of the keyboard.
+  final FocusNode gridFocusNode;
+
   /// Hears the first day of the month whose name was pressed, also of the one
   /// that is open.
   final ValueChanged<Day> onChooseMonth;
+
+  /// Hears the day that was pressed, also the one that is open.
+  final ValueChanged<Day> onOpenDay;
 
   @override
   State<HeatmapMap> createState() => _HeatmapMapState();
@@ -91,7 +99,12 @@ class _HeatmapMapState extends State<HeatmapMap> {
               Positioned.fromRect(
                 key: const ValueKey('grid'),
                 rect: geometry.grid,
-                child: HeatmapGrid(cells: _cells, geometry: geometry),
+                child: HeatmapGrid(
+                  cells: _cells,
+                  geometry: geometry,
+                  focusNode: widget.gridFocusNode,
+                  onOpenDay: widget.onOpenDay,
+                ),
               ),
             ],
           ),

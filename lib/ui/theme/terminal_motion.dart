@@ -65,6 +65,12 @@ final class TerminalMotion {
   /// A list that a key scrolls, up to where it goes.
   Duration get keyScroll => _milliseconds(100);
 
+  /// A day of the heatmap that is lit, from half seen to whole.
+  Duration get cellLight => _milliseconds(250);
+
+  /// The line inside a day of the heatmap that is lit.
+  Duration get cellLine => _milliseconds(160);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

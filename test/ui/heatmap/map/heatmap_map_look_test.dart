@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/input/add_mouse.dart';
 import '../../../support/look/heatmap_state.dart';
 import '../../../support/look/look_differences.dart';

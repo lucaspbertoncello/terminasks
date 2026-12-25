@@ -4,7 +4,7 @@ import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/heatmap/heat_unit.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
 
-import '../../../support/pump/pump_heatmap_map.dart';
+import '../../../support/heatmap/measured_heatmap.dart';
 
 void main() {
   final heatmap = measuredHeatmap(
@@ -53,5 +53,38 @@ void main() {
       for (final (:first, :column, span: _) in heatmap.year.months)
         (first: first, column: column, isOpen: first.month == DateTime.may),
     ]);
+  });
+
+  test('a day finds its cell', () {
+    for (final cell in cells.all) {
+      expect(cells.cellOf(cell.day), same(cell));
+    }
+  });
+
+  group('a day finds the cells that a click on it would choose', () {
+    HeatmapStretch? stretchOf(Day day, HeatUnit unit) {
+      return HeatmapCells.of(
+        measuredHeatmap(
+          openDay: day,
+          choice: HeatChoice(unit: unit),
+        ),
+      ).stretchOf(day);
+    }
+
+    final day = Day(2026, 5, 13);
+    test('itself, its week or its month, and none with the whole year', () {
+      expect(stretchOf(day, HeatUnit.day), (first: 132, last: 132));
+      expect(stretchOf(day, HeatUnit.week), (first: 130, last: 136));
+      expect(stretchOf(day, HeatUnit.month), (first: 120, last: 150));
+      expect(stretchOf(day, HeatUnit.year), isNull);
+    });
+
+    test('only the ones of the year, in the weeks at its ends', () {
+      expect(stretchOf(Day(2026, 1, 2), HeatUnit.week), (first: 0, last: 3));
+      expect(stretchOf(Day(2026, 12, 28), HeatUnit.week), (
+        first: 361,
+        last: 364,
+      ));
+    });
   });
 }

@@ -3,6 +3,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../../support/heatmap/measured_heatmap.dart';
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pump/pump_heatmap_map.dart';
 

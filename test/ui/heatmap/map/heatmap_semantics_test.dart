@@ -1,6 +1,11 @@
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 
+import '../../../support/heatmap/measured_heatmap.dart';
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/pump/pump_heatmap_map.dart';
 
 void main() {
@@ -84,5 +89,59 @@ void main() {
       find.semantics.byLabel(heatmap.textOf(measuredToday)),
       isSemantics(isSelected: false),
     );
+  });
+
+  testWidgets('to act on a day does what a click on it does', (tester) async {
+    final opened = <Day>[];
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await pumpHeatmapMap(
+      tester,
+      heatmap,
+      onOpenDay: opened.add,
+      gridFocusNode: focus,
+    );
+
+    tester.semantics.tap(
+      find.semantics.byLabel(heatmap.textOf(Day(2026, 5, 13))),
+    );
+    await tester.pump();
+
+    expect(opened, [Day(2026, 5, 13)]);
+    expect(focus.hasFocus, isTrue);
+  });
+
+  testWidgets('the focus is on the open day, and on no other', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await pumpHeatmapMap(tester, heatmap, gridFocusNode: focus);
+    final open = find.semantics.byLabel(heatmap.textOf(measuredToday));
+    final other = find.semantics.byLabel(
+      heatmap.textOf(measuredToday.addDays(-1)),
+    );
+    expect(open, isSemantics(isFocusable: true, isFocused: false));
+
+    focus.requestFocus();
+    await tester.pump();
+    expect(open, isSemantics(isFocusable: true, isFocused: true));
+    expect(other, isSemantics(isFocusable: false));
+    expect(find.semantics.byFlag(SemanticsFlag.isFocused), findsOne);
+
+    focus.unfocus();
+    await tester.pump();
+    expect(open, isSemantics(isFocusable: true, isFocused: false));
+  });
+
+  testWidgets('the tip is not read: the day already says it', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await pumpHeatmapMap(tester, heatmap, gridFocusNode: focus);
+
+    focus.requestFocus();
+    await tester.pump();
+
+    final text = heatmap.textOf(measuredToday);
+    expect(textOfTip(tester), text);
+    expect(find.semantics.byLabel(text), findsOne);
   });
 }

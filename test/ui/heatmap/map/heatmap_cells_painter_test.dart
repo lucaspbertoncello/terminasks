@@ -7,24 +7,14 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
+import '../../../support/heatmap/cell_edges.dart';
+import '../../../support/heatmap/measured_heatmap.dart';
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/compare_colors.dart';
 import '../../../support/pump/pump_heatmap_map.dart';
 
 final TerminalColors _colors = clayPalette(Tone.dark);
-
-/// The two pixels at each side of [cell], in its middle: the outer one and the
-/// one inside it.
-List<(Color, Color)> _edges(ScreenPixels photo, PhysicalCell cell) {
-  final (:left, :top, :right, :bottom) = cell;
-  final (x, y) = ((left + right) ~/ 2, (top + bottom) ~/ 2);
-  return [
-    (photo.at(left, y), photo.at(left + 1, y)),
-    (photo.at(right - 1, y), photo.at(right - 2, y)),
-    (photo.at(x, top), photo.at(x, top + 1)),
-    (photo.at(x, bottom - 1), photo.at(x, bottom - 2)),
-  ];
-}
 
 Color _halfOver(Color ground, Color color) {
   return Color.alphaBlend(color.withValues(alpha: 0.5), ground);
@@ -47,7 +37,7 @@ void main() {
         (Day(2027, 6, 16), _halfOver(_colors.bg, _colors.line)),
       ]) {
         final cell = physicalCellOf(tester, day, pixelRatio: pixelRatio);
-        for (final (outer, inner) in _edges(photo, cell)) {
+        for (final (outer, inner) in edgesOf(photo, cell)) {
           expect(isCloseColor(outer, line, 1), isTrue, reason: '$day');
           expect(inner, _colors.bg, reason: '$day');
         }
@@ -100,7 +90,7 @@ void main() {
     final cell = physicalCellOf(tester, day);
     // Between its brackets.
     expect(photo.at(cell.left - 5, cell.top), _colors.fg);
-    for (final (outer, inner) in _edges(photo, cell)) {
+    for (final (outer, inner) in edgesOf(photo, cell)) {
       expect(outer, _colors.bg);
       expect(inner, _colors.bg);
     }

@@ -1,10 +1,12 @@
 import 'dart:ui' show ClipOp;
 
 import 'package:flutter/rendering.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cell.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_cells_semantics.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
+import 'package:terminasks/ui/heatmap/map/heatmap_glow.dart';
 import 'package:terminasks/ui/theme/mix_colors.dart';
 
 /// Paints the days of a year in the box of the grid of [geometry], and tells
@@ -14,13 +16,18 @@ class HeatmapCellsPainter extends CustomPainter {
   const HeatmapCellsPainter({
     required this.cells,
     required this.geometry,
+    required this.glow,
+    required this.hasFocus,
+    required this.onPress,
     required this.levels,
     required this.outline,
+    required this.litLine,
+    required this.window,
     required this.mark,
     required this.hairline,
-  });
+  }) : super(repaint: glow);
 
-  // How much is seen of a day outside the stretch.
+  // How much is seen of a day outside the stretch, when it is not lit.
   static const double _outsideShare = 0.5;
 
   // The radius of a corner: a share of the side of the cell, and 1 px more.
@@ -33,28 +40,47 @@ class HeatmapCellsPainter extends CustomPainter {
   /// Where each one goes.
   final HeatmapGeometry geometry;
 
+  /// How lit each one is.
+  final HeatmapGlow glow;
+
+  /// Whether the open day is read as the one that has the focus.
+  final bool hasFocus;
+
+  /// Hears the day that the screen reader acts on.
+  final ValueChanged<Day> onPress;
+
   /// The five grounds, from an empty day to the strongest.
   final List<Color> levels;
 
   /// The color around a day that has not come.
   final Color outline;
 
+  /// The line inside a day that is lit, over its ground.
+  final Color litLine;
+
+  /// What is behind the cells.
+  final Color window;
+
   /// The color of the mark of today.
   final Color mark;
 
-  /// The thickness of the outline.
+  /// The thickness of the outline and of the line inside a lit day.
   final double hairline;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Offset(:dx, :dy) = geometry.grid.topLeft;
     canvas.translate(-dx, -dy);
-    for (final cell in cells.all) {
-      final share = cell.isInStretch ? 1.0 : _outsideShare;
+    for (final (place, cell) in cells.all.indexed) {
+      final (:light, :line) = glow.at(place);
+      final share = cell.isInStretch
+          ? 1.0
+          : _outsideShare + (1 - _outsideShare) * light;
       if (!cell.isFuture) {
         _paintDay(canvas, cell, share);
-      } else if (!cell.isOpen) {
-        _paintOutline(canvas, cell, share);
+      }
+      if (!cell.isOpen && (cell.isFuture || line > 0)) {
+        _paintLine(canvas, cell, _lineOf(cell, line), share);
       }
     }
   }
@@ -77,12 +103,23 @@ class HeatmapCellsPainter extends CustomPainter {
       ..drawRect(place, Paint()..color = fadeColor(mark, share));
   }
 
-  void _paintOutline(Canvas canvas, HeatmapCell cell, double share) {
+  /// The line inside [cell] when [lit] of it is on. In a day that has not come,
+  /// it goes from the outline to what the lit line is over the window: between
+  /// a color that is seen through and one that is not, the way would shine.
+  Color _lineOf(HeatmapCell cell, double lit) {
+    if (!cell.isFuture) {
+      return fadeColor(litLine, lit);
+    }
+    final whole = Color.alphaBlend(litLine, window);
+    return Color.lerp(outline, whole, lit) ?? whole;
+  }
+
+  void _paintLine(Canvas canvas, HeatmapCell cell, Color color, double share) {
     final box = _boxOf(cell);
     canvas.drawDRRect(
       box,
       box.deflate(hairline),
-      Paint()..color = fadeColor(outline, share),
+      Paint()..color = fadeColor(color, share),
     );
   }
 
@@ -95,20 +132,32 @@ class HeatmapCellsPainter extends CustomPainter {
 
   @override
   SemanticsBuilderCallback get semanticsBuilder {
-    return (_) => heatmapCellsSemantics(cells, geometry);
+    return (_) => heatmapCellsSemantics(
+      cells,
+      geometry,
+      hasFocus: hasFocus,
+      onPress: onPress,
+    );
   }
 
   @override
   bool shouldRepaint(HeatmapCellsPainter oldDelegate) {
-    return shouldRebuildSemantics(oldDelegate) ||
+    return cells != oldDelegate.cells ||
+        geometry != oldDelegate.geometry ||
+        glow != oldDelegate.glow ||
         levels != oldDelegate.levels ||
         outline != oldDelegate.outline ||
+        litLine != oldDelegate.litLine ||
+        window != oldDelegate.window ||
         mark != oldDelegate.mark ||
         hairline != oldDelegate.hairline;
   }
 
   @override
   bool shouldRebuildSemantics(HeatmapCellsPainter oldDelegate) {
-    return cells != oldDelegate.cells || geometry != oldDelegate.geometry;
+    return cells != oldDelegate.cells ||
+        geometry != oldDelegate.geometry ||
+        hasFocus != oldDelegate.hasFocus ||
+        onPress != oldDelegate.onPress;
   }
 }

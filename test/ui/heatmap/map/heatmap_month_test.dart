@@ -6,6 +6,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
+import '../../../support/heatmap/measured_heatmap.dart';
+import '../../../support/heatmap/shown_heatmap.dart';
 import '../../../support/input/add_mouse.dart';
 import '../../../support/input/click_on.dart';
 import '../../../support/input/press_tab.dart';

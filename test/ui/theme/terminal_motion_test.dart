@@ -25,6 +25,8 @@ void main() {
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
     expect(motion.keyScroll, const Duration(milliseconds: 100));
+    expect(motion.cellLight, const Duration(milliseconds: 250));
+    expect(motion.cellLine, const Duration(milliseconds: 160));
     expect(motion.isReduced, isFalse);
   });
 
@@ -50,6 +52,8 @@ void main() {
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
     expect(motion.keyScroll, Duration.zero);
+    expect(motion.cellLight, Duration.zero);
+    expect(motion.cellLine, Duration.zero);
     expect(motion.isReduced, isTrue);
   });
 
