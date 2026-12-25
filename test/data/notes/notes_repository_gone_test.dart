@@ -5,6 +5,7 @@ import 'package:terminasks/data/notes/notes_repository.dart';
 import 'package:terminasks/domain/notes/new_note.dart';
 
 import '../../support/database/sample_rows.dart';
+import '../../support/database/saved_book.dart';
 
 void main() {
   late AppDatabase database;
@@ -20,13 +21,6 @@ void main() {
     await notes.add(NewNote(id: 'n1'), folderId: 'f1');
     now = laterMoment;
   });
-
-  Future<List<List<SampleRow>>> everything() async {
-    return [
-      await rowsOf(database, 'note_folders'),
-      await rowsOf(database, 'notes'),
-    ];
-  }
 
   test('a note for a folder that is gone is born at the root', () async {
     await notes.add(NewNote(id: 'n2'), folderId: 'gone');
@@ -49,11 +43,11 @@ void main() {
     ('deleting a folder', () => notes.deleteFolder('gone')),
   ]) {
     test('$what that is gone writes nothing', () async {
-      final before = await everything();
+      final before = await savedBook(database);
 
       await change();
 
-      expect(await everything(), before);
+      expect(await savedBook(database), before);
     });
   }
 }

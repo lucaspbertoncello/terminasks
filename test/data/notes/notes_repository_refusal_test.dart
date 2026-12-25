@@ -7,6 +7,7 @@ import 'package:terminasks/domain/notes/new_note.dart';
 import '../../support/database/open_in_background.dart';
 import '../../support/database/refused_writes.dart';
 import '../../support/database/sample_rows.dart';
+import '../../support/database/saved_book.dart';
 
 /// Every write of a note, over the note n1 and the folder f1.
 final Map<String, Future<void> Function(NotesRepository notes)> _noteWrites = {
@@ -45,19 +46,12 @@ void main() {
         now = laterMoment;
       });
 
-      Future<List<List<SampleRow>>> everything() async {
-        return [
-          await rowsOf(database, 'note_folders'),
-          await rowsOf(database, 'notes'),
-        ];
-      }
-
       Future<void> expectRefused(Future<void> Function() write) async {
-        final before = await everything();
+        final before = await savedBook(database);
 
         await expectLater(write(), throwsA(isWriteFailure(isDiskFull: false)));
 
-        expect(await everything(), before);
+        expect(await savedBook(database), before);
       }
 
       for (final (table, writes) in [

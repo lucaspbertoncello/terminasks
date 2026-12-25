@@ -8,9 +8,9 @@ import 'package:terminasks/domain/notes/new_note.dart';
 /// The notes and folders in the database. Whoever calls has already cleaned the
 /// names.
 ///
-/// What points to a note or to a folder that is gone does nothing, and each
-/// write throws a `WriteFailure` when the database refuses it. Not final: tests
-/// extend it to fail.
+/// A change of a note or of a folder that is gone does nothing, and a note for a
+/// folder that is gone goes to the root. Each write throws a `WriteFailure` when
+/// the database refuses it. Not final: tests extend it to fail.
 class NotesRepository {
   /// Creates the repository over a database, with `now` as its clock.
   const NotesRepository(this._database, {required this._now});
