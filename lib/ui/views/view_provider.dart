@@ -14,4 +14,11 @@ class ViewNotifier extends Notifier<AppView> {
 
   /// Puts [view] on screen.
   void show(AppView view) => state = view;
+
+  /// Puts on screen the view after the one that is there, or the one before
+  /// when it is not [isForward], going around them.
+  void step({required bool isForward}) {
+    const views = AppView.values;
+    show(views[(state.index + (isForward ? 1 : -1)) % views.length]);
+  }
 }

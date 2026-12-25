@@ -67,8 +67,7 @@ void main() {
             tester,
             state.look,
             tone: tone,
-            // The switch of the views has no place on the screen yet.
-            covers: (path) => !path.startsWith('views'),
+            covers: (_) => true,
           ),
           isEmpty,
         );

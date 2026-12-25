@@ -7,6 +7,9 @@ sealed class BoardCommand {
 
   /// Whether it is done again for as long as the key is held.
   bool get mayRepeat => false;
+
+  /// Whether it is for the filters, which only the board has.
+  bool get isOfFilters => false;
 }
 
 /// Goes from the selected card to another one.
@@ -93,18 +96,37 @@ final class AskToDelete extends TaskCommand {
 final class Search extends BoardCommand {
   /// Creates the command.
   const Search();
+
+  @override
+  bool get isOfFilters => true;
 }
 
 /// Opens the list of the categories in the filters.
 final class FilterByCategory extends BoardCommand {
   /// Creates the command.
   const FilterByCategory();
+
+  @override
+  bool get isOfFilters => true;
 }
 
 /// Takes every filter away.
 final class ClearFilters extends BoardCommand {
   /// Creates the command.
   const ClearFilters();
+
+  @override
+  bool get isOfFilters => true;
+}
+
+/// Puts another view on screen, going around them.
+final class SwitchView extends BoardCommand {
+  /// Creates the command that goes to the next view, or to the one before when
+  /// it is not [isForward].
+  const SwitchView({required this.isForward});
+
+  /// Whether it goes to the next view.
+  final bool isForward;
 }
 
 /// Turns dark into light, and back.

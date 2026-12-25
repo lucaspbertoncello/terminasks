@@ -19,6 +19,10 @@ const List<String> _states = [
 
 const List<String> _buttons = ['todayButton', 'newTaskButton'];
 
+/// What is under the view switcher in today's smallest window: here the line of
+/// the filters ends before it.
+const List<String> _underSwitcher = ['search', 'clearFilters'];
+
 /// How wide the buttons of the window are: today's app does not have them.
 const double _windowButtons = 138;
 
@@ -29,7 +33,7 @@ const double _arrows = 1.3;
 /// What has the arrows in it: the hint and their cap.
 const List<String> _withArrows = ['hint:2', 'hint:2/key:1'];
 
-final RegExp _afterArrows = RegExp('^hint:(2/name|[3-7])');
+final RegExp _afterArrows = RegExp('^hint:(2/name|[3-8])');
 
 void main() {
   for (final tone in Tone.values) {
@@ -52,7 +56,7 @@ void main() {
     }
   }
 
-  test('only the arrows and the bar of the smallest window are left out', () {
+  test('only the arrows and some of the smallest window are left out', () {
     final leftOut = {
       for (final state in _states)
         for (final path in TodayLook.read(state).parts.keys)
@@ -61,17 +65,22 @@ void main() {
 
     expect(leftOut, {
       'board hint:2',
-      for (final button in _buttons) 'boardSmallest $button',
+      for (final part in [..._buttons, ..._underSwitcher])
+        'boardSmallest $part',
     });
   });
 }
 
 /// Whether this app draws [path] as today's app does in [state]: the arrows are
 /// of another font, and in the smallest window the bar at the top has less
-/// room.
+/// room and the filters do not go under the view switcher.
 bool _isHere(String path, String state) {
+  final isLeftOutWhenSmall = [
+    ..._buttons,
+    ..._underSwitcher,
+  ].any(path.startsWith);
   return !_withArrows.contains(path) &&
-      !(state == 'boardSmallest' && _buttons.any(path.startsWith));
+      !(state == 'boardSmallest' && isLeftOutWhenSmall);
 }
 
 Offset _shiftOf(String path) {

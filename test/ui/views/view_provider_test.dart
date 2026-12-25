@@ -30,4 +30,18 @@ void main() {
 
     expect(told, [AppView.agenda, AppView.board]);
   });
+
+  test('step goes around the views, in both directions', () {
+    final container = ProviderContainer.test();
+    final views = container.read(viewProvider.notifier);
+    AppView step({required bool isForward}) {
+      views.step(isForward: isForward);
+      return container.read(viewProvider);
+    }
+
+    expect(step(isForward: true), AppView.agenda);
+    expect(step(isForward: true), AppView.board);
+    expect(step(isForward: false), AppView.agenda);
+    expect(step(isForward: false), AppView.board);
+  });
 }

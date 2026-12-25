@@ -13,7 +13,7 @@ import 'package:terminasks/ui/notice/announce_provider.dart';
 /// The line of the filters of the board. It tells the screen reader how many
 /// tasks are shown, each time that changes.
 class FilterBarView extends ConsumerStatefulWidget {
-  /// Creates the line, which goes up to the right side of the window.
+  /// Creates the line, which fills the room that it is given.
   const FilterBarView({required this.onLeaveSearch, super.key});
 
   /// Tells that Enter left the search.

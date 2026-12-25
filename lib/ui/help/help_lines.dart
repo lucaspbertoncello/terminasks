@@ -1,7 +1,7 @@
 /// One line of the help: the keys, each one in its cap, and what they do.
 typedef HelpLine = ({List<String> keys, String text});
 
-/// The keys that already work, in the order in which the help shows them.
+/// The keys of the app, in the order in which the help shows them.
 const List<HelpLine> helpLines = [
   (keys: ['↑', '↓', 'k', 'j'], text: 'tarefa acima ou abaixo'),
   (keys: ['←', '→', 'h', 'l'], text: 'coluna ao lado'),
@@ -16,9 +16,12 @@ const List<HelpLine> helpLines = [
   (keys: ['1 a 7'], text: 'dia da semana'),
   (keys: ['t'], text: 'voltar para hoje'),
   (keys: ['g', 'G'], text: 'primeira ou última da coluna'),
+  (keys: ['v', 'V'], text: 'visualização seguinte ou anterior'),
   (keys: ['/'], text: 'buscar nas tarefas do dia'),
   (keys: ['f'], text: 'filtrar por categoria'),
   (keys: ['F'], text: 'tirar todos os filtros'),
+  (keys: ['+', '-'], text: 'agenda: altura das horas'),
+  (keys: ['0'], text: 'agenda: restaurar o tamanho'),
   (keys: ['c'], text: 'modo claro ou escuro'),
   (keys: ['ctrl', 'enter'], text: 'salvar o formulário'),
   (keys: ['esc'], text: 'fechar ou cancelar'),

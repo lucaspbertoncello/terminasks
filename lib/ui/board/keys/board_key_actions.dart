@@ -1,15 +1,15 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
-import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/board/filters/release_list_focus.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
@@ -18,6 +18,7 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
+import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Does what the keys ask of the board. What acts on a task does nothing while
 /// no card on the screen is selected.
@@ -31,7 +32,10 @@ class BoardKeyActions {
   void run(BoardCommand command) {
     switch (command) {
       case MoveCursor(:final move):
-        _ref.read(cursorWalkProvider).walk(move);
+        // With the agenda on screen, the cards it would walk are not there.
+        if (_ref.read(viewProvider) == AppView.board) {
+          _ref.read(cursorWalkProvider).walk(move);
+        }
       case GoDays(:final count):
         _open(_ref.read(openDayProvider).addDays(count));
       case GoToWeekday(:final weekday):
@@ -55,6 +59,8 @@ class BoardKeyActions {
             .open(FilterFacet.category, isByKeyboard: true);
       case ClearFilters():
         _clearFilters();
+      case SwitchView(:final isForward):
+        _ref.read(viewProvider.notifier).step(isForward: isForward);
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
       case LetGo():
@@ -93,12 +99,7 @@ class BoardKeyActions {
     if (!_ref.read(boardFilterProvider).isActive) {
       return;
     }
-    // Taken off the screen with the focus, a line of the list would hand it
-    // back to a card, which would be selected.
-    final focused = FocusManager.instance.primaryFocus;
-    if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() != null) {
-      focused?.unfocus();
-    }
+    releaseListFocus();
     _ref.read(openFacetProvider.notifier).close();
     _ref.read(boardFilterProvider.notifier).clearAll();
   }
