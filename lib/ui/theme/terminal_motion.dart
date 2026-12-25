@@ -50,6 +50,9 @@ final class TerminalMotion {
   /// A list that opens.
   Duration get popover => _milliseconds(160);
 
+  /// The calendar of the board that opens.
+  Duration get calendarIn => _milliseconds(240);
+
   /// A notice that arrives.
   Duration get toastIn => _milliseconds(280);
 
@@ -79,6 +82,21 @@ final class TerminalMotion {
 
   /// The box of a task that was just done.
   Duration get checkPop => _milliseconds(300);
+
+  /// The dark ground behind a form that opens.
+  Duration get backdropIn => _milliseconds(260);
+
+  /// The dark ground behind a form that closes.
+  Duration get backdropOut => _milliseconds(220);
+
+  /// A form that opens.
+  Duration get dialogIn => _milliseconds(280);
+
+  /// A form that closes.
+  Duration get dialogOut => _milliseconds(170);
+
+  /// The help that opens.
+  Duration get helpIn => _milliseconds(260);
 
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;

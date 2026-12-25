@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 
 /// What is open above the board, or null when nothing is.
@@ -11,7 +12,12 @@ class OpenLayerNotifier extends Notifier<BoardLayer?> {
   BoardLayer? build() => null;
 
   /// Opens [layer] in place of the one that was open.
-  void open(BoardLayer layer) => state = layer;
+  ///
+  /// The list of a filter closes: it would show over the layer.
+  void open(BoardLayer layer) {
+    ref.read(openFacetProvider.notifier).close();
+    state = layer;
+  }
 
   /// Leaves nothing above the board.
   void close() => state = null;

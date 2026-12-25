@@ -22,6 +22,7 @@ void main() {
     expect(motion.sparkStep, const Duration(milliseconds: 40));
     expect(motion.option, const Duration(milliseconds: 120));
     expect(motion.popover, const Duration(milliseconds: 160));
+    expect(motion.calendarIn, const Duration(milliseconds: 240));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
@@ -33,6 +34,11 @@ void main() {
     expect(motion.lift, const Duration(milliseconds: 240));
     expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.isReduced, isFalse);
+    expect(motion.backdropIn, const Duration(milliseconds: 260));
+    expect(motion.backdropOut, const Duration(milliseconds: 220));
+    expect(motion.dialogIn, const Duration(milliseconds: 280));
+    expect(motion.dialogOut, const Duration(milliseconds: 170));
+    expect(motion.helpIn, const Duration(milliseconds: 260));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -52,6 +58,7 @@ void main() {
     expect(motion.sparkStep, Duration.zero);
     expect(motion.option, Duration.zero);
     expect(motion.popover, Duration.zero);
+    expect(motion.calendarIn, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
@@ -63,6 +70,11 @@ void main() {
     expect(motion.lift, Duration.zero);
     expect(motion.checkPop, Duration.zero);
     expect(motion.isReduced, isTrue);
+    expect(motion.backdropIn, Duration.zero);
+    expect(motion.backdropOut, Duration.zero);
+    expect(motion.dialogIn, Duration.zero);
+    expect(motion.dialogOut, Duration.zero);
+    expect(motion.helpIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {

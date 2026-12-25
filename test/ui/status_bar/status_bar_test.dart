@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
-import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
@@ -22,8 +23,18 @@ const List<String> _pieces = [
 
 const Widget _bar = Align(
   alignment: Alignment.bottomCenter,
-  child: StatusBar(),
+  child: StatusBar(mode: AppMode.normal, message: null),
 );
+
+Widget _barSaying(String text) {
+  return Align(
+    alignment: Alignment.bottomCenter,
+    child: StatusBar(
+      mode: AppMode.normal,
+      message: StatusMessage(text, kind: StatusMessageKind.info),
+    ),
+  );
+}
 
 void main() {
   for (final tone in Tone.values) {
@@ -76,37 +87,41 @@ void main() {
     );
   });
 
+  testWidgets('the clock starts where the exact widths before it end', (
+    tester,
+  ) async {
+    await pumpBarPart(tester, _bar);
+
+    // 16, the mode of 70,2 and the gap of 12,48. Rounded one by one, 98.
+    expect(tester.getRect(_piece('clock')).left, 99);
+  });
+
   testWidgets('the message comes 1,6 characters after the clock', (
     tester,
   ) async {
-    final container = await pumpBarPart(tester, _bar);
-
-    container.read(statusMessageProvider.notifier).show('salvo');
-    await tester.pump();
+    await pumpBarPart(tester, _barSaying('salvo'));
 
     final message = tester.getRect(find.text('salvo'));
     final clock = tester.getRect(_piece('clock'));
-    expect(message.left - clock.right, moreOrLessEquals(12, epsilon: 0.5));
+    // The clock ends in 223,48, and the message starts in 235,96.
+    expect(message.left, 236);
     expect(message.top, clock.top);
-    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('a long message stops before the button, which stays', (
     tester,
   ) async {
-    final container = await pumpBarPart(tester, _bar);
+    await pumpBarPart(tester, _bar);
     final before = tester.getRect(_piece('toneButton'));
     final long = 'uma mensagem comprida demais ' * 20;
 
-    container
-        .read(statusMessageProvider.notifier)
-        .show(long, duration: const Duration(hours: 1));
-    await tester.pump();
+    await pumpBarPart(tester, _barSaying(long));
 
     expect(tester.getRect(_piece('toneButton')), before);
+    // The gap of 12,48, less what the start was moved to be on a whole pixel.
     expect(
       before.left - tester.getRect(find.text(long)).right,
-      moreOrLessEquals(12, epsilon: 0.5),
+      moreOrLessEquals(12.44, epsilon: 0.01),
     );
   });
 

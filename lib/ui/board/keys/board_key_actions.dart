@@ -1,0 +1,105 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
+import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
+import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/filters/filter_list.dart';
+import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
+import 'package:terminasks/ui/board/keys/board_command.dart';
+import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
+import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
+import 'package:terminasks/ui/tone/tone_provider.dart';
+
+/// Does what the keys ask of the board. What acts on a task does nothing while
+/// no card on the screen is selected.
+class BoardKeyActions {
+  /// Creates the actions over the providers of the app.
+  const BoardKeyActions(this._ref);
+
+  final Ref _ref;
+
+  /// Does [command].
+  void run(BoardCommand command) {
+    switch (command) {
+      case MoveCursor(:final move):
+        _ref.read(cursorWalkProvider).walk(move);
+      case GoDays(:final count):
+        _open(_ref.read(openDayProvider).addDays(count));
+      case GoToWeekday(:final weekday):
+        final monday = _ref.read(openDayProvider).weekStart;
+        _open(monday.addDays(weekday - DateTime.monday));
+      case GoToToday():
+        _open(_ref.read(todayProvider));
+      case TaskCommand():
+        if (_ref.read(selectedCardProvider) case final task?) {
+          _runOn(task, command);
+        }
+      case NewTask():
+        _ref.read(openLayerProvider.notifier).open(const TaskFormLayer());
+      case ShowHelp():
+        _ref.read(openLayerProvider.notifier).open(const HelpLayer());
+      case Search():
+        _search();
+      case FilterByCategory():
+        _ref
+            .read(openFacetProvider.notifier)
+            .open(FilterFacet.category, isByKeyboard: true);
+      case ClearFilters():
+        _clearFilters();
+      case SwitchTone():
+        _ref.read(toneProvider.notifier).toggle();
+      case LetGo():
+        _ref.read(cursorWalkProvider).letGo();
+    }
+  }
+
+  void _runOn(Task task, TaskCommand command) {
+    switch (command) {
+      case MoveTask(:final isForward):
+        final status = isForward ? task.status.next : task.status.previous;
+        if (status != null) {
+          _ref.read(taskActionsProvider).move(task.id, status);
+        }
+      case ToggleTask():
+        _ref.read(taskActionsProvider).toggle(task.id);
+      case EditTask():
+        _ref
+            .read(openLayerProvider.notifier)
+            .open(TaskFormLayer(taskId: task.id));
+      case AskToDelete():
+        _ref.read(taskDeletionProvider).ask(task);
+    }
+  }
+
+  void _open(Day day) => _ref.read(openDayProvider.notifier).open(day);
+
+  /// Goes to the search, where the next letter takes the place of the words
+  /// that are there.
+  void _search() {
+    final search = _ref.read(searchFocusProvider)..requestFocus();
+    selectWholeLine(search);
+  }
+
+  void _clearFilters() {
+    if (!_ref.read(boardFilterProvider).isActive) {
+      return;
+    }
+    // Taken off the screen with the focus, a line of the list would hand it
+    // back to a card, which would be selected.
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused?.context?.findAncestorWidgetOfExactType<FilterList>() != null) {
+      focused?.unfocus();
+    }
+    _ref.read(openFacetProvider.notifier).close();
+    _ref.read(boardFilterProvider.notifier).clearAll();
+  }
+}

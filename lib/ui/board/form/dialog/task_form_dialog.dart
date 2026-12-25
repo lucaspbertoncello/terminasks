@@ -6,6 +6,7 @@ import 'package:terminasks/ui/board/form/dialog/dialog_frame.dart';
 import 'package:terminasks/ui/board/form/dialog/form_body.dart';
 import 'package:terminasks/ui/board/form/dialog/form_foot.dart';
 import 'package:terminasks/ui/board/form/dialog/form_head.dart';
+import 'package:terminasks/ui/board/form/dialog/save_from_form.dart';
 import 'package:terminasks/ui/board/form/dialog/select_on_tab_policy.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
@@ -62,12 +63,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   final SelectOnTabPolicy _traversal = SelectOnTabPolicy();
   FormPicker? _picker;
 
-  Future<void> _save() async {
-    final outcome = await widget.onSave();
-    if (mounted && outcome == TaskFormOutcome.titleMissing) {
-      widget.titleFocus.requestFocus();
-    }
-  }
+  Future<void> _save() => saveFromForm(widget.onSave, widget.titleFocus);
 
   /// Opens [picker], which closes the one that is open. One that asks to close
   /// after another took its place closes nothing.
