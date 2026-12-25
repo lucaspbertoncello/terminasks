@@ -1,0 +1,138 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_colors.dart';
+
+import '../../../support/input/add_mouse.dart';
+import '../../../support/oracle/layout_expectations.dart';
+import '../../../support/pixels/ground_of.dart';
+import '../../../support/pixels/style_of.dart';
+import '../../../support/pump/pump_notes_chip.dart';
+
+final Finder _chip = find.byType(NotesChip);
+
+/// The ground, the border and the letters of a chip.
+typedef _Look = (Color? ground, Color? border, Color? ink);
+
+_Look _lookOf(WidgetTester tester) => (
+  groundOf(tester, _chip),
+  borderOf(tester, _chip),
+  styleOf(tester, 'excluir')?.color,
+);
+
+_Look _atRest(NotesChipKind kind, TerminalColors colors) => switch (kind) {
+  NotesChipKind.plain ||
+  NotesChipKind.delete => (colors.bg1, colors.line2, colors.fg2),
+  NotesChipKind.confirm => (colors.red, colors.red, colors.onAccent),
+  NotesChipKind.head => (null, colors.line2, colors.fg),
+};
+
+_Look _hovered(NotesChipKind kind, TerminalColors colors) => switch (kind) {
+  NotesChipKind.plain => (colors.bg2, colors.fg3, colors.fg),
+  NotesChipKind.delete => (colors.bg2, colors.red, colors.red),
+  NotesChipKind.confirm => (colors.red, colors.red, colors.onAccent),
+  NotesChipKind.head => (colors.bg3, colors.fg3, colors.fg),
+};
+
+/// No part that changes under the mouse has arrived yet.
+void _expectOnTheWay(
+  WidgetTester tester,
+  NotesChipKind kind,
+  TerminalColors colors,
+) {
+  final (ground, border, ink) = _lookOf(tester);
+  final (litGround, litBorder, litInk) = _hovered(kind, colors);
+  expect(ground, isNot(litGround));
+  expect(border, isNot(litBorder));
+  // The letters of the head do not change.
+  if (_atRest(kind, colors).$3 != litInk) {
+    expect(ink, isNot(litInk));
+  }
+}
+
+void main() {
+  for (final tone in Tone.values) {
+    for (final kind in NotesChipKind.values) {
+      testWidgets('${kind.name} at rest and under the mouse, in ${tone.code}', (
+        tester,
+      ) async {
+        final colors = clayPalette(tone);
+        await pumpNotesChip(tester, kind: kind, tone: tone);
+        expect(_lookOf(tester), _atRest(kind, colors));
+
+        final mouse = await addMouse(tester);
+        await mouse.moveTo(tester.getCenter(_chip));
+        await tester.pumpAndSettle();
+
+        expect(_lookOf(tester), _hovered(kind, colors));
+      });
+    }
+  }
+
+  for (final (kind, time) in [
+    (NotesChipKind.plain, 120),
+    (NotesChipKind.head, 160),
+  ]) {
+    testWidgets('${kind.name} lights up in $time ms, letters and all', (
+      tester,
+    ) async {
+      final colors = clayPalette(Tone.dark);
+      await pumpNotesChip(tester, kind: kind);
+      final mouse = await addMouse(tester);
+
+      await mouse.moveTo(tester.getCenter(_chip));
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: time ~/ 2));
+      _expectOnTheWay(tester, kind, colors);
+      // Just before the end: a shorter time would have arrived by now.
+      await tester.pump(Duration(milliseconds: time - 10 - time ~/ 2));
+      _expectOnTheWay(tester, kind, colors);
+      await tester.pump(const Duration(milliseconds: 10));
+
+      expect(_lookOf(tester), _hovered(kind, colors));
+    });
+  }
+
+  for (final (kind, height, side) in [
+    (NotesChipKind.plain, 24.0, 8.0),
+    (NotesChipKind.delete, 24.0, 8.0),
+    (NotesChipKind.confirm, 24.0, 8.0),
+    (NotesChipKind.head, 28.0, 10.0),
+  ]) {
+    testWidgets('${kind.name} is $height px high, $side at its sides', (
+      tester,
+    ) async {
+      await pumpNotesChip(tester, kind: kind);
+
+      final chip = tester.getRect(_chip);
+      final word = tester.getRect(find.text('excluir'));
+      expect(chip.height, height);
+      // The side and the border of 1.
+      expect(word.left - chip.left, side + 1);
+      expect(chip.right - word.right, moreOrLessEquals(side + 1, epsilon: 1));
+      expect(word.center.dy, chip.center.dy);
+      expect(styleOf(tester, 'excluir')?.fontSize, 13);
+      expect(styleOf(tester, 'excluir')?.fontWeight, FontWeight.w400);
+    });
+  }
+
+  testWidgets('its corners are of 4', (tester) async {
+    await pumpNotesChip(tester, kind: NotesChipKind.confirm);
+
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(of: _chip, matching: find.byType(DecoratedBox)),
+    );
+    expect(
+      (box.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(4),
+    );
+  });
+
+  testWidgets('its box fills whole pixels at 1.25', (tester) async {
+    await pumpNotesChip(tester, label: '+ pasta', pixelRatio: 1.25);
+
+    expectWholePixels([tester.getRect(_chip)], 1.25);
+  });
+}

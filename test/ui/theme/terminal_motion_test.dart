@@ -24,6 +24,7 @@ void main() {
     expect(motion.toastOut, const Duration(milliseconds: 220));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
+    expect(motion.keyScroll, const Duration(milliseconds: 100));
     expect(motion.isReduced, isFalse);
   });
 
@@ -48,6 +49,7 @@ void main() {
     expect(motion.toastOut, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
+    expect(motion.keyScroll, Duration.zero);
     expect(motion.isReduced, isTrue);
   });
 

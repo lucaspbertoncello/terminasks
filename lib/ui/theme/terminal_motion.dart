@@ -62,6 +62,9 @@ final class TerminalMotion {
   /// The cursor of the keyboard, when it goes away.
   Duration get cursorFade => _milliseconds(160);
 
+  /// A list that a key scrolls, up to where it goes.
+  Duration get keyScroll => _milliseconds(100);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 

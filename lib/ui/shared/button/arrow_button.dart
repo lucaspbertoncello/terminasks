@@ -3,8 +3,8 @@ import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// The button that goes back or forth in time, written with its glyph. It takes
-/// the size that it is given.
+/// A button with no border, written with its glyph, such as the arrows that go
+/// back or forth in time. It takes the size that it is given.
 class ArrowButton extends StatelessWidget {
   /// Creates the button written as [glyph].
   const ArrowButton(
