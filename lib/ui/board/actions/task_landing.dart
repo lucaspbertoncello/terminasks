@@ -21,7 +21,7 @@ class TaskLanding {
   /// Creates it over the providers of the app.
   const TaskLanding(this._ref);
 
-  static const Duration _createdNotice = Duration(milliseconds: 3200);
+  static const Duration _outsideFilterNotice = Duration(milliseconds: 3200);
 
   final Ref _ref;
 
@@ -61,7 +61,7 @@ class TaskLanding {
     } else if (_isDayOpen(task) && !_isShown(task)) {
       _ref
           .read(statusMessageProvider.notifier)
-          .show(createdOutsideFilterText, duration: _createdNotice);
+          .show(createdOutsideFilterText, duration: _outsideFilterNotice);
     }
   }
 
