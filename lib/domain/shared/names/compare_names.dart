@@ -1,16 +1,17 @@
 import 'package:terminasks/domain/shared/names/name_characters.dart';
 
-/// Where a piece of a name stands: the place of its group, and what tells apart
-/// the numbers, by length and digits, and the unknown characters, by code.
-typedef _Weight = (double place, int size, String digits);
+/// Where a piece of a name stands: the place of its group and, between two of
+/// the same place, its rank: the length of a number, before its digits, or the
+/// code of an unknown character.
+typedef _Weight = ({double place, int rank, String digits});
 
 final Map<int, int> _placeOf = {
   for (var place = 0; place < nameCharacters.length; place++)
     for (final rune in nameCharacters[place].runes) rune: place,
 };
 
-/// The group of the digits, where every number stands.
-final double _digits = _placeOfKnown('0');
+/// The group of the digits.
+final double _placeOfNumbers = _placeOfKnown('0');
 
 /// Between the known signs and the currencies.
 final double _unknownSign = _placeOfKnown('¤') - 0.5;
@@ -47,12 +48,12 @@ int compareNames(String a, String b) {
 }
 
 int _compareWeights(_Weight a, _Weight b) {
-  final byPlace = a.$1.compareTo(b.$1);
+  final byPlace = a.place.compareTo(b.place);
   if (byPlace != 0) {
     return byPlace;
   }
-  final bySize = a.$2.compareTo(b.$2);
-  return bySize != 0 ? bySize : a.$3.compareTo(b.$3);
+  final byRank = a.rank.compareTo(b.rank);
+  return byRank != 0 ? byRank : a.digits.compareTo(b.digits);
 }
 
 List<_Weight> _weights(String name) {
@@ -84,7 +85,7 @@ List<_Weight> _weights(String name) {
 /// Without its zeros at the left, the longer number is the larger one.
 _Weight _numberWeight(String number) {
   final value = number.replaceFirst(_leftZeros, '');
-  return (_digits, value.length, value);
+  return (place: _placeOfNumbers, rank: value.length, digits: value);
 }
 
 _Weight _characterWeight(int rune, String character) {
@@ -92,12 +93,15 @@ _Weight _characterWeight(int rune, String character) {
     return _known(character);
   }
   if (_letter.hasMatch(character)) {
-    return (_unknownLetter, character.toLowerCase().runes.first, '');
+    final code = character.toLowerCase().runes.first;
+    return (place: _unknownLetter, rank: code, digits: '');
   }
-  return (_unknownSign, rune, '');
+  return (place: _unknownSign, rank: rune, digits: '');
 }
 
-_Weight _known(String character) => (_placeOfKnown(character), 0, '');
+_Weight _known(String character) {
+  return (place: _placeOfKnown(character), rank: 0, digits: '');
+}
 
 double _placeOfKnown(String character) {
   final place = _placeOf[character.runes.first];
