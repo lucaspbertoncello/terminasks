@@ -41,7 +41,9 @@ class BoardColumnPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
+    final TerminalThemeData(:colors, :metrics, :motion) = TerminalTheme.of(
+      context,
+    );
     final reach = metrics.snap(CardList.reach);
     final side = metrics.hairline + metrics.snap(_headingSide);
     return FocusTraversalGroup(
@@ -55,7 +57,9 @@ class BoardColumnPanel extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: Container(
+              child: AnimatedContainer(
+                duration: motion.columnBorder,
+                curve: motion.soft,
                 padding: EdgeInsets.fromLTRB(
                   metrics.snap(_left),
                   metrics.snap(_top) - reach,

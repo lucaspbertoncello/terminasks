@@ -121,6 +121,29 @@ void main() {
       }
     });
   }
+
+  testWidgets('the border of a column fades with the tone, in 200 ms', (
+    tester,
+  ) async {
+    final look = TodayLook.read('emptyDay');
+    final columns = testColumns(tasks: const []);
+    await _pumpBoard(tester, look, columns, Tone.dark, isFiltered: false);
+    final column = tester.getRect(find.byKey(const ValueKey('column:todo')));
+    Future<Color> border() async =>
+        (await capturePixels(tester)).at(column.left.toInt(), 600);
+    final (dark, light) = (
+      clayPalette(Tone.dark).line2,
+      clayPalette(Tone.light).line2,
+    );
+
+    await _pumpBoard(tester, look, columns, Tone.light, isFiltered: false);
+    expect(await border(), dark);
+    await tester.pump(const Duration(milliseconds: 100));
+    final halfway = Color.lerp(dark, light, Curves.ease.transform(0.5))!;
+    expect(isCloseColor(await border(), halfway, 1), isTrue);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(await border(), light);
+  });
 }
 
 Future<void> _pumpBoard(

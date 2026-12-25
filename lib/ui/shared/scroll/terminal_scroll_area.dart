@@ -10,6 +10,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// The wheel, two fingers and a finger scroll it; dragging with the mouse does
 /// not. The [child] is measured before it is laid out, which a [LayoutBuilder]
 /// does not allow: one in it has to be inside a box that has a size already.
+/// The area itself does not say its size before that: what asks for it, as a
+/// popover, cannot have one inside.
 class TerminalScrollArea extends StatefulWidget {
   /// Creates an area as large as its room across, and as long as [child] up to
   /// the end of its room.

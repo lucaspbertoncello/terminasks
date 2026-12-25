@@ -28,6 +28,9 @@ final class TerminalMotion {
   /// The colors of the tab of a day under the mouse.
   Duration get dayHover => _milliseconds(200);
 
+  /// The border of a column when the tone changes.
+  Duration get columnBorder => _milliseconds(200);
+
   /// The arrow of the button that moves a card.
   Duration get moveArrow => _milliseconds(200);
 

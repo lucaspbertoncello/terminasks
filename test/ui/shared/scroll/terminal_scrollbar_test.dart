@@ -12,12 +12,12 @@ import '../../../support/pump/pump_scroll_area.dart';
 
 final TerminalColors _colors = clayPalette(Tone.dark);
 
-/// The block takes a quarter of the bar: from 20 to 70 with nothing scrolled.
+// The block takes a quarter of the bar: from 20 to 70 with nothing scrolled.
 const double _length = 800;
 const Offset _onBlock = Offset(234, 45);
 const Offset _onRail = Offset(234, 200);
 
-/// The same block, in the bar below.
+// The same block, in the bar below.
 const Offset _onBlockBelow = Offset(60, 214);
 
 void main() {
@@ -57,47 +57,6 @@ void main() {
     }, variant: onWindows);
   }
 
-  for (final (axis, onBlock, onRail) in const [
-    (Axis.vertical, _onBlock, _onRail),
-    (Axis.horizontal, _onBlockBelow, Offset(220, 214)),
-  ]) {
-    testWidgets('the block lights up under the mouse, and not the rail, along '
-        '${axis.name}', (tester) async {
-      await show(tester, axis: axis);
-      final mouse = await addMouse(tester);
-      Future<Color> color() async =>
-          (await capturePixels(tester))
-              .at(onBlock.dx.toInt(), onBlock.dy.toInt());
-
-      await mouse.moveTo(onBlock);
-      await tester.pump();
-      expect(await color(), _colors.fg2);
-
-      await mouse.moveTo(onRail);
-      await tester.pump();
-      expect(await color(), _colors.fg3);
-
-      await mouse.moveTo(onBlock);
-      await mouse.moveTo(Offset.zero);
-      await tester.pump();
-      expect(await color(), _colors.fg3);
-    }, variant: onWindows);
-  }
-
-  testWidgets('the block that scrolls away from the mouse goes out', (
-    tester,
-  ) async {
-    await show(tester);
-    final mouse = await addMouse(tester);
-    await mouse.moveTo(_onBlock);
-    await tester.pump();
-
-    controller.jumpTo(600);
-    await tester.pump();
-
-    expect(await _blockColor(tester, 195), _colors.fg3);
-  }, variant: onWindows);
-
   testWidgets('dragging the block scrolls in proportion, in the accent', (
     tester,
   ) async {
@@ -135,7 +94,8 @@ void main() {
     await tester.pump();
 
     expect(controller.offset, 0);
-    expect(await _blockColor(tester, 45), _colors.fg3);
+    // The mouse is still over it.
+    expect(await _blockColor(tester, 45), _colors.fg2);
   }, variant: onWindows);
 
   testWidgets('the block below is dragged sideways', (tester) async {

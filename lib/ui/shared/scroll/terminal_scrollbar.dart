@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/scroll/scrollbar_thumb.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scrollbar_painter.dart';
@@ -6,7 +9,8 @@ import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// A scrollbar: a block that is dragged, on a rail that goes one screen for
-/// each click. The wheel and two fingers scroll over it too.
+/// each click. The wheel and two fingers scroll over it too. As in a browser,
+/// it takes the focus from nobody.
 ///
 /// The screen reader does not hear it: it scrolls the content itself.
 class TerminalScrollbar extends StatefulWidget {
@@ -59,8 +63,8 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
         onPointerPanZoomUpdate: (event) =>
             _scrollTo(_slideFrom - _along(event.pan)),
         child: MouseRegion(
-          onHover: (event) =>
-              setState(() => _mouseAt = _along(event.localPosition)),
+          onEnter: _follow,
+          onHover: _follow,
           onExit: (_) => setState(() => _mouseAt = null),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -85,7 +89,11 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
     );
   }
 
+  void _follow(PointerEvent mouse) =>
+      setState(() => _mouseAt = _along(mouse.localPosition));
+
   void _press(DragDownDetails details) {
+    _keepFocus();
     final at = _along(details.localPosition);
     final thumb = ScrollbarThumb.of(_position);
     if (thumb.holds(at)) {
@@ -96,29 +104,57 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
     _scrollTo(_position.pixels + (at < thumb.start ? -screen : screen));
   }
 
+  /// What has the focus lets it go in this same event, because the press is
+  /// outside of it.
+  void _keepFocus() {
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused != null && focused is! FocusScopeNode) {
+      scheduleMicrotask(focused.requestFocus);
+    }
+  }
+
   void _drag(DragUpdateDetails details) {
+    final now = _along(details.localPosition);
+    if (_mouseAt != null) {
+      // With a button down, a mouse does not hover.
+      setState(() => _mouseAt = now);
+    }
     if (_grab case (:final at, :final pixels)) {
-      final distance = _along(details.localPosition) - at;
       final thumb = ScrollbarThumb.of(_position);
-      _scrollTo(pixels + thumb.contentAlong(distance));
+      _scrollTo(pixels + thumb.contentAlong(now - at));
     }
   }
 
   void _letGo() => setState(() => _grab = null);
 
   void _hearWheel(PointerSignalEvent event) {
-    if (event is PointerScrollEvent) {
-      GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-        final Offset(:dx, :dy) = event.scrollDelta;
-        final isAcross = widget.axis == Axis.horizontal && dx != 0;
-        _scrollTo(_position.pixels + (isAcross ? dx : dy));
-      });
+    if (event is! PointerScrollEvent) {
+      return;
+    }
+    final target = _position.pixels + _wheelAlong(event);
+    // What does not move it may move what is around it.
+    if (_wholeAt(target) != _position.pixels) {
+      GestureBinding.instance.pointerSignalResolver.register(
+        event,
+        (_) => _scrollTo(target),
+      );
     }
   }
 
-  void _scrollTo(double target) {
-    final metrics = TerminalTheme.of(context).metrics;
-    _position.jumpTo(wholeScroll(_position, target, metrics));
+  /// How far [event] goes along the bar. The wheel goes sideways over the one
+  /// below, and with Shift, which leaves nothing for the one beside.
+  double _wheelAlong(PointerScrollEvent event) {
+    final Offset(:dx, :dy) = event.scrollDelta;
+    return switch (widget.axis) {
+      Axis.horizontal => dx != 0 ? dx : dy,
+      Axis.vertical => HardwareKeyboard.instance.isShiftPressed ? dx : dy,
+    };
+  }
+
+  void _scrollTo(double target) => _position.jumpTo(_wholeAt(target));
+
+  double _wholeAt(double target) {
+    return wholeScroll(_position, target, TerminalTheme.of(context).metrics);
   }
 
   double _along(Offset offset) {

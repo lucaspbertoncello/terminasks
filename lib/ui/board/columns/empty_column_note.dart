@@ -17,7 +17,8 @@ class EmptyColumnNote extends StatelessWidget {
   // Above and below the text.
   static const double _padding = 2;
 
-  // At its sides, in characters.
+  // At its sides, in characters. It is not moved to a whole pixel: it paints
+  // no box, and what it leaves decides where the lines break.
   static const double _side = 0.4;
 
   /// What it says.
