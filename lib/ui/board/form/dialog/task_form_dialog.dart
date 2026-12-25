@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
@@ -6,6 +7,7 @@ import 'package:terminasks/ui/board/form/dialog/form_body.dart';
 import 'package:terminasks/ui/board/form/dialog/form_foot.dart';
 import 'package:terminasks/ui/board/form/dialog/form_head.dart';
 import 'package:terminasks/ui/board/form/dialog/select_on_tab_policy.dart';
+import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 
@@ -58,12 +60,32 @@ class TaskFormDialog extends StatefulWidget {
 
 class _TaskFormDialogState extends State<TaskFormDialog> {
   final SelectOnTabPolicy _traversal = SelectOnTabPolicy();
+  FormPicker? _picker;
 
   Future<void> _save() async {
     final outcome = await widget.onSave();
     if (mounted && outcome == TaskFormOutcome.titleMissing) {
       widget.titleFocus.requestFocus();
     }
+  }
+
+  /// Opens [picker], which closes the one that is open. One that asks to close
+  /// after another took its place closes nothing.
+  void _show(FormPicker picker, {required bool isOpen}) {
+    if (isOpen != (_picker == picker)) {
+      setState(() => _picker = isOpen ? picker : null);
+    }
+  }
+
+  /// Closes what is open when the person scrolls the body. When the form does
+  /// it by itself, to show the field that took the focus, the list follows.
+  bool _hearScroll(UserScrollNotification scroll) {
+    if (scroll.depth == 0 &&
+        scroll.direction != ScrollDirection.idle &&
+        _picker != null) {
+      setState(() => _picker = null);
+    }
+    return false;
   }
 
   @override
@@ -74,22 +96,28 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
     return FocusScope(
       child: FocusTraversalGroup(
         policy: _traversal,
-        child: DialogFrame(
-          name: isNew ? 'Nova tarefa' : 'Editar tarefa',
-          traversal: _traversal,
-          head: FormHead(isNew: isNew, onClose: widget.onClose),
-          body: FormBody(
-            form: form,
-            changes: widget.changes,
-            today: widget.today,
-            titleFocus: widget.titleFocus,
-            onSubmit: _save,
-          ),
-          foot: FormFoot(
-            isNew: isNew,
-            onClose: widget.onClose,
-            onSave: _save,
-            onDelete: widget.onDelete,
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: _hearScroll,
+          child: DialogFrame(
+            name: isNew ? 'Nova tarefa' : 'Editar tarefa',
+            traversal: _traversal,
+            head: FormHead(isNew: isNew, onClose: widget.onClose),
+            body: FormBody(
+              form: form,
+              changes: widget.changes,
+              categories: widget.categories,
+              today: widget.today,
+              titleFocus: widget.titleFocus,
+              picker: _picker,
+              onShow: _show,
+              onSubmit: _save,
+            ),
+            foot: FormFoot(
+              isNew: isNew,
+              onClose: widget.onClose,
+              onSave: _save,
+              onDelete: widget.onDelete,
+            ),
           ),
         ),
       ),

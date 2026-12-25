@@ -75,7 +75,7 @@ void main() {
           alignment: Alignment.topLeft,
           child: Popover(
             isOpen: true,
-            onClose: () {},
+            onClose: (_) {},
             mayOpenUpwards: true,
             builder: (_) => const ColoredBox(
               key: list,

@@ -9,9 +9,15 @@ import '../../../../support/input/press_with_control.dart';
 import '../../../../support/platform/on_windows.dart';
 import '../../../../support/pump/pump_task_form.dart';
 
+/// Puts the focus in the field [name], with no list open: the one of an hour
+/// opens with the focus, and takes the first Enter.
 Future<void> _enterField(WidgetTester tester, String name) async {
   await tester.tap(formEditable(name), kind: PointerDeviceKind.mouse);
   await tester.pumpAndSettle();
+  if (formPart('picker').evaluate().isNotEmpty) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  }
 }
 
 int _saves(List<String> log) => log.where((ask) => ask == 'save').length;

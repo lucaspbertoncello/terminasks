@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/form/dialog/task_form_dialog.dart';
@@ -9,6 +11,7 @@ import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../fakes/fake_form_changes.dart';
+import '../input/click_on.dart';
 import '../look/today_scene.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
@@ -47,7 +50,8 @@ typedef ShownTaskForm = ({
 /// Shows the dialog of [form] over the ground of the app, ready to be captured.
 ///
 /// Who saves answers with [outcome]. With [hasTitleFocus], the title has the
-/// focus, as when the form opens.
+/// focus, as when the form opens. The categories are those of today's app, or
+/// [categories], and [onCreateCategory] answers who creates one.
 Future<ShownTaskForm> pumpTaskForm(
   WidgetTester tester, {
   TaskFormState? form,
@@ -56,6 +60,8 @@ Future<ShownTaskForm> pumpTaskForm(
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   bool hasTitleFocus = true,
+  List<Category>? categories,
+  Future<bool> Function(String name)? onCreateCategory,
 }) async {
   final shown = (
     form: ValueNotifier(form ?? newForm()),
@@ -64,18 +70,27 @@ Future<ShownTaskForm> pumpTaskForm(
   );
   addTearDown(shown.form.dispose);
   addTearDown(shown.titleFocus.dispose);
-  final changes = FakeFormChanges(shown.form, shown.log);
-  Future<TaskFormOutcome> save() async {
-    shown.log.add('save');
-    if (outcome == TaskFormOutcome.titleMissing) {
-      shown.form.value = shown.form.value.copyWith(isTitleMissing: true);
-    }
-    return outcome;
-  }
-
+  final changes = FakeFormChanges(
+    shown.form,
+    shown.log,
+    onCreateCategory: onCreateCategory,
+  );
   await pumpThemed(
     tester,
-    _overGround(shown, changes, save, tone),
+    _overGround(
+      shown,
+      tone,
+      (form) => TaskFormDialog(
+        form: form,
+        changes: changes,
+        categories: categories ?? todayScene().categories,
+        today: formToday,
+        titleFocus: shown.titleFocus,
+        onSave: () => _save(shown, outcome),
+        onClose: () => shown.log.add('close'),
+        onDelete: () => shown.log.add('delete'),
+      ),
+    ),
     tone: tone,
     physicalSize: physicalSize,
     pixelRatio: pixelRatio,
@@ -87,28 +102,33 @@ Future<ShownTaskForm> pumpTaskForm(
   return shown;
 }
 
-/// The dialog over the ground of the app.
+/// Saves as the notifier of the form would, with this [outcome].
+Future<TaskFormOutcome> _save(
+  ShownTaskForm shown,
+  TaskFormOutcome outcome,
+) async {
+  shown.log.add('save');
+  if (outcome == TaskFormOutcome.titleMissing) {
+    shown.form.value = shown.form.value.copyWith(isTitleMissing: true);
+  }
+  return outcome;
+}
+
+/// The [dialog] of what is shown, over the ground of the app.
 Widget _overGround(
   ShownTaskForm shown,
-  TaskFormChanges changes,
-  Future<TaskFormOutcome> Function() save,
   Tone tone,
+  Widget Function(TaskFormState form) dialog,
 ) {
   return RepaintBoundary(
     key: capturedKey,
     child: ColoredBox(
       color: clayPalette(tone).bg,
-      child: ValueListenableBuilder(
-        valueListenable: shown.form,
-        builder: (_, form, _) => TaskFormDialog(
-          form: form,
-          changes: changes,
-          categories: todayScene().categories,
-          today: formToday,
-          titleFocus: shown.titleFocus,
-          onSave: save,
-          onClose: () => shown.log.add('close'),
-          onDelete: () => shown.log.add('delete'),
+      // What opens over the dialog is also in the photo.
+      child: Overlay.wrap(
+        child: ValueListenableBuilder(
+          valueListenable: shown.form,
+          builder: (_, form, _) => dialog(form),
         ),
       ),
     ),
@@ -123,5 +143,34 @@ Finder formEditable(String name) {
   return find.descendant(
     of: formPart(name),
     matching: find.byType(EditableText),
+  );
+}
+
+/// Clicks on the part [name], and waits for what it opens.
+Future<void> clickOnForm(WidgetTester tester, String name) async {
+  await clickOn(tester, formPart(name));
+  await tester.pumpAndSettle();
+}
+
+/// Presses [key] in the dialog, and waits for what it does.
+Future<void> pressInForm(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pumpAndSettle();
+}
+
+/// What is written in the field [name].
+String writtenInForm(WidgetTester tester, String name) {
+  return tester.widget<EditableText>(formEditable(name)).controller.text;
+}
+
+/// The part of the body that shows, between the lines of the head and the foot.
+Rect formBodyRect(WidgetTester tester) {
+  return tester.getRect(
+    find
+        .ancestor(
+          of: formPart('descriptionField'),
+          matching: find.byType(SingleChildScrollView),
+        )
+        .last,
   );
 }
