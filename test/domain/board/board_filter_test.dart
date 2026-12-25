@@ -76,6 +76,21 @@ void main() {
     expect(kept.text, 'plantas');
   });
 
+  test('one facet alone does not look at the others nor at the text', () {
+    const ids = {'c1'};
+    final other = BoardFilter.empty.toggled(FilterFacet.category, 'c1');
+
+    expect(full.matches(sampleTask(), categoryIds: ids), isFalse);
+    expect(
+      full.matchesFacet(FilterFacet.category, sampleTask(), categoryIds: ids),
+      isTrue,
+    );
+    expect(
+      other.matchesFacet(FilterFacet.category, sampleTask(), categoryIds: ids),
+      isFalse,
+    );
+  });
+
   test('a text of spaces does not filter', () {
     final blank = BoardFilter.empty.withText('   ');
 

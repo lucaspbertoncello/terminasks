@@ -11,7 +11,7 @@ String heatDayText(Day day, HeatDay heatDay) {
   final total = heatDay.total > 0 ? ' de ${heatDay.total}' : '';
   return [
     '${weekdayShort(day.weekday)} ${_shortDate(day)}',
-    '${_doneText(heatDay.done)}$total',
+    '${heatDoneText(heatDay.done)}$total',
     if (heatDay.minutes > 0) lengthText(heatDay.minutes),
   ].join(' · ');
 }
@@ -32,7 +32,8 @@ String stretchTitle(HeatUnit unit, Day day) {
   };
 }
 
-String _doneText(int done) => switch (done) {
+/// How many are done, as `2 feitas`, `1 feita` or `nada feito`.
+String heatDoneText(int done) => switch (done) {
   0 => 'nada feito',
   1 => '1 feita',
   _ => '$done feitas',

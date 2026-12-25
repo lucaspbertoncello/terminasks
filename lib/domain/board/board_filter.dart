@@ -27,15 +27,24 @@ final class BoardFilter {
 
   /// Whether [task] is shown, with [categoryIds] as the categories there are.
   bool matches(Task task, {required Set<String> categoryIds}) {
-    final isChosen = FilterFacet.values.every((facet) {
-      final codes = chosen(facet);
-      return codes.isEmpty ||
-          codes.contains(facetCode(facet, task, categoryIds: categoryIds));
-    });
+    final isChosen = FilterFacet.values.every(
+      (facet) => matchesFacet(facet, task, categoryIds: categoryIds),
+    );
     final words = plainText(text);
     return isChosen &&
         (words.isEmpty ||
             plainText('${task.title} ${task.description}').contains(words));
+  }
+
+  /// Whether [task] passes what is chosen in [facet] alone.
+  bool matchesFacet(
+    FilterFacet facet,
+    Task task, {
+    required Set<String> categoryIds,
+  }) {
+    final codes = chosen(facet);
+    return codes.isEmpty ||
+        codes.contains(facetCode(facet, task, categoryIds: categoryIds));
   }
 
   /// This filter with the option [code] of [facet] chosen, or no longer chosen

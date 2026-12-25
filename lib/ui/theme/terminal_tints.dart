@@ -31,6 +31,13 @@ final class TerminalTints {
       chosenLength: fadeColor(onAccent, 0.7),
       createBorder: fadeColor(accent, 0.55),
       createGround: fadeColor(accent, 0.13),
+      heatLevels: List.unmodifiable([
+        colors.bg2,
+        mixColors(accent, 0.24, colors.bg2),
+        mixColors(accent, 0.46, colors.bg2),
+        mixColors(accent, 0.72, colors.bg2),
+        accent,
+      ]),
     );
   }
 
@@ -50,6 +57,7 @@ final class TerminalTints {
     required this.chosenLength,
     required this.createBorder,
     required this.createGround,
+    required this.heatLevels,
   });
 
   static const Color _white = Color(0xFFFFFFFF);
@@ -99,4 +107,8 @@ final class TerminalTints {
 
   /// The ground of the same line, when it is the marked one.
   final Color createGround;
+
+  /// The five colors of a day of the heatmap, from an empty one to the
+  /// strongest.
+  final List<Color> heatLevels;
 }

@@ -1,3 +1,9 @@
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
+import 'package:terminasks/domain/heatmap/heat_measure.dart';
+import 'package:terminasks/domain/heatmap/heat_unit.dart';
+
 import 'oracle_categories.dart';
 import 'oracle_file.dart';
 
@@ -21,4 +27,20 @@ List<List<Object?>> oracleHeatRows(String name) {
 Set<String> oracleHeatCategoryIds() {
   final categories = oracleCategories(oracleHeatValue('categories'));
   return {for (final category in categories) category.id};
+}
+
+/// The choice written in [json], an object of an oracle file with `measure`,
+/// `unit` and `chosen`.
+HeatChoice oracleHeatChoice(Map<String, Object?> json) {
+  final chosen = (json['chosen'] as List<Object?>).cast<String>();
+  return HeatChoice(
+    measure: HeatMeasure.values.singleWhere(
+      (measure) => measure.code == json['measure'],
+    ),
+    unit: HeatUnit.values.byName(json['unit'] as String),
+    filter: chosen.fold(
+      BoardFilter.empty,
+      (filter, code) => filter.toggled(FilterFacet.category, code),
+    ),
+  );
 }
