@@ -1,8 +1,8 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/input/click_on.dart';
+import '../../../support/input/turn_wheel.dart';
 import '../../../support/pixels/opacity_around.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_popover.dart';
@@ -101,9 +101,7 @@ void main() {
     expect(panel.bottom, 592);
     expect(tester.getRect(find.byKey(last)).top, greaterThan(592));
 
-    final wheel = TestPointer(1, PointerDeviceKind.mouse)..hover(panel.center);
-    await tester.sendEventToBinding(wheel.scroll(const Offset(0, 1000)));
-    await tester.pumpAndSettle();
+    await turnWheel(tester, panel.center, const Offset(0, 1000));
 
     expect(tester.getRect(find.byKey(last)).bottom, panel.bottom - 5);
     expect(tester.getRect(popoverPanel), panel);

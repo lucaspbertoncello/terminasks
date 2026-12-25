@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:terminasks/ui/theme/character_width.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -54,4 +55,20 @@ final class TerminalMetrics {
 
   /// Moves [value] to the nearest whole physical pixel.
   double snap(double value) => (value * _pixelRatio).round() / _pixelRatio;
+
+  /// The most whole physical pixels that fit in [room]. One without an end
+  /// stays as it is.
+  double wholeWithin(double room) {
+    if (room.isInfinite) {
+      return room;
+    }
+    final nearest = snap(room);
+    // A room of whole pixels may come a hair short of them.
+    if (nearest <= room + precisionErrorTolerance) {
+      return nearest;
+    }
+    // It rounds down, but never to nothing.
+    final under = stroke(room);
+    return under <= room ? under : 0;
+  }
 }
