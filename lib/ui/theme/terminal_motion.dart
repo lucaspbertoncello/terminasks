@@ -71,6 +71,9 @@ final class TerminalMotion {
   /// The grip at the foot of a block that shows.
   Duration get gripIn => _milliseconds(140);
 
+  /// The marker of the view switcher, from one view to another.
+  Duration get viewSlide => _milliseconds(340);
+
   /// The box that pops when a task is completed.
   Duration get checkPop => _milliseconds(300);
 

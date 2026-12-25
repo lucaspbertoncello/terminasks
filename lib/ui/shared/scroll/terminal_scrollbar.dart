@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_by_wheel.dart';
 import 'package:terminasks/ui/shared/scroll/scrollbar_thumb.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scrollbar_painter.dart';
 import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
@@ -57,7 +57,12 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Listener(
-        onPointerSignal: _hearWheel,
+        onPointerSignal: (event) => scrollByWheel(
+          event,
+          position: _position,
+          axis: widget.axis,
+          metrics: TerminalTheme.of(context).metrics,
+        ),
         onPointerPanZoomStart: (_) => _slideFrom = _position.pixels,
         // Not `localPan`, which takes the place of the bar for a distance.
         onPointerPanZoomUpdate: (event) =>
@@ -126,30 +131,6 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
   }
 
   void _letGo() => setState(() => _grab = null);
-
-  void _hearWheel(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent) {
-      return;
-    }
-    final target = _position.pixels + _wheelAlong(event);
-    // What does not move it may move what is around it.
-    if (_wholeAt(target) != _position.pixels) {
-      GestureBinding.instance.pointerSignalResolver.register(
-        event,
-        (_) => _wheelTo(target),
-      );
-    }
-  }
-
-  /// How far [event] goes along the bar. The wheel goes sideways over the one
-  /// below, and with Shift, which leaves nothing for the one beside.
-  double _wheelAlong(PointerScrollEvent event) {
-    final Offset(:dx, :dy) = event.scrollDelta;
-    return switch (widget.axis) {
-      Axis.horizontal => dx != 0 ? dx : dy,
-      Axis.vertical => HardwareKeyboard.instance.isShiftPressed ? dx : dy,
-    };
-  }
 
   /// Scrolls as the wheel does over the content, which who is around may hear.
   void _wheelTo(double target) =>
