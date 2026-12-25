@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
-import 'package:terminasks/domain/board/filter_count_text.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/clear_filters_button.dart';
@@ -22,8 +21,7 @@ class FilterBar extends StatefulWidget {
     required this.filter,
     required this.categories,
     required this.countsOf,
-    required this.shownCount,
-    required this.dayCount,
+    required this.count,
     required this.openFacet,
     required this.onOpenFacet,
     required this.onToggle,
@@ -45,11 +43,8 @@ class FilterBar extends StatefulWidget {
   /// only for the open facet.
   final Map<String, int> Function(FilterFacet facet) countsOf;
 
-  /// How many tasks of the day the filter keeps.
-  final int shownCount;
-
-  /// How many tasks the day has.
-  final int dayCount;
+  /// How many tasks the filter keeps, in words, or null until the day is read.
+  final String? count;
 
   /// The list that is open, and whether it takes the focus.
   final OpenFacet? openFacet;
@@ -110,7 +105,7 @@ class _FilterBarState extends State<FilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    final FilterBar(:filter, :shownCount, :dayCount) = widget;
+    final FilterBar(:filter, :count) = widget;
     final metrics = TerminalTheme.of(context).metrics;
     final gap = SizedBox(width: metrics.snap(_gap));
     final wideGap = SizedBox(width: metrics.snap(_gap + _margin));
@@ -148,12 +143,9 @@ class _FilterBarState extends State<FilterBar> {
             ),
             gap,
             ClearFiltersButton(isActive: filter.isActive, onClear: _clearAll),
-            if (filter.isActive) ...[
+            if (filter.isActive && count != null) ...[
               wideGap,
-              FilterWords(
-                filterCountText(shown: shownCount, total: dayCount),
-                key: const ValueKey('filterCount'),
-              ),
+              FilterWords(count, key: const ValueKey('filterCount')),
             ],
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
+import 'package:terminasks/ui/shared/popover/popover_close.dart';
 
 import '../../../support/pump/pump_popover.dart';
 import '../../../support/pump/pump_themed.dart';
@@ -11,35 +12,37 @@ const Key _panelKey = ValueKey('panel');
 
 void main() {
   testWidgets('a closed list never asks to close', (tester) async {
-    var requests = 0;
-    await _pumpAlone(tester, isOpen: false, onClose: () => requests++);
+    final reasons = <PopoverClose>[];
+    await _pumpAlone(tester, isOpen: false, onClose: reasons.add);
 
     await _clickOutside(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _resizeWindow(tester);
 
-    expect(requests, 0);
+    expect(reasons, isEmpty);
   });
 
   testWidgets('a list that is open from the start asks to close with a click '
-      'outside, with Esc and with a new size of the window', (tester) async {
-    var requests = 0;
-    await _pumpAlone(tester, isOpen: true, onClose: () => requests++);
+      'outside, with Esc and with a new size of the window, and says which', (
+    tester,
+  ) async {
+    final reasons = <PopoverClose>[];
+    await _pumpAlone(tester, isOpen: true, onClose: reasons.add);
 
     await _clickOutside(tester);
-    expect(requests, 1);
+    expect(reasons, [PopoverClose.outside]);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    expect(requests, 2);
+    expect(reasons.skip(1), [PopoverClose.escape]);
 
     await _resizeWindow(tester);
-    expect(requests, 3);
+    expect(reasons.skip(2), [PopoverClose.resize]);
   });
 
   testWidgets('it opens 4 px below its owner when no gap is given', (
     tester,
   ) async {
-    await _pumpAlone(tester, isOpen: true, onClose: () {});
+    await _pumpAlone(tester, isOpen: true, onClose: (_) {});
     await tester.pumpAndSettle();
 
     expect(
@@ -54,7 +57,7 @@ void main() {
 Future<void> _pumpAlone(
   WidgetTester tester, {
   required bool isOpen,
-  required VoidCallback onClose,
+  required ValueChanged<PopoverClose> onClose,
 }) {
   return pumpThemed(
     tester,

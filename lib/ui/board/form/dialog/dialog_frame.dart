@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
+import 'package:terminasks/ui/shared/whole_center/whole_center.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -54,25 +54,28 @@ class DialogFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
     return LayoutBuilder(
-      builder: (context, room) => CustomSingleChildLayout(
-        delegate: _Middle(
-          metrics,
-          width: min(
-            metrics.snap(_width),
-            metrics.wholeWithin(room.maxWidth - 2 * metrics.snap(_edge)),
+      builder: (context, room) {
+        final width = min(
+          metrics.snap(_width),
+          metrics.wholeWithin(room.maxWidth - 2 * metrics.snap(_edge)),
+        );
+        return WholeCenter(
+          limits: BoxConstraints(
+            minWidth: width,
+            maxWidth: width,
+            maxHeight: metrics.wholeWithin(room.maxHeight * _mostOfHeight),
           ),
-          maxHeight: metrics.wholeWithin(room.maxHeight * _mostOfHeight),
-        ),
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          role: SemanticsRole.dialog,
-          scopesRoute: true,
-          namesRoute: true,
-          label: name,
-          child: _Box(this),
-        ),
-      ),
+          child: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            role: SemanticsRole.dialog,
+            scopesRoute: true,
+            namesRoute: true,
+            label: name,
+            child: _Box(this),
+          ),
+        );
+      },
     );
   }
 }
@@ -131,38 +134,5 @@ class _Box extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// Puts the box in the middle of its room, on whole pixels.
-class _Middle extends SingleChildLayoutDelegate {
-  const _Middle(this._metrics, {required this.width, required this.maxHeight});
-
-  final TerminalMetrics _metrics;
-  final double width;
-  final double maxHeight;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    return BoxConstraints(
-      minWidth: width,
-      maxWidth: width,
-      maxHeight: maxHeight,
-    );
-  }
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    return Offset(
-      _metrics.snap((size.width - childSize.width) / 2),
-      _metrics.snap((size.height - childSize.height) / 2),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_Middle oldDelegate) {
-    return _metrics != oldDelegate._metrics ||
-        width != oldDelegate.width ||
-        maxHeight != oldDelegate.maxHeight;
   }
 }

@@ -21,6 +21,9 @@ class DayDate extends StatelessWidget {
     super.key,
   });
 
+  /// How far its ground goes out of its letters.
+  static const double padding = 4;
+
   /// The day that is shown.
   final Day day;
 
@@ -71,8 +74,6 @@ class _DateBox extends StatelessWidget {
     required this.isHovered,
   });
 
-  static const double _padding = 4;
-
   // Between the digits and the text, in characters.
   static const double _textGap = 3;
   static const double _textTop = 2;
@@ -93,7 +94,7 @@ class _DateBox extends StatelessWidget {
       // The ground ends on a whole pixel, whatever the text takes.
       child: WholeWidth(
         child: Padding(
-          padding: EdgeInsets.all(metrics.snap(_padding)),
+          padding: EdgeInsets.all(metrics.snap(DayDate.padding)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

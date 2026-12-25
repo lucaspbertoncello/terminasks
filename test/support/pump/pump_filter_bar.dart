@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/board/filter_count_text.dart';
 import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -93,10 +94,12 @@ FilterBar _filterBar(
       counted.add(facet);
       return filterCounts(tasks, filter.value, facet, categoryIds: ids);
     },
-    shownCount: tasks
-        .where((task) => filter.value.matches(task, categoryIds: ids))
-        .length,
-    dayCount: tasks.length,
+    count: filterCountText(
+      shown: tasks
+          .where((task) => filter.value.matches(task, categoryIds: ids))
+          .length,
+      total: tasks.length,
+    ),
     openFacet: openFacet.value,
     onOpenFacet: (open) {
       final how = (open?.isByKeyboard ?? false) ? ' by keyboard' : '';

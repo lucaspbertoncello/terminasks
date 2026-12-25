@@ -61,7 +61,7 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
         onPointerPanZoomStart: (_) => _slideFrom = _position.pixels,
         // Not `localPan`, which takes the place of the bar for a distance.
         onPointerPanZoomUpdate: (event) =>
-            _scrollTo(_slideFrom - _along(event.pan)),
+            _wheelTo(_slideFrom - _along(event.pan)),
         child: MouseRegion(
           onEnter: _follow,
           onHover: _follow,
@@ -136,7 +136,7 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
     if (_wholeAt(target) != _position.pixels) {
       GestureBinding.instance.pointerSignalResolver.register(
         event,
-        (_) => _scrollTo(target),
+        (_) => _wheelTo(target),
       );
     }
   }
@@ -150,6 +150,10 @@ class _TerminalScrollbarState extends State<TerminalScrollbar> {
       Axis.vertical => HardwareKeyboard.instance.isShiftPressed ? dx : dy,
     };
   }
+
+  /// Scrolls as the wheel does over the content, which who is around may hear.
+  void _wheelTo(double target) =>
+      _position.pointerScroll(_wholeAt(target) - _position.pixels);
 
   void _scrollTo(double target) => _position.jumpTo(_wholeAt(target));
 
