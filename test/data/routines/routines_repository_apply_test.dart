@@ -10,9 +10,6 @@ import 'package:terminasks/domain/routines/weekdays.dart';
 import '../../support/database/sample_rows.dart';
 import '../../support/routines/sample_part.dart';
 
-const String _later = '2026-12-24T17:40:00.000Z';
-final DateTime _laterMoment = DateTime.utc(2026, 12, 24, 17, 40);
-
 void main() {
   late AppDatabase database;
   late DateTime now;
@@ -32,11 +29,6 @@ void main() {
 
   Future<void> save(List<RoutinePart> parts) {
     return routines.apply(RoutineChange(routineId: 'r1', parts: parts));
-  }
-
-  Future<SampleRow> rowOf(String table, String id) async {
-    final rows = await rowsOf(database, table);
-    return rows.singleWhere((row) => row['id'] == id);
   }
 
   test('saves a new routine, its part and its weekdays', () async {
@@ -78,15 +70,15 @@ void main() {
       'weekdays', () async {
     final part = samplePart(weekdays: Weekdays([1, 3]));
     await save([part]);
-    final before = await rowOf('routine_versions', 'p1');
-    now = _laterMoment;
+    final before = await rowOf(database, 'routine_versions', 'p1');
+    now = laterMoment;
 
     await save([
       samplePart(untilDay: Day(2026, 12, 31), weekdays: Weekdays([3, 5])),
     ]);
 
     expect(await rowsOf(database, 'routine_versions'), [
-      {...before, 'until_day': '2026-12-31', 'updated_at': _later},
+      {...before, 'until_day': '2026-12-31', 'updated_at': savedLater},
     ]);
     expect(
       await rowsOf(database, 'routine_version_weekdays'),
@@ -105,14 +97,17 @@ void main() {
 
     await save([samplePart(weekdays: Weekdays.workdays)]);
 
-    expect((await rowOf('routine_versions', 'p1'))['note_id'], 'note-1');
+    expect(
+      (await rowOf(database, 'routine_versions', 'p1'))['note_id'],
+      'note-1',
+    );
   });
 
   test('leaves alone the part that did not change', () async {
     final over = samplePart(untilDay: Day(2026, 12, 19));
     await save([over, samplePart(id: 'p2', sinceDay: Day(2026, 12, 20))]);
-    final before = await rowOf('routine_versions', 'p1');
-    now = _laterMoment;
+    final before = await rowOf(database, 'routine_versions', 'p1');
+    now = laterMoment;
 
     await save([
       over,
@@ -123,18 +118,21 @@ void main() {
       ),
     ]);
 
-    expect(await rowOf('routine_versions', 'p1'), before);
-    expect((await rowOf('routine_versions', 'p2'))['updated_at'], _later);
+    expect(await rowOf(database, 'routine_versions', 'p1'), before);
+    expect(
+      (await rowOf(database, 'routine_versions', 'p2'))['updated_at'],
+      savedLater,
+    );
   });
 
   test('a routine keeps when it was born, and tells its last change', () async {
     await save([samplePart()]);
-    now = _laterMoment;
+    now = laterMoment;
 
     await save([samplePart()]);
 
     expect(await rowsOf(database, 'routines'), [
-      {'id': 'r1', 'created_at': savedAt, 'updated_at': _later},
+      {'id': 'r1', 'created_at': savedAt, 'updated_at': savedLater},
     ]);
   });
 }

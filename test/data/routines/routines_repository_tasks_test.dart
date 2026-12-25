@@ -11,9 +11,6 @@ import '../../support/database/sample_rows.dart';
 import '../../support/routines/sample_part.dart';
 import '../../support/tasks/sample_task.dart';
 
-const String _later = '2026-12-24T17:40:00.000Z';
-final DateTime _laterMoment = DateTime.utc(2026, 12, 24, 17, 40);
-
 void main() {
   final today = Day(2026, 12, 24);
   late AppDatabase database;
@@ -33,11 +30,6 @@ void main() {
     });
   });
   tearDown(() => database.close());
-
-  Future<SampleRow> rowOf(String table, String id) async {
-    final rows = await rowsOf(database, table);
-    return rows.singleWhere((row) => row['id'] == id);
-  }
 
   test('a routine stopped before it starts stays with no part, and with what '
       'was done of it', () async {
@@ -67,7 +59,7 @@ void main() {
   test('a rewritten task keeps when it was created and its note', () async {
     await insertRow(database, 'tasks', {...taskRow, 'category_id': null});
     final task = await tasks.find('task-1');
-    now = _laterMoment;
+    now = laterMoment;
 
     await routines.apply(
       RoutineChange(
@@ -82,7 +74,7 @@ void main() {
         ...taskRow,
         'category_id': null,
         'title': 'buy pots',
-        'updated_at': _later,
+        'updated_at': savedLater,
       },
     ]);
   });
@@ -110,7 +102,11 @@ void main() {
       ('tasks', 't1'),
       ('tasks', 't2'),
     ]) {
-      expect((await rowOf(table, id))['updated_at'], _later, reason: id);
+      expect(
+        (await rowOf(database, table, id))['updated_at'],
+        savedLater,
+        reason: id,
+      );
     }
   });
 }

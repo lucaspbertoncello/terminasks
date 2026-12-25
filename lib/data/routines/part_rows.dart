@@ -133,9 +133,7 @@ RoutinePart _partFromRow(RoutineVersionRow row, Weekdays weekdays) {
       title: row.title,
       description: row.description,
       categoryId: row.categoryId,
-      priority: TaskPriority.values.singleWhere(
-        (priority) => priority.level == row.priority,
-      ),
+      priority: TaskPriority.ofLevel(row.priority),
       startTime: row.startTime,
       endTime: row.endTime,
       hasNoTime: row.noTime,

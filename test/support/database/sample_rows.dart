@@ -9,6 +9,12 @@ const String savedAt = '2026-12-24T17:36:00.000Z';
 /// [savedAt] as the app reads it.
 final DateTime savedMoment = DateTime.utc(2026, 12, 24, 17, 36);
 
+/// A few minutes after [savedAt], as the database keeps it.
+const String savedLater = '2026-12-24T17:40:00.000Z';
+
+/// [savedLater] as the app reads it.
+final DateTime laterMoment = DateTime.utc(2026, 12, 24, 17, 40);
+
 /// A valid category.
 const SampleRow categoryRow = {
   'id': 'category-1',
@@ -126,4 +132,10 @@ Future<void> insertRows(
 Future<List<SampleRow>> rowsOf(AppDatabase database, String table) async {
   final rows = await database.customSelect('SELECT * FROM $table').get();
   return [for (final row in rows) row.data];
+}
+
+/// The row of [table] with this [id].
+Future<SampleRow> rowOf(AppDatabase database, String table, String id) async {
+  final rows = await rowsOf(database, table);
+  return rows.singleWhere((row) => row['id'] == id);
 }
