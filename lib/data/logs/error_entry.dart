@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/database/database_cause.dart';
+import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 /// Enough of a stack to go from the library that failed to the code of the app.
@@ -24,7 +25,7 @@ String errorEntry(Object error, StackTrace? stack, {String? library}) {
 
 /// The error of the database, inside everything that was put around it.
 Object _causeOf(Object error) => switch (databaseCause(error)) {
-  WriteFailure(:final cause) => _causeOf(cause),
+  WriteFailure(:final cause) || BackupFailure(:final cause) => _causeOf(cause),
   final cause => cause,
 };
 

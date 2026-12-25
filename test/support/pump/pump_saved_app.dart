@@ -7,9 +7,11 @@ import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
+import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 
 import '../fakes/fake_app_window.dart';
+import '../fakes/fake_backup_folder.dart';
 import '../fakes/recorded_errors.dart';
 
 /// Opens the app over the database in [file], as `main` does.
@@ -29,7 +31,7 @@ Future<StartupReady> openSavedApp(WidgetTester tester, File file) async {
   final ready = await load() as StartupReady;
   await tester.pumpWidget(
     StartupGate(
-      first: ready,
+      first: _withCopyOfToday(ready),
       load: load,
       now: DateTime.now,
       asksForLessMotion: () => false,
@@ -40,6 +42,23 @@ Future<StartupReady> openSavedApp(WidgetTester tester, File file) async {
   );
   await tester.pump();
   return ready;
+}
+
+/// What [ready] opened, with nothing to copy: the disk would only answer after
+/// the end of the test.
+StartupReady _withCopyOfToday(StartupReady ready) {
+  return StartupReady(
+    database: ready.database,
+    backups: FakeBackupFolder(copies: [BackupCopy.madeAt(DateTime.now())]),
+    tone: ready.tone,
+    unknownTone: ready.unknownTone,
+    filter: ready.filter,
+    view: ready.view,
+    agendaSize: ready.agendaSize,
+    today: ready.today,
+    movedCount: ready.movedCount,
+    rolloverFailure: ready.rolloverFailure,
+  );
 }
 
 /// Takes the app off the screen and waits until nothing holds the file.

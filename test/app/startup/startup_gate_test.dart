@@ -100,7 +100,7 @@ void main() {
     tester,
   ) async {
     final results = [
-      const StartupFailed(location: null, reason: 'outro motivo'),
+      const StartupFailed(backups: null, reason: 'outro motivo'),
       readyStartup(),
     ];
     await pumpGate(

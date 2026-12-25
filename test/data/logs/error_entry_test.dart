@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/error_entry.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
+import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 import '../../support/database/refused_writes.dart';
@@ -45,6 +46,19 @@ void main() {
     (
       'a write that failed',
       WriteFailure(isDiskFull: false, cause: _refusal),
+      'SqliteException 1811',
+    ),
+    (
+      'a copy that the disk stopped',
+      const BackupFailure(
+        BackupProblem.folder,
+        cause: PathNotFoundException(_secret, OSError(_secret, 3), _secret),
+      ),
+      'PathNotFoundException 3',
+    ),
+    (
+      'a copy that failed around what drift wrapped',
+      BackupFailure(BackupProblem.other, cause: _rollback(_refusal)),
       'SqliteException 1811',
     ),
     ('what drift wrapped', _rollback(_refusal), 'SqliteException 1811'),

@@ -62,6 +62,14 @@ void main() {
     expect(file.existsSync(), isTrue);
   });
 
+  test('the copies are the ones beside the database, open or not', () async {
+    expect((await loadReady()).backups.database.path, file.path);
+
+    file = File('${folder.path}/broken.sqlite')
+      ..writeAsBytesSync(List.filled(4096, 7));
+    expect((await loadFailed()).backups?.database.path, file.path);
+  });
+
   test('the saved tone comes back, with the database still open', () async {
     await saveMode('light');
 
@@ -130,7 +138,7 @@ void main() {
     expect((await loadReady()).tone, Tone.dark);
   });
 
-  test('with no path there is no location', () async {
+  test('with no path there is no location, nor copies', () async {
     final result = await loadStartup(
       databaseFile: () => throw StateError('APPDATA is not set'),
       now: () => _now,
@@ -139,6 +147,7 @@ void main() {
 
     final failed = result as StartupFailed;
     expect(failed.location, isNull);
+    expect(failed.backups, isNull);
     expect(failed.reason, 'erro inesperado: Bad state: APPDATA is not set');
   });
 

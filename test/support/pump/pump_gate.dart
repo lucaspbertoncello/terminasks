@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
@@ -13,13 +14,15 @@ import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
+import '../fakes/fake_backup_folder.dart';
 import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
 
-/// What comes out of data that another program holds.
-const StartupFailed failedStartup = StartupFailed(
-  location: 'here/terminasks.sqlite',
+/// What comes out of data that another program holds, in
+/// `here/terminasks.sqlite`.
+StartupFailed get failedStartup => StartupFailed(
+  backups: FakeBackupFolder(),
   reason: 'outro programa está usando o arquivo',
 );
 
@@ -55,10 +58,11 @@ Future<FakeAppWindow> pumpGate(
 
 void _playNothing(AppSound sound) {}
 
-/// What comes out of data that opened, by default in a [WatchedDatabase] and on
-/// the day of [measuredMoment].
+/// What comes out of data that opened, by default in a [WatchedDatabase], on
+/// the day of [measuredMoment] and with the copy of that day already made.
 StartupReady readyStartup({
   AppDatabase? database,
+  BackupFolder? backups,
   Tone tone = Tone.dark,
   String? unknownTone,
   Day? today,
@@ -70,6 +74,7 @@ StartupReady readyStartup({
 }) {
   return StartupReady(
     database: database ?? WatchedDatabase(),
+    backups: backups ?? FakeBackupFolder(),
     tone: tone,
     unknownTone: unknownTone,
     today: today ?? Day.of(measuredMoment),
