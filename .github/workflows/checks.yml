@@ -93,6 +93,18 @@ jobs:
           bash tool/ci/report.sh "build (${{ matrix.system }})"
           flutter build ${{ matrix.system }} --release
 
+      # In the sandbox of Apple the data would go to a folder that only this app
+      # sees, and a new version could lose the right to read it.
+      - name: Check that the Mac app is out of the sandbox
+        if: matrix.system == 'macos'
+        run: |
+          bash tool/ci/report.sh "sandbox" bash -c '
+            allowed=$(codesign -d --entitlements - \
+              build/macos/Build/Products/Release/terminasks.app 2>&1)
+            code=$?
+            echo "$allowed"
+            [ "$code" -eq 0 ] && [[ "$allowed" != *app-sandbox* ]]'
+
       - name: Open the app
         if: matrix.system == 'windows'
         run: >-

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/app/motion/system_motion_provider.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -17,6 +18,7 @@ class TerminasksApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tone = ref.watch(toneProvider);
+    final isLessMotionAsked = ref.watch(systemMotionProvider);
     return WidgetsApp(
       title: 'terminasks',
       color: clayPalette(tone).bg,
@@ -28,7 +30,9 @@ class TerminasksApp extends ConsumerWidget {
           data: TerminalThemeData(
             tone: tone,
             pixelRatio: MediaQuery.devicePixelRatioOf(context),
-            isMotionReduced: MediaQuery.disableAnimationsOf(context),
+            // Flutter does not tell what Windows asks.
+            isMotionReduced:
+                isLessMotionAsked || MediaQuery.disableAnimationsOf(context),
           ),
           child: home,
         ),

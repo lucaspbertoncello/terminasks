@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
+import 'package:terminasks/ui/shell/close_guard.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/status_bar_view.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
@@ -16,7 +17,8 @@ import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// The app once its data opened: the board in the frame of the window, the
-/// status bar, the keys and the notices that float over everything.
+/// status bar, the keys and the notices that float over everything. It does not
+/// end before saving.
 class AppShell extends ConsumerStatefulWidget {
   /// Creates the shell, which tells once what happened while the data opened.
   const AppShell({
@@ -49,13 +51,15 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return const ShellKeys(
-      child: MotionPlaces(
-        child: WindowFrame(
-          titleContent: BoardTopBar(),
-          body: BoardScreen(),
-          footer: StatusBarView(),
-          layers: [BoardLayers(), ToastStackView()],
+    return const CloseGuard(
+      child: ShellKeys(
+        child: MotionPlaces(
+          child: WindowFrame(
+            titleContent: BoardTopBar(),
+            body: BoardScreen(),
+            footer: StatusBarView(),
+            layers: [BoardLayers(), ToastStackView()],
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@ void main() {
     return appDatabaseFile(
       operatingSystem: operatingSystem,
       environment: environment,
+      folderName: 'chosen',
     ).path;
   }
 
@@ -22,14 +23,14 @@ void main() {
   test('on Windows it is in APPDATA', () {
     expect(
       pathOn('windows', {'APPDATA': r'C:\Users\ana\AppData\Roaming'}),
-      r'C:\Users\ana\AppData\Roaming\terminasks\terminasks.sqlite',
+      r'C:\Users\ana\AppData\Roaming\chosen\terminasks.sqlite',
     );
   });
 
   test('on Linux it is in XDG_DATA_HOME', () {
     expect(
       pathOn('linux', {'XDG_DATA_HOME': '/data/ana', 'HOME': '/home/ana'}),
-      '/data/ana/terminasks/terminasks.sqlite',
+      '/data/ana/chosen/terminasks.sqlite',
     );
   });
 
@@ -42,7 +43,7 @@ void main() {
     test('on Linux $name XDG_DATA_HOME it is in HOME', () {
       expect(
         pathOn('linux', environment),
-        '/home/ana/.local/share/terminasks/terminasks.sqlite',
+        '/home/ana/.local/share/chosen/terminasks.sqlite',
       );
     });
   }
@@ -50,7 +51,7 @@ void main() {
   test('on macOS it is in Application Support', () {
     expect(
       pathOn('macos', {'HOME': '/Users/ana'}),
-      '/Users/ana/Library/Application Support/terminasks/terminasks.sqlite',
+      '/Users/ana/Library/Application Support/chosen/terminasks.sqlite',
     );
   });
 

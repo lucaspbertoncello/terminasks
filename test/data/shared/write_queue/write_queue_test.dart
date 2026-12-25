@@ -52,4 +52,57 @@ void main() {
     expect(await queue.run(() async => 1), 1);
     expect(await queue.run(() async => 2), 2);
   });
+
+  group('settled', () {
+    test('is done at once when nothing was asked', () async {
+      var isSettled = false;
+      unawaited(WriteQueue().settled.then((_) => isSettled = true));
+
+      await pumpEventQueue();
+
+      expect(isSettled, isTrue);
+    });
+
+    test('waits for the last write asked, also when one fails', () async {
+      final queue = WriteQueue();
+      final gates = [for (var i = 0; i < 3; i++) Completer<void>()];
+      for (final gate in gates) {
+        queue.run(() => gate.future).ignore();
+      }
+      var isSettled = false;
+      unawaited(queue.settled.then((_) => isSettled = true));
+
+      gates[0].complete();
+      gates[1].completeError(Exception('disk full'));
+      await pumpEventQueue();
+      expect(isSettled, isFalse);
+
+      gates[2].complete();
+      await pumpEventQueue();
+      expect(isSettled, isTrue);
+    });
+
+    test('is no error when the last write fails', () async {
+      final queue = WriteQueue();
+      queue.run<void>(() async => throw Exception('disk full')).ignore();
+
+      await expectLater(queue.settled, completes);
+    });
+
+    test('does not wait for a write asked after it', () async {
+      final queue = WriteQueue();
+      final before = Completer<void>();
+      unawaited(queue.run(() => before.future));
+      var isSettled = false;
+      unawaited(queue.settled.then((_) => isSettled = true));
+      unawaited(queue.run(() => Completer<void>().future));
+
+      await pumpEventQueue();
+      expect(isSettled, isFalse);
+
+      before.complete();
+      await pumpEventQueue();
+      expect(isSettled, isTrue);
+    });
+  });
 }

@@ -1,15 +1,21 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/app/motion/asks_for_less_motion.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/window/window_manager_app_window.dart';
 import 'package:terminasks/data/database/app_database_file.dart';
+import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
 /// The clock of the computer, which nothing else reads.
 const DateTime Function() _now = DateTime.now;
+
+/// Which app this is, by the version that Flutter gave to the build.
+final AppBuild _build = AppBuild.named(appBuildName);
 
 /// Opens the window and the data, and only then draws: the first frame is
 /// already in the saved tone.
@@ -23,7 +29,15 @@ Future<void> main() async {
   // The gate makes a ProviderScope for each load. One out here would silence
   // the warning and break the app: the providers would not see the database.
   // ignore: riverpod_lint/missing_provider_scope
-  runApp(StartupGate(first: first, load: _load, now: _now, window: window));
+  runApp(
+    StartupGate(
+      first: first,
+      load: _load,
+      now: _now,
+      asksForLessMotion: asksForLessMotion,
+      window: window,
+    ),
+  );
 }
 
 /// Opens the window, or ends the app: there is nowhere else to show a failure,
@@ -49,6 +63,7 @@ Future<StartupResult> _load() {
     databaseFile: () => appDatabaseFile(
       operatingSystem: Platform.operatingSystem,
       environment: Platform.environment,
+      folderName: _build.dataName,
     ),
     now: _now,
   );

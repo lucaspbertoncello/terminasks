@@ -2,10 +2,9 @@
 
 #include <windows.h>
 
-namespace {
+#include "app_names.h"
 
-// One per user session: each person signed in to the computer has their own.
-constexpr wchar_t kMutexName[] = L"Local\\dev.terminasks.terminasks";
+namespace {
 
 // The class that win32_window.cpp registers for the window.
 constexpr wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
@@ -15,7 +14,7 @@ constexpr wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 bool ShowRunningInstance() {
   // The handle is left open on purpose: Windows closes it when the process
   // ends, and until then no other process may open the app.
-  ::CreateMutexW(nullptr, FALSE, kMutexName);
+  ::CreateMutexW(nullptr, FALSE, kInstanceName);
   if (::GetLastError() != ERROR_ALREADY_EXISTS) {
     return false;
   }

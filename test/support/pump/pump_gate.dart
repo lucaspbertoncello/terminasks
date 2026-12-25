@@ -20,11 +20,13 @@ const StartupFailed failedStartup = StartupFailed(
 
 /// Shows the gate over the result of the [first] load, in the returned window.
 ///
-/// The clock stands at [measuredMoment].
+/// The clock stands at [measuredMoment]. The system does not ask for less
+/// motion, whatever the computer says, unless [asksForLessMotion] does.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
   Future<StartupResult> Function()? load,
+  bool Function()? asksForLessMotion,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -33,6 +35,7 @@ Future<FakeAppWindow> pumpGate(
       first: first,
       load: load ?? () => throw StateError('Nobody asked to load again.'),
       now: () => measuredMoment,
+      asksForLessMotion: asksForLessMotion ?? () => false,
       window: window,
     ),
   );
