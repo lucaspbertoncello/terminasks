@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
@@ -113,12 +112,11 @@ class _FilterBarState extends State<FilterBar> {
     final metrics = TerminalTheme.of(context).metrics;
     final gap = SizedBox(width: metrics.snap(_gap));
     final wideGap = SizedBox(width: metrics.snap(_gap + _margin));
-    return ClipRect(
-      clipper: const RightCut(),
-      child: OverflowBox(
-        alignment: Alignment.topLeft,
-        maxWidth: double.infinity,
-        fit: OverflowBoxFit.deferToChild,
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'filtros',
+      child: RightCut(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 import '../fakes/fake_app_window.dart';
 import '../oracle/measured_moment.dart';
@@ -36,16 +39,25 @@ Future<FakeAppWindow> pumpGate(
   return window;
 }
 
-/// What comes out of data that opened, by default in a [WatchedDatabase].
+/// What comes out of data that opened, by default in a [WatchedDatabase] and on
+/// the day of [measuredMoment].
 StartupReady readyStartup({
   AppDatabase? database,
   Tone tone = Tone.dark,
   String? unknownTone,
+  Day? today,
+  BoardFilter filter = BoardFilter.empty,
+  int movedCount = 0,
+  WriteFailure? rolloverFailure,
 }) {
   return StartupReady(
     database: database ?? WatchedDatabase(),
     tone: tone,
     unknownTone: unknownTone,
+    today: today ?? Day.of(measuredMoment),
+    filter: filter,
+    movedCount: movedCount,
+    rolloverFailure: rolloverFailure,
   );
 }
 

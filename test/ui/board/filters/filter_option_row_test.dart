@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
 import 'package:terminasks/ui/shared/tag/priority_tag.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/add_mouse.dart';
+import '../../../support/input/focus_ring.dart';
 import '../../../support/pixels/ground_of.dart';
 import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_filter_bar.dart';
@@ -63,14 +63,7 @@ void main() {
 
     expect(groundOf(tester, filterOption(0)), isNull);
     expect(groundOf(tester, filterOption(1)), colors.bg3);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CustomPaint &&
-            widget.foregroundPainter is FocusRingPainter,
-      ),
-      findsNothing,
-    );
+    expect(focusRing, findsNothing);
   });
 
   testWidgets('a line of 1 px parts the option of all from the other ones', (

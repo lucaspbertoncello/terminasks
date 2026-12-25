@@ -168,7 +168,7 @@ void main() {
       final folder = Directory.systemTemp.createTempSync('terminasks-tasks-');
       addTearDown(() => folder.deleteSync(recursive: true));
       final file = File('${folder.path}/terminasks.sqlite');
-      use(openAppDatabase(file));
+      use(openAppDatabase(file, now: () => savedMoment));
       // Creates the file, for the other program to take.
       await everyTask();
       other = sqlite3.open(file.path);
