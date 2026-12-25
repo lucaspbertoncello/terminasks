@@ -1,12 +1,8 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_field.dart';
-
-final TargetPlatformVariant _windows = TargetPlatformVariant.only(
-  TargetPlatform.windows,
-);
 
 void main() {
   testWidgets('a click puts the cursor where it was, and the focus', (
@@ -24,7 +20,7 @@ void main() {
     expect(field.focus.hasFocus, isTrue);
     expect(field.text.selection.isCollapsed, isTrue);
     expect(field.text.selection.baseOffset, 4);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('two clicks select the word', (tester) async {
     final field = await pumpField(tester, text: 'comprar pão');
@@ -36,7 +32,7 @@ void main() {
 
     expect(_selected(field), 'comprar');
     await tester.pump(kDoubleTapTimeout);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('dragging selects what it goes over', (tester) async {
     final field = await pumpField(tester, text: 'comprar pão');
@@ -54,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_selected(field), 'mprar ');
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('a click outside takes the focus away', (tester) async {
     final field = await pumpField(tester, text: 'comprar pão');
@@ -65,7 +61,7 @@ void main() {
     await tester.pump();
 
     expect(field.focus.hasFocus, isFalse);
-  }, variant: _windows);
+  }, variant: onWindows);
 }
 
 String _selected(ShownField field) {

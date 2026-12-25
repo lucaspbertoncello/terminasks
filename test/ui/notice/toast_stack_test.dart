@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 
+import '../../support/pixels/opacity_around.dart';
 import '../../support/pump/pump_toasts.dart';
 
 const Toast _created = (id: 1, text: 'tarefa criada');
@@ -148,9 +149,5 @@ void main() {
 }
 
 double _opacityOf(WidgetTester tester, Toast toast) {
-  final opacity = find.ancestor(
-    of: toastOf(toast.text),
-    matching: find.byType(Opacity),
-  );
-  return tester.widget<Opacity>(opacity.first).opacity;
+  return opacityAround(tester, toastOf(toast.text));
 }

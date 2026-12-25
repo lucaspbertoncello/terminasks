@@ -4,11 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fakes/fake_clipboard.dart';
 import '../../../support/input/press_with_control.dart';
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_field.dart';
-
-final TargetPlatformVariant _windows = TargetPlatformVariant.only(
-  TargetPlatform.windows,
-);
 
 // How long a change waits before it can be undone alone.
 const Duration _undoStep = Duration(milliseconds: 600);
@@ -34,7 +31,7 @@ void main() {
     await pressWithControl(tester, LogicalKeyboardKey.keyV);
     expect(field.text.text, 'pãopão');
     expect(field.text.selection, const TextSelection.collapsed(offset: 6));
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets(
     'Ctrl+Z undoes, and Ctrl+Y and Ctrl+Shift+Z do again',

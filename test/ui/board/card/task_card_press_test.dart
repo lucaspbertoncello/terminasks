@@ -6,6 +6,7 @@ import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../../support/input/add_mouse.dart';
 import '../../../support/input/click_on.dart';
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/tasks/sample_task.dart';
 
@@ -54,7 +55,7 @@ void main() {
     await tester.pump();
 
     expect(card.hasPrimaryFocus, isTrue);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 
   testWidgets('a press on the card takes the focus from its own box', (
     tester,

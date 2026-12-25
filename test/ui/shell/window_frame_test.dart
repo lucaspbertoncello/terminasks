@@ -9,6 +9,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../support/fakes/fake_app_window.dart';
 import '../../support/pixels/ground_of.dart';
+import '../../support/platform/on_windows.dart';
 
 const Key _body = ValueKey('body');
 const Key _footer = ValueKey('footer');
@@ -123,5 +124,5 @@ void main() {
 
     expect(window.calls, ['startResizing top']);
     expect(presses, 1);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 }

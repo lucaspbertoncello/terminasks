@@ -7,7 +7,8 @@ import '../../../support/pump/pump_glyph.dart';
 
 /// Where the ink of each glyph is, in physical pixels, by the scale of the
 /// screen: 5 x 4 in the middle, 7 x 5 on the left, both rounded, and the check
-/// at the same parts of its box as at 1. The arrow is as high above its line as below it.
+/// at the same parts of its box as at 1. The arrow is as high above its line as
+/// below it.
 const List<({double pixelRatio, Rect expand, Rect check, Rect forward})>
 _inkAt = [
   (

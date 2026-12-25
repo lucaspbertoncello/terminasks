@@ -30,30 +30,18 @@ Future<ShownField> pumpField(
   addTearDown(field.focus.dispose);
   await pumpThemed(
     tester,
-    RepaintBoundary(
-      key: capturedKey,
-      child: ColoredBox(
-        color: clayPalette(tone).bg,
-        child: Stack(
-          children: [
-            Positioned(
-              left: fieldCorner.dx,
-              top: fieldCorner.dy,
-              width: 300,
-              child: TerminalTextField(
-                controller: field.text,
-                focusNode: field.focus,
-                semanticLabel: 'título',
-                style: const TerminalTypography().body,
-                hint: hint,
-                maxLength: maxLength,
-                isMultiline: isMultiline,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-              ),
-            ),
-          ],
-        ),
+    _FieldPlace(
+      tone: tone,
+      child: TerminalTextField(
+        controller: field.text,
+        focusNode: field.focus,
+        semanticLabel: 'título',
+        style: const TerminalTypography().body,
+        hint: hint,
+        maxLength: maxLength,
+        isMultiline: isMultiline,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
       ),
     ),
     tone: tone,
@@ -64,3 +52,30 @@ Future<ShownField> pumpField(
 /// The point in the middle of the letter [index] of the first line of the
 /// field, which has letters of 9 px.
 Offset letterAt(int index) => fieldCorner + Offset(9 * index + 4.5, 12);
+
+class _FieldPlace extends StatelessWidget {
+  const _FieldPlace({required this.tone, required this.child});
+
+  final Tone tone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      key: capturedKey,
+      child: ColoredBox(
+        color: clayPalette(tone).bg,
+        child: Stack(
+          children: [
+            Positioned(
+              left: fieldCorner.dx,
+              top: fieldCorner.dy,
+              width: 300,
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

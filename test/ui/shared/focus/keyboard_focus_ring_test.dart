@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/input/add_mouse.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/pump/pump_pressables.dart';
 
@@ -67,9 +68,7 @@ void main() {
     await pumpPressables(tester, [testPressable()]);
     await pressTab(tester);
 
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: Offset.zero);
-    addTearDown(mouse.removePointer);
+    final mouse = await addMouse(tester);
     await mouse.moveTo(tester.getCenter(firstPressable));
     await tester.pump();
 

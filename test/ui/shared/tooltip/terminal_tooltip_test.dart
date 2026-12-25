@@ -177,12 +177,8 @@ Future<void> _pumpTooltip(
 
 /// Stops a mouse [at] a point until the tooltip shows.
 Future<void> _hover(WidgetTester tester, Offset at) async {
-  final mouse = await tester.createGesture(
-    kind: PointerDeviceKind.mouse,
-    pointer: 1,
-  );
-  await mouse.addPointer(location: at);
-  addTearDown(mouse.removePointer);
+  final mouse = await addMouse(tester);
+  await mouse.moveTo(at);
   await tester.pump(_wait);
   await tester.pump();
 }

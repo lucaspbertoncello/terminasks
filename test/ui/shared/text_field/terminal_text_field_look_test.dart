@@ -7,6 +7,7 @@ import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../../support/look/pump_and_compare.dart';
 import '../../../support/look/today_look.dart';
+import '../../../support/platform/on_windows.dart';
 
 const TerminalTypography _typography = TerminalTypography();
 
@@ -63,7 +64,7 @@ void main() {
         );
 
         expect(differences, isEmpty);
-      }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+      }, variant: onWindows);
     }
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/input/click_on.dart';
+import '../../../support/pixels/opacity_around.dart';
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_popover.dart';
 
 const Widget _content = SizedBox(width: 222, height: 219);
@@ -106,7 +108,7 @@ void main() {
     expect(tester.getRect(find.byKey(last)).bottom, panel.bottom - 5);
     expect(tester.getRect(popoverPanel), panel);
     expect(find.byType(RawScrollbar), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }, variant: onWindows);
 
   testWidgets('it comes from 4 px above in 160 ms, and leaves at once', (
     tester,
@@ -116,15 +118,15 @@ void main() {
     await clickOn(tester, popoverOwner);
     await tester.pump();
     expect(tester.getRect(popoverPanel).top, 238);
-    expect(_opacity(tester), 0);
+    expect(opacityAround(tester, popoverPanel), 0);
 
     await tester.pump(const Duration(milliseconds: 80));
     expect(tester.getRect(popoverPanel).top, inExclusiveRange(238, 242));
-    expect(_opacity(tester), inExclusiveRange(0, 1));
+    expect(opacityAround(tester, popoverPanel), inExclusiveRange(0, 1));
 
     await tester.pump(const Duration(milliseconds: 80));
     expect(tester.getRect(popoverPanel).top, 242);
-    expect(_opacity(tester), 1);
+    expect(opacityAround(tester, popoverPanel), 1);
 
     await clickOn(tester, popoverOwner);
     await tester.pump();
@@ -138,14 +140,6 @@ void main() {
     await tester.pump();
 
     expect(tester.getRect(popoverPanel).top, 242);
-    expect(_opacity(tester), 1);
+    expect(opacityAround(tester, popoverPanel), 1);
   });
-}
-
-double _opacity(WidgetTester tester) {
-  return tester
-      .widget<Opacity>(
-        find.ancestor(of: popoverPanel, matching: find.byType(Opacity)).first,
-      )
-      .opacity;
 }

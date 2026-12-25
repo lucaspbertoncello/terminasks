@@ -113,7 +113,8 @@ void main() {
 
     expect(failed.location, file.path);
     expect(failed.reason, 'outro programa está usando o arquivo');
-    // The whole failure, closing the database included, fits in one wait of 2 s.
+    // The whole failure, closing the database included, fits in one wait of
+    // 2 s.
     expect(waited.elapsed, lessThan(const Duration(milliseconds: 3800)));
 
     other.close();

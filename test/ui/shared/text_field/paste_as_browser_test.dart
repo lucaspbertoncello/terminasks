@@ -6,11 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fakes/fake_clipboard.dart';
 import '../../../support/input/press_with_control.dart';
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_field.dart';
-
-final TargetPlatformVariant _windows = TargetPlatformVariant.only(
-  TargetPlatform.windows,
-);
 
 void main() {
   for (final (pasted, inOneLine, inMany) in const [
@@ -27,7 +24,7 @@ void main() {
         await _paste(tester, over: 'a[]z', isMultiline: true),
         'a${inMany}z',
       );
-    }, variant: _windows);
+    }, variant: onWindows);
   }
 
   testWidgets('it takes the place of what was selected, tells the change and '
@@ -49,7 +46,7 @@ void main() {
     expect(heard, ['comprar bolo já']);
     expect(field.text.text, 'comprar bolo já');
     expect(field.text.selection, const TextSelection.collapsed(offset: 12));
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('of what does not fit, only the beginning comes in', (
     tester,
@@ -64,7 +61,7 @@ void main() {
     await pressWithControl(tester, LogicalKeyboardKey.keyV);
 
     expect(field.text.text, '01234$there');
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('the end of what was pasted is seen, also when it is longer than '
       'the field', (tester) async {
@@ -83,13 +80,13 @@ void main() {
     // After the cursor there is 1 px more.
     expect(position.pixels, closeTo(position.maxScrollExtent, 1));
     expect(position.pixels, greaterThan(0));
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('an empty clipboard changes nothing', (tester) async {
     FakeClipboard(tester);
 
     expect(await _paste(tester, over: 'a[bc]d'), 'abcd');
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('a clipboard that another program holds changes nothing, and is '
       'reported', (tester) async {
@@ -97,7 +94,7 @@ void main() {
 
     expect(await _paste(tester, over: 'a[bc]d'), 'abcd');
     expect(tester.takeException(), isA<PlatformException>());
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('a field that left the screen while the clipboard was read '
       'pastes nothing', (tester) async {
@@ -116,7 +113,7 @@ void main() {
     await tester.pump();
 
     expect(field.text.text, 'pão');
-  }, variant: _windows);
+  }, variant: onWindows);
 }
 
 /// What a field has after a paste [over] a text with the selection inside `[]`.

@@ -11,11 +11,8 @@ import '../../../support/input/add_mouse.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/compare_colors.dart';
 import '../../../support/pixels/style_of.dart';
+import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_field.dart';
-
-final TargetPlatformVariant _windows = TargetPlatformVariant.only(
-  TargetPlatform.windows,
-);
 
 void main() {
   testWidgets('tells what is written, up to the most letters', (tester) async {
@@ -34,7 +31,7 @@ void main() {
 
     expect(heard, ['pães', 'pães ']);
     expect(field.text.text, 'pães ');
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('Enter submits one line and lets the focus go', (tester) async {
     final heard = <String>[];
@@ -47,7 +44,7 @@ void main() {
 
     expect(heard, ['pão']);
     expect(field.focus.hasFocus, isFalse);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('only the one of many lines grows with the text', (tester) async {
     await pumpField(tester, text: 'uma linha que passa da largura do campo');
@@ -60,7 +57,7 @@ void main() {
     );
     expect(tester.getSize(find.byType(EditableText)).height, 72);
     expect(find.byType(RawScrollbar), findsNothing);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('the focus that the code gives selects nothing', (tester) async {
     final field = await pumpField(tester, text: 'comprar pão');
@@ -70,7 +67,7 @@ void main() {
 
     expect(field.focus.hasFocus, isTrue);
     expect(field.text.selection.isCollapsed, isTrue);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('the hint shows in fg3 only while nothing is written', (
     tester,
@@ -87,7 +84,7 @@ void main() {
     field.text.clear();
     await tester.pump();
     expect(find.text('buscar'), findsOneWidget);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('it is read as a field, by its name and by what is written, and '
       'not by its hint', (tester) async {
@@ -100,7 +97,7 @@ void main() {
     await pumpField(tester, hint: 'o que fazer');
     expect(find.semantics.byLabel(RegExp('o que fazer')), findsNothing);
     expect(find.semantics.byLabel('título'), findsOne);
-  }, variant: _windows);
+  }, variant: onWindows);
 
   testWidgets('the mouse has the shape of the text cursor, and its right '
       'button opens nothing', (tester) async {
@@ -121,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.allWidgets, hasLength(before));
-  }, variant: _windows);
+  }, variant: onWindows);
 
   for (final tone in Tone.values) {
     testWidgets(
@@ -165,7 +162,7 @@ void main() {
         await tester.pump();
         expect((await capturePixels(tester)).at(x, y), colors.bg);
       },
-      variant: _windows,
+      variant: onWindows,
     );
   }
 }

@@ -127,8 +127,8 @@ void main() {
   });
 }
 
-/// Tests that [drawing], moved by [shift], differs from [path] in one line, with
-/// all of [parts] in it.
+/// Tests that [drawing], moved by [shift], differs from [path] in one line,
+/// with all of [parts] in it.
 void _tells(
   String what,
   Widget drawing, {

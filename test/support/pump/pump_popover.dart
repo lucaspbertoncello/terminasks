@@ -37,7 +37,40 @@ Future<void> pumpPopover(
 }) {
   return pumpThemed(
     tester,
-    RepaintBoundary(
+    _Ground(
+      tone: tone,
+      onPressed: onGround,
+      ownerAt: ownerAt,
+      owner: _Owner(
+        content: content,
+        minWidth: minWidth,
+        mayOpenUpwards: mayOpenUpwards,
+        focus: ownerFocus,
+      ),
+    ),
+    tone: tone,
+    pixelRatio: pixelRatio,
+    physicalSize: physicalSize,
+    isMotionReduced: isMotionReduced,
+  );
+}
+
+class _Ground extends StatelessWidget {
+  const _Ground({
+    required this.tone,
+    required this.onPressed,
+    required this.ownerAt,
+    required this.owner,
+  });
+
+  final Tone tone;
+  final VoidCallback? onPressed;
+  final Rect ownerAt;
+  final Widget owner;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
       key: capturedKey,
       child: ColoredBox(
         color: clayPalette(tone).bg,
@@ -47,28 +80,16 @@ Future<void> pumpPopover(
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: onGround,
+                  onTap: onPressed,
                 ),
               ),
-              Positioned.fromRect(
-                rect: ownerAt,
-                child: _Owner(
-                  content: content,
-                  minWidth: minWidth,
-                  mayOpenUpwards: mayOpenUpwards,
-                  focus: ownerFocus,
-                ),
-              ),
+              Positioned.fromRect(rect: ownerAt, child: owner),
             ],
           ),
         ),
       ),
-    ),
-    tone: tone,
-    pixelRatio: pixelRatio,
-    physicalSize: physicalSize,
-    isMotionReduced: isMotionReduced,
-  );
+    );
+  }
 }
 
 class _Owner extends StatefulWidget {

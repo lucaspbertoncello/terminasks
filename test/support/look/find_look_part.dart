@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'today_look.dart';
 import 'written_text.dart';
 
-/// A part of [TodayLook] as this app draws it: what draws it, where it is in the
-/// window and what is written in it.
+/// A part of [TodayLook] as this app draws it: what draws it, where it is in
+/// the window and what is written in it.
 typedef FoundPart = ({RenderBox box, Rect rect, List<WrittenRun> runs});
 
 /// Every place on the screen of the part that [look] calls [path].
