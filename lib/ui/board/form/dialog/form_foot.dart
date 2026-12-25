@@ -3,7 +3,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/form/dialog/delete_zone.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
-import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
+import 'package:terminasks/ui/shared/tooltip/locked_tooltip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The bottom of the form: the delete zone at the left and, at the right, the
@@ -143,8 +143,8 @@ class _OnlyThisDay extends StatelessWidget {
     if (!isLocked) {
       return button;
     }
-    return TerminalTooltip(
-      text: 'mudar a repetição vale para todos os dias',
+    return LockedTooltip(
+      why: 'mudar a repetição vale para todos os dias',
       child: button,
     );
   }

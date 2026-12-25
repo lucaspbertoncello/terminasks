@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
+import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 
 import '../../../support/oracle/oracle_saves.dart';
 import '../../../support/routines/sample_part.dart';
+import '../../../support/tasks/sample_task.dart';
 
 void main() {
   for (final (action, text) in [
@@ -17,6 +19,13 @@ void main() {
       });
     }
   }
+
+  test('deletedNotice tells a fixed task from an ordinary one', () {
+    final fixed = sampleTask().copyWith(routineId: () => 'r1');
+
+    expect(deletedNotice(fixed), removedOnlyThisDayText);
+    expect(deletedNotice(sampleTask()), deletedText);
+  });
 
   test('asks for a day when none is marked', () {
     expect(missingDaysText, 'escolha pelo menos um dia para repetir');

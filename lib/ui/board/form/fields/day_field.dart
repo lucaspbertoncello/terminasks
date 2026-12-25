@@ -7,7 +7,7 @@ import 'package:terminasks/ui/board/form/fields/picker_button.dart';
 import 'package:terminasks/ui/board/form/pickers/day_picker.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
-import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
+import 'package:terminasks/ui/shared/tooltip/locked_tooltip.dart';
 
 /// The day of the task, as a button that shows it and opens a calendar. The
 /// arrows change the day from the button, which keeps the focus. Locked, as the
@@ -68,8 +68,8 @@ class _DayFieldState extends State<DayField> {
     final label = 'Dia: ${openDateLabel(day, isToday: false)}';
     final words = DayWords(day, isToday: day == today);
     if (widget.isLocked) {
-      return TerminalTooltip(
-        text: 'tarefa fixa: o dia não muda',
+      return LockedTooltip(
+        why: 'tarefa fixa: o dia não muda',
         child: Opacity(
           opacity: _lockedOpacity,
           child: PickerButton(

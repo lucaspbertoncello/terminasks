@@ -9,6 +9,7 @@ import 'package:terminasks/ui/theme/terminal_tints.dart';
 import '../../../support/cursor/drawn_cursor.dart';
 import '../../../support/cursor/framed_card.dart';
 import '../../../support/input/click_on.dart';
+import '../../../support/look/expect_cursor_of_today.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/today_look.dart';
 import '../../../support/pixels/capture_pixels.dart';
@@ -28,23 +29,11 @@ void main() {
       tester,
     ) async {
       final look = TodayLook.read('cursor');
-      final part = look.parts['cursor']!;
       final container = await pumpBoard(tester, 'cursor', tone: tone);
       container.read(selectedTaskProvider.notifier).select('budget');
       await tester.pump();
 
-      final photo = await capturePixels(tester);
-
-      for (final (:side, :at, :dark, :light) in part.probes) {
-        final color = tone == Tone.dark ? dark : light;
-        expect(
-          photo.at(at.dx.toInt(), at.dy.toInt()),
-          color,
-          reason: '$side at $at',
-        );
-      }
-      final border = drawnCursor(tester)!.border;
-      expect(border, rectMoreOrLessEquals(part.rect, epsilon: 1));
+      await expectCursorOfToday(tester, look, tone: tone);
       expect(
         await lookDifferences(
           tester,

@@ -121,6 +121,16 @@ void main() {
     expect(deletionCancelledText, 'cancelado');
   });
 
+  test('deleteQuestionText of a fixed task says that it is only of its '
+      'day', () {
+    final task = sampleTask().copyWith(title: 'Nadar', routineId: () => 'gym');
+
+    expect(
+      deleteQuestionText(task),
+      'excluir "Nadar" só deste dia? s confirma, outra tecla cancela',
+    );
+  });
+
   test('rolloverNotice counts one or many', () {
     expect(rolloverNotice(1), 'virou o dia: 1 tarefa foi para atrasado');
     expect(rolloverNotice(3), 'virou o dia: 3 tarefas foram para atrasado');

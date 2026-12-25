@@ -71,10 +71,12 @@ class _TitleFieldState extends State<TitleField> {
         LineFieldBox(
           key: const ValueKey('titleField'),
           focusNode: widget.focusNode,
-          // The error belongs to the field, for the screen reader.
+          // The error belongs to the field, for the screen reader. Windows
+          // hands it the tooltip, and not the hint.
           child: MergeSemantics(
             child: Semantics(
               hint: isMissing ? _error : null,
+              tooltip: isMissing ? _error : null,
               validationResult: isMissing
                   ? SemanticsValidationResult.invalid
                   : SemanticsValidationResult.none,

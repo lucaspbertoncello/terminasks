@@ -20,9 +20,10 @@ const String deletedText = 'tarefa excluída';
 const String deletionCancelledText = 'cancelado';
 
 /// Asks whether to delete [task], as `excluir "Comprar pão"? s confirma, outra
-/// tecla cancela`.
+/// tecla cancela`. Of a routine, it says that only this day goes.
 String deleteQuestionText(Task task) {
-  return 'excluir "${task.title}"? s confirma, outra tecla cancela';
+  final where = task.isRoutine ? ' só deste dia' : '';
+  return 'excluir "${task.title}"$where? s confirma, outra tecla cancela';
 }
 
 /// Says that a new task went to [day], which is not the one on screen. It

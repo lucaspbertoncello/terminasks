@@ -16,12 +16,10 @@ import '../support/pixels/style_of.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_columns.dart';
 import '../support/pump/pump_day.dart';
+import '../support/pump/pump_week.dart';
 import '../support/tasks/sample_task.dart';
 
-final Finder _dot = find.descendant(
-  of: find.byKey(const ValueKey('day:2026-12-24')),
-  matching: find.byKey(const ValueKey('dot')),
-);
+final Finder _dot = dayDot(measuredDay);
 
 /// What is inside the column of [status].
 Finder _inColumn(TaskStatus status, Finder what) {

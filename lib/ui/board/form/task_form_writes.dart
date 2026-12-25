@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/routine_actions_provider.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
@@ -53,7 +52,7 @@ Future<WriteFailure?> _delete(Ref ref, Task task) async {
   final toasts = ref.read(toastProvider.notifier);
   final failure = await ref.read(taskActionsProvider).remove(task.id);
   if (failure == null) {
-    toasts.show(task.isRoutine ? removedOnlyThisDayText : deletedText);
+    toasts.show(deletedNotice(task));
   }
   return failure;
 }

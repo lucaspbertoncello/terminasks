@@ -9,7 +9,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Says in a few words what [child] does, when the mouse stops on it.
 ///
-/// The screen reader does not hear it: what has a tooltip has a label.
+/// The screen reader does not hear it: what has a tooltip has a label. Over a
+/// locked control, whose label does not say why, use `LockedTooltip`.
 class TerminalTooltip extends StatelessWidget {
   /// Creates the tooltip of [child].
   const TerminalTooltip({required this.text, required this.child, super.key});

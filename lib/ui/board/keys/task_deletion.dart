@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/cursor_move.dart';
 import 'package:terminasks/domain/board/cursor_moves.dart';
+import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
@@ -44,8 +45,8 @@ class TaskDeletion {
     _messages.show(deletionCancelledText, duration: briefNotice);
   }
 
-  /// Deletes [task]. The cursor goes to the card below, or else to the one
-  /// above.
+  /// Deletes [task], the one of a routine only from its day. The cursor goes to
+  /// the card below, or else to the one above.
   Future<void> confirm(Task task) async {
     final heir = _heirOf(task.id);
     _layers.close();
@@ -57,7 +58,7 @@ class TaskDeletion {
       _messages.showFailure(writeFailureText(failure));
       return;
     }
-    _messages.show(deletedText, kind: StatusMessageKind.success);
+    _messages.show(deletedNotice(task), kind: StatusMessageKind.success);
     await _leaving(task.id);
     if (_ref.mounted) {
       await _passCursor(from: task.id, to: heir);

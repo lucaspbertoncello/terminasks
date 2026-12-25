@@ -18,8 +18,8 @@ import 'pump_shell.dart';
 const int _manyTurns = 20;
 
 /// Shows the whole app on the day of [readNow], which is [measuredMoment] when
-/// it is not given, with [tasks] in the database and the routines that have
-/// [parts], and waits for the board.
+/// it is not given, with [tasks] in the database, some of them [removed] from
+/// their day, and the routines that have [parts], and waits for the board.
 ///
 /// The [categories] take the place of the five that a new database has. Gives
 /// the providers of the app.
@@ -27,6 +27,7 @@ Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
   List<RoutinePart> parts = const [],
+  Set<String> removed = const {},
   List<Category>? categories,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
@@ -43,6 +44,7 @@ Future<ProviderContainer> pumpDay(
       database,
       tasks: tasks,
       parts: parts,
+      removed: removed,
       categories: categories,
       now: now,
     ),
