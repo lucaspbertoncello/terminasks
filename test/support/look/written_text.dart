@@ -104,12 +104,15 @@ List<WrittenRun> _runsOf(RenderObject drawing) {
   };
 }
 
-/// The letter that today's app has where this one draws [shape].
+/// The letter that today's app has where this one draws [shape]; empty when it
+/// draws it too, and says it with a word.
 String _letterOf(TerminalGlyphShape shape) {
   return switch (shape) {
     TerminalGlyphShape.expand => '▾',
     TerminalGlyphShape.check => '✓',
     TerminalGlyphShape.forward => '→',
+    TerminalGlyphShape.close => '×',
+    TerminalGlyphShape.loop => '',
   };
 }
 

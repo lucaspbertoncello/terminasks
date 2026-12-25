@@ -1,14 +1,13 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/click_on.dart';
+import '../../../support/input/focus_ring.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/pixels/style_of.dart';
@@ -16,11 +15,6 @@ import '../../../support/pump/pump_filter_bar.dart';
 
 final Finder _category = filterButton(FilterFacet.category);
 final Finder _priority = filterButton(FilterFacet.priority);
-
-final Finder _ring = find.byWidgetPredicate(
-  (widget) =>
-      widget is CustomPaint && widget.foregroundPainter is FocusRingPainter,
-);
 
 void main() {
   testWidgets('a click opens the list and another one closes it, with the '
@@ -31,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(filterList, findsOneWidget);
     expect(hasFocus(tester, _category), isTrue);
-    expect(_ring, findsNothing);
+    expect(focusRing, findsNothing);
 
     await clickOn(tester, _category);
     await tester.pumpAndSettle();

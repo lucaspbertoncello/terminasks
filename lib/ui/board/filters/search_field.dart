@@ -1,8 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/shared/field_box/field_box.dart';
+import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
+import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -43,12 +47,8 @@ class _SearchFieldState extends State<SearchField> {
   @override
   void didUpdateWidget(SearchField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final text = widget.text;
-    if (text != oldWidget.text && text != _controller.text) {
-      _controller.value = TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      );
+    if (widget.text != oldWidget.text) {
+      _controller.show(widget.text);
     }
   }
 
@@ -61,22 +61,14 @@ class _SearchFieldState extends State<SearchField> {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    // The box is part of the field: a press on it does not take the focus.
-    return TextFieldTapRegion(
+    return FieldTapArea(
       key: const ValueKey('search'),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.text,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: widget.focusNode.requestFocus,
-          child: SizedBox(
-            width: metrics.snap(_width),
-            child: ListenableBuilder(
-              listenable: widget.focusNode,
-              builder: (_, _) => _SearchBox(widget, controller: _controller),
-            ),
-          ),
+      focusNode: widget.focusNode,
+      child: SizedBox(
+        width: metrics.snap(_width),
+        child: ListenableBuilder(
+          listenable: widget.focusNode,
+          builder: (_, _) => _SearchBox(widget, controller: _controller),
         ),
       ),
     );
@@ -95,15 +87,13 @@ class _SearchBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :tints, :metrics) = TerminalTheme.of(
-      context,
-    );
-    final hasFocus = search.focusNode.hasFocus;
+    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final inset = FilterBox.insetOf(metrics);
-    return FilterBox(
-      border: hasFocus ? colors.accent : colors.line,
-      // Clear and not absent, so that it fades in and out.
-      ring: hasFocus ? tints.focusRing : tints.focusRing.withValues(alpha: 0),
+    return FieldBox(
+      isFocused: search.focusNode.hasFocus,
+      height: FilterBox.height,
+      radius: TerminalCorners.panel,
+      borderColor: colors.line,
       padding: EdgeInsets.symmetric(horizontal: metrics.snap(_side)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

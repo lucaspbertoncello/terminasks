@@ -6,7 +6,6 @@ import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -40,7 +39,7 @@ class MoveButton extends StatelessWidget {
         TerminalTheme.of(context);
     // Inside the border.
     final side = metrics.snap(isNarrow ? _narrowPadding : _padding);
-    final top = _contentTop(metrics);
+    final top = metrics.insetIn(_height, size: TerminalTypography.bodyLine);
     final label = 'mover para ${to.label}';
     return TerminalTooltip(
       text: '$label (shift + →)',
@@ -87,12 +86,6 @@ class MoveButton extends StatelessWidget {
         },
       ),
     );
-  }
-
-  /// Where the text starts, which is in the middle of the height.
-  double _contentTop(TerminalMetrics metrics) {
-    final room = metrics.snap(_height) - TerminalTypography.bodyLine;
-    return metrics.snap(room / 2) - metrics.hairline;
   }
 }
 

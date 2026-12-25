@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/board/filters/filter_words.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
@@ -40,7 +41,7 @@ class FilterButtonFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :tints, :metrics, :motion, :typography) =
+    final TerminalThemeData(:colors, :tints, :metrics, :motion) =
         TerminalTheme.of(context);
     final isLit = isOpen || isHovered;
     final gap = SizedBox(width: metrics.snap(_gap));
@@ -62,7 +63,7 @@ class FilterButtonFace extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Name(name, key: const ValueKey('name')),
+          FilterWords('$name:', isFaint: true, key: const ValueKey('name')),
           gap,
           ConstrainedBox(
             key: const ValueKey('value'),
@@ -78,24 +79,6 @@ class FilterButtonFace extends StatelessWidget {
             child: TerminalGlyph(TerminalGlyphShape.expand, color: colors.fg3),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Name extends StatelessWidget {
-  const _Name(this.name, {super.key});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :typography) = TerminalTheme.of(context);
-    return WholeWidth(
-      child: Text(
-        '$name:',
-        softWrap: false,
-        style: typography.small.copyWith(color: colors.fg3),
       ),
     );
   }

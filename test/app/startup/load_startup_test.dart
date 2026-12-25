@@ -38,7 +38,7 @@ void main() {
 
   /// Leaves a closed file with [mode] saved.
   Future<void> saveMode(String mode) async {
-    final database = openAppDatabase(file);
+    final database = openAppDatabase(file, now: () => _now);
     await SettingsRepository(
       database,
       now: () => _now,

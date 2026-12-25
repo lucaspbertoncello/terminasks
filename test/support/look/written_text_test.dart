@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
 
 import '../pump/pump_themed.dart';
@@ -98,6 +100,23 @@ void main() {
     expect(runs.single.start, 0);
     expect(runs.single.style.fontSize, 13);
     expect(runs.single.style.color, _red);
+  });
+
+  testWidgets('a glyph counts as the letter it stands for, in its color, and '
+      'the loop as none', (tester) async {
+    final runs = await _runsIn(
+      tester,
+      const Column(
+        children: [
+          TerminalGlyph(TerminalGlyphShape.check, color: _red),
+          TerminalGlyph(TerminalGlyphShape.loop, color: _blue),
+        ],
+      ),
+    );
+
+    expect(runs.map((run) => run.text), ['✓', '']);
+    expect(runs.map((run) => run.style.color), [_red, _blue]);
+    expect(runs.every((run) => run.isDrawn), isTrue);
   });
 
   testWidgets('a text is cut out of its stretches, whatever the spaces', (

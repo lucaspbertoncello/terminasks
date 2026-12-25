@@ -4,6 +4,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/mix_colors.dart';
 
+import '../../support/pixels/color_slack.dart';
+
 /// How much of the accent is over the ground of a card, and what the browser
 /// paints.
 const List<({double share, Color dark, Color light})> _mixes = [
@@ -11,9 +13,6 @@ const List<({double share, Color dark, Color light})> _mixes = [
   (share: 0.46, dark: Color(0xFF774D3E), light: Color(0xFFE7B6A5)),
   (share: 0.72, dark: Color(0xFFA5614A), light: Color(0xFFD68C73)),
 ];
-
-// One of the 255 of each channel.
-const double _slack = 1.01 / 255;
 
 void main() {
   for (final (:share, :dark, :light) in _mixes) {
@@ -24,7 +23,10 @@ void main() {
 
         expect(
           mixColors(colors.accent, share, colors.bg2),
-          isSameColorAs(tone == Tone.dark ? dark : light, threshold: _slack),
+          isSameColorAs(
+            tone == Tone.dark ? dark : light,
+            threshold: colorSlack,
+          ),
         );
       });
     }
@@ -34,8 +36,14 @@ void main() {
     const clay = Color(0xFFD97757);
     const white = Color(0xFFFFFFFF);
 
-    expect(mixColors(clay, 1, white), isSameColorAs(clay, threshold: _slack));
-    expect(mixColors(clay, 0, white), isSameColorAs(white, threshold: _slack));
+    expect(
+      mixColors(clay, 1, white),
+      isSameColorAs(clay, threshold: colorSlack),
+    );
+    expect(
+      mixColors(clay, 0, white),
+      isSameColorAs(white, threshold: colorSlack),
+    );
   });
 
   test('a faded color is the same one, less opaque', () {

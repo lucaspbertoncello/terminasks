@@ -72,6 +72,57 @@ void main() {
     }
   });
 
+  testWidgets('close is a cross of two lines in a box of 16 x 16', (
+    tester,
+  ) async {
+    await pumpGlyph(tester, TerminalGlyphShape.close);
+
+    expect(tester.getSize(shownGlyph), const Size(16, 16));
+    final ink = await glyphInk(tester);
+    // The lines go from 4.33 to 11.67, and their ends are round.
+    expect(boundsOf(ink), const Rect.fromLTWH(3, 3, 10, 10));
+    // The same to the left and to the right, above and below, but for how the
+    // edge of each pixel is smoothed.
+    for (final MapEntry(key: (x, y), value: part) in ink.entries) {
+      expect(ink[(15 - x, y)], closeTo(part, 0.1), reason: 'x of $x,$y');
+      expect(ink[(x, 15 - y)], closeTo(part, 0.1), reason: 'y of $x,$y');
+    }
+    // Nothing between the arms.
+    expect(ink.keys, isNot(contains((8, 4))));
+    expect(ink.keys, isNot(contains((4, 8))));
+    expect(ink[(7, 7)], greaterThan(0.9));
+  });
+
+  testWidgets('loop is the arrow that turns of today, in a box of 14 x 14', (
+    tester,
+  ) async {
+    await pumpGlyph(tester, TerminalGlyphShape.loop);
+
+    expect(tester.getSize(shownGlyph), const Size(14, 14));
+    final ink = await glyphInk(tester);
+    // Its left side goes a hair into another pixel.
+    final seen = {...ink}..removeWhere((_, part) => part < 0.1);
+    expect(boundsOf(seen), const Rect.fromLTWH(2, 1, 11, 11));
+    // As in the photo: full in the middle of the line and in the head of the
+    // arrow, empty in the middle and where the turn stays open.
+    for (final at in const [
+      (7, 2),
+      (2, 6),
+      (3, 9),
+      (4, 10),
+      (10, 4),
+      (11, 4),
+    ]) {
+      expect(ink[at], greaterThan(0.85), reason: '$at');
+    }
+    for (final at in const [(6, 6), (6, 8), (10, 7), (12, 9)]) {
+      expect(ink[at] ?? 0, lessThan(0.05), reason: '$at');
+    }
+    // All of its ink in the photo, which tells how thick the line is.
+    final area = ink.values.fold<double>(0, (sum, part) => sum + part);
+    expect(area, closeTo(43.4, 1.5));
+  });
+
   testWidgets('without a color of its own, it takes the one of the text '
       'around it', (tester) async {
     await pumpGlyph(

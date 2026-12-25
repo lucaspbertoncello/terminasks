@@ -15,11 +15,13 @@ const Duration _busyPause = Duration(milliseconds: 20);
 ///
 /// Nothing touches the disk until the first query, which is also the one that
 /// fails if the file does not open. The queries run in another isolate, so
-/// waiting for the disk does not freeze the screen.
-AppDatabase openAppDatabase(File file) {
+/// waiting for the disk does not freeze the screen. A new file gets its first
+/// rows at the time that [now] gives.
+AppDatabase openAppDatabase(File file, {required DateTime Function() now}) {
   // Without WAL: the data stays in a single file, simple to copy as a backup.
   return AppDatabase(
     NativeDatabase.createInBackground(file, setup: waitWhenBusy),
+    now: now,
   );
 }
 

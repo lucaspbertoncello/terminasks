@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/due/task_label.dart';
 import 'package:terminasks/domain/tasks/task.dart';
@@ -44,7 +45,7 @@ class TaskCard extends StatefulWidget {
   /// Completes the task, or reopens it.
   final VoidCallback onToggle;
 
-  /// Takes the task to the next column; null when there is none.
+  /// Takes the task to the next column; null when it goes to none.
   final VoidCallback? onMoveOn;
 
   /// The mouse pressed on the card, a finger tapped it, or the focus came to it
@@ -114,6 +115,7 @@ class _TaskCardState extends State<TaskCard> {
                   onTapUp: _tap,
                   child: CardFrame(
                     isHovered: _isHovered,
+                    isSkipped: dueKind(task, now: now) == DueKind.skipped,
                     fuse: Fuse.of(task, now: now),
                     child: TaskCardBody(
                       task: task,

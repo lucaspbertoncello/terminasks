@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/board/filter_count_text.dart';
 import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/filters/filter_bar.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -15,13 +17,14 @@ import '../look/today_scene.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
 
-/// A bar of filters on the screen: what it shows, which a test may change, and
-/// what it asked for, in order.
+/// A bar of filters on the screen: what it shows, which a test may change, what
+/// it asked for, in order, and the facets it wanted the counts of.
 typedef ShownFilterBar = ({
   ValueNotifier<BoardFilter> filter,
   ValueNotifier<OpenFacet?> openFacet,
   FocusNode search,
   List<String> asks,
+  Set<FilterFacet> counted,
 });
 
 /// Where today's app has the bar, in a window of 1920.
@@ -49,6 +52,7 @@ ShownFilterBar newFilterBar({
     openFacet: ValueNotifier(openFacet),
     search: FocusNode(),
     asks: <String>[],
+    counted: <FilterFacet>{},
   );
   addTearDown(shown.filter.dispose);
   addTearDown(shown.openFacet.dispose);
@@ -65,46 +69,51 @@ Widget testFilterBar(ShownFilterBar shown, {List<Category>? categories}) {
     for (final task in scene.tasks)
       if (task.day == Day.of(scene.now)) task,
   ];
-  final (:filter, :openFacet, :search, :asks) = shown;
+  return ListenableBuilder(
+    listenable: Listenable.merge([shown.filter, shown.openFacet]),
+    builder: (_, _) => _filterBar(shown, all, tasks),
+  );
+}
+
+FilterBar _filterBar(
+  ShownFilterBar shown,
+  List<Category> categories,
+  List<Task> tasks,
+) {
+  final (:filter, :openFacet, :search, :asks, :counted) = shown;
+  final ids = categoryIds(categories);
   void change(String ask, BoardFilter next) {
     asks.add(ask);
     filter.value = next;
   }
 
-  return ListenableBuilder(
-    listenable: Listenable.merge([filter, openFacet]),
-    builder: (_, _) => FilterBar(
-      filter: filter.value,
-      categories: all,
-      countsOf: (facet) => filterCounts(
-        tasks,
-        filter.value,
-        facet,
-        categoryIds: categoryIds(all),
-      ),
-      shownCount: tasks
-          .where(
-            (task) => filter.value.matches(task, categoryIds: categoryIds(all)),
-          )
+  return FilterBar(
+    filter: filter.value,
+    categories: categories,
+    countsOf: (facet) {
+      counted.add(facet);
+      return filterCounts(tasks, filter.value, facet, categoryIds: ids);
+    },
+    count: filterCountText(
+      shown: tasks
+          .where((task) => filter.value.matches(task, categoryIds: ids))
           .length,
-      dayCount: tasks.length,
-      openFacet: openFacet.value,
-      onOpenFacet: (open) {
-        final how = (open?.isByKeyboard ?? false) ? ' by keyboard' : '';
-        asks.add(open == null ? 'close' : 'open ${open.facet.code}$how');
-        openFacet.value = open;
-      },
-      onToggle: (facet, code) => change(
-        'toggle ${facet.code} $code',
-        filter.value.toggled(facet, code),
-      ),
-      onClear: (facet) =>
-          change('clear ${facet.code}', filter.value.cleared(facet)),
-      onClearAll: () => change('clear all', BoardFilter.empty),
-      onSearch: (text) => change('search $text', filter.value.withText(text)),
-      onLeaveSearch: () => asks.add('leave search'),
-      searchFocus: search,
+      total: tasks.length,
     ),
+    openFacet: openFacet.value,
+    onOpenFacet: (open) {
+      final how = (open?.isByKeyboard ?? false) ? ' by keyboard' : '';
+      asks.add(open == null ? 'close' : 'open ${open.facet.code}$how');
+      openFacet.value = open;
+    },
+    onToggle: (facet, code) =>
+        change('toggle ${facet.code} $code', filter.value.toggled(facet, code)),
+    onClear: (facet) =>
+        change('clear ${facet.code}', filter.value.cleared(facet)),
+    onClearAll: () => change('clear all', BoardFilter.empty),
+    onSearch: (text) => change('search $text', filter.value.withText(text)),
+    onLeaveSearch: () => asks.add('leave search'),
+    searchFocus: search,
   );
 }
 

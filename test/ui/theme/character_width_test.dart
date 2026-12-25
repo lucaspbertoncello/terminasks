@@ -6,10 +6,10 @@ void main() {
   const typography = TerminalTypography();
 
   test('a character of the body is 9 px wide', () {
-    expect(characterWidth(typography.body), closeTo(9, 0.05));
+    expect(characterWidth(typography.body), 9);
   });
 
   test('a character of the small text is 7.8 px wide', () {
-    expect(characterWidth(typography.small), closeTo(7.8, 0.05));
+    expect(characterWidth(typography.small), 7.8);
   });
 }

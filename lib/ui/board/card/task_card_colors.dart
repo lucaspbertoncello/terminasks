@@ -13,10 +13,17 @@ final class TaskCardColors {
   final DueKind _kind;
 
   bool get _isDone => _kind == DueKind.done;
+  bool get _isSkipped => _kind == DueKind.skipped;
   bool get _isPast => _kind == DueKind.late || _kind == DueKind.over;
 
   /// The title.
-  Color get title => _isDone ? _colors.fg3 : _colors.fg;
+  Color get title {
+    return switch (_kind) {
+      DueKind.done => _colors.fg3,
+      DueKind.skipped => _colors.fg2,
+      _ => _colors.fg,
+    };
+  }
 
   /// The description, without the mark before it.
   Color get description => _isDone ? _colors.fg3 : _colors.fg2;
@@ -29,7 +36,7 @@ final class TaskCardColors {
     if (_isPast) {
       return _colors.red;
     }
-    return isHovered ? _colors.fg : _colors.fg3;
+    return isHovered && !_isSkipped ? _colors.fg : _colors.fg3;
   }
 
   /// A part of the due line.
@@ -39,7 +46,7 @@ final class TaskCardColors {
       DueTextKind.countdown => _colors.fg,
       _ when _isPast => _colors.red,
       DueTextKind.relative => _colors.fg3,
-      DueTextKind.plain => _isDone ? _colors.fg3 : _colors.fg2,
+      DueTextKind.plain => _isDone || _isSkipped ? _colors.fg3 : _colors.fg2,
     };
   }
 }

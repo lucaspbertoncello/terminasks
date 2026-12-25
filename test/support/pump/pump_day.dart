@@ -1,0 +1,70 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/routine_part.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+
+import '../database/fill_board.dart';
+import '../database/screen_connection.dart';
+import '../oracle/measured_moment.dart';
+import 'pump_shell.dart';
+
+/// More turns than what the database is asked for at once takes.
+const int _manyTurns = 20;
+
+/// Shows the whole app on the day of [readNow], which is [measuredMoment] when
+/// it is not given, with [tasks] in the database and the routines that have
+/// [parts], and waits for the board.
+///
+/// The [categories] take the place of the five that a new database has. Gives
+/// the providers of the app.
+Future<ProviderContainer> pumpDay(
+  WidgetTester tester, {
+  List<Task> tasks = const [],
+  List<RoutinePart> parts = const [],
+  List<Category>? categories,
+  DateTime Function()? readNow,
+  BoardFilter filter = BoardFilter.empty,
+  Tone tone = Tone.dark,
+  Size physicalSize = const Size(1920, 1080),
+  double pixelRatio = 1,
+  List<Override> overrides = const [],
+}) async {
+  final now = readNow ?? () => measuredMoment;
+  final database = AppDatabase(screenConnection(), now: now);
+  // In real time: many tasks would take as many turns of the false one.
+  await tester.runAsync(
+    () => fillBoard(
+      database,
+      tasks: tasks,
+      parts: parts,
+      categories: categories,
+      now: now,
+    ),
+  );
+  await pumpShell(
+    tester,
+    tone: tone,
+    physicalSize: physicalSize,
+    pixelRatio: pixelRatio,
+    readNow: now,
+    database: database,
+    filter: filter,
+    overrides: overrides,
+  );
+  await waitForDatabase(tester);
+  return tester.container();
+}
+
+/// Lets the database answer, and the screen follow it, with the clock of the
+/// test standing still.
+Future<void> waitForDatabase(WidgetTester tester) async {
+  for (var turn = 0; turn < _manyTurns; turn++) {
+    await tester.pump(Duration.zero);
+  }
+}

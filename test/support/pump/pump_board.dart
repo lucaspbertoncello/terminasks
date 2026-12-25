@@ -1,0 +1,60 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
+
+import '../input/add_mouse.dart';
+import '../look/today_look.dart';
+import '../look/today_scene.dart';
+import 'pump_day.dart';
+import 'pump_filter_bar.dart';
+
+/// Longer than any movement of the board: a lit fuse never stops, so nothing
+/// waits for the screen to be still.
+const Duration _stillness = Duration(seconds: 1);
+
+/// Shows the whole app as today's app was when the [state] of `board_look.json`
+/// was measured, with its window and its tasks. Gives the providers of the app.
+Future<ProviderContainer> pumpBoard(
+  WidgetTester tester,
+  String state, {
+  Tone tone = Tone.dark,
+  double pixelRatio = 1,
+}) async {
+  final scene = todayScene();
+  final container = await pumpDay(
+    tester,
+    tasks: [...scene.tasks, if (state == 'boardFull') ...scene.crowd],
+    categories: scene.categories,
+    readNow: () => scene.now,
+    filter: state == 'filters' ? _measuredFilter : BoardFilter.empty,
+    tone: tone,
+    physicalSize: TodayLook.read(state).window * pixelRatio,
+    pixelRatio: pixelRatio,
+  );
+  switch (state) {
+    case 'emptyDay':
+      container.read(openDayProvider.notifier).open(Day(2026, 12, 27));
+    case 'filters':
+      container.read(openFacetProvider.notifier).open(FilterFacet.category);
+      await tester.pump(_stillness);
+      final mouse = await addMouse(tester);
+      await mouse.moveTo(tester.getCenter(filterOption(5)));
+    case 'noMatch':
+      container.read(searchFocusProvider).requestFocus();
+      await tester.pump();
+      tester.testTextInput.enterText('xyz');
+  }
+  await tester.pump();
+  await tester.pump(_stillness);
+  return container;
+}
+
+final BoardFilter _measuredFilter = BoardFilter.empty
+    .toggled(FilterFacet.category, 'pes')
+    .toggled(FilterFacet.priority, '3');

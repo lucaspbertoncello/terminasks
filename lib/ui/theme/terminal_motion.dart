@@ -34,6 +34,9 @@ final class TerminalMotion {
   /// The arrow of the button that moves a card.
   Duration get moveArrow => _milliseconds(200);
 
+  /// The light of the button that takes the filters away.
+  Duration get clearFilters => _milliseconds(200);
+
   /// The arrow of what opens a list.
   Duration get expandArrow => _milliseconds(200);
 

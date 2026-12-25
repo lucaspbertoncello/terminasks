@@ -2,22 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
-import 'package:terminasks/domain/tasks/task.dart';
 
 import '../../support/oracle/oracle_file.dart';
 import '../../support/oracle/oracle_routines.dart';
 import '../../support/oracle/oracle_tasks.dart';
+import '../../support/routines/days_taken.dart';
 import '../../support/routines/sample_part.dart';
 import '../../support/tasks/sample_task.dart';
-
-/// The days that [saved] already take, as the database tells them.
-Set<RoutineDay> _takenBy(Iterable<Task> saved) {
-  return {
-    for (final task in saved)
-      if (task.routineId case final routineId?)
-        (routineId: routineId, day: task.day),
-  };
-}
 
 void main() {
   final rules = readOracleFile('routine_rules.json') as Map<String, Object?>;
@@ -56,7 +47,7 @@ void main() {
         oracleEntries(week['parts']).map(oraclePart),
         oracleDay(week['from']),
         oracleDay(week['to']),
-        taken: _takenBy(saved.map(oracleTask)),
+        taken: daysTakenBy(saved.map(oracleTask)),
       );
 
       expect([
@@ -88,7 +79,7 @@ void main() {
       [samplePart(), samplePart(routineId: 'r2')],
       first.day,
       first.day,
-      taken: _takenBy([first]),
+      taken: daysTakenBy([first]),
     );
 
     expect([for (final task in occurrences) task.routineId], ['r2']);

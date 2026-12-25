@@ -1,5 +1,8 @@
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 /// What came out of loading the data of the app.
 sealed class StartupResult {
@@ -14,6 +17,10 @@ final class StartupReady extends StartupResult {
     required this.database,
     required this.tone,
     required this.unknownTone,
+    required this.filter,
+    required this.today,
+    required this.movedCount,
+    required this.rolloverFailure,
   });
 
   /// The open database. Whoever receives it closes it.
@@ -24,6 +31,19 @@ final class StartupReady extends StartupResult {
 
   /// What was saved as the tone, when the app does not know it.
   final String? unknownTone;
+
+  /// The filter the board opens with.
+  final BoardFilter filter;
+
+  /// The day it was when the data opened, and to which the tasks left open
+  /// before it were taken.
+  final Day today;
+
+  /// How many tasks went to the late ones of [today].
+  final int movedCount;
+
+  /// Why those tasks are still where they were, or null when none had to stay.
+  final WriteFailure? rolloverFailure;
 }
 
 /// The data did not open, and nothing was left open.

@@ -3,8 +3,8 @@ import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// Words of the line of the filters that are in no box, as its name and the
-/// count.
+/// Words of the line of the filters that do not change with the mouse: its
+/// name, the one of each button and the count.
 class FilterWords extends StatelessWidget {
   /// Creates the words of [text].
   const FilterWords(this.text, {this.isFaint = false, super.key});

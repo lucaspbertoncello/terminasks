@@ -26,7 +26,7 @@ const TerminalButton _newTask = TerminalButton(
   label: '+ nova tarefa',
   semanticLabel: 'nova tarefa',
   keyName: 'n',
-  isPrimary: true,
+  kind: TerminalButtonKind.primary,
   onPressed: _ignore,
 );
 
@@ -86,21 +86,26 @@ void main() {
   testWidgets('without a press it is faded, and the mouse changes nothing', (
     tester,
   ) async {
-    for (final isPrimary in [false, true]) {
+    for (final kind in [TerminalButtonKind.plain, TerminalButtonKind.primary]) {
       await pumpThemed(
         tester,
         _corner(
           TerminalButton(
             label: 'hoje',
             keyName: 't',
-            isPrimary: isPrimary,
+            kind: kind,
             onPressed: null,
           ),
         ),
       );
       await tester.pumpAndSettle();
       final ground = groundOf(tester, _button);
-      expect(ground, isPrimary ? clayPalette(Tone.dark).accent : isNull);
+      expect(
+        ground,
+        kind == TerminalButtonKind.primary
+            ? clayPalette(Tone.dark).accent
+            : isNull,
+      );
 
       final mouse = await addMouse(tester);
       await mouse.moveTo(tester.getCenter(_button));

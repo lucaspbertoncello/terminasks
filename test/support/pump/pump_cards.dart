@@ -1,19 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../look/routine_scene.dart';
 import '../look/today_scene.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
+import '../routines/days_taken.dart';
 import '../tasks/sample_task.dart';
 import 'pump_themed.dart';
 
 /// The card of [task], in a column that is not narrow, at the moment at which
 /// today's app was measured. It does nothing, unless it is told what.
+///
+/// As on the board, it has nowhere to go when it is done or was skipped.
 TaskCard testCard(
   Task task, {
   Category? category,
@@ -25,13 +32,14 @@ TaskCard testCard(
   FocusNode? focusNode,
   Key? key,
 }) {
+  final isSkipped = dueKind(task, now: measuredMoment) == DueKind.skipped;
   return TaskCard(
     task: task,
     category: category,
     now: measuredMoment,
     isNarrow: isNarrow,
     onToggle: onToggle,
-    onMoveOn: task.status.next == null ? null : onMoveOn,
+    onMoveOn: isSkipped || task.status.next == null ? null : onMoveOn,
     onSelect: onSelect,
     onEdit: onEdit,
     focusNode: focusNode,
@@ -55,7 +63,31 @@ TaskCard recordingCard(List<String> done, {FocusNode? focus}) {
 /// The card of the task [id] of [todayScene], with its category.
 TaskCard measuredCard(String id, {bool isNarrow = false}) {
   final (now: _, :categories, :tasks, :crowd) = todayScene();
-  final task = [...tasks, ...crowd].singleWhere((task) => task.id == id);
+  return _cardAmong([...tasks, ...crowd], categories, id, isNarrow: isNarrow);
+}
+
+/// The card of the task [id] in the week of [routineScene], with its category:
+/// a saved one, or a day of a routine that nobody touched.
+TaskCard measuredRoutineCard(String id, {bool isNarrow = false}) {
+  final (now: _, :categories, :parts, :tasks, :removed) = routineScene();
+  final untouched = occurrencesBetween(
+    parts,
+    Day(2026, 12, 21),
+    Day(2026, 12, 27),
+    taken: daysTakenBy(tasks),
+  );
+  final saved = tasks.where((task) => !removed.contains(task.id));
+  final week = [...saved, ...untouched];
+  return _cardAmong(week, categories, id, isNarrow: isNarrow);
+}
+
+TaskCard _cardAmong(
+  List<Task> tasks,
+  List<Category> categories,
+  String id, {
+  required bool isNarrow,
+}) {
+  final task = tasks.singleWhere((task) => task.id == id);
   return testCard(
     task,
     category: categories
@@ -79,6 +111,7 @@ Future<void> pumpCards(
   WidgetTester tester,
   List<Widget> cards, {
   double width = 434,
+  Tone tone = Tone.dark,
   double pixelRatio = 1,
   bool isMotionReduced = false,
 }) {
@@ -87,7 +120,7 @@ Future<void> pumpCards(
     RepaintBoundary(
       key: capturedKey,
       child: ColoredBox(
-        color: clayPalette(Tone.dark).bg,
+        color: clayPalette(tone).bg,
         child: Align(
           alignment: Alignment.topLeft,
           child: SizedBox(
@@ -102,6 +135,7 @@ Future<void> pumpCards(
         ),
       ),
     ),
+    tone: tone,
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );

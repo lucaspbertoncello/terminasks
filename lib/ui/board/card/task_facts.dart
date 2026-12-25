@@ -1,17 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
+import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/card/due_line.dart';
+import 'package:terminasks/ui/board/card/skipped_fade.dart';
 import 'package:terminasks/ui/shared/tag/category_ink.dart';
 import 'package:terminasks/ui/shared/tag/priority_tag.dart';
+import 'package:terminasks/ui/shared/tag/routine_tag.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// The priority, the category and the deadline of a task, side by side, in as
-/// many lines as they need.
+/// The priority of a task, its category, the tag of one that came from a
+/// routine and the deadline, side by side, in as many lines as they need.
 class TaskFacts extends StatelessWidget {
   /// Creates the facts of [task] at [now].
   const TaskFacts({
@@ -42,6 +45,8 @@ class TaskFacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
+    final isDone = task.status == TaskStatus.done;
+    final isSkipped = dueKind(task, now: now) == DueKind.skipped;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: metrics.snap(_minHeight)),
       child: Wrap(
@@ -51,13 +56,21 @@ class TaskFacts extends StatelessWidget {
         spacing: metrics.snap(isNarrow ? _narrowGap : _gap),
         runSpacing: metrics.snap(_lineGap),
         children: [
-          PriorityTag(
-            task.priority,
-            isDone: task.status == TaskStatus.done,
-            key: const ValueKey('priority'),
+          SkippedFade(
+            isSkipped: isSkipped,
+            child: PriorityTag(
+              task.priority,
+              isDone: isDone,
+              key: const ValueKey('priority'),
+            ),
           ),
           if (category case final category?)
-            _CategoryTag(category, key: const ValueKey('category')),
+            SkippedFade(
+              isSkipped: isSkipped,
+              child: _CategoryTag(category, key: const ValueKey('category')),
+            ),
+          if (task.isRoutine)
+            RoutineTag(isDone: isDone, key: const ValueKey('routine')),
           DueLine(task: task, now: now),
         ],
       ),

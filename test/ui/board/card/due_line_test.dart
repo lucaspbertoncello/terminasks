@@ -38,6 +38,7 @@ void main() {
         ('há 2 dias', _colors.red, FontWeight.w600),
       ],
     ),
+    ('a skipped task', skippedTask, [('pulada', _colors.fg3, FontWeight.w400)]),
     ('a done task', doneTask, [('16:00–17:00', _colors.fg3, FontWeight.w400)]),
     (
       'an extreme',

@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/form/task_form_state.dart';
+
+import 'actions_scene.dart';
+import 'board_container.dart';
+
+/// The form of a task open over a board that has loaded.
+final class FormScene {
+  FormScene._(this.board, this._taskId, this._screen);
+
+  /// Opens the form of the task [taskId], or of a new one without it, over a
+  /// board with [tasks]. The [categories] take the place of the five of a new
+  /// database, and [openDay] the place of today.
+  static Future<FormScene> of(
+    List<Task> tasks, {
+    String? taskId,
+    List<Category>? categories,
+    Day? openDay,
+    List<Override> overrides = const [],
+  }) async {
+    final board = await ActionsScene.of(
+      tasks,
+      categories: categories,
+      overrides: overrides,
+    );
+    final container = board.container;
+    if (openDay != null) {
+      container.read(openDayProvider.notifier).open(openDay);
+    }
+    await boardLoaded(container);
+    final screen = container.listen(taskFormProvider(taskId), (_, _) {});
+    return FormScene._(board, taskId, screen);
+  }
+
+  /// The board under the form.
+  final ActionsScene board;
+
+  final String? _taskId;
+  final ProviderSubscription<TaskFormState> _screen;
+
+  /// What the form shows.
+  TaskFormState get state => _screen.read();
+
+  /// What the person may do in the form.
+  TaskFormNotifier get form =>
+      board.container.read(taskFormProvider(_taskId).notifier);
+
+  /// Every category the board knows.
+  List<Category> get categories =>
+      board.container.read(categoriesProvider).value ?? const [];
+
+  /// Closes the form, and with it lets its state go.
+  void close() => _screen.close();
+
+  /// Does [act] behind another write, and closes the form and lets its state go
+  /// before that write ends. Gives how [act] ended.
+  Future<T> closeDuring<T>(Future<T> Function() act) async {
+    final ahead = Completer<void>();
+    unawaited(board.container.read(writeQueueProvider).run(() => ahead.future));
+    final ended = act();
+    close();
+    await pumpEventQueue();
+    expect(board.container.read(taskFormProvider(_taskId).exists), isFalse);
+    ahead.complete();
+    return ended;
+  }
+}
