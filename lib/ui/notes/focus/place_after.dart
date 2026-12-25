@@ -4,11 +4,6 @@ import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
 
-const NotesPlace _addNote = (spot: NotesSpot.addNote, id: null);
-
-// Where the focus is on an open note.
-const NotesPlace _openNote = (spot: NotesSpot.back, id: null);
-
 /// Where the focus goes when the open panel goes [from] one state [to] another,
 /// with the notes of [book]. Null when it stays where it is.
 NotesPlace? placeAfter(
@@ -18,10 +13,10 @@ NotesPlace? placeAfter(
 }) {
   final note = shownNoteOf(to, book);
   if (!from.isOpen) {
-    return note == null ? _addNote : _openNote;
+    return note == null ? newNotePlace : openNotePlace;
   }
   if (note != shownNoteOf(from, book)) {
-    return note == null ? firstRowOf(book) : _openNote;
+    return note == null ? firstRowOf(book) : openNotePlace;
   }
   if (to.prompt == from.prompt) {
     return null;
@@ -44,7 +39,7 @@ NotesPlace? placeAfterBook(
   if (note == shownNoteOf(panel, from)) {
     return null;
   }
-  return note == null ? firstRowOf(to) : _openNote;
+  return note == null ? firstRowOf(to) : openNotePlace;
 }
 
 /// The first row of the list of [book], or `+ nota` when it has none.
@@ -55,7 +50,7 @@ NotesPlace firstRowOf(NoteBook book) {
   if (book.loose.firstOrNull case final note?) {
     return (spot: NotesSpot.note, id: note.id);
   }
-  return _addNote;
+  return newNotePlace;
 }
 
 NotesPlace _placeOfAnswer(NotesPrompt prompt) {

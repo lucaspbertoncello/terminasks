@@ -40,3 +40,9 @@ enum NotesSpot {
 /// A [NotesSpot] and the id of the folder or the note that it is of, or null
 /// when it is of none.
 typedef NotesPlace = ({NotesSpot spot, String? id});
+
+/// `+ nota` of the head.
+const NotesPlace newNotePlace = (spot: NotesSpot.addNote, id: null);
+
+/// `‹`, where the focus is on an open note.
+const NotesPlace openNotePlace = (spot: NotesSpot.back, id: null);

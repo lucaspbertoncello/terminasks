@@ -8,6 +8,7 @@ import 'package:terminasks/ui/notes/focus/notes_focus.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/focus/place_after.dart';
 import 'package:terminasks/ui/notes/keys/notes_panel_keys.dart';
+import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel_view.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
@@ -78,6 +79,15 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
 
   void _followPanel(NotesPanelState? from, NotesPanelState to) {
     if (from == null) {
+      return;
+    }
+    // The name of a folder may be saved once the person is back on the board:
+    // closing its field takes nothing from there.
+    final isNamed =
+        from.prompt is NamingFolder &&
+        to.prompt == null &&
+        to.noteId == from.noteId;
+    if (to.isOpen && isNamed && !ref.read(notesPanelFocusProvider).hasFocus) {
       return;
     }
     if (to.isOpen) {
