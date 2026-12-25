@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/board/week/day_name.dart';
+import 'package:terminasks/ui/shared/day_name/day_name.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/style_of.dart';

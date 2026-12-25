@@ -1,0 +1,116 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/agenda/agenda_block.dart';
+import 'package:terminasks/domain/agenda/agenda_day.dart';
+import 'package:terminasks/domain/agenda/agenda_size.dart';
+import 'package:terminasks/domain/agenda/agenda_week.dart';
+import 'package:terminasks/domain/agenda/agenda_week_text.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/ui/agenda/agenda_body.dart';
+import 'package:terminasks/ui/agenda/agenda_tools.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+
+/// The week open in hours: the bar on top and, below it, what scrolls, with the
+/// header of the days always in sight. It takes the size that it is given.
+class AgendaPane extends StatelessWidget {
+  /// Creates the agenda of [week].
+  const AgendaPane({
+    required this.week,
+    required this.openDay,
+    required this.today,
+    required this.now,
+    required this.size,
+    required this.hasFailed,
+    required this.controller,
+    required this.onTouched,
+    required this.onOpenDay,
+    required this.onRestore,
+    required this.blockBuilder,
+    required this.chipBuilder,
+    super.key,
+  });
+
+  /// What the agenda shows.
+  final AgendaWeek week;
+
+  /// The day that is marked as open.
+  final Day openDay;
+
+  /// The day of the star and of the line of now.
+  final Day today;
+
+  /// The moment of the line of now.
+  final DateTime now;
+
+  /// How big the hours and the days are.
+  final AgendaSize size;
+
+  /// Whether the reading of the tasks failed: the bar says so.
+  final bool hasFailed;
+
+  /// Who scrolls what is below the bar.
+  final ScrollController controller;
+
+  /// What the wheel, a press or two fingers in what scrolls, with its header
+  /// and its bar, do besides what they do.
+  final VoidCallback onTouched;
+
+  /// What a press on a day of the header does.
+  final ValueChanged<Day> onOpenDay;
+
+  /// What restores the standard size.
+  final VoidCallback onRestore;
+
+  /// Draws a block, which fills the frame that it gets.
+  final Widget Function(AgendaBlock block) blockBuilder;
+
+  /// Draws a chip of a strip, which fills the box that it gets.
+  final Widget Function(AgendaChip chip, {required bool isLate}) chipBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Agenda',
+      child: Container(
+        key: const ValueKey('agenda'),
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.line2, width: metrics.hairline),
+          borderRadius: BorderRadius.circular(TerminalCorners.panel),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            TerminalCorners.panel - metrics.hairline,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AgendaTools(
+                weekText: agendaWeekText(openDay),
+                hasFailed: hasFailed,
+                onRestore: size == AgendaSize.standard ? null : onRestore,
+              ),
+              Expanded(
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => onTouched(),
+                  onPointerPanZoomStart: (_) => onTouched(),
+                  onPointerSignal: (event) {
+                    if (event is PointerScrollEvent) {
+                      onTouched();
+                    }
+                  },
+                  child: AgendaBody(pane: this),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,98 @@
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_header.dart';
+import 'package:terminasks/ui/agenda/agenda_pane.dart';
+import 'package:terminasks/ui/agenda/agenda_strip.dart';
+import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
+import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
+
+/// What scrolls in the pane of the agenda: the header, always at the top, the
+/// strips and the hours.
+///
+/// Each one has its height from the outside, so that the area can measure it
+/// before it is laid out; what depends on the width is inside.
+class AgendaBody extends StatelessWidget {
+  /// Creates what scrolls in [pane].
+  const AgendaBody({required this.pane, super.key});
+
+  /// The pane that has it.
+  final AgendaPane pane;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final AgendaPane(:week, :openDay, :size) = pane;
+    final weights = size.weightsFor(openDay);
+    final days = [for (final day in week.days) day.day];
+    final hours = (Duration.hoursPerDay - week.firstHour) * size.hourHeight;
+    return TerminalScrollArea(
+      controller: pane.controller,
+      header: SizedBox(
+        height: headerHeight(metrics),
+        child: AgendaHeader(
+          days: days,
+          openDay: openDay,
+          today: pane.today,
+          weights: weights,
+          onOpenDay: pane.onOpenDay,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (week.hasAnyTime) _Strip(pane: pane, isLate: false),
+          if (week.hasLate) _Strip(pane: pane, isLate: true),
+          SizedBox(
+            height: metrics.snap(hours.toDouble()),
+            child: AgendaGrid(
+              week: week,
+              openDay: openDay,
+              today: pane.today,
+              now: pane.now,
+              hourHeight: size.hourHeight,
+              weights: weights,
+              blockBuilder: pane.blockBuilder,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// One of the two strips, as high as its fullest day.
+class _Strip extends StatelessWidget {
+  const _Strip({required this.pane, required this.isLate});
+
+  static const String _anyTimeLabel = 'qualquer hora';
+  static const String _lateLabel = 'atraso';
+
+  final AgendaPane pane;
+  final bool isLate;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final AgendaPane(:week, :openDay, :size) = pane;
+    return SizedBox(
+      height: isLate ? lateHeight(week, metrics) : anyTimeHeight(week, metrics),
+      child: AgendaStrip(
+        key: ValueKey(isLate ? 'late' : 'anyTime'),
+        label: isLate ? _lateLabel : _anyTimeLabel,
+        isLate: isLate,
+        chips: [
+          for (final day in week.days)
+            if (isLate)
+              [for (final task in day.late) (task: task, outcome: null)]
+            else
+              day.anyTime,
+        ],
+        openIndex: week.days.indexWhere((day) => day.day == openDay),
+        weights: size.weightsFor(openDay),
+        chipBuilder: pane.chipBuilder,
+      ),
+    );
+  }
+}

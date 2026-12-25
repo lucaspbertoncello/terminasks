@@ -3,7 +3,8 @@ import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// The short name of a weekday in its tab, with the star of today after it.
+/// The short name of a weekday in its tab or in the header of the agenda, with
+/// the star of today after it.
 class DayName extends StatelessWidget {
   /// Creates the [name], which is empty when the tab has only the star.
   const DayName({
@@ -20,10 +21,10 @@ class DayName extends StatelessWidget {
   /// Whether it has the star of today.
   final bool isStarred;
 
-  /// Whether its tab is the open one, with the accent behind.
+  /// Whether it has the accent behind, as the open tab of the week.
   final bool isOpen;
 
-  /// Whether the mouse is over its tab, which is not the open one.
+  /// Whether it is written brighter, without the accent behind.
   final bool isLit;
 
   @override
