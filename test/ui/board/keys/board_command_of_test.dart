@@ -24,6 +24,7 @@ String? _wordsOf(BoardCommand? command) {
     Search() => 'search',
     FilterByCategory() => 'category',
     ClearFilters() => 'clear',
+    ToggleNotes() => 'notes',
     SwitchTone() => 'tone',
     ShowHelp() => 'help',
     LetGo() => 'let go',
@@ -80,6 +81,7 @@ void main() {
     '/': 'search',
     'f': 'category',
     'F': 'clear',
+    'b': 'notes',
     'c': 'tone',
     '?': 'help',
   };

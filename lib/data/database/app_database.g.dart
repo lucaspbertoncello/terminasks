@@ -3726,7 +3726,8 @@ class $TasksTableTable extends TasksTable
 }
 
 class TaskRow extends DataClass implements Insertable<TaskRow> {
-  /// The UUID of the task.
+  /// The UUID of the task or, when it was born on a day of a routine,
+  /// `<routine>@<day>`.
   final String id;
 
   /// What is to be done.

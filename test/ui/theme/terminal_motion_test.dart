@@ -27,6 +27,7 @@ void main() {
     expect(motion.toastOut, const Duration(milliseconds: 220));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
+    expect(motion.keyScroll, const Duration(milliseconds: 100));
     expect(motion.makeRoom, const Duration(milliseconds: 320));
     expect(motion.cardInDelay, const Duration(milliseconds: 140));
     expect(motion.cardIn, const Duration(milliseconds: 440));
@@ -53,6 +54,7 @@ void main() {
     expect(motion.dialogIn, const Duration(milliseconds: 280));
     expect(motion.dialogOut, const Duration(milliseconds: 170));
     expect(motion.helpIn, const Duration(milliseconds: 260));
+    expect(motion.panelIn, const Duration(milliseconds: 260));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -77,6 +79,7 @@ void main() {
     expect(motion.toastOut, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
+    expect(motion.keyScroll, Duration.zero);
     expect(motion.makeRoom, Duration.zero);
     expect(motion.cardInDelay, Duration.zero);
     expect(motion.cardIn, Duration.zero);
@@ -103,6 +106,7 @@ void main() {
     expect(motion.dialogIn, Duration.zero);
     expect(motion.dialogOut, Duration.zero);
     expect(motion.helpIn, Duration.zero);
+    expect(motion.panelIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {

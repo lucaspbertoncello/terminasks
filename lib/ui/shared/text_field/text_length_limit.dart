@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/shared/plain_text/cut_text.dart';
 
 /// Keeps a text within [max] letters, counted as the database and the browser
 /// count them (`String.length`).
@@ -61,13 +62,10 @@ class TextLengthLimit extends TextInputFormatter {
 
   /// The beginning of [text] that fits in [room], in whole characters.
   String _within(String text, int room) {
-    var length = 0;
-    for (final character in text.characters) {
-      if (length + character.length > room) {
-        break;
-      }
-      length += character.length;
-    }
-    return text.substring(0, length);
+    final cut = cutText(text, room);
+    // [cutText] keeps both halves of a character, but a family or a flag is one
+    // letter to the person: it comes in whole or not at all.
+    final whole = CharacterRange.at(text, cut.length).stringBeforeLength;
+    return text.substring(0, whole);
   }
 }

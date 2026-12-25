@@ -5,14 +5,19 @@ import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/starting_categories.dart';
+import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 
 import '../fakes/watched_tasks_repository.dart';
 import '../look/today_scene.dart';
 import '../oracle/measured_moment.dart';
+import '../routines/sample_part.dart';
+import '../routines/water_category.dart';
 import '../tasks/sample_task.dart';
 import 'board_container.dart';
 
@@ -40,6 +45,37 @@ void main() {
       startingCategories.map((category) => category.name),
     );
     expect(given.read(categoriesProvider).value, scene.categories);
+  });
+
+  test('has the routines of the parts, without the days that were '
+      'removed', () async {
+    final part = samplePart(sinceDay: Day(2026, 12, 24));
+    final container = await boardContainer(
+      tasks: [
+        sampleTask(),
+        occurrenceOf(part, Day(2026, 12, 24)),
+        occurrenceOf(part, Day(2026, 12, 25)),
+      ],
+      parts: [
+        part,
+        samplePart(id: 'p2', routineId: 'r2'),
+      ],
+      removed: {'r1@2026-12-24'},
+      categories: [waterCategory],
+    );
+    await boardLoaded(container);
+
+    List<String>? idsOf(Day day) {
+      container.read(openDayProvider.notifier).open(day);
+      final tasks = container.read(dayTasksProvider).value;
+      return tasks?.map((task) => task.id).toList();
+    }
+
+    expect(idsOf(Day(2026, 12, 24)), unorderedEquals(['t1', 'r2@2026-12-24']));
+    expect(
+      idsOf(Day(2026, 12, 25)),
+      unorderedEquals(['r1@2026-12-25', 'r2@2026-12-25']),
+    );
   });
 
   test('takes the moment and the filter given', () async {

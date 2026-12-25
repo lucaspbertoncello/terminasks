@@ -14,6 +14,11 @@ enum TaskPriority {
 
   const TaskPriority({required this.level, required this.label});
 
+  /// The priority saved as [level]. Throws a [StateError] when there is none.
+  factory TaskPriority.ofLevel(int level) {
+    return values.singleWhere((priority) => priority.level == level);
+  }
+
   /// What is saved for this priority, from 1 to 4.
   final int level;
 

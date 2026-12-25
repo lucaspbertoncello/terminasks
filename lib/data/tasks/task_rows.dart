@@ -18,9 +18,7 @@ Task taskFromRow(TaskRow row) {
     status: TaskStatus.values.singleWhere(
       (status) => status.code == row.status,
     ),
-    priority: TaskPriority.values.singleWhere(
-      (priority) => priority.level == row.priority,
-    ),
+    priority: TaskPriority.ofLevel(row.priority),
     position: row.position,
     categoryId: row.categoryId,
     lateFromDay: row.lateFromDay,

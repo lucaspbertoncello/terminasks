@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shared/button/bar_button_face.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_typography.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_switch.dart';
 
@@ -16,9 +16,17 @@ class ToneButton extends ConsumerWidget {
   const ToneButton({super.key});
 
   /// The height of the button.
-  static const double height = 24;
+  static const double height = BarButtonFace.height;
 
   static const String _label = 'modo claro ou escuro';
+
+  /// How wide the button that shows [tone] is, before it is fitted to the
+  /// pixels of the screen.
+  static double widthOf(TerminalMetrics metrics, Tone tone) {
+    return ToneSwitch.size.width +
+        _Face._gap +
+        BarButtonFace.widthOf(metrics, tone.label);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,71 +46,32 @@ class ToneButton extends ConsumerWidget {
   }
 }
 
-/// The ground of the button, with the switch and the name of the tone.
+/// The face of the button, with the switch before the name of the tone.
 class _Face extends StatelessWidget {
   const _Face({required this.tone, required this.isHovered});
 
   static const double _gap = 8;
-
-  // At each side, in characters.
-  static const double _padding = 0.8;
 
   final Tone tone;
   final bool isHovered;
 
   @override
   Widget build(BuildContext context) {
-    final theme = TerminalTheme.of(context);
-    final colors = theme.colors;
-    final metrics = theme.metrics;
-    final motion = theme.motion;
-    final character = metrics.smallCharacter;
-    final height = metrics.snap(ToneButton.height);
-    return AnimatedContainer(
-      duration: motion.hover,
-      curve: motion.soft,
-      height: height,
-      padding: EdgeInsets.symmetric(
-        horizontal: metrics.snap(_padding * character),
-      ),
-      decoration: BoxDecoration(
-        color: isHovered ? colors.bg3 : null,
-        borderRadius: BorderRadius.circular(TerminalCorners.block),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(
-              top: metrics.snap((height - ToneSwitch.size.height) / 2),
-            ),
-            child: ToneSwitch(tone: tone),
+    final metrics = TerminalTheme.of(context).metrics;
+    final room = metrics.snap(BarButtonFace.height);
+    return BarButtonFace(
+      name: tone.label,
+      nameKey: const ValueKey('toneName'),
+      isLit: isHovered,
+      before: [
+        Padding(
+          padding: EdgeInsets.only(
+            top: metrics.snap((room - ToneSwitch.size.height) / 2),
           ),
-          SizedBox(width: metrics.snap(_gap)),
-          Padding(
-            padding: EdgeInsets.only(
-              top: metrics.snap((height - TerminalTypography.smallLine) / 2),
-            ),
-            // It is what puts the switch and the button on whole pixels.
-            child: WholeWidth(
-              key: const ValueKey('toneName'),
-              child: AnimatedDefaultTextStyle(
-                duration: motion.hover,
-                curve: motion.soft,
-                style: theme.typography.small.copyWith(
-                  color: isHovered ? colors.fg : colors.fg2,
-                ),
-                child: Text(
-                  tone.label,
-                  softWrap: false,
-                  overflow: TextOverflow.visible,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+          child: ToneSwitch(tone: tone),
+        ),
+        SizedBox(width: metrics.snap(_gap)),
+      ],
     );
   }
 }

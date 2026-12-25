@@ -65,6 +65,9 @@ final class TerminalMotion {
   /// The cursor of the keyboard, when it goes away.
   Duration get cursorFade => _milliseconds(160);
 
+  /// A list that a key scrolls, up to where it goes.
+  Duration get keyScroll => _milliseconds(100);
+
   /// The cards that make room for another one, or close the room it left.
   Duration get makeRoom => _milliseconds(320);
 
@@ -141,6 +144,9 @@ final class TerminalMotion {
 
   /// The help that opens.
   Duration get helpIn => _milliseconds(260);
+
+  /// The panel of the notes that opens.
+  Duration get panelIn => _milliseconds(260);
 
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;

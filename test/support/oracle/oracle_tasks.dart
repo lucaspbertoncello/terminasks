@@ -23,13 +23,11 @@ Task oracleTask(Object? json) {
     endTime: endTime,
     hasNoTime: fields['hasNoTime'] as bool,
     status: oracleStatus(fields['status']),
-    priority: TaskPriority.values.singleWhere(
-      (priority) => priority.level == fields['priority'],
-    ),
+    priority: oraclePriority(fields['priority']),
     position: (fields['position'] as num).toDouble(),
     categoryId: fields['categoryId'] as String?,
-    lateFromDay: _dayOrNull(fields['lateFromDay']),
-    doneOnDay: _dayOrNull(fields['doneOnDay']),
+    lateFromDay: oracleDayOrNull(fields['lateFromDay']),
+    doneOnDay: oracleDayOrNull(fields['doneOnDay']),
     routineId: fields['routineId'] as String?,
   );
 }
@@ -37,6 +35,11 @@ Task oracleTask(Object? json) {
 /// The status written as [code] in an oracle file.
 TaskStatus oracleStatus(Object? code) {
   return TaskStatus.values.singleWhere((status) => status.code == code);
+}
+
+/// The priority written as [level] in an oracle file.
+TaskPriority oraclePriority(Object? level) {
+  return TaskPriority.values.singleWhere((priority) => priority.level == level);
 }
 
 /// The time written as [code] in an oracle file, or null when it is null or
@@ -54,4 +57,5 @@ ClockTime? oracleTime(Object? code) {
   return time;
 }
 
-Day? _dayOrNull(Object? code) => code == null ? null : oracleDay(code);
+/// The day written as [code] in an oracle file, or null when it is null.
+Day? oracleDayOrNull(Object? code) => code == null ? null : oracleDay(code);

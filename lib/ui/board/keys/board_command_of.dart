@@ -34,6 +34,7 @@ const Map<String, BoardCommand> _byCharacter = {
   '/': Search(),
   'f': FilterByCategory(),
   'F': ClearFilters(),
+  'b': ToggleNotes(),
   'c': SwitchTone(),
   '?': ShowHelp(),
 };

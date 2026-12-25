@@ -3,18 +3,21 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/guard_write.dart';
+import 'package:terminasks/data/tasks/read_tasks.dart';
 import 'package:terminasks/data/tasks/task_rows.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/tasks/rollover.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-/// Reads and saves the tasks.
+/// Reads and saves the tasks, the ordinary ones and the days of the routines.
 ///
-/// What was removed from its day counts as gone: no read brings it and no
-/// write changes it. Each write throws a `WriteFailure` when the database
-/// refuses it.
+/// A day of a routine is a task like the others, even when nobody touched it:
+/// it gets its row the first time it is saved or deleted. What was removed from
+/// its day counts as gone: no read brings it and no write changes it. Each
+/// write throws a `WriteFailure` when the database refuses it.
 class TasksRepository {
   /// Creates the repository over a database, with `now` as its clock.
   const TasksRepository(this._database, {required this._now});
@@ -25,18 +28,34 @@ class TasksRepository {
   /// The tasks on the boards from [first] to [last], both included, now and
   /// after each change. They come in no order.
   Stream<List<Task>> watchBetween(Day first, Day last) {
-    return _select((row) => row.day.isBetweenValues(first.code, last.code))
-        .watch();
+    // It only tells that something changed: the tasks come from two queries.
+    // Drift gives the same stream to equal texts, whatever they read, and the
+    // comment keeps this one apart.
+    return _database
+        .customSelect(
+          'SELECT 1 /* tasks of the days */',
+          readsFrom: {
+            _database.tasksTable,
+            _database.routineVersionsTable,
+            _database.routineVersionWeekdaysTable,
+          },
+        )
+        .watch()
+        .asyncMap((_) => readTasksBetween(_database, first, last));
   }
 
   /// The tasks on the board of [day], in no order.
-  Future<List<Task>> ofDay(Day day) {
-    return _select((row) => row.day.equalsValue(day)).get();
-  }
+  Future<List<Task>> ofDay(Day day) => readTasksBetween(_database, day, day);
 
   /// The task with this [id], or null when there is none.
-  Future<Task?> find(String id) {
-    return _select((row) => row.id.equals(id)).getSingleOrNull();
+  Future<Task?> find(String id) async {
+    final saved = await _select((row) => row.id.equals(id)).getSingleOrNull();
+    final routineDay = routineDayOf(id);
+    if (saved != null || routineDay == null) {
+      return saved;
+    }
+    final tasks = await ofDay(routineDay.day);
+    return tasks.where((task) => task.id == id).firstOrNull;
   }
 
   /// Saves the new [task].
@@ -47,14 +66,18 @@ class TasksRepository {
 
   /// Saves what changed in [task]. When it is gone, nothing is written.
   Future<void> save(Task task) {
-    return guardWrite(() => _update(task, updatedAt: _now()));
+    return _changeWhenThere(task.id, (_) => _put(task, at: _now()));
   }
 
-  /// Deletes the task with this [id], when there is one.
+  /// Deletes the task with this [id], when there is one. The one of a routine
+  /// is only marked as removed, so that the routine does not bring it back.
   Future<void> delete(String id) {
-    final query = _database.delete(_database.tasksTable)
-      ..where((row) => _isSaved(row, id));
-    return guardWrite(query.go);
+    return _changeWhenThere(
+      id,
+      (task) => task.isRoutine
+          ? _put(task, at: _now(), isRemoved: true)
+          : _deleteRow(id),
+    );
   }
 
   /// Takes what was left open before [today] to its late ones, below the ones
@@ -76,7 +99,7 @@ class TasksRepository {
         );
         final updatedAt = _now();
         for (final task in moved) {
-          await _update(task, updatedAt: updatedAt);
+          await _put(task, at: updatedAt);
         }
         return moved;
       }),
@@ -93,29 +116,61 @@ class TasksRepository {
   }
 
   Future<double> _positionBelowLate(Day today) async {
-    final positions = [
-      for (final task in await ofDay(today))
-        if (task.status == TaskStatus.late) task.position,
-    ];
+    final late = await _select(
+      (row) =>
+          row.day.equalsValue(today) & row.status.equals(TaskStatus.late.code),
+    ).get();
+    final positions = [for (final task in late) task.position];
     final lowest = positions.isEmpty ? null : positions.reduce(max);
     return positionBetween(lowest, null);
   }
 
-  Future<void> _update(Task task, {required DateTime updatedAt}) async {
-    final query = _database.update(_database.tasksTable)
-      ..where((row) => _isSaved(row, task.id));
-    await query.write(changedTaskRow(task, updatedAt: updatedAt));
+  /// Runs [change] over the task with this [id] as it is now, or nothing when
+  /// it is gone.
+  Future<void> _changeWhenThere(
+    String id,
+    Future<void> Function(Task task) change,
+  ) {
+    return guardWrite(
+      () => _database.transaction(() async {
+        final task = await find(id);
+        if (task != null) {
+          await change(task);
+        }
+      }),
+    );
   }
 
+  /// Writes [task] over its row, or gives it one.
+  Future<void> _put(
+    Task task, {
+    required DateTime at,
+    bool isRemoved = false,
+  }) async {
+    final removed = Value(isRemoved);
+    await _database
+        .into(_database.tasksTable)
+        .insert(
+          newTaskRow(task, createdAt: at).copyWith(removed: removed),
+          onConflict: DoUpdate(
+            (_) =>
+                changedTaskRow(task, updatedAt: at).copyWith(removed: removed),
+          ),
+        );
+  }
+
+  Future<void> _deleteRow(String id) async {
+    final query = _database.delete(_database.tasksTable)
+      ..where((row) => row.id.equals(id));
+    await query.go();
+  }
+
+  /// The saved tasks of [condition], without the removed.
   Selectable<Task> _select(
     Expression<bool> Function($TasksTableTable row) condition,
   ) {
     final query = _database.select(_database.tasksTable)
       ..where((row) => row.removed.not() & condition(row));
     return query.map(taskFromRow);
-  }
-
-  Expression<bool> _isSaved($TasksTableTable row, String id) {
-    return row.id.equals(id) & row.removed.not();
   }
 }

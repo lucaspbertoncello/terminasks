@@ -1,4 +1,4 @@
-import 'package:terminasks/domain/calendar/calendar_names.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/due_text.dart';
@@ -33,16 +33,12 @@ String _spokenDue(Task task, DueKind kind, DateTime now) {
     DueKind.skipped => 'pulada',
     DueKind.late => [
       task.hasNoTime
-          ? 'era de ${_spokenDueDay(task)}'
-          : 'venceu ${_spokenDueDay(task)}, $end',
+          ? 'era de ${shortDay(task.dueDay)}'
+          : 'venceu ${shortDay(task.dueDay)}, $end',
       ?delayText(task, now: now),
     ].join(', '),
     _ when task.hasNoTime => '$anyTimeLabel do dia',
     DueKind.over => 'terminou às $end',
     _ => start == null ? '$end' : 'das $start às $end',
   };
-}
-
-String _spokenDueDay(Task task) {
-  return '${weekdayShort(task.dueDay.weekday)} ${task.dueDay.dayOfMonth}';
 }

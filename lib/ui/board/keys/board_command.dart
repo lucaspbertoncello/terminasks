@@ -107,6 +107,12 @@ final class ClearFilters extends BoardCommand {
   const ClearFilters();
 }
 
+/// Opens the panel of the notes, or closes it.
+final class ToggleNotes extends BoardCommand {
+  /// Creates the command.
+  const ToggleNotes();
+}
+
 /// Turns dark into light, and back.
 final class SwitchTone extends BoardCommand {
   /// Creates the command.

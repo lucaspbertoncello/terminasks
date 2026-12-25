@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
@@ -48,7 +49,9 @@ class TaskCardView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final minute = ref.watch(nowProvider);
     final hasCount = Fuse.of(task, now: minute)?.text != null;
-    final next = task.status.next;
+    // A skipped one is only completed, by its box.
+    final isSkipped = dueKind(task, now: minute) == DueKind.skipped;
+    final next = isSkipped ? null : task.status.next;
     return TaskCard(
       task: task,
       category: ref.watch(

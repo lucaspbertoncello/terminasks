@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/glyph/line_drawings.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// The glyphs that the font of the app does not have, or that it draws in
@@ -17,6 +18,15 @@ enum TerminalGlyphShape {
 
   /// A cross: this closes.
   close,
+
+  /// An arrow that turns: this repeats itself.
+  loop,
+
+  /// A folder.
+  folder,
+
+  /// A sheet with its corner folded: a note.
+  note,
 
   /// A full triangle that points to the left: the month before.
   previous,
@@ -52,16 +62,6 @@ class GlyphPainter extends CustomPainter {
     Offset(8.9, 3.7),
   ];
 
-  // The cross of today's icon: two lines of a box of 24, with round ends. It
-  // says no color of its own there, so its thickness is that of the other
-  // icons drawn by hand.
-  static const double _crossBox = 24;
-  static const double _crossLine = 1.6;
-  static const List<(Offset, Offset)> _crossArms = [
-    (Offset(6.5, 6.5), Offset(17.5, 17.5)),
-    (Offset(17.5, 6.5), Offset(6.5, 17.5)),
-  ];
-
   // The triangles of the months: how far past the middle of the box they point.
   static const Size _pointer = Size(4, 8);
   static const double _tip = 7 / 3;
@@ -85,7 +85,13 @@ class GlyphPainter extends CustomPainter {
       case TerminalGlyphShape.forward:
         _drawArrow(canvas, size);
       case TerminalGlyphShape.close:
-        _drawCross(canvas, size);
+        _drawLines(canvas, size, crossDrawing());
+      case TerminalGlyphShape.loop:
+        _drawLines(canvas, size, loopDrawing());
+      case TerminalGlyphShape.folder:
+        _drawLines(canvas, size, folderDrawing());
+      case TerminalGlyphShape.note:
+        _drawLines(canvas, size, noteDrawing());
       case TerminalGlyphShape.previous:
         _drawPointer(canvas, size, side: -1);
       case TerminalGlyphShape.next:
@@ -131,15 +137,20 @@ class GlyphPainter extends CustomPainter {
     );
   }
 
-  void _drawCross(Canvas canvas, Size size) {
-    final scale = size.width / _crossBox;
+  void _drawLines(Canvas canvas, Size size, LineDrawing drawing) {
     final line = Paint()
       ..color = color
-      ..strokeWidth = _crossLine
-      ..strokeCap = StrokeCap.round;
-    for (final (from, to) in _crossArms) {
-      canvas.drawLine(from * scale, to * scale, line);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = drawing.line
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas
+      ..save()
+      ..scale(size.width / drawing.box);
+    for (final path in drawing.paths) {
+      canvas.drawPath(path, line);
     }
+    canvas.restore();
   }
 
   void _drawArrow(Canvas canvas, Size size) {

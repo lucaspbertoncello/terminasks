@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
+import 'package:terminasks/ui/shared/dashed_frame/dashed_frame.dart';
 import 'package:terminasks/ui/shared/fuse/fuse_bar.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
+import 'package:terminasks/ui/theme/mix_colors.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -11,6 +13,7 @@ class CardFrame extends StatefulWidget {
   /// Creates the frame around [child].
   const CardFrame({
     required this.isHovered,
+    required this.isSkipped,
     required this.isLifted,
     required this.fuse,
     required this.child,
@@ -28,6 +31,10 @@ class CardFrame extends StatefulWidget {
 
   /// Whether the mouse is over the card.
   final bool isHovered;
+
+  /// Whether its task was skipped, which leaves only dashes around the card
+  /// while it is on the board.
+  final bool isSkipped;
 
   /// Whether the card is lifted from the board: the accent goes around it, and
   /// it casts a shadow.
@@ -63,34 +70,38 @@ class _CardFrameState extends State<CardFrame> {
     final CardFrame(:fuse, :child) = widget;
     final theme = TerminalTheme.of(context);
     final TerminalThemeData(:metrics, :motion) = theme;
+    // What goes past the edge ends inside the border. Nothing reaches the
+    // corners, so they need no round cut.
+    final inside = ClipRect(
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              metrics.snap(CardFrame._left),
+              metrics.snap(CardFrame._top),
+              metrics.snap(CardFrame._right),
+              metrics.snap(CardFrame._bottom),
+            ),
+            child: child,
+          ),
+          if (fuse case final fuse?)
+            Positioned(
+              left: metrics.snap(CardFrame._fuseInset),
+              right: metrics.snap(CardFrame._fuseInset),
+              bottom: 0,
+              child: FuseBar(fuse: fuse),
+            ),
+        ],
+      ),
+    );
+    if (widget.isSkipped && !widget.isLifted) {
+      return _DashedEdge(isHovered: widget.isHovered, child: inside);
+    }
     return AnimatedContainer(
       duration: _hasLiftPace ? motion.lift : motion.hover,
       curve: motion.soft,
       decoration: _decorationIn(theme),
-      // What goes past the edge ends inside the border. Nothing reaches the
-      // corners, so they need no round cut.
-      child: ClipRect(
-        child: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                metrics.snap(CardFrame._left),
-                metrics.snap(CardFrame._top),
-                metrics.snap(CardFrame._right),
-                metrics.snap(CardFrame._bottom),
-              ),
-              child: child,
-            ),
-            if (fuse case final fuse?)
-              Positioned(
-                left: metrics.snap(CardFrame._fuseInset),
-                right: metrics.snap(CardFrame._fuseInset),
-                bottom: 0,
-                child: FuseBar(fuse: fuse),
-              ),
-          ],
-        ),
-      ),
+      child: inside,
     );
   }
 
@@ -121,6 +132,42 @@ class _CardFrameState extends State<CardFrame> {
       // At rest they are there without a color, for it to come little by
       // little, as in a browser.
       boxShadow: isLifted ? [shadow, ring] : [_unseen(shadow), _unseen(ring)],
+    );
+  }
+}
+
+/// The dashes around the card of a skipped task, which has a ground only under
+/// the mouse.
+class _DashedEdge extends StatelessWidget {
+  const _DashedEdge({required this.isHovered, required this.child});
+
+  final bool isHovered;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final TerminalThemeData(:colors, :motion) = TerminalTheme.of(context);
+    final line = isHovered ? colors.line2 : colors.line;
+    return AnimatedContainer(
+      duration: motion.hover,
+      curve: motion.soft,
+      decoration: BoxDecoration(
+        // From nothing of this same color: from another one, it would come
+        // through a darker one.
+        color: isHovered ? colors.bg3 : fadeColor(colors.bg3, 0),
+        borderRadius: BorderRadius.circular(TerminalCorners.panel),
+      ),
+      child: TweenAnimationBuilder(
+        tween: ColorTween(end: line),
+        duration: motion.hover,
+        curve: motion.soft,
+        builder: (_, color, inside) => DashedFrame(
+          color: color ?? line,
+          radius: TerminalCorners.panel,
+          child: inside,
+        ),
+        child: child,
+      ),
     );
   }
 }

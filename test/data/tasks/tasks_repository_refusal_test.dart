@@ -1,30 +1,19 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart' show CouldNotRollBackException;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/guard_write.dart';
-import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
+import '../../support/database/open_in_background.dart';
 import '../../support/database/refused_writes.dart';
 import '../../support/database/sample_rows.dart';
 import '../../support/tasks/sample_task.dart';
 
 /// More tasks than a database with no room to grow can take.
 const int _tooMany = 200;
-
-AppDatabase _openInBackground() {
-  final folder = Directory.systemTemp.createTempSync('terminasks-refusal-');
-  addTearDown(() => folder.deleteSync(recursive: true));
-  return openAppDatabase(
-    File('${folder.path}/terminasks.sqlite'),
-    now: () => savedMoment,
-  );
-}
 
 /// A task with the longest description.
 Task _longTask(int index) {
@@ -38,7 +27,7 @@ void main() {
 
   for (final (place, open) in [
     ('in memory', () => AppDatabase(NativeDatabase.memory())),
-    ('in the background', _openInBackground),
+    ('in the background', openInBackground),
   ]) {
     group(place, () {
       late AppDatabase database;

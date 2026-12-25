@@ -24,7 +24,8 @@ class TasksTable extends Table {
   @override
   bool get isStrict => true;
 
-  /// The UUID of the task.
+  /// The UUID of the task or, when it was born on a day of a routine,
+  /// `<routine>@<day>`.
   TextColumn get id => text()();
 
   /// What is to be done.

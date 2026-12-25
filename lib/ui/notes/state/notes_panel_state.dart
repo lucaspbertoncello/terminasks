@@ -1,0 +1,44 @@
+import 'package:flutter/foundation.dart';
+import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+
+/// What the panel of the notes shows.
+@immutable
+final class NotesPanelState {
+  /// Creates the state. Without anything, the panel is closed, on the list and
+  /// with every folder open.
+  const NotesPanelState({
+    this.isOpen = false,
+    this.noteId,
+    this.foldedFolders = const {},
+    this.prompt,
+  });
+
+  /// Whether the panel is on the screen.
+  final bool isOpen;
+
+  /// The note that is open, or null on the list.
+  final String? noteId;
+
+  /// The ids of the folders that hide their notes.
+  final Set<String> foldedFolders;
+
+  /// What waits for a name or an answer.
+  final NotesPrompt? prompt;
+
+  @override
+  bool operator ==(Object other) {
+    return other is NotesPanelState &&
+        other.isOpen == isOpen &&
+        other.noteId == noteId &&
+        setEquals(other.foldedFolders, foldedFolders) &&
+        other.prompt == prompt;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    isOpen,
+    noteId,
+    Object.hashAllUnordered(foldedFolders),
+    prompt,
+  );
+}

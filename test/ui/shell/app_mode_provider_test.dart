@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shell/app_mode_provider.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
 
@@ -23,6 +24,28 @@ void main() {
     layers.open(DeleteQuestionLayer(sampleTask()));
     expect(mode(), AppMode.normal);
     layers.close();
+    expect(mode(), AppMode.normal);
+  });
+
+  test('with the notes open it is INSERIR, and only the help matters more', () {
+    final container = ProviderContainer.test();
+    final layers = container.read(openLayerProvider.notifier);
+    final notes = container.read(notesPanelProvider.notifier);
+    AppMode mode() => container.read(appModeProvider);
+
+    notes.open();
+    expect(mode(), AppMode.insert);
+    layers.open(const MonthCalendarLayer());
+    expect(mode(), AppMode.insert);
+    layers.open(DeleteQuestionLayer(sampleTask()));
+    expect(mode(), AppMode.insert);
+    layers.open(const TaskFormLayer());
+    expect(mode(), AppMode.insert);
+    layers.open(const HelpLayer());
+    expect(mode(), AppMode.help);
+    layers.close();
+    expect(mode(), AppMode.insert);
+    notes.close();
     expect(mode(), AppMode.normal);
   });
 

@@ -1,0 +1,71 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/routines/routines_repository.dart';
+import 'package:terminasks/data/tasks/tasks_repository.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/routines/change/repeat_task.dart';
+import 'package:terminasks/domain/routines/occurrence.dart';
+import 'package:terminasks/domain/routines/weekdays.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+
+import '../../support/database/change_in_the_middle.dart';
+import '../../support/database/open_in_background.dart';
+import '../../support/database/sample_rows.dart';
+import '../../support/tasks/sample_draft.dart';
+import '../../support/tasks/sample_task.dart';
+
+void main() {
+  for (final (place, open) in [
+    ('in memory', NativeDatabase.memory),
+    ('in the background', executorInBackground),
+  ]) {
+    test('a change in the middle of a read never gives a mixture, '
+        '$place', () async {
+      final middle = ChangeInTheMiddle('FROM "tasks"');
+      final database = AppDatabase(open().interceptWith(middle));
+      addTearDown(database.close);
+      await insertRow(database, 'categories', {...categoryRow, 'id': 'c2'});
+      final routines = RoutinesRepository(database, now: () => savedMoment);
+      final tasks = TasksRepository(database, now: () => savedMoment);
+      await tasks.add(sampleTask());
+      final decided = repeatTask(
+        sampleTask(),
+        sampleDraft(),
+        Weekdays.everyDay,
+        routineId: 'r1',
+        partId: 'p1',
+        today: Day(2026, 12, 24),
+      );
+      if (decided == null) {
+        fail('Nothing was decided');
+      }
+      final change = decided.change;
+      final before = {sampleTask()};
+      final after = {
+        ...change.updated,
+        for (var date = 25; date <= 27; date++)
+          occurrenceOf(change.parts.single, Day(2026, 12, date)),
+      };
+      final applied = Completer<void>();
+      middle.ask = () async => applied.complete(routines.apply(change));
+
+      final seen = <Set<Task>>[];
+      await for (final list in tasks.watchBetween(
+        Day(2026, 12, 21),
+        Day(2026, 12, 27),
+      )) {
+        seen.add(list.toSet());
+        if (list.length == after.length) {
+          break;
+        }
+      }
+      await applied.future;
+
+      expect(seen, [before, after]);
+    });
+  }
+}
