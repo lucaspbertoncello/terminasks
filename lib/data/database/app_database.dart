@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:terminasks/data/backup/backup_runs_table.dart';
 import 'package:terminasks/data/categories/categories_table.dart';
 import 'package:terminasks/data/categories/category_rows.dart';
 import 'package:terminasks/data/database/converters/clock_time_converter.dart';
@@ -23,7 +22,6 @@ part 'app_database.g.dart';
 /// The database of the app, with every table it has.
 @DriftDatabase(
   tables: [
-    BackupRunsTable,
     CategoriesTable,
     NoteFoldersTable,
     NotesTable,

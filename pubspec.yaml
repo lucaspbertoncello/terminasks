@@ -9,6 +9,7 @@ environment:
   flutter: 3.50.4
 
 dependencies:
+  crypto: 3.0.8
   drift: 2.36.0
   ffi: 2.2.0
   flutter:

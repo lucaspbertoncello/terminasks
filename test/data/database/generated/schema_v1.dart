@@ -4,99 +4,6 @@
 //
 import 'package:drift/drift.dart';
 
-class BackupRuns extends Table with TableInfo {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  BackupRuns(this.attachedDatabase, [this._alias]);
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> day = GeneratedColumn<String>(
-    'day',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
-    'reason',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
-    'file_name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> uploadedAt = GeneratedColumn<String>(
-    'uploaded_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    day,
-    reason,
-    fileName,
-    createdAt,
-    uploadedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'backup_runs';
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
-  }
-
-  @override
-  BackupRuns createAlias(String alias) {
-    return BackupRuns(attachedDatabase, alias);
-  }
-
-  @override
-  bool get isStrict => true;
-  @override
-  List<String> get customConstraints => const [
-    'PRIMARY KEY (id)',
-    'CHECK (day GLOB \'[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]\')',
-    'CHECK (created_at GLOB \'????-??-??T??:??:??.???Z\')',
-    'CHECK (uploaded_at GLOB \'????-??-??T??:??:??.???Z\')',
-    'CHECK (reason IN (\'daily\', \'pre_migration\'))',
-  ];
-  @override
-  bool get dontWriteConstraints => true;
-}
-
 class Categories extends Table with TableInfo {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -926,7 +833,6 @@ class Tasks extends Table with TableInfo {
 
 class DatabaseAtV1 extends GeneratedDatabase {
   DatabaseAtV1(QueryExecutor e) : super(e);
-  late final BackupRuns backupRuns = BackupRuns(this);
   late final Categories categories = Categories(this);
   late final NoteFolders noteFolders = NoteFolders(this);
   late final Notes notes = Notes(this);
@@ -969,7 +875,6 @@ class DatabaseAtV1 extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    backupRuns,
     categories,
     noteFolders,
     notes,

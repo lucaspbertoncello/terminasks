@@ -6,7 +6,6 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'generated/schema.dart';
 
 const List<String> _tables = [
-  'backup_runs',
   'categories',
   'note_folders',
   'notes',
