@@ -57,6 +57,7 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
       first: ready,
       load: load,
       now: DateTime.now,
+      asksForLessMotion: () => false,
       window: FakeAppWindow(),
     ),
   );

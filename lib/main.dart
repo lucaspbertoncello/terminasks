@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/app/motion/asks_for_less_motion.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -23,7 +24,15 @@ Future<void> main() async {
   // The gate makes a ProviderScope for each load. One out here would silence
   // the warning and break the app: the providers would not see the database.
   // ignore: riverpod_lint/missing_provider_scope
-  runApp(StartupGate(first: first, load: _load, now: _now, window: window));
+  runApp(
+    StartupGate(
+      first: first,
+      load: _load,
+      now: _now,
+      asksForLessMotion: asksForLessMotion,
+      window: window,
+    ),
+  );
 }
 
 /// Opens the window, or ends the app: there is nowhere else to show a failure,

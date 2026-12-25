@@ -28,7 +28,7 @@ dart run drift_dev schema generate drift_schemas/ test/data/database/generated/
 dart format .
 ```
 
-On Windows, this opens and closes the built app several times, checks its window and saves two photos of it. It forgets where the window was left, and expects the app in the dark:
+On Windows, this opens and closes the built app several times, checks its window and saves three photos of it (`opened.png`, `reopened.png` and `written.png`). It forgets where the window was left, and expects the app in the dark. The last time, it presses the keys of the computer to write a task named `smoke` and random characters, which stays in the database of whoever runs it, on the open day. Do not type meanwhile, and delete the task afterwards:
 
 ```
 flutter build windows --release

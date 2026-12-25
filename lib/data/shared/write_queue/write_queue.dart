@@ -3,6 +3,11 @@
 final class WriteQueue {
   Future<void> _last = Future.value();
 
+  /// Done when every write asked until now has ended, saved or not.
+  ///
+  /// It is never an error, and a write asked later does not hold it.
+  Future<void> get settled => _last;
+
   /// Runs [write] after the ones asked before, and gives what it gives.
   ///
   /// One that fails does not hold the next. Never ask for a write from inside

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
 import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database.dart';
@@ -28,7 +29,8 @@ import 'pump_themed.dart';
 ///
 /// The clock stands at [measuredMoment] unless [readNow] says otherwise, and
 /// the [database] is a new one when it is not given. A [home] takes the place
-/// of the shell.
+/// of the shell. The system does not ask for less motion, whatever the computer
+/// says, unless [asksForLessMotion] does.
 Future<FakeAppWindow> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
@@ -38,6 +40,7 @@ Future<FakeAppWindow> pumpShell(
   DateTime Function()? readNow,
   AppDatabase? database,
   BoardFilter filter = BoardFilter.empty,
+  bool Function()? asksForLessMotion,
   List<Override> overrides = const [],
 }) async {
   final now = readNow ?? () => measuredMoment;
@@ -56,6 +59,9 @@ Future<FakeAppWindow> pumpShell(
         initialTodayProvider.overrideWithValue(Day.of(now())),
         initialFilterProvider.overrideWithValue(filter),
         readNowProvider.overrideWithValue(now),
+        asksForLessMotionProvider.overrideWithValue(
+          asksForLessMotion ?? () => false,
+        ),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         ...overrides,
       ],

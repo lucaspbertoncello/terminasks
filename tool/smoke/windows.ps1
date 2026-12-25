@@ -5,9 +5,10 @@ person would.
 Usage: powershell -File tool/smoke/windows.ps1 -Exe <app> -Shots <folder>
 
 It starts by forgetting where this person left the window, and expects the app in
-the dark. The photos go to <folder>\opened.png and <folder>\reopened.png. What
-the script saw is written as a notice of the checks, and each thing that is not
-as expected as an error.
+the dark. The last time, it writes a task in the database of this person. The
+photos go to opened.png, reopened.png and written.png, in <folder>. What the
+script saw is written as a notice of the checks, and each thing that is not as
+expected as an error.
 Exit code: 0 when everything is as expected, 1 otherwise.
 #>
 param(
@@ -33,7 +34,8 @@ $script:Failures = 0
 $script:Seen = @()
 
 # Opens the app, runs $Look on it, closes it and writes down what was seen.
-function Invoke-Opening([string]$Case, [scriptblock]$Look) {
+# $WhileClosing runs on it as soon as it was asked to close.
+function Invoke-Opening([string]$Case, [scriptblock]$Look, [scriptblock]$WhileClosing = {}) {
   $app = Open-App $Exe
   try {
     $state = Get-WindowState $app.Window
@@ -41,7 +43,7 @@ function Invoke-Opening([string]$Case, [scriptblock]$Look) {
     $script:Seen += "${Case}: window in $($app.OpenedInMs) ms, $state at $area, app at $(Get-AppArea $app.Window), scale $($app.Scale * 100)%"
     Confirm-AppTop $Case $app
     & $Look $app
-    $closing = Close-App $app
+    $closing = Close-App $app $WhileClosing
     Confirm-Equal "${Case}, closing" 'exit code 0' "exit code $($closing.Code)"
     $script:Seen += "${Case}: closed in $($closing.ClosedInMs) ms, $($closing.EndingMs) ms of them without a window"
   } finally {
@@ -169,10 +171,13 @@ try {
   . "$PSScriptRoot/confirm.ps1"
   . "$PSScriptRoot/window_api.ps1"
   . "$PSScriptRoot/app_photo.ps1"
+  . "$PSScriptRoot/keyboard.ps1"
+  . "$PSScriptRoot/saved_close.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.
   [void][Smoke.Native]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
   $script:Folder = (New-Item -ItemType Directory -Force -Path $Shots).FullName
   Test-Window
+  Test-SavedClose
 } catch {
   $script:Failures++
   Write-Annotation 'error' "$($_.Exception.Message)`n$($_.ScriptStackTrace)"

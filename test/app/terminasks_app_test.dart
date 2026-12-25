@@ -60,6 +60,21 @@ void main() {
     expect(_themeOfHome(tester), _theme(Tone.dark, isMotionReduced: true));
   });
 
+  testWidgets('nothing moves when Windows asks for less motion, from when the '
+      'app comes back', (tester) async {
+    var isAsked = false;
+    await pumpShell(tester, home: _home, asksForLessMotion: () => isAsked);
+    expect(_themeOfHome(tester), _theme(Tone.dark));
+
+    isAsked = true;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(_themeOfHome(tester), _theme(Tone.dark, isMotionReduced: true));
+  });
+
   testWidgets('the text keeps its size when the system enlarges it', (
     tester,
   ) async {

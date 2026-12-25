@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/window/window_manager_app_window.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
-const MethodChannel _channel = MethodChannel('window_manager');
+import '../../support/platform/run_on.dart';
+import '../../support/platform/window_channel.dart';
 
 void main() {
   late List<MethodCall> calls;
@@ -13,7 +13,7 @@ void main() {
   setUp(() {
     calls = [];
     isNativeMaximized = false;
-    _messenger.setMockMethodCallHandler(_channel, (call) async {
+    answerWindowCalls((call) async {
       // On Windows the library asks this by itself before a drag.
       if (call.method == 'isFullScreen') {
         return false;
@@ -26,8 +26,6 @@ void main() {
     });
   });
 
-  tearDown(() => _messenger.setMockMethodCallHandler(_channel, null));
-
   // On Windows, the borders that nobody sees are part of the least size.
   for (final (platform, width, height) in [
     (TargetPlatform.windows, 996, 649),
@@ -36,8 +34,7 @@ void main() {
   ]) {
     test('opening hides the bar of the system and sets the least size, on '
         '${platform.name}', () async {
-      debugDefaultTargetPlatformOverride = platform;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      runOn(platform);
 
       await WindowManagerAppWindow.open();
 
@@ -61,6 +58,9 @@ void main() {
                 containsPair('height', height),
               ),
             ),
+        // Only there does the library keep Flutter from asking the app.
+        if (platform == TargetPlatform.linux)
+          isMethodCall('setPreventClose', arguments: {'isPreventClose': true}),
       ]);
     });
   }
@@ -71,26 +71,26 @@ void main() {
     window.isMaximized.addListener(() => seen.add(window.isMaximized.value));
     expect(window.isMaximized.value, isFalse);
 
-    await _emit('maximize');
+    await emitWindowEvent('maximize');
     expect(window.isMaximized.value, isTrue);
 
     // Back from minimized, still maximized.
-    await _emit('minimize');
-    await _emit('restore');
+    await emitWindowEvent('minimize');
+    await emitWindowEvent('restore');
     expect(window.isMaximized.value, isTrue);
 
-    await _emit('unmaximize');
+    await emitWindowEvent('unmaximize');
     expect(window.isMaximized.value, isFalse);
 
-    await _emit('restore');
+    await emitWindowEvent('restore');
     expect(seen, [true, false]);
   });
 
   test('it hears a window maximized as soon as it starts to open', () async {
-    _messenger.setMockMethodCallHandler(_channel, (call) async {
+    answerWindowCalls((call) async {
       // The first thing the opening asks.
       if (call.method == 'ensureInitialized') {
-        await _emit('maximize');
+        await emitWindowEvent('maximize');
       }
       return true;
     });
@@ -139,17 +139,4 @@ void main() {
       ['startDragging', 'minimize', 'close'],
     );
   });
-}
-
-TestDefaultBinaryMessenger get _messenger {
-  return TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-}
-
-/// Sends the event called [name], as the native side does.
-Future<void> _emit(String name) {
-  return _messenger.handlePlatformMessage(
-    _channel.name,
-    _channel.codec.encodeMethodCall(MethodCall('onEvent', {'eventName': name})),
-    null,
-  );
 }

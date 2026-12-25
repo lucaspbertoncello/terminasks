@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
@@ -26,6 +27,7 @@ class StartupGate extends StatefulWidget {
     required this.first,
     required this.load,
     required this.now,
+    required this.asksForLessMotion,
     required this.window,
     super.key,
   });
@@ -38,6 +40,9 @@ class StartupGate extends StatefulWidget {
 
   /// The clock of the app: each call gives the current moment, in local time.
   final DateTime Function() now;
+
+  /// Whether the system asks for less motion: each call asks it again.
+  final bool Function() asksForLessMotion;
 
   /// The window the app is in.
   final AppWindow window;
@@ -68,6 +73,7 @@ class _StartupGateState extends State<StartupGate> {
       overrides: [
         appWindowProvider.overrideWithValue(widget.window),
         readNowProvider.overrideWithValue(widget.now),
+        asksForLessMotionProvider.overrideWithValue(widget.asksForLessMotion),
         initialToneProvider.overrideWithValue(switch (result) {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,

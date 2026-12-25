@@ -120,11 +120,13 @@ function Open-App([string]$Path) {
   }
 }
 
-# Closes the app by its window, as a person would. Returns the exit code, how
-# long it all took and how much of it came after the window was gone.
-function Close-App($App) {
+# Closes the app by its window, as a person would, and runs $Meanwhile on it as
+# soon as it was asked. Returns the exit code, how long it all took and how much
+# of it came after the window was gone.
+function Close-App($App, [scriptblock]$Meanwhile) {
   $clock = [System.Diagnostics.Stopwatch]::StartNew()
   $asked = $App.Process.CloseMainWindow()
+  & $Meanwhile $App
   [void](Wait-Until $CloseLimitMs { -not [Smoke.Native]::IsWindowVisible($App.Window) })
   $goneIn = $clock.ElapsedMilliseconds
   if (-not $App.Process.WaitForExit([Math]::Max(0, $CloseLimitMs - $goneIn))) {
