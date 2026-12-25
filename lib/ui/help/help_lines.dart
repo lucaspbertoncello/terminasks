@@ -21,6 +21,7 @@ const List<HelpLine> helpLines = [
   (keys: ['F'], text: 'tirar todos os filtros'),
   (keys: ['c'], text: 'modo claro ou escuro'),
   (keys: ['ctrl', 'enter'], text: 'salvar o formulário'),
+  (keys: ['b'], text: 'abrir as notas'),
   (keys: ['esc'], text: 'fechar ou cancelar'),
   (keys: ['?'], text: 'esta ajuda'),
 ];
