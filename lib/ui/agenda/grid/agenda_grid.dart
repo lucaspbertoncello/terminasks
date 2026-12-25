@@ -9,6 +9,7 @@ import 'package:terminasks/ui/agenda/agenda_row.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid_painter.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_hours.dart';
 import 'package:terminasks/ui/agenda/grid/now_line.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -92,7 +93,7 @@ class _Day extends StatelessWidget {
             // The ball of the line goes out of the day.
             clipBehavior: Clip.none,
             children: [
-              for (final block in day.blocks)
+              for (final (place, block) in day.blocks.indexed)
                 Positioned.fromRect(
                   // Not a text: a part of the gabarito has no key around it.
                   key: ValueKey((block.task.id,)),
@@ -103,7 +104,7 @@ class _Day extends StatelessWidget {
                     dayWidth: dayWidth,
                     metrics: metrics,
                   ).translate(metrics.hairline, 0),
-                  child: grid.blockBuilder(block),
+                  child: FocusPlace(place, child: grid.blockBuilder(block)),
                 ),
               if (hasLine)
                 NowLine(top: metrics.snap(minuteTop(minute.toDouble(), scale))),

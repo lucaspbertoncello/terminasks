@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/ui/agenda/agenda_arrival.dart';
-import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
+import 'package:terminasks/ui/agenda/agenda_shown.dart';
+import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
+import 'package:terminasks/ui/agenda/item/agenda_spot_of.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 
 /// Keeps the focus on the task that has it as the weeks arrive.
@@ -21,18 +22,23 @@ class AgendaFocus {
   /// which is still on screen. With no task to have it, it is of [frame], the
   /// scope of the whole app.
   void follow(
-    AgendaWeek before,
-    AgendaWeek after, {
+    AgendaShown before,
+    AgendaShown after, {
     required FocusScopeNode frame,
   }) {
-    final isSameWeek = before.days.first.day == after.days.first.day;
+    final isSameWeek = before.openDay.weekStart == after.openDay.weekStart;
     final left = isSameWeek ? _left : null;
     _left = null;
-    final id = _focusedTask();
-    if (id != null) {
-      switch (focusOn(id, before: before, after: after)) {
+    final spot = agendaSpotOf(FocusManager.instance.primaryFocus);
+    if (spot != null) {
+      final id = spot.task.id;
+      switch (focusOn(id, before: before.week, after: after.week)) {
         case FocusMove.none:
-          break;
+          // The day that is no longer the open one gets narrower, and its
+          // blocks may lose their boxes.
+          if (spot is HoursSpot && before.openDay != after.openDay) {
+            giveFocus(nodeOf(id));
+          }
         case FocusMove.toTask:
           giveFocus(nodeOf(id));
         case FocusMove.letGo:
@@ -41,7 +47,7 @@ class AgendaFocus {
       }
     } else if (left != null && _isWith(frame)) {
       _left = left;
-      if (after.has(left)) {
+      if (after.week.has(left)) {
         // Its item is not there before the week is drawn.
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => _giveBack(left, frame),
@@ -62,16 +68,6 @@ class AgendaFocus {
       giveFocus(nodeOf(id));
     }
   }
-}
-
-/// The id of the task whose item, or whose box, has the focus.
-String? _focusedTask() {
-  final focused = FocusManager.instance.primaryFocus?.context;
-  final item = focused == null ? null : AgendaItemView.around(focused);
-  return switch (item?.widget) {
-    AgendaItemView(:final spot) => spot.task.id,
-    _ => null,
-  };
 }
 
 bool _isWith(FocusScopeNode frame) {

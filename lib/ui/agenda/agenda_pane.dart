@@ -8,6 +8,7 @@ import 'package:terminasks/domain/agenda/agenda_week_text.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_body.dart';
 import 'package:terminasks/ui/agenda/agenda_tools.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -86,28 +87,34 @@ class AgendaPane extends StatelessWidget {
           borderRadius: BorderRadius.circular(
             TerminalCorners.panel - metrics.hairline,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AgendaTools(
-                weekText: agendaWeekText(openDay),
-                hasFailed: hasFailed,
-                onRestore: size == AgendaSize.standard ? null : onRestore,
-              ),
-              Expanded(
-                child: Listener(
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (_) => onTouched(),
-                  onPointerPanZoomStart: (_) => onTouched(),
-                  onPointerSignal: (event) {
-                    if (event is PointerScrollEvent) {
-                      onTouched();
-                    }
-                  },
-                  child: AgendaBody(pane: this),
+          child: FocusTraversalGroup(
+            policy: OrderedTraversalPolicy(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FocusPlace(
+                  0,
+                  child: AgendaTools(
+                    weekText: agendaWeekText(openDay),
+                    hasFailed: hasFailed,
+                    onRestore: size == AgendaSize.standard ? null : onRestore,
+                  ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (_) => onTouched(),
+                    onPointerPanZoomStart: (_) => onTouched(),
+                    onPointerSignal: (event) {
+                      if (event is PointerScrollEvent) {
+                        onTouched();
+                      }
+                    },
+                    child: FocusPlace(1, child: AgendaBody(pane: this)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -98,3 +98,14 @@ Rect agendaSight(WidgetTester tester) {
     seen.bottom,
   );
 }
+
+// The room of the ring of an item, above and below it.
+const double _ring = 2;
+
+/// Expects [item] and its ring to be whole in sight, below the header.
+void expectWholeInSight(WidgetTester tester, Finder item) {
+  final sight = agendaSight(tester);
+  final rect = tester.getRect(item);
+  expect(rect.top, greaterThanOrEqualTo(sight.top + _ring));
+  expect(rect.bottom, lessThanOrEqualTo(sight.bottom - _ring));
+}

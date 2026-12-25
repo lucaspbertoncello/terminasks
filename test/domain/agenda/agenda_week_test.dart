@@ -54,6 +54,15 @@ void main() {
     expect(week.has('e'), isTrue);
   });
 
+  test('a week gives the tasks it shows, in the hours or in a strip', () {
+    final week = _week(tasks);
+
+    for (final task in tasks) {
+      expect(week.taskOf(task.id), task);
+    }
+    expect(week.taskOf('none'), isNull);
+  });
+
   test('the moving block leaves its day and takes the whole other one', () {
     final week = _week(tasks);
 

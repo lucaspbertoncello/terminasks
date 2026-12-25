@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
 /// What the focus that is on a task does when a week arrives.
@@ -26,11 +25,11 @@ Set<String> completedIn(AgendaWeek after, {required AgendaWeek before}) {
     return const {};
   }
   final wereOpen = {
-    for (final task in _tasksOf(before))
+    for (final task in before.tasks)
       if (task.status != TaskStatus.done) task.id,
   };
   return {
-    for (final task in _tasksOf(after))
+    for (final task in after.tasks)
       if (task.status == TaskStatus.done && wereOpen.contains(task.id)) task.id,
   };
 }
@@ -51,14 +50,6 @@ FocusMove focusOn(
   return setEquals(_placesOf(id, before), _placesOf(id, after))
       ? FocusMove.none
       : FocusMove.toTask;
-}
-
-Iterable<Task> _tasksOf(AgendaWeek week) sync* {
-  for (final day in week.days) {
-    yield* day.blocks.map((block) => block.task);
-    yield* day.anyTime.map((chip) => chip.task);
-    yield* day.late;
-  }
 }
 
 Set<_Place> _placesOf(String id, AgendaWeek week) {

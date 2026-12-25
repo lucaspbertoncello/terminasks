@@ -1,12 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// A row of the agenda: what is left of the days, in the column of the hours,
 /// and the seven days beside it, from Monday.
 ///
-/// The header, the strips and the hours share its widths. It takes the size
-/// that it is given.
+/// The header, the strips and the hours share its widths, and Tab goes through
+/// each of them day by day. It takes the size that it is given.
 class AgendaRow extends StatelessWidget {
   /// Creates the row of [corner] and of the seven [days].
   const AgendaRow({
@@ -46,7 +47,7 @@ class AgendaRow extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: edges[index + 1] - edges[index],
-                child: day,
+                child: FocusPlace(index, child: day),
               ),
           ],
         );

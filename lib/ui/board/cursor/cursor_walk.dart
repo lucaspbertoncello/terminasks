@@ -2,8 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/agenda/agenda_moves.dart';
 import 'package:terminasks/domain/board/cursor_move.dart';
 import 'package:terminasks/domain/board/cursor_moves.dart';
+import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/agenda/agenda_provider.dart';
+import 'package:terminasks/ui/agenda/item/agenda_spot_of.dart';
+import 'package:terminasks/ui/agenda/reveal_in_agenda.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/cursor/reveal_card.dart';
@@ -13,9 +18,11 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/views/view_provider.dart';
 
-/// Takes the person from card to card: the one that is selected also has the
-/// focus and is seen whole.
+/// Takes the person from card to card of the board, or from block to block of
+/// the agenda when it is the view on screen: the one that is selected also has
+/// the focus and is seen whole.
 class CursorWalk {
   /// Creates the walk over the providers of the app.
   CursorWalk(this._ref);
@@ -25,10 +32,16 @@ class CursorWalk {
   // Who gets the cursor of each card on its way out, by the id of its task.
   final Map<String, String?> _heirs = {};
 
+  bool get _isOnAgenda => _ref.read(viewProvider) == AppView.agenda;
+
   /// Goes by [move] from the selected card, or from its heir when it is on its
   /// way out. Where there is no card to go to, it does nothing.
   void walk(CursorMove move) {
     final selected = _ref.read(selectedTaskProvider);
+    if (_isOnAgenda) {
+      _walkInAgenda(selected, move);
+      return;
+    }
     final from = _heirs.containsKey(selected) ? _heirs[selected] : selected;
     final columns = _ref.read(boardProvider).value?.columns ?? const [];
     final next = moveCursor(columns, from, move);
@@ -42,9 +55,9 @@ class CursorWalk {
 
   /// The card that gets the cursor of the task [id], the one below or else the
   /// one above. Null when it is alone in its column, or not on the board:
-  /// another day may have been opened.
+  /// another day may have been opened. In the agenda, nobody gets it.
   String? heirOf(String id) {
-    if (!_isOnBoard(id)) {
+    if (_isOnAgenda || !_isOnBoard(id)) {
       return null;
     }
     final columns = _ref.read(boardProvider).value?.columns ?? const [];
@@ -90,9 +103,15 @@ class CursorWalk {
     show(id);
   }
 
-  /// Scrolls the column to the card of the task [id], if it is on the screen.
+  /// Scrolls the column, or the agenda, to the task [id], if it is on the
+  /// screen.
   void show(String id) {
-    final card = _ref.read(cardFocusProvider(id)).context;
+    final focus = _ref.read(cardFocusProvider(id));
+    if (_isOnAgenda) {
+      revealInAgenda(focus);
+      return;
+    }
+    final card = focus.context;
     if (card == null) {
       return;
     }
@@ -106,6 +125,14 @@ class CursorWalk {
     final focused = FocusManager.instance.primaryFocus;
     if (focused != null && _isInCard(focused)) {
       focused.unfocus();
+    }
+  }
+
+  void _walkInAgenda(String? selected, CursorMove move) {
+    final week = _ref.read(agendaProvider).value;
+    final next = week == null ? null : moveInAgenda(week, selected, move);
+    if (next != null) {
+      goTo(next);
     }
   }
 
@@ -130,9 +157,11 @@ class CursorWalk {
         (focused == null || focused is FocusScopeNode || _isInCard(focused));
   }
 
-  /// Whether [focus] is of a card, or of a button inside of one.
+  /// Whether [focus] is of a card or of an item of the agenda, or of a button
+  /// inside of one.
   static bool _isInCard(FocusNode focus) {
     return focus is CardFocusNode ||
+        agendaSpotOf(focus) != null ||
         focus.ancestors.any((node) => node is CardFocusNode);
   }
 }
