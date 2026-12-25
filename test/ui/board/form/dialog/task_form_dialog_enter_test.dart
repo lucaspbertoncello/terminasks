@@ -51,8 +51,8 @@ void main() {
     tester,
   ) async {
     final shown = await pumpTaskForm(tester, form: essayForm());
-    // Past the description, the day, the hours and the presets.
-    for (var press = 0; press < 10; press++) {
+    // Past the description, the day, the hours, the presets and repetir.
+    for (var press = 0; press < 14; press++) {
       await pressTab(tester);
     }
     shown.log.clear();
@@ -131,6 +131,19 @@ void main() {
     await tester.tap(formPart('close'), kind: PointerDeviceKind.mouse);
 
     expect(shown.log, ['close', 'close']);
+  }, variant: onWindows);
+
+  testWidgets('with no day to repeat on, the focus stays where it is', (
+    tester,
+  ) async {
+    await pumpTaskForm(tester, outcome: TaskFormOutcome.daysMissing);
+    await _enterField(tester, 'endField');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    final end = tester.widget<EditableText>(formEditable('endField'));
+    expect(end.focusNode.hasFocus, isTrue);
   }, variant: onWindows);
 
   testWidgets('with no title, the focus goes to the title every time', (

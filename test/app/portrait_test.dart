@@ -9,6 +9,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import '../support/pixels/capture_pixels.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_board.dart';
+import '../support/pump/pump_routines.dart';
 import '../support/pump/pump_shell.dart';
 
 void main() {
@@ -36,6 +37,19 @@ void main() {
       tester,
     ) async {
       await pumpBoard(tester, state, tone: tone);
+
+      await _savePortrait(tester, '${name}_${tone.code}');
+    }, variant: onWindows);
+  }
+
+  for (final (state, name, tone) in [
+    ('board', 'routines', Tone.dark),
+    ('pastDay', 'past_day', Tone.dark),
+    ('pastDay', 'past_day', Tone.light),
+    ('form', 'routine_form', Tone.dark),
+  ]) {
+    testWidgets('draws the portrait of $name in ${tone.code}', (tester) async {
+      await pumpRoutines(tester, state, tone: tone);
 
       await _savePortrait(tester, '${name}_${tone.code}');
     }, variant: onWindows);

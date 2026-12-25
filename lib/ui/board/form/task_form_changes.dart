@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 
@@ -12,7 +13,12 @@ enum TaskFormOutcome {
   /// There is no title, and nothing was saved.
   titleMissing,
 
-  /// The database refused it, and nothing was saved.
+  /// The days to repeat on are to be chosen and none is marked. Nothing was
+  /// saved.
+  daysMissing,
+
+  /// The database refused it, or the form was doing something else. Nothing was
+  /// saved.
   refused,
 }
 
@@ -48,6 +54,13 @@ abstract interface class TaskFormChanges {
 
   /// Puts the task in [category], or in none.
   void setCategory(Category? category);
+
+  /// Repeats as [kind] says. The chosen days start with the weekday of the day
+  /// in the form.
+  void chooseRepetition(RepetitionKind kind);
+
+  /// Marks or unmarks [weekday], from 1, Monday, to 7, among the chosen days.
+  void toggleWeekday(int weekday);
 
   /// Creates a category called [name] and puts the task in it.
   ///

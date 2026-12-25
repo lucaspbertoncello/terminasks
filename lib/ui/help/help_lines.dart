@@ -10,7 +10,7 @@ const List<HelpLine> helpLines = [
   (keys: ['x', 'espaço'], text: 'concluir ou reabrir'),
   (keys: ['enter', 'e'], text: 'editar a tarefa (ou dois cliques)'),
   (keys: ['n', 'a'], text: 'nova tarefa'),
-  (keys: ['d', 'delete'], text: 'excluir a tarefa'),
+  (keys: ['d', 'delete'], text: 'excluir a tarefa (a fixa, só naquele dia)'),
   (keys: ['[', ']'], text: 'dia anterior ou seguinte'),
   (keys: ['{', '}'], text: 'semana anterior ou seguinte'),
   (keys: ['1 a 7'], text: 'dia da semana'),

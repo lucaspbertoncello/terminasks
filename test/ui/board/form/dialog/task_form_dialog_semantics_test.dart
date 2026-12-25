@@ -61,14 +61,18 @@ void main() {
     await pumpTaskForm(tester);
     expect(
       tester.getSemantics(formEditable('titleField')),
-      isSemantics(label: 'Título', hint: ''),
+      isSemantics(label: 'Título', hint: '', tooltip: ''),
     );
 
     await pumpTaskForm(tester, form: newForm().copyWith(isTitleMissing: true));
 
     expect(
       tester.getSemantics(formEditable('titleField')),
-      isSemantics(label: 'Título', hint: 'Dê um título à tarefa.'),
+      isSemantics(
+        label: 'Título',
+        hint: 'Dê um título à tarefa.',
+        tooltip: 'Dê um título à tarefa.',
+      ),
     );
   }, variant: onWindows);
 

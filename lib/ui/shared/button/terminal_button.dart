@@ -33,10 +33,10 @@ class TerminalButton extends StatelessWidget {
     this.semanticLabel,
     this.hasInitialFocus = false,
     this.focusNode,
+    this.disabledOpacity = .4,
+    this.disabledCursor = SystemMouseCursors.basic,
     super.key,
   });
-
-  static const double _disabledOpacity = 0.4;
 
   // At each side, in characters.
   static const double _padding = 1.2;
@@ -44,7 +44,8 @@ class TerminalButton extends StatelessWidget {
   /// What the button says.
   final String label;
 
-  /// What a click, Enter or Space does; null disables the button.
+  /// What a click, Enter or Space does; null disables the button, which is then
+  /// out of Tab. A tooltip around it still shows.
   final VoidCallback? onPressed;
 
   /// What the button does, which is how it looks.
@@ -65,6 +66,12 @@ class TerminalButton extends StatelessWidget {
   /// The focus of the button, when who uses it needs to give it.
   final FocusNode? focusNode;
 
+  /// How much of it is seen while it is disabled, from 0 to 1.
+  final double disabledOpacity;
+
+  /// What the mouse shows over it while it is disabled.
+  final MouseCursor disabledCursor;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
@@ -76,10 +83,11 @@ class TerminalButton extends StatelessWidget {
       hasInitialFocus: hasInitialFocus,
       focusNode: focusNode,
       cornerRadius: TerminalCorners.control,
+      disabledCursor: disabledCursor,
       builder: (_, states) {
         final (:ground, :border, :ink) = _colorsIn(theme, states);
         return Opacity(
-          opacity: states.contains(WidgetState.disabled) ? _disabledOpacity : 1,
+          opacity: states.contains(WidgetState.disabled) ? disabledOpacity : 1,
           child: AnimatedContainer(
             duration: theme.motion.button,
             curve: theme.motion.soft,

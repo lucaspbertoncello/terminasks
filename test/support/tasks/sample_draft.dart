@@ -10,6 +10,7 @@ TaskDraft sampleDraft({
   String title = 'Regar tudo',
   Day? day,
   TaskTimes? times,
+  String categoryId = 'c2',
 }) {
   return TaskDraft(
     title: title,
@@ -17,6 +18,6 @@ TaskDraft sampleDraft({
     day: day ?? Day(2026, 12, 24),
     times: times ?? TaskTimes(ClockTime(11, 0), ClockTime(11, 30)),
     priority: TaskPriority.high,
-    categoryId: 'c2',
+    categoryId: categoryId,
   );
 }

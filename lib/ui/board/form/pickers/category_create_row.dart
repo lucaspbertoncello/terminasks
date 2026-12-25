@@ -100,9 +100,9 @@ class _Plus extends StatelessWidget {
             Positioned(
               left: 0,
               right: 0,
-              // One pixel above the letters of the name, as today. The place
-              // is counted from inside the border.
-              top: CategoryLine.insetIn(metrics) - above - 2 * metrics.hairline,
+              // On the row of the letters of the name, as today. The place is
+              // counted from inside the border.
+              top: CategoryLine.insetIn(metrics) - above - metrics.hairline,
               child: const Text(
                 '+',
                 softWrap: false,

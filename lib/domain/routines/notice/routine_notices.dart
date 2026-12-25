@@ -2,6 +2,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
+import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/domain/tasks/task.dart';
 
 /// Said when a change went to a routine from the open day on.
 const String savedOnAllText = 'salvo em todos';
@@ -46,6 +48,11 @@ String becameRoutineNotice(Weekdays weekdays) {
 /// not one of its days.
 String routineCreatedApartNotice(Weekdays weekdays) {
   return '${_created(weekdays)}; esta continua como tarefa normal';
+}
+
+/// Says that [task] was deleted: the one of a routine, only from its day.
+String deletedNotice(Task task) {
+  return task.isRoutine ? removedOnlyThisDayText : deletedText;
 }
 
 String _created(Weekdays weekdays) => 'tarefa fixa criada: ${weekdays.text}';

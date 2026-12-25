@@ -2,20 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
-import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/routines/notice/routine_notices.dart';
+import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
-import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
-import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/categories/category_actions_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_opening.dart';
+import 'package:terminasks/ui/board/form/task_form_requests.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/board/form/task_form_writes.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
-import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
+import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// The form of a task, by its id, or of a new one, by null.
@@ -24,7 +25,7 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 final taskFormProvider = NotifierProvider.autoDispose
     .family<TaskFormNotifier, TaskFormState, String?>(TaskFormNotifier.new);
 
-/// Keeps what is written in the form, saves it and deletes its task.
+/// Keeps what is written in the form, and saves, deletes and stops what it is of.
 class TaskFormNotifier extends Notifier<TaskFormState>
     implements TaskFormChanges {
   /// Creates the one of the task [_taskId], or of a new one when it is null.
@@ -35,19 +36,22 @@ class TaskFormNotifier extends Notifier<TaskFormState>
   // Closed, the form takes a moment to be let go: it is not on screen by then.
   bool _isOnScreen = true;
   int _heldMinutes = usualBlockMinutes;
-  Future<TaskFormOutcome>? _saving;
-  Future<bool>? _deleting;
+
+  // The form of a new task is always this one, built again: what was asked in
+  // an opening says nothing in the next.
+  int _opening = 0;
+  final TaskFormRequests _requests = TaskFormRequests();
 
   @override
   TaskFormState build() {
     _isOnScreen = true;
+    _opening++;
+    _requests.clear();
     ref
       ..onCancel(() => _isOnScreen = false)
       ..onResume(() => _isOnScreen = true);
     final opened = openTaskForm(ref, _taskId);
     _heldMinutes = blockMinutes(opened.start, opened.end);
-    _saving = null;
-    _deleting = null;
     return opened;
   }
 
@@ -90,83 +94,100 @@ class TaskFormNotifier extends Notifier<TaskFormState>
     _change(state.copyWith(category: () => category));
   }
 
+  @override
+  void chooseRepetition(RepetitionKind kind) {
+    final TaskFormState(:repetition, :day) = state;
+    final chosen = repetition.choosing(kind, weekday: day.weekday);
+    _change(state.copyWith(repetition: chosen));
+  }
+
+  @override
+  void toggleWeekday(int weekday) {
+    _change(state.copyWith(repetition: state.repetition.toggled(weekday)));
+  }
+
   void _change(TaskFormState changed) {
     state = changed.copyWith(failure: () => null);
   }
 
   @override
   Future<bool> createCategory(String name) async {
+    final opening = _opening;
     final category = await ref.read(categoryActionsProvider).create(name);
-    if (category == null) {
-      return false;
-    }
-    if (ref.mounted) {
+    if (category != null && ref.mounted && opening == _opening) {
       setCategory(category);
     }
-    return true;
+    return category != null;
   }
 
-  /// Saves the task as the form says.
+  /// Saves what the form says: the task or, when it repeats, the routine.
   ///
-  /// Asked again before it ends, or once the task is saved, it gives the same
-  /// answer and saves nothing more: a form makes a single task.
-  Future<TaskFormOutcome> save() {
-    final saving = _saving;
-    if (saving != null) {
-      return saving;
-    }
-    final draft = state.draft;
-    if (draft.title.isEmpty) {
-      state = state.copyWith(isTitleMissing: true);
-      return Future.value(TaskFormOutcome.titleMissing);
-    }
-    return _saving = _save(draft);
+  /// The four things that a form asks do not go together. With one under way or
+  /// done, the same one gives the same answer, and another does nothing.
+  Future<TaskFormOutcome> save() => _save(TaskFormRequest.save);
+
+  /// Saves what the form says, but for the repetition, on the day of its routine
+  /// alone.
+  Future<TaskFormOutcome> saveOnlyThisDay() {
+    return _save(TaskFormRequest.saveOnlyThisDay);
   }
 
-  Future<TaskFormOutcome> _save(TaskDraft draft) async {
-    final actions = ref.read(taskActionsProvider);
-    final id = _taskId;
-    final isSaved = await _isDone(
-      id == null ? actions.create(draft) : actions.edit(id, draft),
+  /// Deletes the task, the one of a routine only from its day, and says so.
+  /// Gives false when it was not deleted.
+  Future<bool> delete() => _ask(TaskFormRequest.delete);
+
+  /// Stops the routine of the task. Gives false when it was not stopped.
+  Future<bool> stopRepeating() => _ask(TaskFormRequest.stopRepeating);
+
+  Future<TaskFormOutcome> _save(TaskFormRequest request) {
+    final missing = _requests.isFree ? _tellMissing(request) : null;
+    if (missing != null) {
+      return Future.value(missing);
+    }
+    return _requests.ask(
+      request,
+      () async => await _isDone(request)
+          ? TaskFormOutcome.saved
+          : TaskFormOutcome.refused,
+      turnedDown: TaskFormOutcome.refused,
     );
-    if (isSaved) {
-      return TaskFormOutcome.saved;
-    }
-    _saving = null;
-    return TaskFormOutcome.refused;
   }
 
-  /// Deletes the task, and says so. Gives false when the database refuses it.
-  ///
-  /// Asked again before it ends, or once the task is gone, it gives the same
-  /// answer and says nothing more.
-  Future<bool> delete() => _deleting ??= _delete();
-
-  Future<bool> _delete() async {
-    final id = _taskId;
-    if (id == null) {
-      throw StateError('A new task cannot be deleted.');
-    }
-    final toasts = ref.read(toastProvider.notifier);
-    final isDeleted = await _isDone(ref.read(taskActionsProvider).remove(id));
-    if (isDeleted) {
-      toasts.show(deletedText);
-    } else {
-      _deleting = null;
-    }
-    return isDeleted;
+  Future<bool> _ask(TaskFormRequest request) {
+    return _requests.ask(request, () => _isDone(request), turnedDown: false);
   }
 
-  /// Whether [write] was accepted. A refusal is told in the form or, when it is
-  /// closed by then, on the status bar.
-  Future<bool> _isDone(Future<WriteFailure?> write) async {
+  /// Tells the person what is missing for [request], and gives it; null when
+  /// nothing is.
+  TaskFormOutcome? _tellMissing(TaskFormRequest request) {
+    if (state.draft.title.isEmpty) {
+      state = state.copyWith(isTitleMissing: true);
+      return TaskFormOutcome.titleMissing;
+    }
+    if (request == TaskFormRequest.save && state.repetition.isMissingDays) {
+      ref
+          .read(statusMessageProvider.notifier)
+          .show(missingDaysText, kind: StatusMessageKind.failure);
+      return TaskFormOutcome.daysMissing;
+    }
+    return null;
+  }
+
+  /// Whether the database did what [request] asks. A refusal is told in the form
+  /// or, when it is closed by then, on the status bar.
+  Future<bool> _isDone(TaskFormRequest request) async {
+    final opening = _opening;
     final messages = ref.read(statusMessageProvider.notifier);
-    final failure = await write;
+    final failure = await writeTaskForm(ref, request, state);
     if (failure == null) {
       return true;
     }
     final why = writeFailureText(failure);
-    if (ref.mounted && _isOnScreen) {
+    final isSameOpening = opening == _opening;
+    if (isSameOpening) {
+      _requests.clear();
+    }
+    if (isSameOpening && ref.mounted && _isOnScreen) {
       state = state.copyWith(failure: () => why);
       // Here and not where it is drawn: the same refusal twice is told twice.
       ref.read(announceProvider)(why);

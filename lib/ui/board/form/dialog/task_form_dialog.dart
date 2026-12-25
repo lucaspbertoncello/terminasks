@@ -27,6 +27,8 @@ class TaskFormDialog extends StatefulWidget {
     required this.onSave,
     required this.onClose,
     required this.onDelete,
+    required this.onSaveOnlyThisDay,
+    required this.onStop,
     super.key,
   });
 
@@ -52,8 +54,15 @@ class TaskFormDialog extends StatefulWidget {
   /// What the cross and `cancelar` do.
   final VoidCallback onClose;
 
-  /// Deletes the task, after `Excluir de vez?`.
+  /// Deletes the task, after the question; the one of a routine only from its
+  /// day.
   final VoidCallback onDelete;
+
+  /// Saves the day of a fixed task alone, as [onSave] does with the rest.
+  final Future<TaskFormOutcome> Function() onSaveOnlyThisDay;
+
+  /// Stops the routine of a fixed task, from `parar de repetir`.
+  final VoidCallback onStop;
 
   @override
   State<TaskFormDialog> createState() => _TaskFormDialogState();
@@ -64,6 +73,10 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   FormPicker? _picker;
 
   Future<void> _save() => saveFromForm(widget.onSave, widget.titleFocus);
+
+  Future<void> _saveOnlyThisDay() {
+    return saveFromForm(widget.onSaveOnlyThisDay, widget.titleFocus);
+  }
 
   /// Opens [picker], which closes the one that is open. One that asks to close
   /// after another took its place closes nothing.
@@ -88,6 +101,11 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   Widget build(BuildContext context) {
     final form = widget.form;
     final isNew = form.task == null;
+    final name = isNew
+        ? 'Nova tarefa'
+        : form.isRoutine
+        ? 'Editar tarefa fixa'
+        : 'Editar tarefa';
     // Tab goes around inside the dialog.
     return FocusScope(
       child: FocusTraversalGroup(
@@ -95,9 +113,13 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
         child: NotificationListener<UserScrollNotification>(
           onNotification: _hearScroll,
           child: DialogFrame(
-            name: isNew ? 'Nova tarefa' : 'Editar tarefa',
+            name: name,
             traversal: _traversal,
-            head: FormHead(isNew: isNew, onClose: widget.onClose),
+            head: FormHead(
+              isNew: isNew,
+              isRoutine: form.isRoutine,
+              onClose: widget.onClose,
+            ),
             body: FormBody(
               form: form,
               changes: widget.changes,
@@ -109,10 +131,13 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
               onSubmit: _save,
             ),
             foot: FormFoot(
-              isNew: isNew,
+              form: form,
+              today: widget.today,
               onClose: widget.onClose,
               onSave: _save,
+              onSaveOnlyThisDay: _saveOnlyThisDay,
               onDelete: widget.onDelete,
+              onStop: widget.onStop,
             ),
           ),
         ),

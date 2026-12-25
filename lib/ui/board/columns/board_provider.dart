@@ -7,6 +7,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/board/routines/routine_parts_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 
 /// The open day on the board: its columns, how many tasks they show, how many
@@ -21,20 +22,32 @@ typedef BoardView = ({
 /// The board of the open day.
 ///
 /// It is loading until the categories come too: without them, every task would
-/// pass for one with no category. A failure is worth more than what was read
-/// before it. A task on a trip passes the filter until it gets there.
+/// pass for one with no category. It waits for the parts of the routines too,
+/// which the form needs, and for nothing else of them. A failure is worth more
+/// than what was read before it. A task on a trip passes the filter until it
+/// gets there.
 final Provider<AsyncValue<BoardView>> boardProvider = Provider((ref) {
   final tasks = ref.watch(dayTasksProvider);
   final categories = ref.watch(categoriesProvider);
+  // Whether they came or failed: a part that changes does not touch the board.
+  final parts = ref.watch(
+    routinePartsProvider.select((parts) => parts.whenData((_) => null)),
+  );
   final filter = ref.watch(boardFilterProvider);
   final trips = ref.watch(taskTripsProvider);
-  return switch ((tasks, categories)) {
-    (AsyncError(:final error, :final stackTrace), _) ||
+  return switch ((tasks, categories, parts)) {
+    (AsyncError(:final error, :final stackTrace), _, _) ||
+    (_, AsyncError(:final error, :final stackTrace), _) ||
     (
+      _,
       _,
       AsyncError(:final error, :final stackTrace),
     ) => AsyncError(error, stackTrace),
-    (AsyncData(value: final tasks), AsyncData(value: final categories)) =>
+    (
+      AsyncData(value: final tasks),
+      AsyncData(value: final categories),
+      AsyncData(),
+    ) =>
       AsyncData(_viewOf(tasks, categories, filter, trips.keys.toSet())),
     _ => const AsyncLoading(),
   };

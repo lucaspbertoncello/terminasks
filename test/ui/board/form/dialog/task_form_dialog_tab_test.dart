@@ -21,6 +21,10 @@ const List<String> _order = [
   'preset:2',
   'preset:3',
   'preset:4',
+  'repeat:none',
+  'repeat:every',
+  'repeat:week',
+  'repeat:pick',
   'priority:3',
   'categoryField',
   'delete',
@@ -80,7 +84,7 @@ void main() {
       visited.add(_focused(tester, _order));
     }
 
-    expect(visited, [_order.first, ..._order.reversed.take(15)]);
+    expect(visited, [_order.first, ..._order.reversed.take(_order.length - 1)]);
   }, variant: onWindows);
 
   testWidgets('with the question open, excluir and manter take the place of '
@@ -89,7 +93,7 @@ void main() {
     await tester.tap(formPart('delete'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     final order = [
-      ..._order.take(13),
+      ..._order.take(_order.indexOf('delete')),
       'deleteConfirm',
       'deleteKeep',
       'cancel',

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
@@ -36,8 +37,8 @@ class TaskDeletion {
     _messages.show(deletionCancelledText, duration: briefNotice);
   }
 
-  /// Deletes [task]. Once its card is gone, the cursor goes to the card below,
-  /// or else to the one above.
+  /// Deletes [task], the one of a routine only from its day. Once its card is
+  /// gone, the cursor goes to the card below, or else to the one above.
   Future<void> confirm(Task task) async {
     final walk = _ref.read(cursorWalkProvider);
     final heir = walk.heirOf(task.id);
@@ -50,7 +51,7 @@ class TaskDeletion {
       _messages.showFailure(writeFailureText(failure));
       return;
     }
-    _messages.show(deletedText, kind: StatusMessageKind.success);
+    _messages.show(deletedNotice(task), kind: StatusMessageKind.success);
     await walk.pass(from: task.id, to: heir);
   }
 }

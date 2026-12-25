@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/shared/pressable/pressable_semantics.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -17,6 +18,8 @@ class Pressable extends StatefulWidget {
     required this.builder,
     this.isToggled,
     this.isExpanded,
+    this.isChosen,
+    this.disabledCursor = SystemMouseCursors.basic,
     this.isFocusable = true,
     this.hasInitialFocus = false,
     this.hasFocusRing = true,
@@ -41,6 +44,14 @@ class Pressable extends StatefulWidget {
 
   /// Whether what it opens is open; null when it opens nothing.
   final bool? isExpanded;
+
+  /// Whether it is the chosen one of a group in which only one is on; null when
+  /// it is not one of such a group. With it, the screen reader hears that, and
+  /// not a button.
+  final bool? isChosen;
+
+  /// What the mouse shows over it while it is disabled.
+  final MouseCursor disabledCursor;
 
   /// Whether the keyboard reaches it.
   final bool isFocusable;
@@ -91,15 +102,12 @@ class _PressableState extends State<Pressable> {
     final ring = _isFocusShown && widget.hasFocusRing
         ? FocusRingPainter(theme, cornerRadius: widget.cornerRadius)
         : null;
-    return Semantics(
-      container: true,
+    return PressableSemantics(
       label: widget.semanticLabel,
-      // Windows reads a button that is also a toggle as a plain button.
-      button: widget.isToggled == null,
-      toggled: widget.isToggled,
-      expanded: widget.isExpanded,
-      enabled: isEnabled,
       onTap: widget.onPressed,
+      isToggled: widget.isToggled,
+      isExpanded: widget.isExpanded,
+      isChosen: widget.isChosen,
       child: TapRegion(
         // As in a browser: a click anywhere else takes the focus away.
         onTapOutside: (_) => _focus.unfocus(),
@@ -124,7 +132,7 @@ class _PressableState extends State<Pressable> {
             child: MouseRegion(
               cursor: isEnabled
                   ? SystemMouseCursors.click
-                  : SystemMouseCursors.basic,
+                  : widget.disabledCursor,
               onEnter: (_) => setState(() => _isHovered = true),
               onExit: (_) => setState(() => _isHovered = false),
               child: RawGestureDetector(

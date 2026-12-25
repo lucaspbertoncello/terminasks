@@ -52,9 +52,7 @@ class CategorySearch extends StatelessWidget {
             // The field already has its name.
             ExcludeSemantics(
               child: Padding(
-                padding: EdgeInsets.only(
-                  top: _above(metrics, TerminalTypography.bodyLine),
-                ),
+                padding: EdgeInsets.only(top: _aboveSlash(metrics)),
                 child: WholeWidth(
                   key: const ValueKey('slash'),
                   child: Text(
@@ -70,9 +68,7 @@ class CategorySearch extends StatelessWidget {
               child: Container(
                 key: const ValueKey('field'),
                 height: metrics.snap(_height) - metrics.hairline,
-                padding: EdgeInsets.only(
-                  top: _above(metrics, TerminalTypography.smallLine),
-                ),
+                padding: EdgeInsets.only(top: _aboveField(metrics)),
                 child: TerminalTextField(
                   controller: controller,
                   focusNode: focusNode,
@@ -90,9 +86,19 @@ class CategorySearch extends StatelessWidget {
     );
   }
 
-  /// What puts a [line] in the middle of the room over the border.
+  double _aboveSlash(TerminalMetrics metrics) {
+    return metrics.snap(_above(metrics, TerminalTypography.bodyLine));
+  }
+
+  /// Down to the whole pixel, where today's app puts the letters of the field.
+  double _aboveField(TerminalMetrics metrics) {
+    return metrics.wholeWithin(_above(metrics, TerminalTypography.smallLine));
+  }
+
+  /// What puts a [line] in the middle of the room over the border, before it
+  /// is put on a whole pixel.
   double _above(TerminalMetrics metrics, double line) {
     final room = metrics.snap(_height) - metrics.hairline;
-    return metrics.snap((room - metrics.snap(line)) / 2);
+    return (room - metrics.snap(line)) / 2;
   }
 }
