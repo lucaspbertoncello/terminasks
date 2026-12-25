@@ -10,9 +10,10 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 const double _ringRoom = 2;
 
 /// Scrolls the agenda until the item that has [focus] is seen whole, below the
-/// header of the days and with the room of its ring. Nothing happens when it is
+/// header of the days and with the room of its ring. It goes there as the cursor
+/// does, or is there already when [isAtOnce]. Nothing happens when the item is
 /// not on screen.
-void revealInAgenda(FocusNode focus) {
+void revealInAgenda(FocusNode focus, {bool isAtOnce = false}) {
   final inside = focus.context;
   final item = inside == null ? null : AgendaItemView.around(inside);
   if (item == null) {
@@ -22,7 +23,7 @@ void revealInAgenda(FocusNode focus) {
   unawaited(
     revealCard(
       item,
-      duration: theme.motion.cursorSlide,
+      duration: isAtOnce ? Duration.zero : theme.motion.cursorSlide,
       margin: EdgeInsets.only(
         top: headerHeight(theme.metrics) + _ringRoom,
         bottom: _ringRoom,

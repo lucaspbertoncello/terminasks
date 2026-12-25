@@ -26,15 +26,21 @@ final class AgendaWeek {
   /// The task [id] when it has a block in this week, or null.
   Task? blockOf(String id) => _blockWith(id)?.task;
 
-  /// Whether the task [id] has a block or an item in a strip of this week.
-  bool has(String id) {
-    return _blockWith(id) != null ||
-        days.any(
-          (day) =>
-              day.anyTime.any((chip) => chip.task.id == id) ||
-              day.late.any((task) => task.id == id),
-        );
+  /// The tasks of the seven days, day by day. A late one may come twice: in its
+  /// strip and with a plate in the hours.
+  Iterable<Task> get tasks sync* {
+    for (final day in days) {
+      yield* day.blocks.map((block) => block.task);
+      yield* day.anyTime.map((chip) => chip.task);
+      yield* day.late;
+    }
   }
+
+  /// The task [id] when this week shows it, in the hours or in a strip, or null.
+  Task? taskOf(String id) => tasks.where((task) => task.id == id).firstOrNull;
+
+  /// Whether the task [id] has a block or an item in a strip of this week.
+  bool has(String id) => taskOf(id) != null;
 
   /// This week with the block of the task [id] on [day], one of the seven, at
   /// [span], over the whole width of that day.

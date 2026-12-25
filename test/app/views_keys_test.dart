@@ -9,8 +9,6 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
-import '../support/input/focus_task.dart';
-import '../support/input/has_focus.dart';
 import '../support/input/press_character.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_agenda_day.dart';
@@ -19,7 +17,6 @@ import '../support/pump/pump_day.dart';
 import '../support/pump/pump_filter_bar.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_view_switcher.dart';
-import '../support/tasks/agenda_tasks.dart';
 import '../support/tasks/sample_task.dart';
 
 const LogicalKeyboardKey _v = LogicalKeyboardKey.keyV;
@@ -139,40 +136,5 @@ void main() {
     expect(container.read(boardFilterProvider), filter);
     expect(container.read(openFacetProvider), isNull);
     expect(container.read(searchFocusProvider).hasFocus, isFalse);
-  }, variant: onWindows);
-
-  testWidgets('with the agenda on screen, the keys of the cursor change '
-      'nothing', (tester) async {
-    final container = await pumpAgendaDay(
-      tester,
-      tasks: [
-        timedTask('a', start: 9, end: 10),
-        timedTask('b', start: 11, end: 12),
-      ],
-    );
-    Future<void> pressAll() async {
-      for (final key in [
-        LogicalKeyboardKey.arrowDown,
-        LogicalKeyboardKey.arrowUp,
-        LogicalKeyboardKey.arrowLeft,
-        LogicalKeyboardKey.arrowRight,
-      ]) {
-        expect(await tester.sendKeyEvent(key), isTrue);
-      }
-      for (final character in ['h', 'j', 'k', 'l', 'g', 'G']) {
-        expect(await pressCharacter(tester, character), isTrue);
-      }
-      await settleLayer(tester);
-    }
-
-    await pressAll();
-    expect(container.read(selectedTaskProvider), isNull);
-
-    container.read(selectedTaskProvider.notifier).select('a');
-    await focusTask(tester, 'a');
-    await pressAll();
-
-    expect(container.read(selectedTaskProvider), 'a');
-    expect(hasFocus(tester, agendaBlock('a')), isTrue);
   }, variant: onWindows);
 }

@@ -4,6 +4,7 @@ import 'package:terminasks/ui/agenda/agenda_header.dart';
 import 'package:terminasks/ui/agenda/agenda_pane.dart';
 import 'package:terminasks/ui/agenda/agenda_strip.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -29,12 +30,15 @@ class AgendaBody extends StatelessWidget {
       controller: pane.controller,
       header: SizedBox(
         height: headerHeight(metrics),
-        child: AgendaHeader(
-          days: days,
-          openDay: openDay,
-          today: pane.today,
-          weights: weights,
-          onOpenDay: pane.onOpenDay,
+        child: FocusPlace(
+          0,
+          child: AgendaHeader(
+            days: days,
+            openDay: openDay,
+            today: pane.today,
+            weights: weights,
+            onOpenDay: pane.onOpenDay,
+          ),
         ),
       ),
       child: Column(
@@ -51,14 +55,17 @@ class AgendaBody extends StatelessWidget {
               firstHour: week.firstHour,
               hourHeight: size.hourHeight,
             ), metrics),
-            child: AgendaGrid(
-              week: week,
-              openDay: openDay,
-              today: pane.today,
-              now: pane.now,
-              hourHeight: size.hourHeight,
-              weights: weights,
-              blockBuilder: pane.blockBuilder,
+            child: FocusPlace(
+              3,
+              child: AgendaGrid(
+                week: week,
+                openDay: openDay,
+                today: pane.today,
+                now: pane.now,
+                hourHeight: size.hourHeight,
+                weights: weights,
+                blockBuilder: pane.blockBuilder,
+              ),
             ),
           ),
         ],
@@ -83,20 +90,23 @@ class _Strip extends StatelessWidget {
     final AgendaPane(:week, :openDay, :size) = pane;
     return SizedBox(
       height: isLate ? lateHeight(week, metrics) : anyTimeHeight(week, metrics),
-      child: AgendaStrip(
-        key: ValueKey(isLate ? 'late' : 'anyTime'),
-        label: isLate ? _lateLabel : _anyTimeLabel,
-        isLate: isLate,
-        chips: [
-          for (final day in week.days)
-            if (isLate)
-              [for (final task in day.late) (task: task, outcome: null)]
-            else
-              day.anyTime,
-        ],
-        openIndex: week.days.indexWhere((day) => day.day == openDay),
-        weights: size.weightsFor(openDay),
-        chipBuilder: pane.chipBuilder,
+      child: FocusPlace(
+        isLate ? 2 : 1,
+        child: AgendaStrip(
+          key: ValueKey(isLate ? 'late' : 'anyTime'),
+          label: isLate ? _lateLabel : _anyTimeLabel,
+          isLate: isLate,
+          chips: [
+            for (final day in week.days)
+              if (isLate)
+                [for (final task in day.late) (task: task, outcome: null)]
+              else
+                day.anyTime,
+          ],
+          openIndex: week.days.indexWhere((day) => day.day == openDay),
+          weights: size.weightsFor(openDay),
+          chipBuilder: pane.chipBuilder,
+        ),
       ),
     );
   }

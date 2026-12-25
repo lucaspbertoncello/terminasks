@@ -10,6 +10,8 @@ import 'package:terminasks/ui/agenda/agenda_focus.dart';
 import 'package:terminasks/ui/agenda/agenda_pane.dart';
 import 'package:terminasks/ui/agenda/agenda_pops.dart';
 import 'package:terminasks/ui/agenda/agenda_provider.dart';
+import 'package:terminasks/ui/agenda/agenda_reach.dart';
+import 'package:terminasks/ui/agenda/agenda_room.dart';
 import 'package:terminasks/ui/agenda/agenda_scroll_place.dart';
 import 'package:terminasks/ui/agenda/agenda_shown.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
@@ -41,9 +43,8 @@ class AgendaView extends ConsumerStatefulWidget {
 }
 
 class _AgendaViewState extends ConsumerState<AgendaView> {
-  static const EdgeInsets _around = EdgeInsets.fromLTRB(16, 20, 16, 24);
-
   late AgendaShown _shown;
+  late final AgendaReach _reach;
   late final AgendaScrollPlace _place = AgendaScrollPlace(_scene);
   late final AgendaPops _pops = AgendaPops(onEnd: () => setState(() {}));
 
@@ -66,6 +67,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   void initState() {
     super.initState();
     _shown = arrivedAgenda(ref) ?? emptyAgenda(ref, hasFailed: false);
+    _reach = AgendaReach(onArrive: _hold, onReach: _select);
     ref
       ..listenManual(agendaProvider, (_, _) => _receive())
       ..listenManual(openDayProvider, (_, day) {
@@ -87,6 +89,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
 
   @override
   void dispose() {
+    _reach.dispose();
     _pops.clear();
     _focus.clear();
     _place.dispose();
@@ -96,14 +99,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   @override
   Widget build(BuildContext context) {
     final (:week, :openDay, :today, :hasFailed) = _shown;
-    final snap = TerminalTheme.of(context).metrics.snap;
-    final agenda = Padding(
-      padding: EdgeInsets.fromLTRB(
-        snap(_around.left),
-        snap(_around.top),
-        snap(_around.right),
-        snap(_around.bottom),
-      ),
+    final agenda = AgendaRoom(
       child: AgendaPane(
         week: week,
         openDay: openDay,
@@ -154,12 +150,22 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
       time: TerminalTheme.of(context).motion.checkPop,
     );
     _focus.follow(
-      before,
-      arrived.week,
+      _shown,
+      arrived,
       frame: FocusScope.of(context, createDependency: false),
     );
     setState(() => _shown = arrived);
     _place.follow(_scene);
+  }
+
+  // Not the one of the place itself, which needs the measures of the screen to
+  // be created.
+  void _hold() => _place.hold();
+
+  void _select(String id) {
+    if (!_isWaiting) {
+      ref.read(selectedTaskProvider.notifier).select(id);
+    }
   }
 
   void _openDay(Day day) {

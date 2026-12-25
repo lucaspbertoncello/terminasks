@@ -3,6 +3,7 @@ import 'package:terminasks/domain/agenda/agenda_day.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid_painter.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -131,7 +132,10 @@ class _Day extends StatelessWidget {
                 agendaStripPadding + place * (agendaChipHeight + agendaChipGap),
               ),
               height: metrics.snap(agendaChipHeight),
-              child: strip.chipBuilder(chip, isLate: strip.isLate),
+              child: FocusPlace(
+                place,
+                child: strip.chipBuilder(chip, isLate: strip.isLate),
+              ),
             ),
         ],
       ),

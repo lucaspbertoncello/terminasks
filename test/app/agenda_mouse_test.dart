@@ -20,19 +20,9 @@ import '../support/tasks/sample_task.dart';
 final Day _tuesday = Day(2026, 12, 22);
 final Day _lastThursday = Day(2026, 12, 17);
 
-/// The room of the ring, above and below an item.
-const double _ring = 2;
-
 Future<void> _closeForm(WidgetTester tester) async {
   layersOf(tester).close();
   await settleLayer(tester);
-}
-
-void _expectWholeInSight(WidgetTester tester, Finder item) {
-  final sight = agendaSight(tester);
-  final rect = tester.getRect(item);
-  expect(rect.top, greaterThanOrEqualTo(sight.top + _ring));
-  expect(rect.bottom, lessThanOrEqualTo(sight.bottom - _ring));
 }
 
 void main() {
@@ -103,7 +93,7 @@ void main() {
     await settleLayer(tester);
 
     expect(formBox, findsOneWidget);
-    _expectWholeInSight(tester, block);
+    expectWholeInSight(tester, block);
   }, variant: onWindows);
 
   testWidgets('the chip of a late task takes to the plate that it left in the '
@@ -121,7 +111,7 @@ void main() {
 
     await clickOn(tester, agendaChip('owed', 'title'));
     await settleLayer(tester);
-    _expectWholeInSight(tester, agendaBlock('owed'));
+    expectWholeInSight(tester, agendaBlock('owed'));
 
     await _closeForm(tester);
     expect(hasFocus(tester, agendaBlock('owed')), isTrue);

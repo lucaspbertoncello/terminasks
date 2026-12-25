@@ -10,10 +10,13 @@ import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../support/fakes/slow_tasks_repository.dart';
 import '../support/fakes/watched_tasks_repository.dart';
 import '../support/input/click_on.dart';
+import '../support/input/has_focus.dart';
+import '../support/input/press_character.dart';
 import '../support/input/turn_wheel.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_agenda_day.dart';
@@ -105,6 +108,33 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Reabrir')), findsNothing);
     expect(agendaChip('any0'), findsOneWidget);
   }, variant: onWindows);
+
+  testWidgets(
+    'meanwhile the keys walk nowhere and act on no task, and what gets '
+    'the focus is not selected',
+    (tester) async {
+      await _pumpSlow(tester);
+      final container = tester.container();
+      container.read(selectedTaskProvider.notifier).select('late0');
+      container.read(openDayProvider.notifier).open(_nextFriday);
+      await tester.pump(_delay ~/ 2);
+
+      for (final character in ['j', 'G', 'd', 'e']) {
+        await pressCharacter(tester, character);
+      }
+      container.read(cardFocusProvider('any0')).requestFocus();
+      await tester.pump();
+
+      expect(hasFocus(tester, agendaChip('any0')), isTrue);
+      expect(container.read(selectedTaskProvider), 'late0');
+      expect(container.read(openLayerProvider), isNull);
+      await tester.pump(_delay);
+      await waitForDatabase(tester);
+      await pressCharacter(tester, 'j');
+      expect(container.read(selectedTaskProvider), 'next');
+    },
+    variant: onWindows,
+  );
 
   testWidgets('with a failure that stays, another week opens, empty, and its '
       'days answer', (tester) async {
