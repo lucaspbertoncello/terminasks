@@ -63,21 +63,22 @@ void main() {
     expect(paragraph.overflow, TextOverflow.ellipsis);
   });
 
-  testWidgets('each new message is announced, even with the same words', (
-    tester,
-  ) async {
+  testWidgets('draws each message as it comes and goes, and announces '
+      'nothing itself', (tester) async {
     final container = await pumpBarPart(tester, _text);
     final messages = container.read(statusMessageProvider.notifier);
 
-    for (final text in ['modo claro', 'modo claro', 'modo escuro']) {
+    for (final text in ['modo claro', 'modo escuro']) {
       messages.show(text);
+      // The one of the provider.
+      expect(tester.takeAnnouncements(), hasLength(1));
       await tester.pump();
 
-      expect(tester.takeAnnouncements().map((said) => said.message), [text]);
+      expect(find.text(text), findsOneWidget);
+      expect(tester.takeAnnouncements(), isEmpty);
     }
 
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(RichText), findsNothing);
-    expect(tester.takeAnnouncements(), isEmpty);
   });
 }

@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/filter_facet.dart';
+
+/// The facet whose list is open. One opened by the keyboard takes the focus.
+typedef OpenFacet = ({FilterFacet facet, bool isByKeyboard});
+
+/// The list of options that is open in the filters, or null when none is.
+final NotifierProvider<OpenFacetNotifier, OpenFacet?> openFacetProvider =
+    NotifierProvider(OpenFacetNotifier.new);
+
+/// Opens and closes the lists of options.
+class OpenFacetNotifier extends Notifier<OpenFacet?> {
+  @override
+  OpenFacet? build() => null;
+
+  /// Opens the list of [facet] in place of the one that was open.
+  void open(FilterFacet facet, {bool isByKeyboard = false}) {
+    state = (facet: facet, isByKeyboard: isByKeyboard);
+  }
+
+  /// Leaves no list open.
+  void close() => state = null;
+}

@@ -6,7 +6,8 @@ import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
-/// The tasks in the database of the app, writing down who follows them.
+/// The tasks in the database of the app, writing down who follows them and what
+/// is saved.
 final class WatchedTasksRepository extends TasksRepository {
   /// Creates the repository. With [_answer], it is what `watchBetween` gives,
   /// in place of what is in the database.
@@ -20,6 +21,9 @@ final class WatchedTasksRepository extends TasksRepository {
   /// The first day of each `watchBetween` that was let go, in order.
   final List<Day> letGo = [];
 
+  /// Each task given to `save`, in order, refused or not.
+  final List<Task> saved = [];
+
   @override
   Stream<List<Task>> watchBetween(Day first, Day last) {
     asked.add(first);
@@ -28,6 +32,12 @@ final class WatchedTasksRepository extends TasksRepository {
       first,
       answer == null ? super.watchBetween(first, last) : answer(),
     );
+  }
+
+  @override
+  Future<void> save(Task task) {
+    saved.add(task);
+    return super.save(task);
   }
 
   Stream<List<Task>> _follow(Day first, Stream<List<Task>> tasks) async* {
