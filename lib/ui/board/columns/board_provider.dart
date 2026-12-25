@@ -1,0 +1,56 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/board_columns.dart';
+import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
+
+/// The open day on the board: its columns, how many tasks they show, how many
+/// the day has, and whether the filter may leave some out.
+typedef BoardView = ({
+  List<BoardColumn> columns,
+  int shownCount,
+  int dayCount,
+  bool isFiltered,
+});
+
+/// The board of the open day.
+///
+/// It is loading until the categories come too: without them, every task would
+/// pass for one with no category. A failure is worth more than what was read
+/// before it.
+final Provider<AsyncValue<BoardView>> boardProvider = Provider((ref) {
+  final tasks = ref.watch(dayTasksProvider);
+  final categories = ref.watch(categoriesProvider);
+  final filter = ref.watch(boardFilterProvider);
+  return switch ((tasks, categories)) {
+    (AsyncError(:final error, :final stackTrace), _) ||
+    (
+      _,
+      AsyncError(:final error, :final stackTrace),
+    ) => AsyncError(error, stackTrace),
+    (AsyncData(value: final tasks), AsyncData(value: final categories)) =>
+      AsyncData(_viewOf(tasks, categories, filter)),
+    _ => const AsyncLoading(),
+  };
+});
+
+BoardView _viewOf(
+  List<Task> dayTasks,
+  List<Category> categories,
+  BoardFilter filter,
+) {
+  final columns = boardColumns(
+    dayTasks,
+    filter,
+    categoryIds: {for (final category in categories) category.id},
+  );
+  return (
+    columns: columns,
+    shownCount: columns.fold(0, (count, column) => count + column.tasks.length),
+    dayCount: dayTasks.length,
+    isFiltered: filter.isActive,
+  );
+}
