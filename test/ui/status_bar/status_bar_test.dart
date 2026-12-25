@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/status_bar/app_mode.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -22,7 +23,7 @@ const List<String> _pieces = [
 
 const Widget _bar = Align(
   alignment: Alignment.bottomCenter,
-  child: StatusBar(),
+  child: StatusBar(mode: AppMode.normal),
 );
 
 void main() {

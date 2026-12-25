@@ -70,4 +70,12 @@ void main() {
 
     expect(progressLabel(DayProgress(tasks)), '1 feita e 1 em progresso, de 2');
   });
+
+  test('a day of the calendar says its date and what is open there', () {
+    expect(
+      monthDayLabel(_thursday, (openCount: 9, lateCount: 2)),
+      '24 de dezembro, 9 em aberto',
+    );
+    expect(monthDayLabel(_thursday, null), '24 de dezembro');
+  });
 }

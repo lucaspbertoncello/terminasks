@@ -30,7 +30,10 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.expand => _expand,
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
-      TerminalGlyphShape.close => _close,
+      // The triangles are in the box of an icon, as the cross.
+      TerminalGlyphShape.close ||
+      TerminalGlyphShape.previous ||
+      TerminalGlyphShape.next => _close,
     };
     return CustomPaint(
       size: Size(metrics.snap(size.width), metrics.snap(size.height)),

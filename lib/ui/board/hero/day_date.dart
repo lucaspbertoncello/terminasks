@@ -18,6 +18,7 @@ class DayDate extends StatelessWidget {
     required this.today,
     required this.clock,
     required this.onPressed,
+    this.isExpanded,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class DayDate extends StatelessWidget {
 
   /// What a click, Enter or Space does; null draws the date without a button.
   final VoidCallback? onPressed;
+
+  /// Whether what it opens is open; null when it opens nothing.
+  final bool? isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +61,7 @@ class DayDate extends StatelessWidget {
           : Pressable(
               onPressed: onPressed,
               semanticLabel: 'escolher data. $label',
+              isExpanded: isExpanded,
               cornerRadius: TerminalCorners.panel,
               builder: (_, states) =>
                   box(isHovered: states.contains(WidgetState.hovered)),
