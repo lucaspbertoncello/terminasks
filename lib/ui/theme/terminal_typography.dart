@@ -14,6 +14,12 @@ final class TerminalTypography {
   /// The line of [small].
   static const double smallLine = 20;
 
+  // A browser rounds the height of the letters before it puts them in the middle
+  // of the line, and Flutter only rounds at the end: at the full height of the
+  // line, the letters of [small] and [title] would stand 1 px lower than today.
+  // The engine rounds the line up again, so its box keeps the whole height.
+  static const double _browserRounding = 0.45;
+
   static const String _family = 'Geist Mono';
 
   // As in the app of today. Geist Mono has no slashed zero, and ignores it.
@@ -29,7 +35,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 15,
-    height: bodyLine / 15,
+    height: (bodyLine - _browserRounding) / 15,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
@@ -39,7 +45,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 13,
-    height: smallLine / 13,
+    height: (smallLine - _browserRounding) / 13,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
@@ -49,7 +55,7 @@ final class TerminalTypography {
     fontFamily: _family,
     fontFeatures: _features,
     fontSize: 16,
-    height: bodyLine / 16,
+    height: (bodyLine - _browserRounding) / 16,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
   );
