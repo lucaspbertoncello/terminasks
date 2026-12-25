@@ -55,11 +55,29 @@ final class TerminalMotion {
   /// A notice that leaves.
   Duration get toastOut => _milliseconds(220);
 
+  /// The ground of a block of the agenda, and the look of its box.
+  Duration get blockGround => _milliseconds(140);
+
+  /// The ring around a block of the agenda.
+  Duration get blockRing => _milliseconds(160);
+
+  /// The inside of the box of a block, when the task is done.
+  Duration get boxFill => _milliseconds(180);
+
+  /// The grip at the foot of a block that shows.
+  Duration get gripIn => _milliseconds(140);
+
+  /// The box that pops when a task is completed.
+  Duration get checkPop => _milliseconds(300);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
   /// The curve of what changes place: leaves fast and lands slowly.
   Curve get glide => const Cubic(0.16, 1, 0.3, 1);
+
+  /// The curve of what goes a little past its place and comes back.
+  Curve get back => const Cubic(0.34, 1.42, 0.64, 1);
 
   Duration _milliseconds(int milliseconds) {
     return _isReduced ? Duration.zero : Duration(milliseconds: milliseconds);

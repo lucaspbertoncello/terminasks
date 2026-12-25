@@ -21,6 +21,9 @@ class TerminalGlyph extends StatelessWidget {
   /// a line of text.
   static const double loopSide = 14;
 
+  /// The side of the box of the drawings of a day that is over.
+  static const double plateSide = 15;
+
   /// What is drawn.
   final TerminalGlyphShape shape;
 
@@ -36,6 +39,9 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.forward => _forward,
       TerminalGlyphShape.close => _close,
       TerminalGlyphShape.loop => const Size.square(loopSide),
+      TerminalGlyphShape.doneMark ||
+      TerminalGlyphShape.lateClock ||
+      TerminalGlyphShape.skippedDash => const Size.square(plateSide),
     };
     return CustomPaint(
       size: Size(metrics.snap(size.width), metrics.snap(size.height)),

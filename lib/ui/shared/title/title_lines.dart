@@ -30,7 +30,8 @@ const double _shortEndWaste = 1e12;
 /// [splitsWords]; without it, the word has a line of its own, whole.
 ///
 /// With [maxLines], a title that goes on ends in [titleEllipsis], which is
-/// [ellipsis] wide.
+/// [ellipsis] wide. With [fillsLine], there is one line only, which takes as
+/// many letters as fit before that ellipsis, and none of the rules above.
 List<String> titleLines(
   String text, {
   required List<double> edges,
@@ -38,13 +39,21 @@ List<String> titleLines(
   required double ellipsis,
   required bool splitsWords,
   int? maxLines,
+  bool fillsLine = false,
 }) {
   final letters = text.characters.toList();
+  String written(int start, int end) => letters.sublist(start, end).join();
+  final room = _Room(edges, width);
+  if (fillsLine) {
+    final end = letters.length;
+    final isWhole = room.lastFit(0, end) == end;
+    final cut = isWhole ? end : room.lastFit(0, end, spare: ellipsis);
+    return [written(0, cut) + (isWhole ? '' : titleEllipsis)];
+  }
   final pieces = titlePieces(letters);
   if (pieces.isEmpty) {
     return const [''];
   }
-  final room = _Room(edges, width);
   final all = room.fill(pieces, splitsWords: splitsWords);
   final kept = all.take(maxLines ?? all.length).toList();
   // For the last word to be short, the title ends where the lines do.
@@ -54,7 +63,6 @@ List<String> titleLines(
       ? room.withoutShortEnd(kept)
       : kept;
 
-  String written(int start, int end) => letters.sublist(start, end).join();
   final last = lines.last;
   final start = last.first.start;
   return [

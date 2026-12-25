@@ -1,6 +1,33 @@
 import 'package:flutter/painting.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
+/// Paints on [canvas], at [offset], the [titleStrikes] of what [painter] wrote
+/// in [style], when the style asks for a line across it.
+void paintStrikes(
+  Canvas canvas,
+  Offset offset,
+  TextPainter painter, {
+  required TextStyle style,
+  required TextScaler scaler,
+  required double ascent,
+  required TerminalMetrics metrics,
+}) {
+  final TextStyle(:decoration, :decorationColor, :color, :fontSize) = style;
+  final isStruck = decoration?.contains(TextDecoration.lineThrough) ?? false;
+  if (decorationColor ?? color case final color? when isStruck) {
+    final size = scaler.scale(fontSize ?? kDefaultFontSize);
+    final ink = Paint()..color = color;
+    for (final strike in titleStrikes(
+      painter,
+      size: size,
+      ascent: ascent,
+      metrics: metrics,
+    )) {
+      canvas.drawRect(strike.shift(offset), ink);
+    }
+  }
+}
+
 /// The line across each line of what [painter] wrote, in letters of [size]
 /// whose font goes [ascent] above the row on which they stand.
 ///

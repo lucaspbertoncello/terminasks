@@ -113,6 +113,9 @@ String _letterOf(TerminalGlyphShape shape) {
     TerminalGlyphShape.forward => '→',
     TerminalGlyphShape.close => '×',
     TerminalGlyphShape.loop => '',
+    TerminalGlyphShape.doneMark => '',
+    TerminalGlyphShape.lateClock => '',
+    TerminalGlyphShape.skippedDash => '',
   };
 }
 

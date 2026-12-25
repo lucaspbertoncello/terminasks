@@ -10,13 +10,15 @@ import 'package:terminasks/ui/agenda/agenda_pane.dart';
 import '../look/agenda_state.dart';
 import '../look/pump_look.dart';
 import '../look/today_look.dart';
+import 'agenda_items.dart';
 
 /// What the agenda of [pumpAgenda] asked for, in order: `open 2026-12-25`,
 /// `restore` or `touched`.
 typedef AgendaCalls = List<String>;
 
 /// Shows the pane of [state] in its place in the window, with a plain box of the
-/// color of today where each block and each chip goes.
+/// color of today where each block and each chip goes, or with [items] in their
+/// place.
 ///
 /// [week], [now], [scroll] and [hasFailed] change what the state has. The
 /// controller of the scrolling is given back.
@@ -29,6 +31,7 @@ Future<ScrollController> pumpAgenda(
   double? scroll,
   bool hasFailed = false,
   AgendaCalls? calls,
+  AgendaItems? items,
 }) async {
   final controller = ScrollController(
     initialScrollOffset: scroll ?? state.scroll,
@@ -45,6 +48,7 @@ Future<ScrollController> pumpAgenda(
       now: now,
       hasFailed: hasFailed,
       calls: calls,
+      items: items,
     ),
     at: _placeOf(state),
     tone: tone,
@@ -70,6 +74,7 @@ AgendaPane agendaPaneOf(
   DateTime? now,
   bool hasFailed = false,
   AgendaCalls? calls,
+  AgendaItems? items,
 }) {
   final moment = now ?? state.scene.now;
   return AgendaPane(
@@ -83,9 +88,11 @@ AgendaPane agendaPaneOf(
     onTouched: () => calls?.add('touched'),
     onOpenDay: (day) => calls?.add('open ${day.code}'),
     onRestore: () => calls?.add('restore'),
-    blockBuilder: (block) => _blockBox(state.look, block, tone),
-    chipBuilder: (chip, {required isLate}) =>
-        _chipBox(state.look, chip, tone, isLate: isLate),
+    blockBuilder: items?.block ?? (block) => _blockBox(state.look, block, tone),
+    chipBuilder:
+        items?.chip ??
+        (chip, {required isLate}) =>
+            _chipBox(state.look, chip, tone, isLate: isLate),
   );
 }
 

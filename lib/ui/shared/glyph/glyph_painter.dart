@@ -21,6 +21,15 @@ enum TerminalGlyphShape {
 
   /// An arrow that turns: this repeats itself.
   loop,
+
+  /// A check drawn by hand: what was done, on a day that is over.
+  doneMark,
+
+  /// A clock drawn by hand: what is still owed, on a day that is over.
+  lateClock,
+
+  /// A dash drawn by hand: what was skipped, on a day that is over.
+  skippedDash,
 }
 
 /// Draws a [TerminalGlyphShape] as today's app shows it, where it comes from
@@ -72,6 +81,12 @@ class GlyphPainter extends CustomPainter {
         _drawLines(canvas, size, crossDrawing());
       case TerminalGlyphShape.loop:
         _drawLines(canvas, size, loopDrawing());
+      case TerminalGlyphShape.doneMark:
+        _drawLines(canvas, size, doneDrawing());
+      case TerminalGlyphShape.lateClock:
+        _drawLines(canvas, size, lateDrawing());
+      case TerminalGlyphShape.skippedDash:
+        _drawLines(canvas, size, skippedDrawing());
     }
   }
 

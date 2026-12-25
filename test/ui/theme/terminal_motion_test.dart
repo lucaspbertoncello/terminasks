@@ -22,6 +22,11 @@ void main() {
     expect(motion.popover, const Duration(milliseconds: 160));
     expect(motion.toastIn, const Duration(milliseconds: 280));
     expect(motion.toastOut, const Duration(milliseconds: 220));
+    expect(motion.blockGround, const Duration(milliseconds: 140));
+    expect(motion.blockRing, const Duration(milliseconds: 160));
+    expect(motion.boxFill, const Duration(milliseconds: 180));
+    expect(motion.gripIn, const Duration(milliseconds: 140));
+    expect(motion.checkPop, const Duration(milliseconds: 300));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -43,6 +48,11 @@ void main() {
     expect(motion.popover, Duration.zero);
     expect(motion.toastIn, Duration.zero);
     expect(motion.toastOut, Duration.zero);
+    expect(motion.blockGround, Duration.zero);
+    expect(motion.blockRing, Duration.zero);
+    expect(motion.boxFill, Duration.zero);
+    expect(motion.gripIn, Duration.zero);
+    expect(motion.checkPop, Duration.zero);
   });
 
   test('the curves are the ones of today', () {
@@ -55,6 +65,14 @@ void main() {
           .having((curve) => curve.a, 'a', 0.16)
           .having((curve) => curve.b, 'b', 1)
           .having((curve) => curve.c, 'c', 0.3)
+          .having((curve) => curve.d, 'd', 1),
+    );
+    expect(
+      motion.back,
+      isA<Cubic>()
+          .having((curve) => curve.a, 'a', 0.34)
+          .having((curve) => curve.b, 'b', 1.42)
+          .having((curve) => curve.c, 'c', 0.64)
           .having((curve) => curve.d, 'd', 1),
     );
   });

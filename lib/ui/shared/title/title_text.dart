@@ -15,6 +15,7 @@ class TitleText extends LeafRenderObjectWidget {
     required this.style,
     this.maxLines,
     this.splitsWords = true,
+    this.fillsLine = false,
     super.key,
   }) : assert(maxLines == null || maxLines > 0, 'A title has a line');
 
@@ -31,6 +32,10 @@ class TitleText extends LeafRenderObjectWidget {
   /// a card. Otherwise it is cut at the edge, as in the agenda.
   final bool splitsWords;
 
+  /// Whether it is one line only, which takes as many letters as fit before
+  /// `…`, as a browser cuts a line that does not wrap.
+  final bool fillsLine;
+
   @override
   RenderTitle createRenderObject(BuildContext context) {
     return RenderTitle(
@@ -38,6 +43,7 @@ class TitleText extends LeafRenderObjectWidget {
       style: style,
       maxLines: maxLines,
       splitsWords: splitsWords,
+      fillsLine: fillsLine,
       textScaler: MediaQuery.textScalerOf(context),
       metrics: TerminalTheme.of(context).metrics,
     );
@@ -50,6 +56,7 @@ class TitleText extends LeafRenderObjectWidget {
       ..style = style
       ..maxLines = maxLines
       ..splitsWords = splitsWords
+      ..fillsLine = fillsLine
       ..textScaler = MediaQuery.textScalerOf(context)
       ..metrics = TerminalTheme.of(context).metrics;
   }
