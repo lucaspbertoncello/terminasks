@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/app/sound/start_sound_player.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -8,7 +9,8 @@ import 'package:terminasks/app/window/window_manager_app_window.dart';
 import 'package:terminasks/data/database/app_database_file.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
-/// The clock of the computer, which nothing else reads.
+/// The clock of the computer. Only the sounds of Windows read it on their own
+/// too, to tell how late each one is.
 const DateTime Function() _now = DateTime.now;
 
 /// Opens the window and the data, and only then draws: the first frame is
@@ -20,10 +22,22 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final window = await _openWindow();
   final first = await _load();
+  final playSound = startSoundPlayer(
+    operatingSystem: Platform.operatingSystem,
+    executable: Platform.resolvedExecutable,
+  );
   // The gate makes a ProviderScope for each load. One out here would silence
   // the warning and break the app: the providers would not see the database.
   // ignore: riverpod_lint/missing_provider_scope
-  runApp(StartupGate(first: first, load: _load, now: _now, window: window));
+  runApp(
+    StartupGate(
+      first: first,
+      load: _load,
+      now: _now,
+      window: window,
+      playSound: playSound,
+    ),
+  );
 }
 
 /// Opens the window, or ends the app: there is nowhere else to show a failure,

@@ -26,9 +26,13 @@ final Map<AppSound, Uint8List> _silence = {
       sound: Uint8List(sound == AppSound.dayTurn ? _longBytes : _shortBytes),
 };
 
-/// Waits until [device] ends, and gives up after 3 s.
-Future<Duration> _timeUntilItEnds(SoundDevice device) async {
+/// Plays [sound] on [device] and waits until it ends, or gives up after 3 s.
+///
+/// The time that playing itself takes counts too.
+Future<Duration> _timeUntilItEnds(SoundDevice device, AppSound sound) async {
   final watch = Stopwatch()..start();
+  expect(device.play(sound), isTrue);
+  expect(device.isPlaying, isTrue);
   while (device.isPlaying && watch.elapsed < const Duration(seconds: 3)) {
     await Future<void>.delayed(const Duration(milliseconds: 1));
   }
@@ -49,9 +53,10 @@ void main() {
   // Closed with no stop before, as the voices do.
   Future<void> playAndClose(AppSound sound, {required bool waits}) async {
     final device = openHere();
-    expect(device.play(sound), isTrue);
     if (waits) {
-      await _timeUntilItEnds(device);
+      await _timeUntilItEnds(device, sound);
+    } else {
+      expect(device.play(sound), isTrue);
     }
     device.close();
   }
@@ -74,19 +79,15 @@ void main() {
     test('a short sound plays and ends', () async {
       expect(device.isPlaying, isFalse);
 
-      expect(device.play(AppSound.tick), isTrue);
-      expect(device.isPlaying, isTrue);
+      final time = await _timeUntilItEnds(device, AppSound.tick);
 
-      expect((await _timeUntilItEnds(device)).inMilliseconds, lessThan(250));
+      expect(time.inMilliseconds, lessThan(250));
     });
 
     test('a long sound takes the time of its samples', () async {
-      expect(device.play(AppSound.dayTurn), isTrue);
+      final time = await _timeUntilItEnds(device, AppSound.dayTurn);
 
-      expect(
-        (await _timeUntilItEnds(device)).inMilliseconds,
-        inInclusiveRange(400, 900),
-      );
+      expect(time.inMilliseconds, inInclusiveRange(400, 900));
     });
 
     test('a sound without samples plays nothing', () {
@@ -95,8 +96,7 @@ void main() {
     });
 
     test('the same output plays again after a sound ends', () async {
-      device.play(AppSound.tick);
-      await _timeUntilItEnds(device);
+      await _timeUntilItEnds(device, AppSound.tick);
 
       expect(device.play(AppSound.dayTurn), isTrue);
       expect(device.isPlaying, isTrue);

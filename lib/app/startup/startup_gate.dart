@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window.dart';
@@ -27,6 +28,7 @@ class StartupGate extends StatefulWidget {
     required this.load,
     required this.now,
     required this.window,
+    required this.playSound,
     super.key,
   });
 
@@ -41,6 +43,9 @@ class StartupGate extends StatefulWidget {
 
   /// The window the app is in.
   final AppWindow window;
+
+  /// Plays the sounds of the app in this computer.
+  final SoundPlayer playSound;
 
   @override
   State<StartupGate> createState() => _StartupGateState();
@@ -68,6 +73,7 @@ class _StartupGateState extends State<StartupGate> {
       overrides: [
         appWindowProvider.overrideWithValue(widget.window),
         readNowProvider.overrideWithValue(widget.now),
+        soundPlayerProvider.overrideWithValue(widget.playSound),
         initialToneProvider.overrideWithValue(switch (result) {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,

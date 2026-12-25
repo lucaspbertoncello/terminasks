@@ -13,10 +13,14 @@ const int _bytesInMillisecond = 96;
 /// How far a file may be from the length that was measured: 2 ms.
 const int _slack = 192;
 
-/// Where each number is in the header of a file.
+/// Where each text and each number is in the header of a file.
+const int _kindAt = 8;
+const int _formatAt = 12;
+const int _codeAt = 20;
 const int _channelsAt = 22;
 const int _hertzAt = 24;
 const int _bitsAt = 34;
+const int _dataAt = 36;
 const int _headerLength = 44;
 
 Uint8List _fileOf(AppSound sound) {
@@ -76,6 +80,16 @@ void main() {
       'a header that was cut': tick.sublist(0, _headerLength - 1),
       'samples that were cut': tick.sublist(0, tick.length - 2),
       'what is not a sound': _changed((file) => file.setUint8(0, 0)),
+      'another kind of file': _changed((file) => file.setUint8(_kindAt, 0)),
+      'a format that is not told': _changed(
+        (file) => file.setUint8(_formatAt, 0),
+      ),
+      'samples of another code': _changed(
+        (file) => file.setUint16(_codeAt, 3, Endian.little),
+      ),
+      'something else before the samples': _changed(
+        (file) => file.setUint8(_dataAt, 0),
+      ),
       'another rate': _changed(
         (file) => file.setUint32(_hertzAt, 44100, Endian.little),
       ),

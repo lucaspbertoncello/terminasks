@@ -58,6 +58,7 @@ Future<StartupReady> _open(WidgetTester tester, File file) async {
       load: load,
       now: DateTime.now,
       window: FakeAppWindow(),
+      playSound: (_) {},
     ),
   );
   await tester.pump();

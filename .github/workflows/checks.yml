@@ -93,6 +93,18 @@ jobs:
           bash tool/ci/report.sh "build (${{ matrix.system }})"
           flutter build ${{ matrix.system }} --release
 
+      # These two play the files of the app; Windows, what it has in memory.
+      - name: Check that the app has its sounds
+        if: matrix.system != 'windows'
+        env:
+          EXECUTABLE: >-
+            ${{ matrix.system == 'linux'
+            && 'build/linux/x64/release/bundle/terminasks'
+            || 'build/macos/Build/Products/Release/terminasks.app/Contents/MacOS/terminasks' }}
+        run: >-
+          bash tool/ci/report.sh "sounds (${{ matrix.system }})"
+          dart tool/ci/check_sounds.dart "$EXECUTABLE"
+
       - name: Open the app
         if: matrix.system == 'windows'
         run: >-
