@@ -33,8 +33,8 @@ class GlyphPainter extends CustomPainter {
   // How far the head of the arrow goes above its line, and below it.
   static const double _wing = 2;
 
-  // Where the line of the check goes through, in a box of 10 x 18, and how thick
-  // it is: measured in the photo of today's app.
+  // Where the line of the check goes through, in a box of 10 x 18, and how
+  // thick it is: measured in the photo of today's app.
   static const Size _checkBox = Size(10, 18);
   static const double _checkLine = 1.3;
   static const List<Offset> _checkEnds = [

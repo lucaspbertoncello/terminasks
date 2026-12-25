@@ -102,30 +102,10 @@ class _PopoverState extends State<Popover> with WidgetsBindingObserver {
       onTapOutside: widget.isOpen ? (_) => widget.onClose() : null,
       child: OverlayPortal.overlayChildLayoutBuilder(
         controller: _portal,
-        overlayChildBuilder: _buildList,
+        overlayChildBuilder: (_, place) => widget.isOpen
+            ? _HangingList(widget, place: place, groupId: this)
+            : const SizedBox.shrink(),
         child: widget.child,
-      ),
-    );
-  }
-
-  Widget _buildList(BuildContext context, OverlayChildLayoutInfo place) {
-    if (!widget.isOpen) {
-      return const SizedBox.shrink();
-    }
-    return PopoverLayout(
-      anchor: MatrixUtils.transformRect(
-        place.childPaintTransform,
-        Offset.zero & place.childSize,
-      ),
-      gap: widget.gap,
-      minWidth: widget.minWidth,
-      mayOpenUpwards: widget.mayOpenUpwards,
-      child: TapRegion(
-        groupId: this,
-        child: PopoverPanel(
-          boxKey: widget.panelKey,
-          child: Builder(builder: widget.builder),
-        ),
       ),
     );
   }
@@ -159,5 +139,38 @@ class _PopoverState extends State<Popover> with WidgetsBindingObserver {
       widget.onClose();
     }
     return KeyEventResult.handled;
+  }
+}
+
+/// The open list, where its owner is now.
+class _HangingList extends StatelessWidget {
+  const _HangingList(this.asked, {required this.place, required this.groupId});
+
+  final Popover asked;
+
+  /// Where the owner is in the window.
+  final OverlayChildLayoutInfo place;
+
+  /// Of the owner: a press on the list is not outside of it.
+  final Object groupId;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopoverLayout(
+      anchor: MatrixUtils.transformRect(
+        place.childPaintTransform,
+        Offset.zero & place.childSize,
+      ),
+      gap: asked.gap,
+      minWidth: asked.minWidth,
+      mayOpenUpwards: asked.mayOpenUpwards,
+      child: TapRegion(
+        groupId: groupId,
+        child: PopoverPanel(
+          boxKey: asked.panelKey,
+          child: Builder(builder: asked.builder),
+        ),
+      ),
+    );
   }
 }

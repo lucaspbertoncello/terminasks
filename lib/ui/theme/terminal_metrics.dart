@@ -26,6 +26,10 @@ final class TerminalMetrics {
 
   static const double _titleBar = 40;
 
+  /// The least that stays between what floats over the app and each side of the
+  /// window.
+  static const double floatingEdge = 8;
+
   final double _pixelRatio;
 
   /// The width of one character of the body text.

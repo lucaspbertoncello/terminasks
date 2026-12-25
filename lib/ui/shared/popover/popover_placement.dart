@@ -2,9 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-
-// The least that is left between what floats and each side of the window.
-const double _edge = 8;
+import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Where a list that hangs from [anchor] goes in a window of the size [window].
 ///
@@ -20,13 +18,14 @@ Rect popoverRect({
   required double minWidth,
   required bool mayOpenUpwards,
 }) {
+  const edge = TerminalMetrics.floatingEdge;
   final width = min(
     max(content.width, max(anchor.width, minWidth)),
-    max(0.0, window.width - 2 * _edge),
+    max(0.0, window.width - 2 * edge),
   );
-  final left = max(_edge, min(anchor.left, window.width - _edge - width));
-  final below = max(0.0, window.height - _edge - anchor.bottom - gap);
-  final above = max(0.0, anchor.top - gap - _edge);
+  final left = max(edge, min(anchor.left, window.width - edge - width));
+  final below = max(0.0, window.height - edge - anchor.bottom - gap);
+  final above = max(0.0, anchor.top - gap - edge);
   final opensUpwards =
       mayOpenUpwards &&
       content.height > below + precisionErrorTolerance &&

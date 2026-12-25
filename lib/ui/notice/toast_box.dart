@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// A notice that floats over the app. It comes up as it appears and goes down
 /// as it leaves.
@@ -68,21 +68,22 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
-      context,
-    );
+    final theme = TerminalTheme.of(context);
+    final (colors, metrics) = (theme.colors, theme.metrics);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: metrics.snap(_sidePadding * metrics.smallCharacter),
         vertical: metrics.snap(_padding),
       ),
-      decoration: BoxDecoration(
-        color: colors.bg1,
-        border: Border.all(color: colors.line2, width: metrics.hairline),
-        borderRadius: BorderRadius.circular(_radius),
-        boxShadow: [
-          browserShadow(color: colors.shadow, down: 14, blur: 30, spread: -12),
-        ],
+      decoration: floatingBox(
+        theme,
+        radius: _radius,
+        shadow: browserShadow(
+          color: colors.shadow,
+          down: 14,
+          blur: 30,
+          spread: -12,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -94,7 +95,7 @@ class _Notice extends StatelessWidget {
             child: WholeWidth(
               child: Text(
                 text,
-                style: typography.notice.copyWith(color: colors.fg),
+                style: theme.typography.notice.copyWith(color: colors.fg),
               ),
             ),
           ),

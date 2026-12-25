@@ -9,7 +9,8 @@ const String titleEllipsis = '…';
 // In pixels. What fits exactly may come a hair wider.
 const double _slack = 0.001;
 
-// How many lines from the end are broken again, and the fewest pieces they need.
+// How many lines from the end are broken again, and the fewest pieces they
+// need.
 const int _rebrokenLines = 4;
 const int _fewestPieces = 4;
 
@@ -138,11 +139,11 @@ final class _Room {
     return line.length == 1 && widthOf(line) < width / 3 - _slack;
   }
 
-  /// The way of putting [pieces] on [count] lines that leaves the least [waste]:
-  /// the sum of the squares of what is left on each line but the last, which
-  /// only counts when a short piece is alone on it. Of two that leave the same,
-  /// the one that breaks earlier: there the rounding of a browser decides.
-  /// Null when they do not fit.
+  /// The way of putting [pieces] on [count] lines that leaves the least
+  /// [waste]: the sum of the squares of what is left on each line but the last,
+  /// which only counts when a short piece is alone on it. Of two that leave the
+  /// same, the one that breaks earlier: there the rounding of a browser
+  /// decides. Null when they do not fit.
   ({double waste, List<List<TitlePiece>> lines})? _mostEven(
     List<TitlePiece> pieces,
     int count,

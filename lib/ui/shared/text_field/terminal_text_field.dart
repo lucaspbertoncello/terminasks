@@ -99,7 +99,11 @@ class _TerminalTextFieldState extends State<TerminalTextField>
                   // The selection shows only with the focus, as in a browser.
                   ListenableBuilder(
                     listenable: widget.focusNode,
-                    builder: (context, _) => _editable(context, style),
+                    builder: (_, _) => _Editable(
+                      widget,
+                      editableKey: editableTextKey,
+                      style: style,
+                    ),
                   ),
                 ],
               ),
@@ -107,35 +111,6 @@ class _TerminalTextFieldState extends State<TerminalTextField>
           ),
         ),
       ),
-    );
-  }
-
-  EditableText _editable(BuildContext context, TextStyle style) {
-    final TerminalThemeData(:colors, :metrics, :tints) = TerminalTheme.of(
-      context,
-    );
-    return EditableText(
-      key: editableTextKey,
-      controller: widget.controller,
-      focusNode: widget.focusNode,
-      style: style,
-      cursorColor: colors.accent,
-      cursorWidth: metrics.hairline,
-      // Only the phones of Apple use it.
-      backgroundCursorColor: colors.fg3,
-      selectionColor: widget.focusNode.hasFocus ? tints.selection : null,
-      selectAllOnFocus: false,
-      maxLines: widget.isMultiline ? null : 1,
-      inputFormatters: [
-        if (widget.maxLength case final maxLength?) TextLengthLimit(maxLength),
-      ],
-      // Flutter would add a bar of its own, with another look.
-      scrollBehavior: ScrollConfiguration.of(context)
-          .copyWith(scrollbars: false, overscroll: false),
-      // The mouse is heard by the gestures around it.
-      rendererIgnoresPointer: true,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
     );
   }
 
@@ -149,6 +124,45 @@ class _TerminalTextFieldState extends State<TerminalTextField>
       },
       _ => const {},
     };
+  }
+}
+
+/// The text of a field and its cursor.
+class _Editable extends StatelessWidget {
+  const _Editable(this.field, {required this.editableKey, required this.style});
+
+  final TerminalTextField field;
+  final GlobalKey<EditableTextState> editableKey;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final TerminalThemeData(:colors, :metrics, :tints) = TerminalTheme.of(
+      context,
+    );
+    return EditableText(
+      key: editableKey,
+      controller: field.controller,
+      focusNode: field.focusNode,
+      style: style,
+      cursorColor: colors.accent,
+      cursorWidth: metrics.hairline,
+      // Only the phones of Apple use it.
+      backgroundCursorColor: colors.fg3,
+      selectionColor: field.focusNode.hasFocus ? tints.selection : null,
+      selectAllOnFocus: false,
+      maxLines: field.isMultiline ? null : 1,
+      inputFormatters: [
+        if (field.maxLength case final maxLength?) TextLengthLimit(maxLength),
+      ],
+      // Flutter would add a bar of its own, with another look.
+      scrollBehavior: ScrollConfiguration.of(context)
+          .copyWith(scrollbars: false, overscroll: false),
+      // The mouse is heard by the gestures around it.
+      rendererIgnoresPointer: true,
+      onChanged: field.onChanged,
+      onSubmitted: field.onSubmitted,
+    );
   }
 }
 

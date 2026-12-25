@@ -17,9 +17,10 @@ final class TerminalTypography {
   // The line of [notice].
   static const double _noticeLine = 17.55;
 
-  // A browser rounds the height of the letters before it puts them in the middle
-  // of the line, and Flutter only rounds at the end: at the full height of the
-  // line, the letters of [small] and [title] would stand 1 px lower than today.
+  // A browser rounds the height of the letters before it puts them in the
+  // middle of the line, and Flutter only rounds at the end: at the full height
+  // of the line, the letters of [small] and [title] would stand 1 px lower than
+  // today.
   // The engine rounds the line up again, so its box keeps the whole height.
   static const double _browserRounding = 0.45;
 

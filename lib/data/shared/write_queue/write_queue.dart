@@ -9,7 +9,8 @@ final class WriteQueue {
   /// another: the two would wait for each other.
   Future<T> run<T>(Future<T> Function() write) {
     final result = _last.then((_) => write());
-    // The error goes to who asked, through the result; here only the end counts.
+    // The error goes to who asked, through the result; here only the end
+    // counts.
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }

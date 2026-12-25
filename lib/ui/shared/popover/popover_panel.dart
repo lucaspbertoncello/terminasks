@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The box of a popover, which comes down as it appears.
 class PopoverPanel extends StatelessWidget {
@@ -22,13 +22,11 @@ class PopoverPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :motion) = TerminalTheme.of(
-      context,
-    );
+    final theme = TerminalTheme.of(context);
     return TweenAnimationBuilder(
       tween: Tween<double>(begin: 0, end: 1),
-      duration: motion.popover,
-      curve: motion.glide,
+      duration: theme.motion.popover,
+      curve: theme.motion.glide,
       builder: (_, shown, box) => Opacity(
         opacity: shown,
         child: Transform.translate(
@@ -38,19 +36,16 @@ class PopoverPanel extends StatelessWidget {
       ),
       child: Container(
         key: boxKey,
-        padding: EdgeInsets.all(metrics.snap(_padding)),
-        decoration: BoxDecoration(
-          color: colors.bg1,
-          border: Border.all(color: colors.line2, width: metrics.hairline),
-          borderRadius: BorderRadius.circular(_radius),
-          boxShadow: [
-            browserShadow(
-              color: colors.shadow,
-              down: 18,
-              blur: 40,
-              spread: -16,
-            ),
-          ],
+        padding: EdgeInsets.all(theme.metrics.snap(_padding)),
+        decoration: floatingBox(
+          theme,
+          radius: _radius,
+          shadow: browserShadow(
+            color: theme.colors.shadow,
+            down: 18,
+            blur: 40,
+            spread: -16,
+          ),
         ),
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),

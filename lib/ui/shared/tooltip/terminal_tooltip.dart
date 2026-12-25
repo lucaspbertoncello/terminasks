@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Says in a few words what [child] does, when the mouse stops on it.
 ///
@@ -15,9 +15,8 @@ class TerminalTooltip extends StatelessWidget {
 
   static const Duration _wait = Duration(milliseconds: 600);
 
-  // From the child, and the least from the sides of the window.
+  // From the child.
   static const double _gap = 6;
-  static const double _edge = 8;
 
   /// What it says, in one line.
   final String text;
@@ -51,15 +50,16 @@ class TerminalTooltip extends StatelessWidget {
       tooltipSize: size,
       overlaySize: window,
     ) = place;
+    const edge = TerminalMetrics.floatingEdge;
     final distance = targetSize.height / 2 + _gap;
     final below = target.dy + distance;
-    final fitsBelow = below + size.height <= window.height - _edge;
+    final fitsBelow = below + size.height <= window.height - edge;
     final left = min(
       target.dx - size.width / 2,
-      window.width - _edge - size.width,
+      window.width - edge - size.width,
     );
     return Offset(
-      metrics.snap(max(_edge, left)),
+      metrics.snap(max(edge, left)),
       metrics.snap(fitsBelow ? below : target.dy - distance - size.height),
     );
   }
@@ -77,25 +77,20 @@ class _TooltipBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
-      context,
-    );
+    final theme = TerminalTheme.of(context);
+    final metrics = theme.metrics;
     return ExcludeSemantics(
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: metrics.snap(metrics.smallCharacter),
           vertical: metrics.snap(_padding),
         ),
-        decoration: BoxDecoration(
-          color: colors.bg1,
-          border: Border.all(color: colors.line2, width: metrics.hairline),
-          borderRadius: BorderRadius.circular(_radius),
-        ),
+        decoration: floatingBox(theme, radius: _radius),
         child: WholeWidth(
           child: Text(
             text,
             softWrap: false,
-            style: typography.small.copyWith(color: colors.fg),
+            style: theme.typography.small.copyWith(color: theme.colors.fg),
           ),
         ),
       ),
