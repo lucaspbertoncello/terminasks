@@ -1,6 +1,6 @@
 <#
 What windows.ps1 uses to photograph the app and check the colors of the photo. It
-needs Confirm-Equal, of windows.ps1, and window_api.ps1.
+needs confirm.ps1 and window_api.ps1.
 
 Usage: . "$PSScriptRoot/app_photo.ps1"
 #>

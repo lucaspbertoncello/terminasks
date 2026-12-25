@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/brand/brand_mark.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// The mark and the name of the app, side by side.
 class Brand extends StatelessWidget {
@@ -8,7 +9,7 @@ class Brand extends StatelessWidget {
   const Brand({super.key});
 
   /// The height of the brand: one line of the body text.
-  static const double height = 24;
+  static const double height = TerminalTypography.bodyLine;
 
   @override
   Widget build(BuildContext context) {

@@ -89,7 +89,7 @@ final class TerminalColors {
   /// The text over [accent].
   final Color onAccent;
 
-  /// The mark of the app.
+  /// The color of the brand in today's app. The mark is drawn in [accent].
   final Color brand;
 
   /// The border of the panel of late tasks.

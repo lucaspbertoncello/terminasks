@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// The block at the start of the status bar that names the mode of the keys.
 class ModeBlock extends StatelessWidget {
@@ -7,7 +8,7 @@ class ModeBlock extends StatelessWidget {
   const ModeBlock({super.key});
 
   /// The height of the block: one line of the small text.
-  static const double height = 20;
+  static const double height = TerminalTypography.smallLine;
 
   static const double _minCharacters = 9;
   static const double _radius = 3;

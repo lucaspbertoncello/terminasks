@@ -19,15 +19,14 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
     return null;
   }
 
-  /// Shows [text] in place of the message before. It leaves after [duration];
-  /// null keeps it on screen.
+  /// Shows [text] in place of the message before. It leaves after [duration].
   void show(
     String text, {
     StatusMessageKind kind = StatusMessageKind.info,
-    Duration? duration = _usualDuration,
+    Duration duration = _usualDuration,
   }) {
     _timer?.cancel();
     state = StatusMessage(text, kind: kind);
-    _timer = duration == null ? null : Timer(duration, () => state = null);
+    _timer = Timer(duration, () => state = null);
   }
 }

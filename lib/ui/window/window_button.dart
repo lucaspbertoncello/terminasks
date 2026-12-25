@@ -16,7 +16,7 @@ class WindowButton extends StatelessWidget {
     super.key,
   });
 
-  static const Size _size = Size(46, 40);
+  static const double _width = 46;
   static const double _glyphSide = 10;
 
   /// The drawing of the button. The one that closes lights up in red.
@@ -33,8 +33,9 @@ class WindowButton extends StatelessWidget {
     final theme = TerminalTheme.of(context);
     final colors = theme.colors;
     final metrics = theme.metrics;
-    final width = metrics.snap(_size.width);
-    final height = metrics.snap(_size.height);
+    final motion = theme.motion;
+    final width = metrics.snap(_width);
+    final height = metrics.titleBar;
     final glyphSide = metrics.snap(_glyphSide);
     final (hoverGround, hoverInk) = glyph == WindowGlyph.close
         ? (colors.red, colors.onAccent)
@@ -45,7 +46,10 @@ class WindowButton extends StatelessWidget {
       isFocusable: false,
       builder: (_, states) {
         final isHovered = states.contains(WidgetState.hovered);
-        return DecoratedBox(
+        final ink = isHovered ? hoverInk : colors.fg2;
+        return AnimatedContainer(
+          duration: motion.button,
+          curve: motion.soft,
           decoration: BoxDecoration(color: isHovered ? hoverGround : null),
           child: SizedBox(
             width: width,
@@ -57,12 +61,17 @@ class WindowButton extends StatelessWidget {
               ),
               child: Align(
                 alignment: Alignment.topLeft,
-                child: CustomPaint(
-                  size: Size.square(glyphSide),
-                  painter: WindowGlyphPainter(
-                    glyph: glyph,
-                    color: isHovered ? hoverInk : colors.fg2,
-                    metrics: metrics,
+                child: TweenAnimationBuilder(
+                  tween: ColorTween(end: ink),
+                  duration: motion.button,
+                  curve: motion.soft,
+                  builder: (_, color, _) => CustomPaint(
+                    size: Size.square(glyphSide),
+                    painter: WindowGlyphPainter(
+                      glyph: glyph,
+                      color: color ?? ink,
+                      metrics: metrics,
+                    ),
                   ),
                 ),
               ),

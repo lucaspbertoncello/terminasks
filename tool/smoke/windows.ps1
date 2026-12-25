@@ -18,8 +18,11 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$TopBarHeight = 40
 $ReactLimitMs = 3000
+# The least the app is drawn in, and how much more of it is still the least.
+$LeastWidth = 980
+$LeastHeight = 640
+$LeastSlack = 10
 $DatabaseFile = Join-Path $env:APPDATA 'terminasks\terminasks.sqlite'
 $PlacementKey = 'HKCU:\Software\terminasks'
 $PlacementValue = 'WindowPlacement'
@@ -28,36 +31,6 @@ $NormalPositionOffset = 28
 
 $script:Failures = 0
 $script:Seen = @()
-
-# An annotation is a single line. The percent sign goes first: it starts the
-# codes of the other two.
-function Write-Annotation([string]$Kind, [string]$Text) {
-  $line = $Text.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-  Write-Host "::${Kind}::$line"
-}
-
-function Confirm-Equal([string]$What, [string]$Expected, [string]$Found) {
-  if ($Found -cne $Expected) {
-    $script:Failures++
-    Write-Annotation 'error' "${What}: expected $Expected, found $Found"
-  }
-}
-
-function Confirm-State([string]$What, $App, [string]$Expected) {
-  Confirm-Equal $What $Expected (Get-WindowState $App.Window)
-}
-
-# The title bar of the system is gone: the app starts where the window does or,
-# maximized, where the work area does.
-function Confirm-AppTop([string]$Case, $App) {
-  $area = Get-AppArea $App.Window
-  $window = Get-WindowArea $App.Window
-  if ((Get-WindowState $App.Window) -ceq 'maximized') {
-    Confirm-Equal "${Case}, top of the app" (Get-WorkArea $window).Top $area.Top
-  } elseif ([Math]::Abs($area.Top - $window.Top) -gt 1) {
-    Confirm-Equal "${Case}, top of the app" "at most 1 px from $($window.Top)" $area.Top
-  }
-}
 
 # Opens the app, runs $Look on it, closes it and writes down what was seen.
 function Invoke-Opening([string]$Case, [scriptblock]$Look) {
@@ -107,15 +80,37 @@ function Confirm-SecondOpening($App) {
   $script:Seen += "second opening: $found in $endedIn ms, $front in front"
 }
 
-# Puts the window in a place of its own and returns where it ended up. All of it
-# fits the screen of GitHub, 1024 x 768 with a taskbar, for the photo.
-function Move-ToOwnPlace($App) {
+# Restores the window and asks for a place and a size, in pixels of a screen at
+# 100%. Windows may give it another size.
+function Move-App($App, [int]$Left, [int]$Top, [int]$Width, [int]$Height) {
   [void][Smoke.Native]::ShowWindow($App.Window, [Smoke.Native]::Restore)
-  $left, $top, $width, $height = 20, 30, 1000, 660 | ForEach-Object { [int]($_ * $App.Scale) }
-  if (-not [Smoke.Native]::MoveWindow($App.Window, $left, $top, $width, $height, $true)) {
+  $x, $y, $w, $h = $Left, $Top, $Width, $Height | ForEach-Object { [int]($_ * $App.Scale) }
+  if (-not [Smoke.Native]::MoveWindow($App.Window, $x, $y, $w, $h, $true)) {
     throw (New-Object System.ComponentModel.Win32Exception)
   }
   Confirm-State 'restoring' $App 'normal'
+}
+
+# Asks for a window that is too small: the app keeps the least it needs, and not
+# much more.
+function Confirm-LeastSize($App) {
+  Move-App $App 20 30 300 300
+  $area = Get-AppArea $App.Window
+  $width = ($area.Right - $area.Left) / $App.Scale
+  $height = ($area.Bottom - $area.Top) / $App.Scale
+  $fits = $width -ge $LeastWidth -and $width -le $LeastWidth + $LeastSlack -and
+    $height -ge $LeastHeight -and $height -le $LeastHeight + $LeastSlack
+  if (-not $fits) {
+    $expected = "${LeastWidth}x$LeastHeight and at most $LeastSlack more"
+    Confirm-Equal 'least size of the app' $expected "${width}x$height"
+  }
+  $script:Seen += "least size: app at $area"
+}
+
+# Puts the window in a place of its own and returns where it ended up. All of it
+# fits the screen of GitHub, 1024 x 768 with a taskbar, for the photo.
+function Move-ToOwnPlace($App) {
+  Move-App $App 20 30 1000 660
   return Get-WindowArea $App.Window
 }
 
@@ -128,18 +123,6 @@ function Set-MissingMonitor {
     $offset += 4
   }
   Set-ItemProperty -Path $PlacementKey -Name $PlacementValue -Value $saved
-}
-
-# The window has to cross the work area of a monitor, with the whole height of
-# its top bar inside: that is what the person grabs to move it.
-function Confirm-Reachable($App) {
-  $area = Get-WindowArea $App.Window
-  $work = Get-WorkArea $area
-  $barEnd = $area.Top + $TopBarHeight * $App.Scale
-  $crosses = $area.Left -lt $work.Right -and $area.Right -gt $work.Left
-  if (-not $crosses -or $area.Top -lt $work.Top -or $barEnd -gt $work.Bottom) {
-    Confirm-Equal 'missing monitor' "the top bar inside $work" "the window at $area"
-  }
 }
 
 function Test-Window {
@@ -162,6 +145,7 @@ function Test-Window {
   Invoke-Opening 'closed minimized' {
     param($App)
     Confirm-State 'reopening after closing minimized' $App 'maximized'
+    Confirm-LeastSize $App
     $script:OwnPlace = Move-ToOwnPlace $App
   }
   Invoke-Opening 'closed in its own place' {
@@ -181,6 +165,8 @@ function Test-Window {
 }
 
 try {
+  # First, to tell what goes wrong in the others.
+  . "$PSScriptRoot/confirm.ps1"
   . "$PSScriptRoot/window_api.ps1"
   . "$PSScriptRoot/app_photo.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.

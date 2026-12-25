@@ -89,10 +89,13 @@ void main() {
       testPressable(onPressed: () => presses++),
     ]);
 
-    await pressTab(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // The first Tab would leave it and the second come back to it.
+    for (var tabs = 1; tabs <= 2; tabs++) {
+      await pressTab(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
-    expect(presses, 1);
+      expect(presses, tabs);
+    }
   });
 
   testWidgets('Tab draws a ring around it and keeps its size', (tester) async {

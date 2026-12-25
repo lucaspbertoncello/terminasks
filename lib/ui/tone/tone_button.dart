@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_switch.dart';
 
@@ -22,6 +24,7 @@ class ToneButton extends ConsumerWidget {
       onPressed: () => ref.read(toneProvider.notifier).toggle(),
       semanticLabel: 'modo claro ou escuro',
       isToggled: tone == Tone.light,
+      cornerRadius: _Face._radius,
       builder: (_, states) =>
           _Face(tone: tone, isHovered: states.contains(WidgetState.hovered)),
     );
@@ -32,7 +35,6 @@ class ToneButton extends ConsumerWidget {
 class _Face extends StatelessWidget {
   const _Face({required this.tone, required this.isHovered});
 
-  static const double _nameHeight = 20;
   static const double _gap = 8;
   static const double _radius = 3;
 
@@ -74,13 +76,11 @@ class _Face extends StatelessWidget {
           SizedBox(width: metrics.snap(_gap)),
           Padding(
             padding: EdgeInsets.only(
-              top: metrics.snap((height - _nameHeight) / 2),
+              top: metrics.snap((height - TerminalTypography.smallLine) / 2),
             ),
-            // The width of the text in whole pixels: it is what puts the
-            // switch and the button on whole pixels.
-            child: SizedBox(
+            // It is what puts the switch and the button on whole pixels.
+            child: WholeWidth(
               key: const ValueKey('toneName'),
-              width: metrics.snap(character * tone.label.length),
               child: AnimatedDefaultTextStyle(
                 duration: motion.hover,
                 curve: motion.soft,

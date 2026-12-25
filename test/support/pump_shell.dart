@@ -16,12 +16,11 @@ import 'fake_settings_repository.dart';
 import 'pump_bar_part.dart';
 import 'pump_themed.dart';
 
-/// Shows the whole app as it is once the data opened, in the returned window
-/// and ready to be captured.
+/// Shows the whole app as it is once the data opened, ready to be captured.
 ///
 /// The clock stands at [now], or else at [measuredMoment]. A [home] takes the
 /// place of the shell.
-Future<FakeAppWindow> pumpShell(
+Future<void> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
   Size physicalSize = const Size(1920, 1080),
@@ -30,11 +29,12 @@ Future<FakeAppWindow> pumpShell(
   Widget home = const AppShell(),
 }) async {
   useScreen(tester, physicalSize: physicalSize, pixelRatio: pixelRatio);
-  final window = FakeAppWindow();
   await tester.pumpWidget(
     ProviderScope(
+      // As in the app: a read that fails is a failure, not a load with no end.
+      retry: (_, _) => null,
       overrides: [
-        appWindowProvider.overrideWithValue(window),
+        appWindowProvider.overrideWithValue(FakeAppWindow()),
         initialToneProvider.overrideWithValue(tone),
         readNowProvider.overrideWithValue(() => now ?? measuredMoment),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
@@ -45,7 +45,6 @@ Future<FakeAppWindow> pumpShell(
       ),
     ),
   );
-  return window;
 }
 
 /// Presses and releases `c`. Returns whether the app took the key.

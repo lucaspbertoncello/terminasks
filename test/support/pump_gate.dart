@@ -6,6 +6,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import 'fake_app_window.dart';
+import 'pump_bar_part.dart';
 import 'pump_themed.dart';
 
 /// What comes out of data that another program holds.
@@ -15,6 +16,8 @@ const StartupFailed failedStartup = StartupFailed(
 );
 
 /// Shows the gate over the result of the [first] load, in the returned window.
+///
+/// The clock stands at [measuredMoment].
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
@@ -26,6 +29,7 @@ Future<FakeAppWindow> pumpGate(
     StartupGate(
       first: first,
       load: load ?? () => throw StateError('Nobody asked to load again.'),
+      now: () => measuredMoment,
       window: window,
     ),
   );

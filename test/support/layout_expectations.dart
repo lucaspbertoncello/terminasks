@@ -5,14 +5,23 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'oracle.dart';
 
 /// Expects what is keyed with each name of [pieces] to be at most 1 px from
-/// where today's app draws it in [tone].
+/// where today's app draws it in [tone], and at most 1 px larger or smaller.
 void expectWhereItIsToday(WidgetTester tester, Tone tone, List<String> pieces) {
   final today = oracleLayout(tone);
   for (final name in pieces) {
+    final box = tester.getRect(find.byKey(ValueKey(name)));
+    final boxToday = today[name] ?? Rect.zero;
+    expect(box, rectMoreOrLessEquals(boxToday, epsilon: 1), reason: name);
+    // With each side 1 px away, it could still be 2 px larger.
     expect(
-      tester.getRect(find.byKey(ValueKey(name))),
-      rectMoreOrLessEquals(today[name] ?? Rect.zero, epsilon: 1),
-      reason: name,
+      box.width,
+      moreOrLessEquals(boxToday.width, epsilon: 1),
+      reason: 'width of $name',
+    );
+    expect(
+      box.height,
+      moreOrLessEquals(boxToday.height, epsilon: 1),
+      reason: 'height of $name',
     );
   }
 }

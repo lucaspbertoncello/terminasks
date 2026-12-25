@@ -9,8 +9,13 @@ import 'package:terminasks/ui/window/window_buttons.dart';
 import 'package:terminasks/ui/window/window_glyph_painter.dart';
 
 import '../../support/fake_app_window.dart';
+import '../../support/glyph_finder.dart';
 import '../../support/ground_of.dart';
 import '../../support/pressable_subject.dart';
+import '../../support/pump_themed.dart';
+
+/// How long the colors take to change under the mouse.
+const Duration _crossing = Duration(milliseconds: 160);
 
 final Finder _minimize = find.byType(WindowButton).at(0);
 final Finder _maximize = find.byType(WindowButton).at(1);
@@ -83,16 +88,60 @@ void main() {
       ]) {
         await mouse.moveTo(const Offset(960, 540));
         await tester.pump();
+        await tester.pump(_crossing);
         expect(groundOf(tester, button), isNull);
         expect(_painterOf(tester, button).color, colors.fg2);
 
         await mouse.moveTo(tester.getCenter(button));
         await tester.pump();
+        await tester.pump(_crossing);
         expect(groundOf(tester, button), ground);
         expect(_painterOf(tester, button).color, ink);
       }
     });
   }
+
+  testWidgets('halfway, the ground and the glyph are between two colors', (
+    tester,
+  ) async {
+    final colors = clayPalette(Tone.dark);
+    await pumpInWindow(tester, const WindowButtons());
+    final mouse = await addMouse(tester);
+
+    await mouse.moveTo(tester.getCenter(_minimize));
+    await tester.pump();
+    await tester.pump(_crossing ~/ 2);
+
+    final progress = Curves.ease.transform(0.5);
+    expect(groundOf(tester, _minimize), Color.lerp(null, colors.bg3, progress));
+    expect(
+      _painterOf(tester, _minimize).color,
+      Color.lerp(colors.fg2, colors.fg, progress),
+    );
+  });
+
+  testWidgets('they light up at once when motion is reduced', (tester) async {
+    final colors = clayPalette(Tone.dark);
+    await pumpThemed(
+      tester,
+      Center(
+        child: WindowButton(
+          glyph: WindowGlyph.close,
+          label: 'fechar',
+          onPressed: () {},
+        ),
+      ),
+      isMotionReduced: true,
+    );
+    final button = find.byType(WindowButton);
+    final mouse = await addMouse(tester);
+
+    await mouse.moveTo(tester.getCenter(button));
+    await tester.pump();
+
+    expect(groundOf(tester, button), colors.red);
+    expect(_painterOf(tester, button).color, colors.onAccent);
+  });
 
   testWidgets('the glyph is 10 px, in the middle', (tester) async {
     await pumpInWindow(tester, const WindowButtons());
@@ -105,12 +154,7 @@ void main() {
 }
 
 Finder _glyphIn(Finder button) {
-  return find.descendant(
-    of: button,
-    matching: find.byWidgetPredicate(
-      (widget) => widget is CustomPaint && widget.painter is WindowGlyphPainter,
-    ),
-  );
+  return find.descendant(of: button, matching: windowGlyphs);
 }
 
 WindowGlyphPainter _painterOf(WidgetTester tester, Finder button) {

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/window_resize_edges.dart';
 
+import '../../support/drag_expectations.dart';
 import '../../support/fake_app_window.dart';
 import '../../support/pressable_subject.dart';
 
@@ -118,14 +119,8 @@ void main() {
     tester,
   ) async {
     final window = await pumpInWindow(tester, const WindowResizeEdges());
-    const top = Offset(960, 3);
 
-    final fingers = await tester.createGesture(
-      kind: PointerDeviceKind.trackpad,
-    );
-    await fingers.panZoomStart(top);
-    await fingers.panZoomUpdate(top, pan: const Offset(0, 60));
-    await fingers.panZoomEnd();
+    await scrollWithTwoFingers(tester, const Offset(960, 3));
 
     expect(window.calls, isEmpty);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
@@ -169,12 +164,7 @@ void main() {
   testWidgets('the screen reader does not see them', (tester) async {
     await pumpInWindow(tester, const WindowResizeEdges());
 
-    expect(
-      find.semantics.byPredicate(
-        (node) => node.getSemanticsData().actions != 0,
-      ),
-      findsNothing,
-    );
+    expectNothingForScreenReader();
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }
 

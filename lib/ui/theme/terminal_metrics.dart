@@ -24,6 +24,8 @@ final class TerminalMetrics {
     required this.smallCharacter,
   });
 
+  static const double _titleBar = 40;
+
   final double _pixelRatio;
 
   /// The width of one character of the body text.
@@ -34,6 +36,10 @@ final class TerminalMetrics {
 
   /// The thinnest line of the app.
   double get hairline => stroke(1);
+
+  /// The height of the bar at the top, without its line, and of the buttons
+  /// that fill it.
+  double get titleBar => snap(_titleBar);
 
   /// The thickness of a border of [width], or of the gap around it, as a
   /// browser draws it: whole physical pixels, rounded down, never less than

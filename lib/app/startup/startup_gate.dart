@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
+import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
@@ -22,6 +23,7 @@ class StartupGate extends StatefulWidget {
   const StartupGate({
     required this.first,
     required this.load,
+    required this.now,
     required this.window,
     super.key,
   });
@@ -31,6 +33,9 @@ class StartupGate extends StatefulWidget {
 
   /// Loads the data again. It never throws.
   final Future<StartupResult> Function() load;
+
+  /// The clock of the app: each call gives the current moment, in local time.
+  final DateTime Function() now;
 
   /// The window the app is in.
   final AppWindow window;
@@ -60,6 +65,7 @@ class _StartupGateState extends State<StartupGate> {
       retry: (_, _) => null,
       overrides: [
         appWindowProvider.overrideWithValue(widget.window),
+        readNowProvider.overrideWithValue(widget.now),
         initialToneProvider.overrideWithValue(switch (result) {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,

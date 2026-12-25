@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -50,8 +52,13 @@ class _PressableState extends State<Pressable> {
   static const double _ringWidth = 1.5;
   static const double _ringGap = 2;
 
-  final FocusNode _focus = FocusNode();
+  static final Set<LogicalKeyboardKey> _pressKeys = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+  };
 
+  final FocusNode _focus = FocusNode();
   bool _isHovered = false;
 
   // The focus is here and the last input was not a finger. A click never brings
@@ -74,12 +81,6 @@ class _PressableState extends State<Pressable> {
       width: theme.metrics.stroke(_ringWidth),
       cornerRadius: widget.cornerRadius,
     );
-    final states = <WidgetState>{
-      if (!isEnabled)
-        WidgetState.disabled
-      else if (_isHovered)
-        WidgetState.hovered,
-    };
     return Semantics(
       container: true,
       label: widget.semanticLabel,
@@ -91,29 +92,39 @@ class _PressableState extends State<Pressable> {
       child: TapRegion(
         // As in a browser: a click anywhere else takes the focus away.
         onTapOutside: (_) => _focus.unfocus(),
-        child: FocusableActionDetector(
-          focusNode: _focus,
-          enabled: isEnabled && widget.isFocusable,
-          autofocus: widget.hasInitialFocus,
-          actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
-          },
-          onShowFocusHighlight: (isShown) => setState(() => _hasRing = isShown),
-          // The hover of FocusableActionDetector goes quiet after a touch, so
-          // the mouse is followed here.
-          child: MouseRegion(
-            cursor: isEnabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            onEnter: (_) => setState(() => _isHovered = true),
-            onExit: (_) => setState(() => _isHovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: widget.onPressed,
-              child: CustomPaint(
-                foregroundPainter: _hasRing ? ring : null,
-                child: ExcludeSemantics(child: widget.builder(context, states)),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          onKeyEvent: _stopRepeats,
+          child: FocusableActionDetector(
+            focusNode: _focus,
+            enabled: isEnabled && widget.isFocusable,
+            autofocus: widget.hasInitialFocus,
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => widget.onPressed?.call(),
+              ),
+            },
+            onShowFocusHighlight: (isOn) => setState(() => _hasRing = isOn),
+            // The hover of FocusableActionDetector goes quiet after a touch, so
+            // the mouse is followed here.
+            child: MouseRegion(
+              cursor: isEnabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              onEnter: (_) => setState(() => _isHovered = true),
+              onExit: (_) => setState(() => _isHovered = false),
+              child: RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                gestures: {if (isEnabled) TapGestureRecognizer: _click},
+                child: CustomPaint(
+                  foregroundPainter: _hasRing ? ring : null,
+                  child: ExcludeSemantics(
+                    child: widget.builder(context, _states),
+                  ),
+                ),
               ),
             ),
           ),
@@ -122,7 +133,38 @@ class _PressableState extends State<Pressable> {
     );
   }
 
-  void _activate(ActivateIntent intent) => widget.onPressed?.call();
+  Set<WidgetState> get _states => {
+    if (widget.onPressed == null)
+      WidgetState.disabled
+    else if (_isHovered)
+      WidgetState.hovered,
+  };
+
+  /// A tap that no distance cancels: a GestureDetector gives up after 18 px.
+  GestureRecognizerFactory get _click =>
+      GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+        () => TapGestureRecognizer(
+          preAcceptSlopTolerance: null,
+          postAcceptSlopTolerance: null,
+        ),
+        (tap) => tap.onTapUp = _pressIfInside,
+      );
+
+  void _pressIfInside(TapUpDetails details) {
+    final box = context.findRenderObject();
+    // Where the box is now: it may have moved since the mouse went down.
+    if (box is RenderBox &&
+        box.size.contains(box.globalToLocal(details.globalPosition))) {
+      widget.onPressed?.call();
+    }
+  }
+
+  /// Takes the repeats of a held key. One that is only ignored goes up to the
+  /// shortcuts of the WidgetsApp, which press again.
+  KeyEventResult _stopRepeats(FocusNode node, KeyEvent event) =>
+      event is KeyRepeatEvent && _pressKeys.contains(event.logicalKey)
+      ? KeyEventResult.handled
+      : KeyEventResult.ignored;
 }
 
 /// Draws the focus ring outside the box, so that nothing moves.

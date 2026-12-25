@@ -98,7 +98,9 @@ void main() {
     final before = tester.getRect(_piece('toneButton'));
     final long = 'uma mensagem comprida demais ' * 20;
 
-    container.read(statusMessageProvider.notifier).show(long, duration: null);
+    container
+        .read(statusMessageProvider.notifier)
+        .show(long, duration: const Duration(hours: 1));
     await tester.pump();
 
     expect(tester.getRect(_piece('toneButton')), before);

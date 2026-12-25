@@ -101,6 +101,27 @@ void main() {
     );
   });
 
+  for (final (toggles, failingWrite, text) in [
+    (2, 1, 'modo escuro'),
+    (3, 1, 'modo claro'),
+    (2, 2, 'não consegui salvar o modo'),
+  ]) {
+    test('of $toggles toggles in a row, with save $failingWrite failing, '
+        'the last word is "$text"', () async {
+      final container = _containerWith(
+        FakeSettingsRepository(
+          failure: Exception('disk full'),
+          failingWrite: failingWrite,
+        ),
+      );
+      final notifier = container.read(toneProvider.notifier);
+
+      await Future.wait([for (var i = 0; i < toggles; i++) notifier.toggle()]);
+
+      expect(container.read(statusMessageProvider)?.text, text);
+    });
+  }
+
   testWidgets('keeps the new tone and says so when it cannot save', (
     tester,
   ) async {

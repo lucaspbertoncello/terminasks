@@ -10,6 +10,9 @@ import '../../support/style_of.dart';
 
 const String _unknown = 'E187: modo desconhecido: sepia · use claro ou escuro';
 
+final Finder _ground = find.byKey(const ValueKey('ground'));
+final Finder _titleBar = find.byKey(const ValueKey('titleBar'));
+
 void main() {
   testWidgets('says that the saved tone is unknown for 2,6 s', (tester) async {
     await pumpShell(tester, home: const AppShell(unknownTone: 'sepia'));
@@ -37,31 +40,22 @@ void main() {
     final from = clayPalette(Tone.dark);
     final to = clayPalette(Tone.light);
     await pumpShell(tester);
-    expect(_ground(tester, 'ground'), from.bg);
+    expect(groundOf(tester, _ground), from.bg);
 
     await pressToneKey(tester);
     await tester.pump();
-    expect(_ground(tester, 'titleBar'), to.bg1);
-    expect(_ground(tester, 'ground'), from.bg);
+    expect(groundOf(tester, _titleBar), to.bg1);
+    expect(groundOf(tester, _ground), from.bg);
 
     await tester.pump(const Duration(milliseconds: 150));
     expect(
-      _ground(tester, 'ground'),
+      groundOf(tester, _ground),
       Color.lerp(from.bg, to.bg, Curves.ease.transform(0.5)),
     );
     await tester.pump(const Duration(milliseconds: 140));
-    expect(_ground(tester, 'ground'), isNot(to.bg));
+    expect(groundOf(tester, _ground), isNot(to.bg));
     await tester.pump(const Duration(milliseconds: 10));
-    expect(_ground(tester, 'ground'), to.bg);
+    expect(groundOf(tester, _ground), to.bg);
     await tester.pump(const Duration(seconds: 2));
   });
-}
-
-Color? _ground(WidgetTester tester, String piece) {
-  final found = find.byKey(ValueKey(piece));
-  // The bar at the top is itself the box.
-  final widget = tester.widget(found);
-  return widget is DecoratedBox
-      ? (widget.decoration as BoxDecoration).color
-      : groundOf(tester, found);
 }

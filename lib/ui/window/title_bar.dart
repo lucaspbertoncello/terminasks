@@ -10,8 +10,6 @@ class TitleBar extends StatelessWidget {
   /// Creates a bar as wide as the room it is given.
   const TitleBar({super.key});
 
-  // The line at the bottom comes on top of this.
-  static const double _height = 40;
   static const double _brandLeft = 16;
 
   // The Mac keeps its own three buttons, at the left.
@@ -22,7 +20,7 @@ class TitleBar extends StatelessWidget {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
-    final height = metrics.snap(_height);
+    final height = metrics.titleBar;
     return DecoratedBox(
       key: const ValueKey('titleBar'),
       decoration: BoxDecoration(
