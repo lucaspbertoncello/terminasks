@@ -81,22 +81,29 @@ class _WrittenNote {
         final edit = toggleAtCaret(text, selection.start);
         _put(edit == null ? null : settleEdit(text, edit, marks));
       case 'undo':
-        text = _kept[--_at];
-        selection = step.selection;
-        return;
+        return _goTo(_at - 1, step.selection);
       case 'redo':
-        text = _kept[++_at];
-        selection = step.selection;
-        return;
+        return _goTo(_at + 1, step.selection);
       default:
         fail('${step.step} is no step');
     }
+    _keep();
+  }
+
+  /// Keeps the text to undo, if it changed.
+  void _keep() {
     if (text != _kept[_at]) {
       _kept
         ..length = _at + 1
         ..add(text);
       _at++;
     }
+  }
+
+  void _goTo(int at, EditingSelection selected) {
+    _at = at;
+    text = _kept[at];
+    selection = selected;
   }
 
   void _type(String inserted) => _put(

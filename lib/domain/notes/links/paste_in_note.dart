@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/notes/lines/note_edit.dart';
+import 'package:terminasks/domain/notes/lines/note_line_head.dart';
 import 'package:terminasks/domain/notes/links/cut_before_link.dart';
 import 'package:terminasks/domain/notes/links/fold_links.dart';
 import 'package:terminasks/domain/notes/links/incoming_text.dart';
@@ -21,7 +22,6 @@ final RegExp _onlyWord = RegExp(r'^\s*(\S+)\s*$');
 final RegExp _openAddress = RegExp(r'\(\s*$');
 final RegExp _openWord = RegExp(r'\[[^\]]*$');
 final RegExp _closedWord = RegExp('\\[[^\\]$markCharacters]+\\]\$');
-final RegExp _box = RegExp(r'^\s*\[[ xX]\]$');
 
 final RegExp _restOfWord = RegExp(r'[^\[\n]*\]');
 
@@ -100,10 +100,12 @@ final class _Target {
   bool get isPlainWord => selected.isNotEmpty && !_notInWord.hasMatch(selected);
 
   /// Nothing is selected, and the caret is just after `[word]`, not a box.
-  bool get isAfterWord =>
-      selected.isEmpty &&
-      _closedWord.hasMatch(before) &&
-      !_box.hasMatch(before);
+  bool get isAfterWord {
+    final head = noteLineHead(before);
+    return selected.isEmpty &&
+        _closedWord.hasMatch(before) &&
+        head.indent + head.markLength < before.length;
+  }
 
   /// Gives another [address] to the link whose word is selected.
   NotePaste? changeAddress(String address) {

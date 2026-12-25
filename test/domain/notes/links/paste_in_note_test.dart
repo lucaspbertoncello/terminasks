@@ -130,6 +130,17 @@ void main() {
     expect(paste?.end, 21);
   });
 
+  test('a link pasted leaves written an address that the caret had left', () {
+    final marks = LinkMarks('');
+    final paste = _pasteAtEnd(
+      'https://b.example.com',
+      ' [a]($_address)',
+      marks: marks,
+    );
+
+    expect(shownArrows(paste?.text ?? '', marks), 'https://b.example.com [a]↗');
+  });
+
   test('the address of a link is changed, and its word stays selected', () {
     final marks = LinkMarks('');
     final text = foldLinks('ver [a](https://b.example.com) ok', marks);

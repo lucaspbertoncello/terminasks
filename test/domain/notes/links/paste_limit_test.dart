@@ -87,6 +87,23 @@ void main() {
     );
   });
 
+  for (final address in const [
+    'mailto:ana@example.com',
+    'HTTPS://a.example.com/x',
+    'https://a.example.com/x_(y)',
+  ]) {
+    test('$address goes in whole or nothing changes', () {
+      final marks = LinkMarks('');
+      final room = address.length;
+      final short = _noteWith(room: room - 1, end: '[a](');
+      final fits = _noteWith(room: room, end: '[a](');
+      final paste = _pasteAtEnd(fits, address, marks: marks);
+
+      expect(_pasteAtEnd(short, address), isNull);
+      expect(unfoldLinks(paste?.text ?? '', marks), '$fits$address');
+    });
+  }
+
   test('a longer address that does not fit does not take the place of '
       'another', () {
     final marks = LinkMarks('');
@@ -109,12 +126,12 @@ void main() {
   test('in a note past the limit, a shorter address takes the place of '
       'another', () {
     final marks = LinkMarks('');
-    final text = foldLinks('${'x' * 20000}[a](https://b.example.com)', marks);
+    final text = foldLinks('${'x' * 20000}[a](https://b.example.com/x)', marks);
     final paste = pasteInNote(
       text,
       start: 20001,
       end: 20002,
-      pasted: 'https://b.example',
+      pasted: 'https://b.example.com',
       marks: marks,
     );
 
