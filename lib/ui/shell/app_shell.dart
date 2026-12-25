@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/ui/board/board_screen.dart';
+import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
@@ -11,8 +13,8 @@ import 'package:terminasks/ui/status_bar/status_bar.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
-/// The app once its data opened: the frame of the window, the status bar, the
-/// keys and the notices that float over everything.
+/// The app once its data opened: the board in the frame of the window, the
+/// status bar, the keys and the notices that float over everything.
 class AppShell extends ConsumerStatefulWidget {
   /// Creates the shell, which tells once what happened while the data opened.
   const AppShell({
@@ -49,7 +51,11 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          WindowFrame(body: SizedBox.expand(), footer: StatusBar()),
+          WindowFrame(
+            titleContent: BoardTopBar(),
+            body: BoardScreen(),
+            footer: StatusBar(),
+          ),
           ToastStackView(),
         ],
       ),

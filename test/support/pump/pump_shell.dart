@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/terminasks_app.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
+import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -13,34 +16,48 @@ import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
+import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_settings_repository.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
 
-/// Shows the whole app as it is once the data opened, ready to be captured.
+/// Shows the whole app as it is once the data opened, ready to be captured, in
+/// the returned window. The board is still loading.
 ///
-/// The clock stands at [measuredMoment]. A [home] takes the place of the shell.
-Future<void> pumpShell(
+/// The clock stands at [measuredMoment] unless [readNow] says otherwise, and
+/// the [database] is a new one when it is not given. A [home] takes the place
+/// of the shell.
+Future<FakeAppWindow> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   Widget home = const AppShell(),
+  DateTime Function()? readNow,
+  AppDatabase? database,
+  BoardFilter filter = BoardFilter.empty,
+  List<Override> overrides = const [],
 }) async {
+  final now = readNow ?? () => measuredMoment;
+  final data = database ?? AppDatabase(screenConnection(), now: now);
+  addTearDown(data.close);
+  final window = FakeAppWindow();
   useScreen(tester, physicalSize: physicalSize, pixelRatio: pixelRatio);
   await tester.pumpWidget(
     ProviderScope(
       // As in the app: a read that fails is a failure, not a load with no end.
       retry: (_, _) => null,
       overrides: [
-        appWindowProvider.overrideWithValue(FakeAppWindow()),
+        appWindowProvider.overrideWithValue(window),
+        appDatabaseProvider.overrideWithValue(data),
         initialToneProvider.overrideWithValue(tone),
-        initialTodayProvider.overrideWithValue(Day.of(measuredMoment)),
-        initialFilterProvider.overrideWithValue(BoardFilter.empty),
-        readNowProvider.overrideWithValue(() => measuredMoment),
+        initialTodayProvider.overrideWithValue(Day.of(now())),
+        initialFilterProvider.overrideWithValue(filter),
+        readNowProvider.overrideWithValue(now),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+        ...overrides,
       ],
       child: RepaintBoundary(
         key: capturedKey,
@@ -48,4 +65,5 @@ Future<void> pumpShell(
       ),
     ),
   );
+  return window;
 }

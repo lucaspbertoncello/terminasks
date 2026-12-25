@@ -1,4 +1,3 @@
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -8,6 +7,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
+import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
 import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
@@ -64,7 +64,7 @@ StartupReady readyStartup({
 /// A database in memory that counts how many times it was closed.
 final class WatchedDatabase extends AppDatabase {
   /// Creates an empty database.
-  WatchedDatabase() : super(NativeDatabase.memory());
+  WatchedDatabase() : super(screenConnection());
 
   /// How many times it was closed.
   int closes = 0;
