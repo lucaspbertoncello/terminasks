@@ -73,6 +73,15 @@ void main() {
     expect(find.text('dezembro de 2026'), findsOneWidget);
   });
 
+  testWidgets('it is read as the dialog that chooses the date', (tester) async {
+    await _pump(tester);
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Escolher data')),
+      isSemantics(role: SemanticsRole.dialog),
+    );
+  });
+
   testWidgets('each day is read as its date and what is open there', (
     tester,
   ) async {

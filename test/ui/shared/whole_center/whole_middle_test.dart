@@ -39,6 +39,20 @@ void main() {
     expect(tester.getSize(find.byType(WholeMiddle)), const Size(100, 24));
   });
 
+  testWidgets('it tells its size before it is drawn', (tester) async {
+    await _pump(tester, around: (middle) => middle);
+
+    final box = tester.renderObject<RenderBox>(find.byType(WholeMiddle));
+    expect(
+      box.getDryLayout(const BoxConstraints.tightFor(width: 100)),
+      const Size(100, 20),
+    );
+    expect(
+      box.getDryLayout(const BoxConstraints.tightFor(width: 100, height: 24)),
+      const Size(100, 24),
+    );
+  });
+
   testWidgets('it asks for the height of its child', (tester) async {
     await _pump(
       tester,

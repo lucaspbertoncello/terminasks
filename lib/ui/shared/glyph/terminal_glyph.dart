@@ -15,7 +15,7 @@ class TerminalGlyph extends StatelessWidget {
   static const Size _expand = Size(7.16, 20);
   static const Size _check = Size(9.73, 17.55);
   static const Size _forward = Size(7.16, 20);
-  static const Size _close = Size(16, 16);
+  static const Size _icon = Size(16, 16);
 
   /// What is drawn.
   final TerminalGlyphShape shape;
@@ -30,10 +30,9 @@ class TerminalGlyph extends StatelessWidget {
       TerminalGlyphShape.expand => _expand,
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
-      // The triangles are in the box of an icon, as the cross.
       TerminalGlyphShape.close ||
       TerminalGlyphShape.previous ||
-      TerminalGlyphShape.next => _close,
+      TerminalGlyphShape.next => _icon,
     };
     return CustomPaint(
       size: Size(metrics.snap(size.width), metrics.snap(size.height)),

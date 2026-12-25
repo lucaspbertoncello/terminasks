@@ -36,6 +36,12 @@ class _RenderWholeMiddle extends RenderShiftedBox {
   }
 
   @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final size = child?.getDryLayout(constraints.widthConstraints());
+    return constraints.constrain(size ?? Size.zero);
+  }
+
+  @override
   void performLayout() {
     final child = this.child;
     if (child == null) {

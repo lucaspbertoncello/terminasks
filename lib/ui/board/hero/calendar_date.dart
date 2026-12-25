@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/hero/month_calendar_view.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
+import 'package:terminasks/ui/shared/popover/popover_close.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The date of the open day, which opens the calendar that hangs from it and
@@ -32,8 +33,12 @@ class CalendarDate extends ConsumerWidget {
     final motion = TerminalTheme.of(context).motion;
     return Popover(
       isOpen: isOpen,
-      // Whatever asks for it: Esc, a press outside or a new size of the window.
-      onClose: (_) => _close(ref),
+      // Unlike the other lists, it stays when the window changes its size.
+      onClose: (reason) {
+        if (reason != PopoverClose.resize) {
+          _close(ref);
+        }
+      },
       gap: _gap,
       indent: _gap,
       padding: EdgeInsets.zero,

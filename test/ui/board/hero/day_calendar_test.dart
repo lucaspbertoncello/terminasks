@@ -137,13 +137,16 @@ void main() {
     expect(container.read(openLayerProvider), isA<HelpLayer>());
   });
 
-  testWidgets('another size of the window closes it', (tester) async {
+  testWidgets('another size of the window leaves it where it is', (
+    tester,
+  ) async {
     await pumpDay(tester);
     await clickOnDate(tester);
+    final place = tester.getRect(calendarPanel);
 
     tester.view.physicalSize = const Size(1600, 900);
     await settleCalendar(tester);
 
-    expect(calendarPanel, findsNothing);
+    expect(tester.getRect(calendarPanel), place);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -47,12 +48,15 @@ class _MonthCalendarViewState extends ConsumerState<MonthCalendarView> {
     // No dots while they load, nor when the reading fails.
     final marks = ref
         .watch(monthMarksProvider(_month))
-        .maybeWhen(data: (marks) => marks, orElse: () => null);
+        .maybeWhen(
+          data: (marks) => marks,
+          orElse: () => const <Day, DayMark>{},
+        );
     return MonthCalendar(
       month: _month,
       openDay: ref.watch(openDayProvider),
       today: ref.watch(todayProvider),
-      marks: marks ?? const {},
+      marks: marks,
       dayFocus: _dayFocus,
       onMonth: (month) => setState(() => _month = month),
       onOpen: _open,

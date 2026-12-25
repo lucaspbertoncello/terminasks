@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -31,6 +32,8 @@ class MonthCalendar extends StatelessWidget {
   static const double _top = 10;
   static const double _bottom = 12;
 
+  static const String _name = 'Escolher data';
+
   /// Any day of the month that shows.
   final Day month;
 
@@ -57,10 +60,14 @@ class MonthCalendar extends StatelessWidget {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final character = metrics.bodyCharacter;
     final side = metrics.snap(_side * character);
-    return SizedBox(
-      // The border of the list is the rest of its width.
-      width: metrics.snap(_characters * character) - 2 * metrics.hairline,
-      child: Padding(
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.dialog,
+      label: _name,
+      child: Container(
+        // The border of the list is the rest of its width.
+        width: metrics.snap(_characters * character) - 2 * metrics.hairline,
         padding: EdgeInsets.fromLTRB(
           side,
           metrics.snap(_top),
