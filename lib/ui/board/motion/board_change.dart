@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 
 /// What moves when the board goes from one picture to another.
 sealed class BoardChange {
@@ -27,17 +28,26 @@ final class AnotherDay extends BoardChange {
   final bool isAnotherWeek;
 }
 
-/// Cards come in and go away, and the others slide to their new places.
+/// Cards come in, go away and fly to another column, and the others slide to
+/// their new places.
 final class CardsMove extends BoardChange {
-  /// Creates the movement of the cards. Without any that comes or goes, only
-  /// their order is new.
-  const CardsMove({this.added = const {}, this.removed = const {}});
+  /// Creates the movement of the cards. Without any that comes, goes or flies,
+  /// only their order is new.
+  const CardsMove({
+    this.added = const {},
+    this.removed = const {},
+    this.crossing = const {},
+  });
 
   /// The ids of the tasks that were not on the board.
   final Set<String> added;
 
   /// The ids of the tasks that are not on the board anymore.
   final Set<String> removed;
+
+  /// The ids of the tasks on a trip that are now in another column. Their
+  /// cards fly there.
+  final Set<String> crossing;
 }
 
 /// A card and the column it is in.
@@ -51,11 +61,22 @@ List<PlacedCard> placedCards(List<BoardColumn>? columns) {
   ];
 }
 
-/// What moves from [before] to [after].
+/// Whether every card and every column of [before] is in the same place in
+/// [after].
+bool hasSamePlaces(BoardPicture before, BoardPicture after) {
+  return after.filter == before.filter &&
+      listEquals(placedCards(after.columns), placedCards(before.columns));
+}
+
+/// What moves from [before] to [after], with the [trips] under way.
 ///
-/// As in today's app, a card that only changes its column takes its place at
-/// once, and so does what an edit changes while a filter is on.
-BoardChange boardChange(BoardPicture before, BoardPicture after) {
+/// As in today's app, a card that changes its column without a trip takes its
+/// place at once, and so does what an edit changes while a filter is on.
+BoardChange boardChange(
+  BoardPicture before,
+  BoardPicture after, {
+  Map<String, TaskTrip> trips = const {},
+}) {
   if (after.day != before.day) {
     return AnotherDay(
       isLater: after.day.isAfter(before.day),
@@ -73,8 +94,9 @@ BoardChange boardChange(BoardPicture before, BoardPicture after) {
   final idsAfter = {for (final card in cardsAfter) card.id};
   final added = idsAfter.difference(idsBefore);
   final removed = idsBefore.difference(idsAfter);
-  if (added.isNotEmpty || removed.isNotEmpty) {
-    return CardsMove(added: added, removed: removed);
+  final crossing = _crossing(cardsBefore, cardsAfter, trips);
+  if (added.isNotEmpty || removed.isNotEmpty || crossing.isNotEmpty) {
+    return CardsMove(added: added, removed: removed, crossing: crossing);
   }
   final isOnlyAnotherOrder =
       setEquals(cardsBefore.toSet(), cardsAfter.toSet()) &&
@@ -82,4 +104,19 @@ BoardChange boardChange(BoardPicture before, BoardPicture after) {
   return isOnlyAnotherOrder && !after.filter.isActive
       ? const CardsMove()
       : const NothingMoves();
+}
+
+/// The tasks of [trips] that are in one column in [before] and in another one
+/// in [after]. Two actions in a row may show first the column of the first one,
+/// when the trip already is the one of the second.
+Set<String> _crossing(
+  List<PlacedCard> before,
+  List<PlacedCard> after,
+  Map<String, TaskTrip> trips,
+) {
+  final columns = {for (final (:status, :id) in before) id: status};
+  return {
+    for (final (:status, :id) in after)
+      if (trips.containsKey(id) && (columns[id] ?? status) != status) id,
+  };
 }

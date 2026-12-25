@@ -5,8 +5,10 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 
 import '../../../support/tasks/columns_of.dart';
+import '../../../support/tasks/sample_task.dart';
 
 final Day _thursday = Day(2026, 12, 24);
 final BoardFilter _search = BoardFilter.empty.withText('plantas');
@@ -48,10 +50,25 @@ BoardPicture _retitled(BoardPicture picture) {
   );
 }
 
-Matcher _moves({Set<String> added = const {}, Set<String> removed = const {}}) {
+Matcher _moves({
+  Set<String> added = const {},
+  Set<String> removed = const {},
+  Set<String> crossing = const {},
+}) {
   return isA<CardsMove>()
       .having((change) => change.added, 'added', added)
-      .having((change) => change.removed, 'removed', removed);
+      .having((change) => change.removed, 'removed', removed)
+      .having((change) => change.crossing, 'crossing', crossing);
+}
+
+/// The task [id] on its way to the last column.
+Map<String, TaskTrip> _tripOf(String id) {
+  return {
+    id: (
+      number: 1,
+      after: sampleTask(id: id).copyWith(status: TaskStatus.done),
+    ),
+  };
 }
 
 final Matcher _nothing = isA<NothingMoves>();
@@ -103,6 +120,42 @@ void main() {
   ]) {
     test('$name on the same day', () {
       expect(boardChange(before, after), change);
+    });
+  }
+
+  final aOnly = _picture(['a'], done: ['b']);
+  for (final (name, before, after, trip, change) in [
+    ('that is in its new column', ab, aOnly, 'b', _moves(crossing: {'b'})),
+    (
+      'that is in its new column, inside a filter',
+      _picture(['a', 'b'], filter: _search),
+      _picture(['a'], done: ['b'], filter: _search),
+      'b',
+      _moves(crossing: {'b'}),
+    ),
+    (
+      'that is in its new column, and one more',
+      ab,
+      _picture(['a', 'c'], done: ['b']),
+      'b',
+      _moves(added: {'c'}, crossing: {'b'}),
+    ),
+    ('that is on its way back', aOnly, ab, 'b', _moves(crossing: {'b'})),
+    ('that did not leave yet', ab, _retitled(ab), 'b', _nothing),
+    ('that was already there', aOnly, _retitled(aOnly), 'b', _nothing),
+    ('that is gone', ab, _picture(['a']), 'b', _moves(removed: {'b'})),
+    ('that comes to the board', _picture(['a']), ab, 'b', _moves(added: {'b'})),
+    ('beside one that an edit moved', ab, aOnly, 'a', _nothing),
+    (
+      'that is in its new column under another filter',
+      ab,
+      _picture(['a'], done: ['b'], filter: _search),
+      'b',
+      _nothing,
+    ),
+  ]) {
+    test('a card on a trip $name', () {
+      expect(boardChange(before, after, trips: _tripOf(trip)), change);
     });
   }
 

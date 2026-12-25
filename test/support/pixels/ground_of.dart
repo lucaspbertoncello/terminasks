@@ -13,6 +13,11 @@ Color? borderOf(WidgetTester tester, Finder part) {
   return (_decorationOf(tester, part).border as Border?)?.top.color;
 }
 
+/// The shadows that the same box casts.
+List<BoxShadow>? shadowsOf(WidgetTester tester, Finder part) {
+  return _decorationOf(tester, part).boxShadow;
+}
+
 BoxDecoration _decorationOf(WidgetTester tester, Finder part) {
   final box = tester.widget<DecoratedBox>(
     find

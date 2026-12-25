@@ -24,15 +24,21 @@ int compareInColumn(TaskStatus status, Task a, Task b) {
 /// keeps.
 ///
 /// A status left out of the filter has no column. The late one also goes when
-/// it has nothing to show, unless [showsEmptyLate].
+/// it has nothing to show, unless [showsEmptyLate]. In a column that is there,
+/// the tasks of [alwaysKept] are shown whatever the filter says.
 List<BoardColumn> boardColumns(
   Iterable<Task> dayTasks,
   BoardFilter filter, {
   required Set<String> categoryIds,
+  Set<String> alwaysKept = const {},
   bool showsEmptyLate = false,
 }) {
   final kept = dayTasks
-      .where((task) => filter.matches(task, categoryIds: categoryIds))
+      .where(
+        (task) =>
+            alwaysKept.contains(task.id) ||
+            filter.matches(task, categoryIds: categoryIds),
+      )
       .toList();
   final statuses = filter.chosen(FilterFacet.status);
   final columns = <BoardColumn>[

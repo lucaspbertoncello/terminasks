@@ -30,6 +30,8 @@ void main() {
     expect(motion.cardInDelay, const Duration(milliseconds: 140));
     expect(motion.cardIn, const Duration(milliseconds: 440));
     expect(motion.cardOut, const Duration(milliseconds: 200));
+    expect(motion.lift, const Duration(milliseconds: 240));
+    expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.isReduced, isFalse);
   });
 
@@ -58,6 +60,8 @@ void main() {
     expect(motion.cardInDelay, Duration.zero);
     expect(motion.cardIn, Duration.zero);
     expect(motion.cardOut, Duration.zero);
+    expect(motion.lift, Duration.zero);
+    expect(motion.checkPop, Duration.zero);
     expect(motion.isReduced, isTrue);
   });
 
@@ -68,9 +72,11 @@ void main() {
     expect(motion.glide, _isCubic(0.16, 1, 0.3, 1));
     expect(motion.follow, _isCubic(0.2, 0.8, 0.2, 1));
     expect(motion.leave, _isCubic(0.4, 0, 1, 1));
+    expect(motion.back, _isCubic(0.34, 1.42, 0.64, 1));
   });
 
-  test('what glides and what leaves goes along the way as in the browser', () {
+  test('what glides, what leaves and what jumps back goes along the way as in '
+      'the browser', () {
     const motion = TerminalMotion(isReduced: false);
     final file = readOracleFile('motion.json') as Map<String, Object?>;
     final measured = {
@@ -78,7 +84,11 @@ void main() {
         curve['name']: (curve['values'] as List<Object?>).cast<num>(),
     };
 
-    for (final (name, curve) in [('out', motion.glide), ('in', motion.leave)]) {
+    for (final (name, curve) in [
+      ('out', motion.glide),
+      ('in', motion.leave),
+      ('back', motion.back),
+    ]) {
       final values = measured[name]!;
       expect(values, hasLength(11));
       for (final (tenth, value) in values.indexed) {

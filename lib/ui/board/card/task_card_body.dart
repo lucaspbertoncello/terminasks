@@ -20,6 +20,7 @@ class TaskCardBody extends StatelessWidget {
     required this.category,
     required this.now,
     required this.isNarrow,
+    required this.boxPops,
     required this.onToggle,
     required this.onMoveOn,
     required this.onReach,
@@ -40,6 +41,9 @@ class TaskCardBody extends StatelessWidget {
 
   /// Whether its column is narrow.
   final bool isNarrow;
+
+  /// How many times the box popped.
+  final int boxPops;
 
   /// What the box does.
   final VoidCallback onToggle;
@@ -63,6 +67,7 @@ class TaskCardBody extends StatelessWidget {
             key: const ValueKey('box'),
             task: task,
             now: now,
+            pops: boxPops,
             onPressed: onToggle,
           ),
         ),

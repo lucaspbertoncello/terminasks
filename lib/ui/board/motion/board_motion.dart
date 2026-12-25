@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
@@ -9,9 +8,13 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
+import 'package:terminasks/ui/board/motion/board_trips.dart';
 import 'package:terminasks/ui/board/motion/card_entrance.dart';
 import 'package:terminasks/ui/board/motion/card_exit.dart';
+import 'package:terminasks/ui/board/motion/card_veil.dart';
 import 'package:terminasks/ui/board/motion/held_cards.dart';
+import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/shared/motion/before_frame.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -32,6 +35,8 @@ typedef BoardScene = ({
 /// While the form is open it holds what it shows, and then goes to what there
 /// is in a single movement. With motion reduced, or with the window hidden,
 /// everything takes its place at once.
+///
+/// It also ends the trips of the tasks, whose cards fly over it.
 class BoardMotion extends ConsumerStatefulWidget {
   /// Creates the stage of what [builder] draws.
   const BoardMotion({required this.builder, super.key});
@@ -56,22 +61,28 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   // Whether nothing moved since everything took its place at once.
   bool _isSettled = true;
 
+  late final BeforeFrame _beforeFrame;
   late final HiddenWindow _window;
+  late final BoardTrips _trips;
 
   @override
   void initState() {
     super.initState();
     _shown = ref.read(boardPictureProvider);
-    _window = HiddenWindow(onHide: () => setState(_settle));
-    // They tell before anything is built again: what is on the screen is still
-    // where it was.
+    _beforeFrame = BeforeFrame(_catchUp);
+    _window = HiddenWindow(onHide: _hide);
+    _trips = BoardTrips(ref, () => _shown.columns);
+    // Before anything is built again, what is on the screen is still where it
+    // was.
     ref
-      ..listenManual(boardPictureProvider, (_, _) => _catchUp())
-      ..listenManual(openLayerProvider, (_, _) => _catchUp());
+      ..listenManual(boardPictureProvider, (_, _) => _beforeFrame.ask())
+      ..listenManual(openLayerProvider, (_, _) => _beforeFrame.ask());
   }
 
   @override
   void dispose() {
+    _beforeFrame.cancel();
+    _trips.dispose();
     _window.dispose();
     super.dispose();
   }
@@ -99,7 +110,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       child: CardEntrance(
         isNew: _entering.contains(id),
         isSettled: _isSettled,
-        child: card,
+        child: CardVeil(id: id, child: card),
       ),
     );
   }
@@ -115,14 +126,15 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     if (now == _shown || ref.read(openLayerProvider) is TaskFormLayer) {
       return;
     }
-    final change = boardChange(_shown, now);
+    final trips = ref.read(taskTripsProvider);
+    final change = boardChange(_shown, now, trips: trips);
     final mayMove =
         !_window.isHidden && !TerminalTheme.of(context).motion.isReduced;
     setState(() {
       switch (change) {
-        case CardsMove(:final added, :final removed) when mayMove:
-          _moveCards(added: added, removed: removed);
-        case NothingMoves() when _hasSamePlacesIn(now):
+        case CardsMove() when mayMove:
+          _moveCards(change, now);
+        case NothingMoves() when hasSamePlaces(_shown, now):
           // What is on its way goes on: only what the cards say is new.
           break;
         case CardsMove() || NothingMoves() || AnotherDay():
@@ -130,30 +142,38 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       }
       _shown = now;
     });
+    _trips.checkSoon();
+  }
+
+  /// The window is hidden, and no frame comes for what was waiting for one.
+  void _hide() {
+    setState(_settle);
+    _catchUp();
   }
 
   /// Ends every movement: each card takes its place at once, and the ones that
   /// were leaving are gone.
   void _settle() {
+    _trips.dropAll();
     _slide(Duration.zero);
     _held = const {};
     _entering = const {};
     _isSettled = true;
   }
 
-  /// Whether [picture] leaves every card and every column where it is.
-  bool _hasSamePlacesIn(BoardPicture picture) {
-    return picture.filter == _shown.filter &&
-        listEquals(placedCards(picture.columns), placedCards(_shown.columns));
-  }
-
-  void _moveCards({required Set<String> added, required Set<String> removed}) {
+  void _moveCards(CardsMove change, BoardPicture next) {
+    final CardsMove(:added, :removed, :crossing) = change;
+    _trips.drop(removed);
     _slide(TerminalTheme.of(context).motion.makeRoom);
     _isSettled = false;
     _entering = added;
     // One that was leaving may be back.
     _held = {..._held, ...heldCards(_columns, removed)}
       ..removeWhere((id, _) => added.contains(id));
+    _trips.takeOff(
+      crossing,
+      columnsWithHeld(next.columns ?? const [], _held.values),
+    );
   }
 
   /// The card of the task [id] is not seen anymore: the others close its room.
@@ -171,11 +191,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   /// Takes each card from where it is seen now to its next place.
   void _slide(Duration duration) {
     final places = MotionPlaces.maybeOf(context);
-    if (places == null) {
-      return;
-    }
     final names = placedCards(_columns).map((card) => placeOfCard(card.id));
-    places.slide({
+    places?.slide({
       for (final name in names) name: ?places.shownOf(name),
     }, duration);
   }

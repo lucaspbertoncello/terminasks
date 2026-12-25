@@ -23,6 +23,20 @@ void main() {
     });
   }
 
+  for (final (available, count, isNarrow) in [
+    (1472.0, 4, isTrue),
+    (1472.1, 4, isFalse),
+    (1472.0, 3, isFalse),
+  ]) {
+    test(
+      '$count columns in $available have ${isNarrow == isTrue ? 'only the '
+                'arrow' : 'the words'} on the buttons',
+      () {
+        expect(hasNarrowCards(available: available, count: count), isNarrow);
+      },
+    );
+  }
+
   for (final pixelRatio in [1.0, 1.25, 1.5]) {
     test('the columns start and end on whole pixels at $pixelRatio', () {
       final available = 1888 / pixelRatio;

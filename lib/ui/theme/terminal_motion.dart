@@ -74,6 +74,12 @@ final class TerminalMotion {
   /// A card that goes away.
   Duration get cardOut => _milliseconds(200);
 
+  /// The look of a card that is lifted from the board, or put back on it.
+  Duration get lift => _milliseconds(240);
+
+  /// The box of a task that was just done.
+  Duration get checkPop => _milliseconds(300);
+
   /// The curve of colors: the `ease` of CSS.
   Curve get soft => Curves.ease;
 
@@ -82,6 +88,9 @@ final class TerminalMotion {
 
   /// The curve of what goes away: starts slowly and leaves fast.
   Curve get leave => const Cubic(0.4, 0, 1, 1);
+
+  /// The curve of what jumps: goes a little past the end and comes back.
+  Curve get back => const Cubic(0.34, 1.42, 0.64, 1);
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);

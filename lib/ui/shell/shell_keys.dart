@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
 /// Answers the keys that work anywhere in the app: `c` changes the tone.
@@ -29,7 +30,7 @@ class ShellKeys extends ConsumerWidget {
   KeyEventResult _answer(KeyEvent event, WidgetRef ref) {
     // Holding a key sends events of another type.
     final isPress = event is KeyDownEvent;
-    if (!isPress || _hasModifier() || _isWriting()) {
+    if (!isPress || _hasModifier() || isWriting()) {
       return KeyEventResult.ignored;
     }
     if (event.character != _toneLetter) {
@@ -44,11 +45,5 @@ class ShellKeys extends ConsumerWidget {
     return keyboard.isControlPressed ||
         keyboard.isAltPressed ||
         keyboard.isMetaPressed;
-  }
-
-  /// Whether the focus is in a text field, where every key is text.
-  bool _isWriting() {
-    final focused = FocusManager.instance.primaryFocus?.context;
-    return focused?.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 }

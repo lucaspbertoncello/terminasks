@@ -5,9 +5,12 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
+import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
+import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -117,6 +120,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2720));
     await tester.pumpAndSettle();
     expect(shownToasts, findsNothing);
+  });
+
+  testWidgets('the cards fly over the window and under the toasts', (
+    tester,
+  ) async {
+    await pumpShell(tester);
+
+    final layers = tester.widget<Stack>(
+      find
+          .ancestor(
+            of: find.byType(CardFlightsLayer),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
+    expect(layers.children, [
+      isA<WindowFrame>(),
+      isA<CardFlightsLayer>(),
+      isA<ToastStackView>(),
+    ]);
   });
 
   testWidgets('a toast is painted over the window', (tester) async {
