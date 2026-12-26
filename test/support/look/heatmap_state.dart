@@ -22,6 +22,12 @@ typedef HeatmapState = ({
 
 const String _file = 'heatmap_look.json';
 
+/// The names of all the states that were measured.
+List<String> heatmapStateNames() {
+  final file = readOracleFile(_file) as Map<String, Object?>;
+  return (file['states'] as Map<String, Object?>).keys.toList();
+}
+
 /// Reads the state [name], such as `heatmap` or `heatmapDay`.
 ///
 /// Throws an [ArgumentError] when it was not measured.

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
@@ -74,9 +76,15 @@ class RenderStatValue extends RenderBox
         value.getMaxIntrinsicWidth(double.infinity) +
         _noteGap +
         note.getMaxIntrinsicWidth(double.infinity);
-    final room =
-        width + _emptyColumns * (width + _columnGap) + _besideGap - _clearance;
-    return end <= room + precisionErrorTolerance;
+    return end <= _roomIn(width) + precisionErrorTolerance;
+  }
+
+  /// Where the small text of a column [width] wide has to end.
+  double _roomIn(double width) {
+    return width +
+        _emptyColumns * (width + _columnGap) +
+        _besideGap -
+        _clearance;
   }
 
   double _heightIn(double width) {
@@ -144,7 +152,16 @@ class RenderStatValue extends RenderBox
       ),
       parentUsesSize: true,
     );
-    _place(note, Offset(0, _metrics.snap(TerminalTypography.bodyLine)));
+    // In the widest font, all of it may need more than there is up to what is
+    // at the right: then it starts before its column.
+    final left = _roomIn(width) - note.getMaxIntrinsicWidth(double.infinity);
+    _place(
+      note,
+      Offset(
+        _metrics.snap(min(0, left)),
+        _metrics.snap(TerminalTypography.bodyLine),
+      ),
+    );
   }
 
   void _place(RenderBox child, Offset offset) {

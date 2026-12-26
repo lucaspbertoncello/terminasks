@@ -43,17 +43,6 @@ Set<String> _partsOfSummary(HeatmapState state) {
   return paths.sublist(paths.indexOf('summary')).toSet();
 }
 
-// The bar of a lone `4` loses more ink than its foot, and each system draws it
-// in its own way: neither the file nor the photo has the row of the letters. The
-// name of its line, on that same row, is compared, and so is the place of the
-// count.
-bool _isFootOfFour(HeatmapState state, String difference) {
-  final path = difference.split(': ').first;
-  return path.endsWith('/count') &&
-      state.look.parts[path]?.text == '4' &&
-      difference.startsWith('$path: letters stand on row ');
-}
-
 // One line of a count alone, and the text of its [part] as it is laid out.
 Future<RenderParagraph> _pumpCount(
   WidgetTester tester,
@@ -120,10 +109,7 @@ void main() {
           },
         );
 
-        expect(
-          differences.where((line) => !_isFootOfFour(state, line)),
-          isEmpty,
-        );
+        expect(differences, isEmpty);
       });
     }
 

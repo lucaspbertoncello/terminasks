@@ -94,6 +94,24 @@ void main() {
     );
   });
 
+  // The section next to it starts 40 px after the last number.
+  for (final (width, left) in [(47.0, 0.0), (40.0, -6.0)]) {
+    testWidgets('below too, it ends 8 px before what is at the right, in '
+        '$width px', (tester) async {
+      await _pumpStats(tester, const [
+        _bare,
+        _bare,
+        _long,
+      ], width: _sectionFor(width));
+
+      final value = tester.getRect(detailPart('stat:2', 'value'));
+      expect(
+        tester.getRect(detailPart('stat:2', 'note')),
+        Rect.fromLTWH(value.left + left, value.top + 24, width, 20),
+      );
+    });
+  }
+
   testWidgets('all of a line are as high as the highest one', (tester) async {
     await _pumpStats(tester, const [
       _bare,

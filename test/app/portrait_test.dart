@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../support/pixels/capture_pixels.dart';
+import '../support/pixels/with_shadows.dart';
 import '../support/platform/on_windows.dart';
+import '../support/pump/heatmap_steps.dart';
 import '../support/pump/pump_board.dart';
 import '../support/pump/pump_routines.dart';
 import '../support/pump/pump_shell.dart';
@@ -54,6 +56,23 @@ void main() {
       await pumpRoutines(tester, state, tone: tone);
 
       await _savePortrait(tester, '${name}_${tone.code}');
+    }, variant: onWindows);
+  }
+
+  for (final (state, name, tone) in [
+    ('heatmap', 'heatmap', Tone.dark),
+    ('heatmap', 'heatmap', Tone.light),
+    ('heatmapDay', 'heatmap_day', Tone.dark),
+    ('heatmapSmallest', 'heatmap_smallest', Tone.light),
+    ('heatmapList', 'heatmap_list', Tone.dark),
+    ('heatmapHoverCell', 'heatmap_hover', Tone.dark),
+  ]) {
+    testWidgets('draws the portrait of $name in ${tone.code}', (tester) async {
+      await withShadows(() async {
+        await pumpHeatmapState(tester, state, tone: tone);
+
+        await _savePortrait(tester, '${name}_${tone.code}');
+      });
     }, variant: onWindows);
   }
 }

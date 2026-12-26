@@ -95,14 +95,18 @@ final class Day implements Comparable<Day> {
   // The day 0 of a month is the last one of the month before it.
   Day get monthEnd => Day.of(DateTime.utc(year, month + 1, 0));
 
-  @override
-  int compareTo(Day other) => code.compareTo(other.code);
+  // The three numbers in a row, as 20261224. Days are compared and looked up by
+  // the thousand in a year of tasks: writing the code each time costs too much.
+  int get _number => (year * 100 + month) * 100 + dayOfMonth;
 
   @override
-  bool operator ==(Object other) => other is Day && other.code == code;
+  int compareTo(Day other) => _number.compareTo(other._number);
 
   @override
-  int get hashCode => code.hashCode;
+  bool operator ==(Object other) => other is Day && other._number == _number;
+
+  @override
+  int get hashCode => _number.hashCode;
 
   @override
   String toString() => code;

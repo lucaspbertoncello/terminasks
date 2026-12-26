@@ -25,6 +25,9 @@ const double _baselineSlack = 0.75;
 // own way.
 final RegExp _brackets = RegExp(r'[\[\]()]');
 
+// Its bar loses more ink than its foot, and each system draws it on a row.
+const String _loneFour = '4';
+
 // Geist Mono does not have them: they are drawn, never written.
 final RegExp _missingLetters = RegExp('[▾✓]');
 
@@ -72,7 +75,8 @@ List<String> textDifferences(
 /// Whether the row on which [run] stands tells something: today's app was
 /// measured on Windows.
 bool _standsAsToday(WrittenRun run) {
-  return Platform.isWindows || !run.text.contains(_brackets);
+  return run.text != _loneFour &&
+      (Platform.isWindows || !run.text.contains(_brackets));
 }
 
 /// What differs in the row on which the letters of [part] stand, which had to be
