@@ -70,10 +70,15 @@ class AgendaDragAreaState extends ConsumerState<AgendaDragArea>
   Widget build(BuildContext context) {
     return _AreaScope(
       area: this,
-      child: NotificationListener<ScrollUpdateNotification>(
-        // Another hour is now under the mouse, which may be still.
-        onNotification: (_) {
-          _hand.aim();
+      child: NotificationListener<Notification>(
+        // The mouse may be still, and something else be under it.
+        onNotification: (notification) {
+          switch (notification) {
+            case ScrollUpdateNotification():
+              _hand.aim();
+            case ScrollMetricsNotification():
+              _hand.follow();
+          }
           return false;
         },
         child: widget.child,

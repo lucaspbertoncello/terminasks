@@ -8,6 +8,14 @@ final class RecordedReads extends QueryInterceptor {
   /// What was read, in order.
   final List<RecordedRead> all = [];
 
+  /// How many rows each reading of [table] brought, in order.
+  List<int> countsOf(String table) {
+    return [
+      for (final read in all)
+        if (read.statement.contains('"$table"')) read.rows.length,
+    ];
+  }
+
   @override
   Future<List<Map<String, Object?>>> runSelect(
     QueryExecutor executor,

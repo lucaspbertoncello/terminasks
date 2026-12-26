@@ -33,6 +33,9 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   // or the fonts of the system change.
   TitleMeasures? _measures;
 
+  // Whether the last line ends in an ellipsis that the text does not have.
+  bool _isCut = false;
+
   // It writes the lines as they were counted, with a line break between them.
   final TextPainter _painter = TextPainter(textDirection: TextDirection.ltr);
 
@@ -121,7 +124,8 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   @override
   void performLayout() {
     final lines = _linesIn(constraints.maxWidth);
-    _write(lines.join('\n'));
+    _isCut = lines.isCut;
+    _write(lines.lines.join('\n'));
     _painter.layout();
     size = _sizeOf(lines, constraints);
   }
@@ -129,26 +133,22 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (_splitsWords && !_fillsLine || _painter.width <= size.width) {
-      _draw(context.canvas, offset);
+      _draw(context, offset);
       return;
     }
-    context.pushClipRect(
-      needsCompositing,
-      offset,
-      Offset.zero & size,
-      (context, offset) => _draw(context.canvas, offset),
-    );
+    context.pushClipRect(needsCompositing, offset, Offset.zero & size, _draw);
   }
 
-  void _draw(Canvas canvas, Offset offset) {
-    _painter.paint(canvas, offset);
+  void _draw(PaintingContext context, Offset offset) {
+    _painter.paint(context.canvas, offset);
     paintStrikes(
-      canvas,
+      context.canvas,
       offset,
       _painter,
       style: _style,
       scaler: _textScaler,
       ascent: _known.ascent,
+      ellipsis: _isCut ? _known.ellipsis : 0,
       metrics: _metrics,
     );
   }
@@ -164,13 +164,13 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     markNeedsLayout();
   }
 
-  double _heightOf(List<String> lines) => lines.length * _known.line;
+  double _heightOf(TitleLines lines) => lines.lines.length * _known.line;
 
-  Size _sizeOf(List<String> lines, BoxConstraints constraints) {
+  Size _sizeOf(TitleLines lines, BoxConstraints constraints) {
     return constraints.constrain(Size(constraints.maxWidth, _heightOf(lines)));
   }
 
-  List<String> _linesIn(double width) {
+  TitleLines _linesIn(double width) {
     final measures = _known;
     return titleLines(
       _shownText,

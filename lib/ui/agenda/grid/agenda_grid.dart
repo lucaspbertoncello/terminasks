@@ -5,6 +5,7 @@ import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid_painter.dart';
 import 'package:terminasks/ui/agenda/grid/now_line.dart';
@@ -14,7 +15,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The hours of the week: their names, the seven days with their blocks and
-/// the line of now. It takes the size that it is given.
+/// the line of now. It takes the size that it is given, where the lines stop
+/// with the last hour and a block may go past it.
 class AgendaGrid extends StatelessWidget {
   /// Creates the hours of [week].
   const AgendaGrid({
@@ -59,15 +61,23 @@ class AgendaGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final scale = (firstHour: week.firstHour, hourHeight: hourHeight);
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
       children: [
-        AgendaRow(
-          weights: weights,
-          corner: hours,
-          days: [for (final day in week.days) _Ground(grid: this, day: day)],
-          gripBuilder: gripBuilder,
+        Positioned(
+          left: 0,
+          top: 0,
+          right: 0,
+          height: hoursHeight(scale, metrics),
+          child: AgendaRow(
+            weights: weights,
+            corner: hours,
+            days: [for (final day in week.days) _Ground(grid: this, day: day)],
+            gripBuilder: gripBuilder,
+          ),
         ),
         AgendaRow(
           weights: weights,

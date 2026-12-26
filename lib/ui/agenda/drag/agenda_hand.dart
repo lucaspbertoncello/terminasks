@@ -113,6 +113,9 @@ class AgendaHand {
     }
   }
 
+  /// What scrolls has another end, with the mouse where it was.
+  void follow() => move(_pointer);
+
   /// Takes the block to what the mouse is over now.
   void aim() {
     final drag = _isHolding ? _ref.read(agendaDragProvider) : null;

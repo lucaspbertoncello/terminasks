@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_header.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/agenda_pane.dart';
-import 'package:terminasks/ui/agenda/agenda_strip.dart';
+import 'package:terminasks/ui/agenda/agenda_week_strip.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_hours.dart';
 import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
@@ -56,8 +56,8 @@ class AgendaBody extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           _Days(pane: pane, weights: weights, gripBuilder: _gripOf),
-          if (pane.overDays case final overDays?)
-            Positioned.fill(child: overDays),
+          // It may go past the end of the days, and what scrolls goes with it.
+          ?pane.overDays,
           // It takes the mouse from what is below.
           if (pane.isSizing) const Positioned.fill(child: MouseRegion()),
         ],
@@ -97,12 +97,20 @@ class _Days extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Not a text: a part of the gabarito has no key around it.
-        if (week.hasAnyTime)
-          _Strip(key: const ValueKey(false), pane: pane, isLate: false),
-        if (week.hasLate)
-          _Strip(key: const ValueKey(true), pane: pane, isLate: true),
+        for (final isLate in [
+          if (week.hasAnyTime) false,
+          if (week.hasLate) true,
+        ])
+          AgendaWeekStrip(
+            key: ValueKey(isLate),
+            week: week,
+            openDay: pane.openDay,
+            isLate: isLate,
+            weights: weights,
+            chipBuilder: pane.chipBuilder,
+          ),
         SizedBox(
-          height: hoursHeight((
+          height: daysHeight(week, (
             firstHour: week.firstHour,
             hourHeight: size.hourHeight,
           ), metrics),
@@ -145,44 +153,6 @@ class _Hours extends StatelessWidget {
         firstHour: week.firstHour,
         hourHeight: size.hourHeight,
         isLit: isLit,
-      ),
-    );
-  }
-}
-
-// One of the two strips, as high as its fullest day.
-class _Strip extends StatelessWidget {
-  const _Strip({required this.pane, required this.isLate, super.key});
-
-  static const String _anyTimeLabel = 'qualquer hora';
-  static const String _lateLabel = 'atraso';
-
-  final AgendaPane pane;
-  final bool isLate;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    final AgendaPane(:week, :openDay, :size) = pane;
-    return SizedBox(
-      height: isLate ? lateHeight(week, metrics) : anyTimeHeight(week, metrics),
-      child: FocusPlace(
-        isLate ? 2 : 1,
-        child: AgendaStrip(
-          key: ValueKey(isLate ? 'late' : 'anyTime'),
-          label: isLate ? _lateLabel : _anyTimeLabel,
-          isLate: isLate,
-          chips: [
-            for (final day in week.days)
-              if (isLate)
-                [for (final task in day.late) (task: task, outcome: null)]
-              else
-                day.anyTime,
-          ],
-          openIndex: week.days.indexWhere((day) => day.day == openDay),
-          weights: size.weightsFor(openDay),
-          chipBuilder: pane.chipBuilder,
-        ),
       ),
     );
   }

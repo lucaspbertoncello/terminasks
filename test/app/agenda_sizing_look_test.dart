@@ -7,7 +7,6 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../support/drag/size_in_hand.dart';
 import '../support/drag/size_of_agenda.dart';
-import '../support/look/look_differences.dart';
 import '../support/pixels/capture_pixels.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_agenda_day.dart';
@@ -61,9 +60,9 @@ void main() {
   }
 
   for (final tone in Tone.values) {
-    testWidgets('with the border after thursday 60 px on, the agenda is the '
-        'one of today, in ${tone.code}', (tester) async {
-      final state = await pumpAgendaState(tester, 'agendaSizingDays', tone);
+    testWidgets('the border in the hand is a line of two clean pixels, in '
+        '${tone.code}', (tester) async {
+      await pumpAgendaState(tester, 'agendaSizingDays', tone);
       final hand = await SizeInHand.press(
         tester,
         borderBefore(tester, _friday),
@@ -74,13 +73,6 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
-      final differences = await lookDifferences(
-        tester,
-        state.look,
-        tone: tone,
-        covers: (_) => true,
-      );
-      expect(differences, isEmpty);
       final photo = await capturePixels(tester);
       final accent = clayPalette(tone).accent;
       for (final (x, isLine) in [

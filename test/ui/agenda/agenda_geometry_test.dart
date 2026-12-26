@@ -134,12 +134,4 @@ void main() {
       expect(edge / 0.8, closeTo((edge / 0.8).roundToDouble(), 1e-6));
     }
   });
-
-  test('a strip is as high as its fullest day or as its name', () {
-    expect(stripHeight(3, labelLines: 2), 103);
-    expect(stripHeight(3, labelLines: 1), 103);
-    expect(stripHeight(2, labelLines: 1), 72);
-    expect(stripHeight(1, labelLines: 1), 41);
-    expect(stripHeight(1, labelLines: 2), 50);
-  });
 }

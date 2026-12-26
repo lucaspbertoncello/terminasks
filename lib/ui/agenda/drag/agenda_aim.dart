@@ -7,6 +7,7 @@ import 'package:terminasks/domain/agenda/dragged_times.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 

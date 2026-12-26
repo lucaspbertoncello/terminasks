@@ -2,7 +2,8 @@ import 'package:flutter/painting.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Paints on [canvas], at [offset], the [titleStrikes] of what [painter] wrote
-/// in [style], when the style asks for a line across it.
+/// in [style], when the style asks for a line across it. It stops before the
+/// [ellipsis] of a title that goes on, which is that wide.
 void paintStrikes(
   Canvas canvas,
   Offset offset,
@@ -10,6 +11,7 @@ void paintStrikes(
   required TextStyle style,
   required TextScaler scaler,
   required double ascent,
+  required double ellipsis,
   required TerminalMetrics metrics,
 }) {
   final TextStyle(:decoration, :decorationColor, :color, :fontSize) = style;
@@ -21,6 +23,7 @@ void paintStrikes(
       painter,
       size: size,
       ascent: ascent,
+      ellipsis: ellipsis,
       metrics: metrics,
     )) {
       canvas.drawRect(strike.shift(offset), ink);
@@ -29,17 +32,25 @@ void paintStrikes(
 }
 
 /// The line across each line of what [painter] wrote, in letters of [size]
-/// whose font goes [ascent] above the row on which they stand.
+/// whose font goes [ascent] above the row on which they stand. As in a browser,
+/// it does not go across the last [ellipsis] pixels, which a title that goes on
+/// has at its end.
 List<Rect> titleStrikes(
   TextPainter painter, {
   required double size,
   required double ascent,
   required TerminalMetrics metrics,
+  double ellipsis = 0,
 }) {
+  final lines = painter.computeLineMetrics();
   return [
-    for (final line in painter.computeLineMetrics())
+    for (final (index, line) in lines.indexed)
       strikeAcross(
-        (left: line.left, width: line.width, foot: _footOf(line)),
+        (
+          left: line.left,
+          width: index == lines.length - 1 ? line.width - ellipsis : line.width,
+          foot: _footOf(line),
+        ),
         size: size,
         ascent: ascent,
         metrics: metrics,

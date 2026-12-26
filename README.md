@@ -2,7 +2,38 @@
 
 Day-by-day kanban dressed as a terminal session. Native desktop app for Windows, Linux and macOS, built with Flutter.
 
-Status: the board, the agenda, the heatmap and the list of the notes. The app shows the tasks of the open day in their columns, the ones of the whole week by the hour, or the year as a map of its days, with the filters and the search on the board; `v` and `V` go from one view to the next and to the one before. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen.
+Status: the board, the agenda, the heatmap, the notes, the fixed tasks and the copies of the data work. The app shows the tasks of the open day in their columns, the ones of the whole week by the hour, or the year as a map of its days, with the filters and the search on the board. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen. In the agenda, the mouse also takes a block to another hour or another day, stretches it by its foot, and drags the borders of the days and the column of the hours to size them.
+
+## Keys
+
+While something is being written, or the notes have the focus, the keys are theirs. `?` shows this list in the app, with the commands of the command line.
+
+| Key | What it does |
+| --- | --- |
+| `j` `k`, `↓` `↑` | The task below or above; on the heatmap, the next day or the one before |
+| `h` `l`, `←` `→` | The column beside; in the agenda, the day beside; on the heatmap, a week |
+| `g` `G` | The first or the last task of the column, or of the day of the agenda |
+| `Shift` `←` `→`, `H` `L` | Moves the task a column back or on |
+| `x`, `Space` | Completes the task or opens it again |
+| `Enter`, `e` | Edits the task; on the heatmap, goes to the board of the open day |
+| `n`, `a` | A new task |
+| `d`, `Delete` | Asks to delete the task: `s`, `y` or `Enter` deletes it, and any other key does not |
+| `[` `]` | The day before or after |
+| `{` `}` | The week before or after |
+| `1` to `7` | A day of the open week, from Monday |
+| `t` | Today |
+| `v` `V` | The next view or the one before |
+| `/` | On the board, the search |
+| `f` `F` | On the board, the filter of the categories, or no filter at all |
+| `+` `-` | In the agenda, taller or shorter hours |
+| `0` | In the agenda, its standard size |
+| `b` | Opens and closes the notes |
+| `c` | Light or dark |
+| `m` | Turns the sound on or off |
+| `:` | The command line |
+| `Ctrl` `Enter` | Saves the form |
+| `Esc` | Closes what is open, or lets the task go |
+| `?` | The help |
 
 ## Install
 

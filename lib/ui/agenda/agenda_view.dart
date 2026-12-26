@@ -11,6 +11,7 @@ import 'package:terminasks/ui/agenda/agenda_pops.dart';
 import 'package:terminasks/ui/agenda/agenda_provider.dart';
 import 'package:terminasks/ui/agenda/agenda_reach.dart';
 import 'package:terminasks/ui/agenda/agenda_room.dart';
+import 'package:terminasks/ui/agenda/agenda_scene.dart';
 import 'package:terminasks/ui/agenda/agenda_scroll_place.dart';
 import 'package:terminasks/ui/agenda/agenda_shown.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
@@ -55,13 +56,8 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   /// Whether another week was opened, and is still to come.
   bool get _isWaiting => !_isOfShownWeek(ref.read(openDayProvider));
 
-  AgendaScene get _scene => (
-    week: _shown.week,
-    size: ref.read(agendaSizeProvider),
-    today: _shown.today,
-    now: ref.read(nowProvider),
-    metrics: TerminalTheme.of(context).metrics,
-  );
+  AgendaScene get _scene =>
+      agendaSceneOf(ref, _shown, TerminalTheme.of(context).metrics);
 
   @override
   void initState() {

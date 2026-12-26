@@ -4,18 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
-import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
-
-/// All that says where the hours are in what scrolls, and where it opens.
-typedef AgendaScene = ({
-  AgendaWeek week,
-  AgendaSize size,
-  Day today,
-  DateTime now,
-  TerminalMetrics metrics,
-});
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
+import 'package:terminasks/ui/agenda/agenda_scene.dart';
 
 /// What is in the middle of what scrolls, in [minute]s of the day, with the
 /// scroll at [place] and [room] for it.
@@ -114,10 +105,9 @@ class AgendaScrollPlace {
 
 /// How far [scene] scrolls in [room], in whole pixels.
 double _endOf(AgendaScene scene, {required double room}) {
-  final (:week, :size, today: _, now: _, :metrics) = scene;
-  final height =
-      hoursTop(week, metrics) + hoursHeight(_scaleOf(week, size), metrics);
-  return metrics.wholeWithin(max(0, height - room));
+  final (:week, :inHand, :size, today: _, now: _, :metrics) = scene;
+  final days = daysHeight(week, _scaleOf(week, size), metrics, inHand: inHand);
+  return metrics.wholeWithin(max(0, hoursTop(week, metrics) + days - room));
 }
 
 /// How far down what scrolls [minute] of the day is.

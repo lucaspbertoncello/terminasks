@@ -21,6 +21,10 @@ const double _wasteSlack = 0.5;
 // In square pixels: more than any title leaves, and so the last way to choose.
 const double _shortEndWaste = 1e12;
 
+/// The lines of a title, and whether it goes on after the last one, which then
+/// ends in [titleEllipsis].
+typedef TitleLines = ({List<String> lines, bool isCut});
+
 /// The lines of the title [text], broken as today's app breaks them: a short
 /// word is not left alone on the last one.
 ///
@@ -32,7 +36,7 @@ const double _shortEndWaste = 1e12;
 /// With [maxLines], a title that goes on ends in [titleEllipsis], which is
 /// [ellipsis] wide. With [fillsLine], there is one line only, which takes as
 /// many letters as fit before that ellipsis, and none of the rules above.
-List<String> titleLines(
+TitleLines titleLines(
   String text, {
   required List<double> edges,
   required double width,
@@ -45,11 +49,11 @@ List<String> titleLines(
   String written(int start, int end) => letters.sublist(start, end).join();
   final room = _Room(edges, width);
   if (fillsLine) {
-    return [_filledLine(letters, room, ellipsis)];
+    return _filledLine(letters, room, ellipsis);
   }
   final pieces = titlePieces(letters);
   if (pieces.isEmpty) {
-    return const [''];
+    return const (lines: [''], isCut: false);
   }
   final all = room.fill(pieces, splitsWords: splitsWords);
   final kept = all.take(maxLines ?? all.length).toList();
@@ -62,25 +66,31 @@ List<String> titleLines(
 
   final last = lines.last;
   final start = last.first.start;
-  return [
-    for (final line in lines.take(lines.length - 1))
-      written(line.first.start, line.last.end),
-    if (kept.length == all.length)
-      written(start, end)
-    else
-      written(start, room.lastFit(start, end, spare: ellipsis)) + titleEllipsis,
-  ];
+  final isCut = kept.length < all.length;
+  return (
+    lines: [
+      for (final line in lines.take(lines.length - 1))
+        written(line.first.start, line.last.end),
+      if (isCut)
+        written(start, room.lastFit(start, end, spare: ellipsis)) +
+            titleEllipsis
+      else
+        written(start, end),
+    ],
+    isCut: isCut,
+  );
 }
 
 /// The one line that takes as many of [letters] as fit in [room], ending in
 /// the ellipsis, which is [ellipsis] wide, when the title goes on.
-String _filledLine(List<String> letters, _Room room, double ellipsis) {
+TitleLines _filledLine(List<String> letters, _Room room, double ellipsis) {
   final end = letters.length;
   if (room.lastFit(0, end) == end) {
-    return letters.join();
+    return (lines: [letters.join()], isCut: false);
   }
   final cut = room.lastFit(0, end, spare: ellipsis);
-  return letters.sublist(0, cut).join() + titleEllipsis;
+  final line = letters.sublist(0, cut).join() + titleEllipsis;
+  return (lines: [line], isCut: true);
 }
 
 /// The room that a title has: how wide its characters and its lines are.

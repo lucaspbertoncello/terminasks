@@ -72,6 +72,28 @@ void main() {
     expect(photo.at(100, 11), titleGround);
   });
 
+  for (final (name, title) in [
+    ('after its last line', TitleText('H H H H', style: _struck, maxLines: 1)),
+    ('in its only line', TitleText('H H H H', style: _struck, fillsLine: true)),
+  ]) {
+    testWidgets('a title that goes on $name has it only up to the last letter, '
+        'and not across the ellipsis', (tester) async {
+      await pumpTitle(tester, title, width: 40);
+
+      // 'H H…': each letter is 9.6 px wide.
+      final photo = await capturePixels(tester);
+      expect(_strikeRow(photo, from: 1, to: 28), {_red});
+      expect(_strikeRow(photo, from: 29, to: 40), {titleGround});
+    });
+  }
+
+  testWidgets('an ellipsis that is of the title has it too', (tester) async {
+    await pumpTitle(tester, TitleText('H H…', style: _struck), width: 40);
+
+    final photo = await capturePixels(tester);
+    expect(_strikeRow(photo, from: 1, to: 38), {_red});
+  });
+
   testWidgets('it goes to its new rows with the scale of the screen', (
     tester,
   ) async {
@@ -100,6 +122,16 @@ void main() {
 
 /// A column in the space after the first letter, at the scale of 1.
 const int _gap = 14;
+
+/// The colors of the row of the line across the first line of a title, between
+/// two columns, at the scale of 1.
+Set<Color> _strikeRow(
+  ScreenPixels photo, {
+  required int from,
+  required int to,
+}) {
+  return {for (var x = from; x < to; x++) photo.at(x, 11)};
+}
 
 /// The first row under the ink of the first letter.
 int _footOf(ScreenPixels photo, double pixelRatio) {
