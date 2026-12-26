@@ -72,11 +72,11 @@ void main() {
     await tester.pump();
 
     expect(agendaDragOf(tester), isNotNull);
-    expect(find.text('Notas (b)'), findsNothing);
+    expect(find.text('notas (b)'), findsNothing);
     // It is there: with nothing in the hand, and the mouse still, it shows.
     await hand.loseMouse();
     await tester.pump();
-    expect(find.text('Notas (b)'), findsOneWidget);
+    expect(find.text('notas (b)'), findsOneWidget);
   }, variant: onWindows);
 
   testWidgets('Tab and the arrows do not take the focus from the block', (

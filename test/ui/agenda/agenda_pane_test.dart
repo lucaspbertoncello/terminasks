@@ -112,7 +112,7 @@ void main() {
 
     await showTooltip(tester, tester.getCenter(_part('restore')));
 
-    expect(find.text('Voltar ao tamanho padrão (0)'), findsOneWidget);
+    expect(find.text('voltar ao tamanho padrão (0)'), findsOneWidget);
   });
 
   testWidgets('the screen reader hears the agenda and its days, with the open '

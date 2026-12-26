@@ -25,7 +25,7 @@ class AgendaRestoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TerminalTooltip(
-      text: 'Voltar ao tamanho padrão (0)',
+      text: 'voltar ao tamanho padrão (0)',
       child: Opacity(
         opacity: onPressed == null ? _disabledOpacity : 1,
         child: Pressable(

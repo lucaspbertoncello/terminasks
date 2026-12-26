@@ -17,7 +17,7 @@ class NotesButton extends StatelessWidget {
   });
 
   static const String _label = 'notas';
-  static const String _tooltip = 'Notas (b)';
+  static const String _tooltip = 'notas (b)';
 
   /// Whether the panel is open.
   final bool isOpen;
