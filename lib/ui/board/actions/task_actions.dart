@@ -14,6 +14,7 @@ import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
+import 'package:terminasks/ui/board/actions/roll_over.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -96,6 +97,10 @@ class TaskActions {
     }
     return failure;
   }
+
+  /// Turns the day to [today], which gets what was left open in the days before
+  /// it, and says nothing: that is for who asked.
+  Future<RollOver> rollOver(Day today) => rollOverTo(_ref, today);
 
   Future<TaskChange?> _change(
     String id,

@@ -20,7 +20,8 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
   List<CardFlight> build() => const [];
 
   /// Takes a copy of the card of [task] off, as it is seen in [from], to the
-  /// place called [target] or, without one, to the place of the card.
+  /// place called [target] or, without one, to the place of the card. It only
+  /// goes after a [delay], and until then it is seen in [from].
   ///
   /// Gives true once it lands, and false when it is dropped or another flight
   /// of the task takes its place.
@@ -30,6 +31,7 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
     required Rect from,
     required FlightKind kind,
     String? target,
+    Duration delay = Duration.zero,
   }) {
     final flight = CardFlight(
       id: ++_lastId,
@@ -38,6 +40,7 @@ class CardFlightsNotifier extends Notifier<List<CardFlight>> {
       from: from,
       kind: kind,
       target: target,
+      delay: delay,
     );
     final end = _ends[flight.id] = Completer<bool>();
     final before = state;

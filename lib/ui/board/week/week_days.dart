@@ -15,7 +15,7 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The tabs of the seven days of a week, with the marker behind the open one.
 /// The ones of another week come in from its side.
-class WeekDays extends StatelessWidget {
+class WeekDays extends StatefulWidget {
   /// Creates the tabs of [days], in the places of [layout].
   const WeekDays({
     required this.days,
@@ -25,6 +25,7 @@ class WeekDays extends StatelessWidget {
     required this.marks,
     required this.pulse,
     required this.isCompact,
+    required this.isTurning,
     required this.onOpen,
     super.key,
   });
@@ -53,29 +54,55 @@ class WeekDays extends StatelessWidget {
   /// Whether the names of the weekdays are left out.
   final bool isCompact;
 
+  /// Whether the day is turning: the new today brings the tabs in too, also
+  /// when it is of the same week.
+  final bool isTurning;
+
   /// Asks for a day of the week.
   final ValueChanged<Day> onOpen;
 
   @override
+  State<WeekDays> createState() => _WeekDaysState();
+}
+
+class _WeekDaysState extends State<WeekDays> {
+  // How many times the tabs came in, and whether the last time was for a day
+  // after the one that was open.
+  int _entrances = 0;
+  bool _isLater = true;
+
+  @override
+  void didUpdateWidget(WeekDays oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final WeekDays(:days, :openDay, :todayIndex, :isTurning) = widget;
+    final before = oldWidget.openDay;
+    if (openDay == before) {
+      return;
+    }
+    final isTurnedTo = isTurning && days.indexOf(openDay) == todayIndex;
+    if (isTurnedTo || openDay.weekStart != before.weekStart) {
+      _entrances++;
+      _isLater = openDay.isAfter(before);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final WeekDays(:days, :layout, :openDay, :todayIndex, :isCompact) = widget;
     final motion = TerminalTheme.of(context).motion;
-    final monday = days.first;
     return Entrance(
-      cue: monday,
+      cue: _entrances,
       duration: motion.weekIn,
       curve: motion.glide,
-      builder: (way, before) => SlidingFade(
+      builder: (way, _) => SlidingFade(
         way: way,
-        from: Offset(
-          before != null && before.isAfter(monday) ? -_wayIn : _wayIn,
-          0,
-        ),
+        from: Offset(_isLater ? WeekDays._wayIn : -WeekDays._wayIn, 0),
         child: Stack(
           children: [
             WeekMarker(
               // Another one of these is another marker, which does not slide
               // from where the old one was.
-              key: ValueKey((monday, todayIndex, isCompact)),
+              key: ValueKey((days.first, todayIndex, isCompact)),
               place: layout.tabs[days.indexOf(openDay)],
             ),
             for (final (index, day) in days.indexed)
@@ -85,14 +112,14 @@ class WeekDays extends StatelessWidget {
                   name: placeOfDay(day),
                   child: TabJump(
                     day: day,
-                    pulse: pulse,
+                    pulse: widget.pulse,
                     child: DayTab(
                       day: day,
-                      mark: marks[day],
+                      mark: widget.marks[day],
                       isOpen: day == openDay,
                       isToday: index == todayIndex,
                       isCompact: isCompact,
-                      onPressed: () => onOpen(day),
+                      onPressed: () => widget.onOpen(day),
                     ),
                   ),
                 ),

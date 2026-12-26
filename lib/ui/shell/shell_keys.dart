@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
@@ -65,7 +66,7 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   }
 
   KeyEventResult _hear(KeyEvent event) {
-    if (event is! KeyUpEvent && _isOfDrag(event)) {
+    if (event is! KeyUpEvent && _isOfNobody(event)) {
       _held[event.logicalKey] = null;
       return KeyEventResult.handled;
     }
@@ -128,11 +129,11 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
     );
   }
 
-  /// Whether [event] is kept from everybody because a card is dragged. What
-  /// the board does not take, Flutter does: an arrow or Tab would take the
-  /// focus, and the selection with it, to another card.
-  bool _isOfDrag(KeyEvent event) {
-    if (ref.read(cardDragProvider) == null || isWriting()) {
+  /// Whether [event] is kept from everybody because the board is busy. What it
+  /// does not take, Flutter does: an arrow or Tab would take the focus, and the
+  /// selection with it, to another card.
+  bool _isOfNobody(KeyEvent event) {
+    if (!_isBoardBusy() || isWriting()) {
       return false;
     }
     final isTab =
@@ -140,11 +141,16 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
     return isTab || _commandOf(event) != null;
   }
 
+  /// Whether a card is dragged, or the day turns on the screen.
+  bool _isBoardBusy() {
+    return ref.read(cardDragProvider) != null || ref.read(dayTurnProvider);
+  }
+
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.
   bool _isListening() {
     return !isWriting() &&
-        ref.read(cardDragProvider) == null &&
+        !_isBoardBusy() &&
         !ref.read(notesPanelFocusProvider).hasFocus;
   }
 

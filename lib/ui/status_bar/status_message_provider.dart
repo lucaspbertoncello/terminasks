@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
+import 'package:terminasks/ui/shared/motion/is_window_hidden.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 
 /// The message on the status bar, or null when there is none.
@@ -68,7 +69,7 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
   }
 
   void _showNext() {
-    if (state != null || _waiting.isEmpty || _isWindowHidden) {
+    if (state != null || _waiting.isEmpty || isWindowHidden()) {
       return;
     }
     final next = _shown = _waiting.removeAt(0);
@@ -104,6 +105,3 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
     }
   }
 }
-
-bool get _isWindowHidden =>
-    WidgetsBinding.instance.lifecycleState == AppLifecycleState.hidden;

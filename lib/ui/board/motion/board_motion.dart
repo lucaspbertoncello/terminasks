@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
@@ -13,6 +14,7 @@ import 'package:terminasks/ui/board/motion/board_stage.dart';
 import 'package:terminasks/ui/board/motion/board_trips.dart';
 import 'package:terminasks/ui/board/motion/day_change.dart';
 import 'package:terminasks/ui/board/motion/stage_drag.dart';
+import 'package:terminasks/ui/board/motion/stage_turn.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/shared/motion/before_frame.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
@@ -26,7 +28,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// goes to what there is in a single movement. With motion reduced, or with the
 /// window hidden, everything takes its place at once.
 ///
-/// It also ends the trips of the tasks, whose cards fly over it.
+/// It hands itself over to the day that turns, whose cards it moves. It also
+/// ends the trips of the tasks, whose cards fly over it.
 class BoardMotion extends ConsumerStatefulWidget {
   /// Creates the stage of what [builder] draws.
   const BoardMotion({
@@ -51,6 +54,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   late final HiddenWindow _window;
   late final DayChange _day;
   late final BoardStage _stage;
+  late final StageTurn _turn;
+  late final DayTurnNotifier _turns;
   late final BoardTrips _trips;
   late final StageDrag _drag = StageDrag(ref);
 
@@ -63,8 +68,17 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     final flights = BoardFlights(ref, _land);
     _beforeFrame = BeforeFrame(_catchUp);
     _window = HiddenWindow(onHide: _hide);
-    _day = DayChange(() => setState(_stage.enterDay));
-    _stage = BoardStage(context, ref.read(boardPictureProvider), flights, _day);
+    _turn = StageTurn(
+      ref,
+      flights,
+      readPicture: () => _stage.picture,
+      mayMove: () => _mayMove,
+      change: setState,
+    );
+    _day = DayChange(() => setState(_stage.enterDay), turn: _turn);
+    _turns = ref.read(dayTurnProvider.notifier)..attach(_turn);
+    final picture = ref.read(boardPictureProvider);
+    _stage = BoardStage(context, picture, flights, _day);
     _trips = BoardTrips(ref, flights, () => _stage.picture.columns);
     // Before anything is built again, what is on the screen is still where it
     // was.
@@ -78,7 +92,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final motion = TerminalTheme.of(context).motion;
-    if (_isComing && !_window.isHidden && !motion.isReduced) {
+    if (_isComing && _mayMove) {
       _day.enter(_stage.picture, motion);
     }
     _isComing = false;
@@ -87,6 +101,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   @override
   void dispose() {
     _beforeFrame.cancel();
+    _turns.detach(_turn);
     _stage.dispose();
     _trips.dispose();
     _window.dispose();
@@ -109,6 +124,11 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
         ref.read(cardDragProvider) != null;
   }
 
+  /// Whether anybody sees what moves, and wants to.
+  bool get _mayMove {
+    return !_window.isHidden && !TerminalTheme.of(context).motion.isReduced;
+  }
+
   /// Goes to what the providers say now, unless something holds the board.
   void _catchUp({bool isAtOnce = false}) {
     final now = ref.read(boardPictureProvider);
@@ -120,11 +140,9 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       now,
       trips: ref.read(taskTripsProvider),
     );
-    final mayMove =
-        !isAtOnce &&
-        !_window.isHidden &&
-        !TerminalTheme.of(context).motion.isReduced;
-    setState(() => _stage.goTo(now, change, mayMove: mayMove));
+    setState(() {
+      _stage.goTo(now, change, mayMove: !isAtOnce && _mayMove);
+    });
     _trips.checkSoon();
   }
 

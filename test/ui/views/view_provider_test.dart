@@ -1,11 +1,13 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
@@ -17,15 +19,21 @@ import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/database/board_container.dart';
+import '../../support/fakes/fake_day_turn.dart';
 import '../../support/fakes/fake_settings_repository.dart';
 import '../../support/tasks/sample_task.dart';
 
 /// The providers of the app on the board, with one task, and what is saved.
-Future<(ProviderContainer, FakeSettingsRepository)> _onBoard() async {
+Future<(ProviderContainer, FakeSettingsRepository)> _onBoard({
+  List<Override> overrides = const [],
+}) async {
   final settings = FakeSettingsRepository();
   final container = await boardContainer(
     tasks: [sampleTask()],
-    overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+    overrides: [
+      settingsRepositoryProvider.overrideWithValue(settings),
+      ...overrides,
+    ],
   );
   await boardLoaded(container);
   return (container, settings);
@@ -148,6 +156,18 @@ void main() {
     drag
       ..cancel()
       ..end();
+    views.show(AppView.agenda);
+    expect(container.read(viewProvider), AppView.agenda);
+  });
+
+  test('the day that turns holds the view until it ends', () async {
+    final (container, _) = await _onBoard(
+      overrides: [dayTurnProvider.overrideWith(FakeDayTurn.new)],
+    );
+    final views = container.read(viewProvider.notifier)..show(AppView.agenda);
+    expect(container.read(viewProvider), AppView.board);
+
+    endDayTurn(container);
     views.show(AppView.agenda);
     expect(container.read(viewProvider), AppView.agenda);
   });

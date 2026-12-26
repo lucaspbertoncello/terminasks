@@ -22,6 +22,7 @@ class WeekStrip extends StatelessWidget {
     required this.onOpen,
     this.pulse,
     this.isCompact = false,
+    this.isTurning = false,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class WeekStrip extends StatelessWidget {
 
   /// Whether the names of the weekdays are left out, to take less room.
   final bool isCompact;
+
+  /// Whether the day is turning: then the tabs also come in for the new today
+  /// when it is of the same week.
+  final bool isTurning;
 
   /// How wide the strip is drawn, with or without today in its week.
   static double width(
@@ -95,6 +100,7 @@ class WeekStrip extends StatelessWidget {
               marks: marks,
               pulse: pulse,
               isCompact: isCompact,
+              isTurning: isTurning,
               onOpen: onOpen,
             ),
           ),

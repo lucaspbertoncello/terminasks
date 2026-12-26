@@ -6,6 +6,7 @@ import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/board_scrolls.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drop.dart';
@@ -46,9 +47,9 @@ class DragHand {
   ({String id, bool isNarrow})? _touched;
 
   /// The card of [task] was pressed. Gives whether it may be dragged: there is
-  /// one at a time.
+  /// one at a time, and none while the day turns.
   bool touch(Task task, {required bool isNarrow}) {
-    if (_ref.read(cardDragProvider) != null) {
+    if (_ref.read(cardDragProvider) != null || _ref.read(dayTurnProvider)) {
       return false;
     }
     _touched = (id: task.id, isNarrow: isNarrow);
@@ -134,11 +135,13 @@ class DragHand {
     return drag == null || drag.isFalling ? null : drag;
   }
 
-  /// Whether the card of the task [id] may be taken: the form is not open, and
-  /// the card is not on its way out, alone or with its day.
+  /// Whether the card of the task [id] may be taken: the form is not open, the
+  /// day did not begin to turn since the press, and the card is not on its way
+  /// out, alone or with its day.
   bool _mayTake(String id) {
     final columns = _ref.read(boardPictureProvider).columns;
     return _ref.read(openLayerProvider) is! TaskFormLayer &&
+        !_ref.read(dayTurnProvider) &&
         placedCards(columns).any((card) => card.id == id);
   }
 

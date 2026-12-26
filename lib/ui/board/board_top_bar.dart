@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
@@ -102,6 +103,7 @@ class _Week extends ConsumerWidget {
               today: today,
               marks: marks,
               pulse: pulse,
+              isTurning: ref.watch(dayTurnProvider),
               isCompact: wholeWidth > room.maxWidth,
               onOpen: (day) => ref.read(openDayProvider.notifier).open(day),
             ),

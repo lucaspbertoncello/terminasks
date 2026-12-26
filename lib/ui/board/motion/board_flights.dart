@@ -41,7 +41,7 @@ class BoardFlights {
   /// places in the next [columns].
   void takeOff(Set<String> ids, List<BoardColumn> columns) {
     for (final task in _tasksOf(ids, columns)) {
-      _fly(
+      final flight = _fly(
         task,
         isNarrow: _hasNarrowCards(columns.length),
         onLanded: () {
@@ -50,6 +50,8 @@ class BoardFlights {
           }
         },
       );
+      // Who sees it land hears it from the flights.
+      unawaited(flight);
     }
   }
 
@@ -67,17 +69,40 @@ class BoardFlights {
     final flown = <String>{};
     for (final task in _tasksOf(ids, columns)) {
       final day = trips[task.id]?.after.day ?? openDay;
-      final hasTakenOff = _fly(
+      final flight = _fly(
         task,
         isNarrow: _hasNarrowCards(columns.length),
         target: placeTowards(day, openDay: openDay),
         onLanded: () => _ref.read(dayPulseProvider.notifier).pulse(day),
       );
-      if (hasTakenOff) {
+      if (flight != null) {
         flown.add(task.id);
       }
     }
     return flown;
+  }
+
+  /// Takes off the cards of the tasks [ids] as they are in [columns], one after
+  /// the other, to where the day [to] is seen when [openDay] is open.
+  ///
+  /// Gives the end of the flight of each one that took off, by its id.
+  Map<String, Future<void>> takeToDay(
+    Set<String> ids,
+    List<BoardColumn> columns, {
+    required Day openDay,
+    required Day to,
+  }) {
+    final step = TerminalTheme.of(_ref.context).motion.flyAwayStep;
+    final isNarrow = _hasNarrowCards(columns.length);
+    return {
+      for (final (index, task) in _tasksOf(ids, columns).indexed)
+        task.id: ?_fly(
+          task,
+          isNarrow: isNarrow,
+          target: placeTowards(to, openDay: openDay),
+          delay: step * index,
+        ),
+    };
   }
 
   /// The copies of the tasks [ids] go away.
@@ -93,20 +118,21 @@ class BoardFlights {
   }
 
   /// Sends a copy of the card of [task] to [target], or to its place in the
-  /// next columns. Gives whether it took off: nothing leaves from a place that
-  /// is not known.
-  bool _fly(
+  /// next columns. Gives the end of its flight, or null when it did not take
+  /// off: nothing leaves from a place that is not known.
+  Future<void>? _fly(
     Task task, {
     required bool isNarrow,
-    required VoidCallback onLanded,
+    VoidCallback? onLanded,
     String? target,
+    Duration delay = Duration.zero,
   }) {
     final places = MotionPlaces.maybeOf(_ref.context);
     final from =
         places?.shownOf(placeOfFlight(task.id)) ??
         places?.shownOf(placeOfCard(task.id));
     if (from == null) {
-      return false;
+      return null;
     }
     final landing = _flights.fly(
       task: task,
@@ -114,18 +140,18 @@ class BoardFlights {
       from: from,
       kind: target == null ? FlightKind.toColumn : FlightKind.toDay,
       target: target,
+      delay: delay,
     );
-    unawaited(_waitFor(landing, task.id, onLanded));
-    return true;
+    return _waitFor(landing, task.id, onLanded);
   }
 
   Future<void> _waitFor(
     Future<bool> landing,
     String id,
-    VoidCallback onLanded,
+    VoidCallback? onLanded,
   ) async {
     if (await landing && _ref.context.mounted) {
-      onLanded();
+      onLanded?.call();
       _onLanded(id);
     }
   }

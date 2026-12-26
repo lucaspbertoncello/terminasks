@@ -4,6 +4,7 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
@@ -50,6 +51,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    // The day turns for as long as the shell is on the screen.
+    ref
+      ..listenManual(dayTurnProvider, (_, _) {})
+      ..read(dayTurnProvider.notifier).follow();
     // A provider cannot change while the screen is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) => _tellOpening());
   }

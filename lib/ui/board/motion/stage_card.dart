@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/motion/arrival_move.dart';
+import 'package:terminasks/ui/board/motion/card_arrival.dart';
 import 'package:terminasks/ui/board/motion/card_entrance.dart';
 import 'package:terminasks/ui/board/motion/card_exit.dart';
 import 'package:terminasks/ui/board/motion/card_veil.dart';
@@ -16,6 +18,8 @@ class StageCard extends StatelessWidget {
     required this.isNew,
     required this.isSettled,
     required this.move,
+    required this.isUnseen,
+    required this.arrival,
     required this.onGone,
     required this.child,
     super.key,
@@ -39,6 +43,13 @@ class StageCard extends StatelessWidget {
   /// What it does when another day opens.
   final DayMove? move;
 
+  /// Whether it is not seen: the turn of the day took it, or is yet to bring
+  /// it.
+  final bool isUnseen;
+
+  /// How it comes when the day turned.
+  final ArrivalMove? arrival;
+
   /// Tells that it is not seen anymore, after it faded.
   final VoidCallback onGone;
 
@@ -58,7 +69,12 @@ class StageCard extends StatelessWidget {
         child: DayChangeMotion(
           move: move,
           isSettled: isSettled,
-          child: CardVeil(id: id, child: child),
+          child: CardArrival(
+            id: id,
+            move: arrival,
+            isSettled: isSettled,
+            child: CardVeil(id: id, isUnseen: isUnseen, child: child),
+          ),
         ),
       ),
     );

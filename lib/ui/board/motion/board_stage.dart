@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
-import 'package:terminasks/domain/board/empty_column_text.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_flights.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
@@ -51,16 +49,12 @@ class BoardStage {
     required ValueChanged<String> onGone,
   }) {
     final shown = _day.leaving ?? picture;
-    final (:filter, :columns, day: _) = shown;
     return (
       columns: columnsWithHeld(
-        columns ?? emptyColumns(shown, hasFailed: hasFailed),
+        shown.columns ?? emptyColumns(shown, hasFailed: hasFailed),
         _held.values,
       ),
-      emptyText: (status) => switch (columns) {
-        null => hasFailed ? readFailureText : null,
-        _ => emptyColumnText(status, isFiltered: filter.isActive),
-      },
+      emptyText: (status) => emptyNote(shown, status, hasFailed: hasFailed),
       isAway: _isAway,
       dressCard: (id, card) => _dressCard(id, card, onGone),
       dressNote: _day.dressNote,
@@ -95,13 +89,17 @@ class BoardStage {
 
   /// Ends every movement: each card is in its place, or is gone if it left.
   void settle() {
+    _settleCards();
+    _day.settle();
+  }
+
+  void _settleCards() {
     _flights.dropAll();
     _slide(Duration.zero);
     _held = const {};
     _away = const {};
     _entering = const {};
     _isSettled = true;
-    _day.settle();
   }
 
   /// The cards of the day of before are gone: the ones of the new day come in.
@@ -131,7 +129,7 @@ class BoardStage {
     return columnsWithHeld(columns, _held.values);
   }
 
-  bool _isAway(String id) => _day.leaving != null || _away.contains(id);
+  bool _isAway(String id) => _day.isAway(id) || _away.contains(id);
 
   Widget _dressCard(String id, Widget card, ValueChanged<String> onGone) {
     return StageCard(
@@ -141,12 +139,15 @@ class BoardStage {
       isNew: _entering.contains(id),
       isSettled: _isSettled,
       move: _day.moveOf(id),
+      isUnseen: _day.turn.isUnseen(id),
+      arrival: _day.turn.arrivalOf(id),
       onGone: () => onGone(id),
       child: card,
     );
   }
 
   void _changeDay(BoardPicture next, {required bool isLater}) {
+    _day.turn.changeDay();
     _flights.dropAll();
     _day.isLater = isLater;
     if (_day.leaving != null) {
@@ -164,7 +165,7 @@ class BoardStage {
   }
 
   void _bringIn(BoardPicture picture) {
-    settle();
+    _settleCards();
     _day.enter(picture, _motion);
   }
 
@@ -177,8 +178,8 @@ class BoardStage {
     _flights.drop({...added, ...removed});
     _slide(_motion.makeRoom);
     _isSettled = false;
+    forgetEntrances();
     _entering = added;
-    _day.forget();
     // One that was in the air is not seen in its place.
     final leaving = {...removed.difference(inTheAir), ...departed};
     _held = {..._held, ...heldCards(columns, leaving)}

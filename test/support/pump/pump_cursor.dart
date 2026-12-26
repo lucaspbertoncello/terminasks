@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -22,9 +23,11 @@ import 'pump_day.dart';
 Future<ProviderContainer> pumpCursor(
   WidgetTester tester, {
   String? selected,
+  List<Override> overrides = const [],
 }) async {
   final container = await pumpDay(
     tester,
+    overrides: overrides,
     tasks: [
       ...tasksInARow(TaskStatus.doing, 3),
       ...tasksInARow(TaskStatus.done, 1, name: 'done'),
