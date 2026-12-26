@@ -27,14 +27,6 @@ const int _daysInYear = 365;
 final Day _monday = Day(2026, 12, 21);
 final Day _lastMonday = Day(2026, 12, 14);
 
-/// How many rows each reading of the tasks brought, in order.
-List<int> _rowsOf(RecordedReads reads) {
-  return [
-    for (final read in reads.all)
-      if (read.statement.contains('"tasks"')) read.rows.length,
-  ];
-}
-
 void main() {
   testWidgets('with 5000 tasks in a year the agenda reads only the week and, '
       'over a week that is over, the one of today too', (tester) async {
@@ -61,13 +53,16 @@ void main() {
     );
     await waitForDatabase(tester);
     expect(agendaPane, findsOneWidget);
-    expect(_rowsOf(reads), [countFrom(_monday)]);
+    expect(reads.countsOf('tasks'), [countFrom(_monday)]);
 
     await openInAgenda(tester, _lastMonday);
-    expect(_rowsOf(reads), [countFrom(_monday), countFrom(_lastMonday)]);
+    expect(reads.countsOf('tasks'), [
+      countFrom(_monday),
+      countFrom(_lastMonday),
+    ]);
 
     await openInAgenda(tester, _lastMonday.addDays(-7));
-    expect(_rowsOf(reads), [
+    expect(reads.countsOf('tasks'), [
       countFrom(_monday),
       countFrom(_lastMonday),
       countFrom(_lastMonday.addDays(-7)),

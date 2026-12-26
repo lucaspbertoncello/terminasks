@@ -1,31 +1,13 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/ui/agenda/agenda_pane.dart';
-import 'package:terminasks/ui/agenda/item/agenda_item.dart';
 
 import '../support/drag/block_in_hand.dart';
+import '../support/motion/watch_agenda_items.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_agenda_day.dart';
 import '../support/tasks/agenda_tasks.dart';
 import '../support/tasks/sample_task.dart';
-
-/// Writes down the task of each item of the agenda that is built from now on,
-/// for the first time too, until the test ends.
-List<String> _watchItems() {
-  final built = <String>[];
-  debugOnRebuildDirtyWidget = (element, _) {
-    final widget = element.widget;
-    if (widget is AgendaItem) {
-      built.add(widget.spot.task.id);
-    } else if (widget is AgendaPane) {
-      built.add('the whole agenda');
-    }
-  };
-  addTearDown(() => debugOnRebuildDirtyWidget = null);
-  return built;
-}
 
 void main() {
   testWidgets('of 60 blocks only the one in the hand is built again, and only '
@@ -43,7 +25,7 @@ void main() {
           ),
       ],
     );
-    final built = _watchItems();
+    final built = watchAgendaItems();
     final hand = await BlockInHand.take(tester, 'noon');
     await tester.pump();
     expect(built.toSet(), {'noon'});

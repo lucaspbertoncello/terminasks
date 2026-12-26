@@ -3,8 +3,8 @@ import 'package:terminasks/domain/agenda/agenda_block.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
-import 'package:terminasks/ui/agenda/agenda_strip.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
+import 'package:terminasks/ui/agenda/agenda_week_strip.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
 import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
@@ -66,12 +66,20 @@ class AgendaDays extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // Not a text: a part of the gabarito has no key around it.
-        if (week.hasAnyTime)
-          _Strip(key: const ValueKey(false), days: this, isLate: false),
-        if (week.hasLate)
-          _Strip(key: const ValueKey(true), days: this, isLate: true),
+        for (final isLate in [
+          if (week.hasAnyTime) false,
+          if (week.hasLate) true,
+        ])
+          AgendaWeekStrip(
+            key: ValueKey(isLate),
+            week: week,
+            openDay: openDay,
+            isLate: isLate,
+            weights: weights,
+            chipBuilder: chipBuilder,
+          ),
         SizedBox(
-          height: hoursHeight((
+          height: daysHeight(week, (
             firstHour: week.firstHour,
             hourHeight: hourHeight,
           ), metrics),
@@ -91,44 +99,6 @@ class AgendaDays extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// One of the two strips, as high as its fullest day.
-class _Strip extends StatelessWidget {
-  const _Strip({required this.days, required this.isLate, super.key});
-
-  static const String _anyTimeLabel = 'qualquer hora';
-  static const String _lateLabel = 'atraso';
-
-  final AgendaDays days;
-  final bool isLate;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    final AgendaDays(:week, :openDay, :weights, :chipBuilder) = days;
-    return SizedBox(
-      height: isLate ? lateHeight(week, metrics) : anyTimeHeight(week, metrics),
-      child: FocusPlace(
-        isLate ? 2 : 1,
-        child: AgendaStrip(
-          key: ValueKey(isLate ? 'late' : 'anyTime'),
-          label: isLate ? _lateLabel : _anyTimeLabel,
-          isLate: isLate,
-          chips: [
-            for (final day in week.days)
-              if (isLate)
-                [for (final task in day.late) (task: task, outcome: null)]
-              else
-                day.anyTime,
-          ],
-          openIndex: week.days.indexWhere((day) => day.day == openDay),
-          weights: weights,
-          chipBuilder: chipBuilder,
-        ),
-      ),
     );
   }
 }

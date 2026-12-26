@@ -26,5 +26,5 @@ List<String> titleLinesOf(
     splitsWords: splitsWords,
     maxLines: maxLines,
     fillsLine: fillsLine,
-  );
+  ).lines;
 }

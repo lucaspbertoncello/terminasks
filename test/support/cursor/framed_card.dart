@@ -16,11 +16,16 @@ Future<bool> isFramed(WidgetTester tester, String id) {
   return isFramedAt(tester, tester.getRect(cardPart(id)).inflate(cursorGap));
 }
 
-/// The same for a cursor whose outside is [border], which is on whole pixels.
-Future<bool> isFramedAt(WidgetTester tester, Rect border) async {
+/// The same for a cursor whose outside is [border], which is on whole pixels,
+/// in [tone].
+Future<bool> isFramedAt(
+  WidgetTester tester,
+  Rect border, {
+  Tone tone = Tone.dark,
+}) async {
   final photo = await capturePixels(tester);
   final Offset(dx: x, dy: y) = border.center;
-  final accent = clayPalette(Tone.dark).accent;
+  final accent = clayPalette(tone).accent;
   return [
     (x, border.top),
     (x, border.bottom - 1),

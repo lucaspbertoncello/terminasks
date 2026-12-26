@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/views/app_view.dart';
@@ -16,20 +17,11 @@ Future<AgendaState> pumpAgendaState(
   Tone tone,
 ) async {
   final state = agendaState(name);
-  final scene = state.scene;
-  final container = await pumpDay(
+  final container = await pumpAgendaScene(
     tester,
-    tasks: scene.tasks,
-    parts: scene.parts,
-    removed: scene.removed,
-    categories: scene.categories,
+    state,
     tone: tone,
-    physicalSize: state.look.window,
-    readNow: () => scene.now,
-    overrides: [
-      initialViewProvider.overrideWithValue(AppView.agenda),
-      initialAgendaSizeProvider.overrideWithValue(state.size),
-    ],
+    view: AppView.agenda,
   );
   if (container.read(initialTodayProvider) != state.openDay) {
     container.read(openDayProvider.notifier).open(state.openDay);
@@ -38,4 +30,32 @@ Future<AgendaState> pumpAgendaState(
   // Not to the end: a lit fuse blinks without one.
   await tester.pump(const Duration(seconds: 1));
   return state;
+}
+
+/// Opens the whole app on today and on [view], with what was saved in [state]:
+/// its tasks, its routines and the size of its agenda. A [pixelRatio] keeps the
+/// logical size of its window. Gives the providers of the app.
+Future<ProviderContainer> pumpAgendaScene(
+  WidgetTester tester,
+  AgendaState state, {
+  required Tone tone,
+  required AppView view,
+  double pixelRatio = 1,
+}) {
+  final scene = state.scene;
+  return pumpDay(
+    tester,
+    tasks: scene.tasks,
+    parts: scene.parts,
+    removed: scene.removed,
+    categories: scene.categories,
+    tone: tone,
+    physicalSize: state.look.window * pixelRatio,
+    pixelRatio: pixelRatio,
+    readNow: () => scene.now,
+    overrides: [
+      initialViewProvider.overrideWithValue(view),
+      initialAgendaSizeProvider.overrideWithValue(state.size),
+    ],
+  );
 }

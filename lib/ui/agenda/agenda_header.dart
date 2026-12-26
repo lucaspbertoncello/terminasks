@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_day_button.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
 import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';

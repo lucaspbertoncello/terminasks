@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid_painter.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';

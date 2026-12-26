@@ -7,36 +7,12 @@ import 'package:terminasks/domain/agenda/lane_share.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
-import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// How the hours are drawn: the first one of the grid and the pixels of each.
 typedef AgendaScale = ({int firstHour, int hourHeight});
 
 /// The width of the column of the hours, left of the days.
 const double agendaHoursWidth = 92;
-
-/// The height of the header of the days, without the line below it.
-const double agendaHeaderHeight = 40;
-
-/// The height of a chip of a strip.
-const double agendaChipHeight = 28;
-
-/// The room between two chips of a strip.
-const double agendaChipGap = 3;
-
-/// The room above the first chip of a strip and below the last one.
-const double agendaStripPadding = 6;
-
-/// The room above the name of a strip.
-const double agendaStripLabelTop = 9;
-
-/// How many lines the name of the strip of any time takes.
-const int anyTimeLabelLines = 2;
-
-/// How many lines the name of the strip of late tasks takes.
-const int lateLabelLines = 1;
-
-const double _stripLine = 1;
 
 // Of a block inside its day, in pixels: below its hour, at each side, the least
 // it is high and how much less than its time it is high.
@@ -75,6 +51,15 @@ double minuteTop(double minute, AgendaScale scale) {
       scale.hourHeight;
 }
 
+/// How far below the start of the hours the foot of a block of [span] is, on a
+/// whole pixel. A short block goes past its time, and past the end of the day.
+double blockFoot(DaySpan span, AgendaScale scale, TerminalMetrics metrics) {
+  final top = minuteTop(span.start.toDouble(), scale);
+  final lasts = (span.end - span.start) / Duration.minutesPerHour;
+  final height = max(lasts * scale.hourHeight, _leastBlock);
+  return metrics.snap(top + _blockTop + height - _blockShort);
+}
+
 /// Where a block is inside its day, which is [dayWidth] wide with the line on
 /// its left. Every side is on a whole pixel.
 Rect blockFrame(
@@ -85,8 +70,6 @@ Rect blockFrame(
   required TerminalMetrics metrics,
 }) {
   final top = minuteTop(span.start.toDouble(), scale);
-  final lasts = (span.end - span.start) / Duration.minutesPerHour;
-  final height = max(lasts * scale.hourHeight, _leastBlock);
   final width = dayWidth - metrics.hairline;
   final left = share.lane / share.laneCount * width;
   final right = (share.lane + share.laneSpan) / share.laneCount * width;
@@ -94,59 +77,8 @@ Rect blockFrame(
     metrics.snap(left + _blockSide),
     metrics.snap(top + _blockTop),
     metrics.snap(right - _blockSide),
-    metrics.snap(top + _blockTop + height - _blockShort),
+    blockFoot(span, scale, metrics),
   ).translate(metrics.hairline, 0);
-}
-
-/// The height of a strip whose fullest day has [mostChips], with its line
-/// below, and whose name takes [labelLines].
-double stripHeight(int mostChips, {required int labelLines}) {
-  final chips =
-      2 * agendaStripPadding +
-      mostChips * agendaChipHeight +
-      (mostChips - 1) * agendaChipGap;
-  final label = agendaStripLabelTop + labelLines * TerminalTypography.smallLine;
-  return max(chips, label) + _stripLine;
-}
-
-/// The height of the header, with its line.
-double headerHeight(TerminalMetrics metrics) {
-  return metrics.snap(agendaHeaderHeight) + metrics.hairline;
-}
-
-/// The height of the strip of any time of [week], 0 when it has none.
-double anyTimeHeight(AgendaWeek week, TerminalMetrics metrics) {
-  final most = week.days.map((day) => day.anyTime.length).reduce(max);
-  return _heightOf(most, labelLines: anyTimeLabelLines, metrics: metrics);
-}
-
-/// The height of the strip of late tasks of [week], 0 when it has none.
-double lateHeight(AgendaWeek week, TerminalMetrics metrics) {
-  final most = week.days.map((day) => day.late.length).reduce(max);
-  return _heightOf(most, labelLines: lateLabelLines, metrics: metrics);
-}
-
-// A strip without chips is not there.
-double _heightOf(
-  int mostChips, {
-  required int labelLines,
-  required TerminalMetrics metrics,
-}) {
-  return mostChips == 0
-      ? 0
-      : metrics.snap(stripHeight(mostChips, labelLines: labelLines));
-}
-
-/// Where the hours start in what scrolls: below the header and the strips.
-double hoursTop(AgendaWeek week, TerminalMetrics metrics) {
-  return headerHeight(metrics) +
-      anyTimeHeight(week, metrics) +
-      lateHeight(week, metrics);
-}
-
-/// The height of the hours, from the first one to the end of the day.
-double hoursHeight(AgendaScale scale, TerminalMetrics metrics) {
-  return metrics.snap(minuteTop(Duration.minutesPerDay.toDouble(), scale));
 }
 
 /// The day and the minute under a point of what scrolls, whose days have

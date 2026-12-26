@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../../support/look/agenda_exceptions.dart';
 import '../../support/look/agenda_state.dart';
 import '../../support/look/look_differences.dart';
 import '../../support/pump/pump_agenda.dart';
@@ -25,13 +26,6 @@ bool _isOfThePane(String path) {
       !path.contains('block:') &&
       !path.contains('chip:');
 }
-
-/// Two that start and end together: today puts first the one that the list has
-/// first, and the app, the one of the first id. Each is where the other was.
-const Map<String, String> _swapped = {
-  'agendaHours/block:dinner': 'block:class@2026-12-24',
-  'agendaHours/block:class@2026-12-24': 'block:dinner',
-};
 
 /// A block or a chip, and not what is inside it.
 bool _isAnItem(String path) {
@@ -82,7 +76,10 @@ void main() {
       for (final path in parts.keys.where(_isAnItem)) {
         final item = path.split('/').last;
         final found = tester.getRect(find.byKey(ValueKey(item)));
-        final today = parts[_swapped['$name/$path'] ?? path]!.rect;
+        final place = isAgendaPartOfToday(path, name)
+            ? path
+            : swappedAgendaBlocks[path];
+        final today = parts[place]!.rect;
         expect(_isAt(found, today), isTrue, reason: '$path: $found, $today');
       }
     });

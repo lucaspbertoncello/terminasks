@@ -93,8 +93,9 @@ class AgendaPane extends StatelessWidget {
   /// shows its tooltip.
   final bool isSizing;
 
-  /// What goes over the strips and the hours, as large as both, and scrolls
-  /// with them.
+  /// What goes over the strips and the hours, as wide as both, and scrolls with
+  /// them. It says its own height: what scrolls ends where it does, when that is
+  /// below the hours.
   final Widget? overDays;
 
   @override

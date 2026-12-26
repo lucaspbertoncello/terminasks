@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
 import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';

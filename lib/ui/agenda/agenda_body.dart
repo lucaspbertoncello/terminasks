@@ -5,8 +5,8 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_days.dart';
-import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_header.dart';
+import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_hours.dart';
 import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/agenda/resize/hour_height_grip.dart';
@@ -83,7 +83,8 @@ class AgendaBody extends StatelessWidget {
   /// Whether either drag is under way: nothing under the mouse lights up.
   final bool isSizing;
 
-  /// What goes over the strips and the hours, as large as both, or null.
+  /// What goes over the strips and the hours, as wide as both, or null. It says
+  /// its own height.
   final Widget? overDays;
 
   @override
@@ -129,7 +130,8 @@ class AgendaBody extends StatelessWidget {
             blockBuilder: blockBuilder,
             chipBuilder: chipBuilder,
           ),
-          if (overDays case final overDays?) Positioned.fill(child: overDays),
+          // It may go past the end of the days, and what scrolls goes with it.
+          ?overDays,
           // It takes the mouse from what is below.
           if (isSizing) const Positioned.fill(child: MouseRegion()),
         ],
