@@ -41,35 +41,58 @@ class AgendaBody extends StatelessWidget {
           ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
         children: [
-          // Not a text: a part of the gabarito has no key around it.
-          if (week.hasAnyTime)
-            _Strip(key: const ValueKey(false), pane: pane, isLate: false),
-          if (week.hasLate)
-            _Strip(key: const ValueKey(true), pane: pane, isLate: true),
-          SizedBox(
-            height: hoursHeight((
-              firstHour: week.firstHour,
-              hourHeight: size.hourHeight,
-            ), metrics),
-            child: FocusPlace(
-              3,
-              child: AgendaGrid(
-                week: week,
-                openDay: openDay,
-                today: pane.today,
-                now: pane.now,
-                hourHeight: size.hourHeight,
-                weights: weights,
-                blockBuilder: pane.blockBuilder,
-              ),
-            ),
-          ),
+          _Days(pane: pane, weights: weights),
+          if (pane.overDays case final overDays?)
+            Positioned.fill(child: overDays),
         ],
       ),
+    );
+  }
+}
+
+// The strips and, below them, the hours.
+class _Days extends StatelessWidget {
+  const _Days({required this.pane, required this.weights});
+
+  final AgendaPane pane;
+  final List<double> weights;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    final AgendaPane(:week, :size) = pane;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Not a text: a part of the gabarito has no key around it.
+        if (week.hasAnyTime)
+          _Strip(key: const ValueKey(false), pane: pane, isLate: false),
+        if (week.hasLate)
+          _Strip(key: const ValueKey(true), pane: pane, isLate: true),
+        SizedBox(
+          height: hoursHeight((
+            firstHour: week.firstHour,
+            hourHeight: size.hourHeight,
+          ), metrics),
+          child: FocusPlace(
+            3,
+            child: AgendaGrid(
+              week: week,
+              openDay: pane.openDay,
+              today: pane.today,
+              now: pane.now,
+              hourHeight: size.hourHeight,
+              weights: weights,
+              blockBuilder: pane.blockBuilder,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

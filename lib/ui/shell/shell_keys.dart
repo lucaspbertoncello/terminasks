@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
-import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
@@ -16,6 +15,7 @@ import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
@@ -128,11 +128,11 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
     );
   }
 
-  /// Whether [event] is kept from everybody because a card is dragged. What
+  /// Whether [event] is kept from everybody because something is dragged. What
   /// the board does not take, Flutter does: an arrow or Tab would take the
   /// focus, and the selection with it, to another card.
   bool _isOfDrag(KeyEvent event) {
-    if (ref.read(cardDragProvider) == null || isWriting()) {
+    if (!ref.read(draggingProvider) || isWriting()) {
       return false;
     }
     final isTab =
@@ -144,7 +144,7 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   /// that silences every one of them is here.
   bool _isListening() {
     return !isWriting() &&
-        ref.read(cardDragProvider) == null &&
+        !ref.read(draggingProvider) &&
         !ref.read(notesPanelFocusProvider).hasFocus;
   }
 

@@ -30,6 +30,7 @@ class AgendaPane extends StatelessWidget {
     required this.onRestore,
     required this.blockBuilder,
     required this.chipBuilder,
+    this.overDays,
     super.key,
   });
 
@@ -69,6 +70,10 @@ class AgendaPane extends StatelessWidget {
 
   /// Draws a chip of a strip, which fills the box that it gets.
   final Widget Function(AgendaChip chip, {required bool isLate}) chipBuilder;
+
+  /// What goes over the strips and the hours, as large as both, and scrolls
+  /// with them.
+  final Widget? overDays;
 
   @override
   Widget build(BuildContext context) {

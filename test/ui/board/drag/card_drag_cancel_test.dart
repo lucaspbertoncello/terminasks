@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
@@ -29,13 +28,6 @@ Future<void> _pressEscape(WidgetTester tester, CardInHand _) async {
   await tester.pump();
 }
 
-/// Another window takes the focus.
-Future<void> _loseWindow(WidgetTester tester, CardInHand _) async {
-  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-  addTearDown(() => showWindow(tester));
-  await tester.pump();
-}
-
 /// Expects the task that was dragged to be as it was, in its place and
 /// selected.
 Future<void> _expectBack(
@@ -61,7 +53,10 @@ void main() {
       (WidgetTester _, CardInHand hand) => hand.loseMouse(),
     ),
     ('the right button', (WidgetTester _, CardInHand h) => h.pressRight()),
-    ('another window that takes the focus', _loseWindow),
+    (
+      'another window that takes the focus',
+      (WidgetTester tester, CardInHand _) => loseWindow(tester),
+    ),
   ]) {
     testWidgets('$name takes the card back to its place, and saves nothing', (
       tester,

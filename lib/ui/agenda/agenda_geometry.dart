@@ -49,19 +49,21 @@ const double _blockShort = 3;
 const int _beforeNow = 150;
 const int _openingMinute = 8 * 60 - 30;
 
-/// The edges of the seven days across [width], on whole pixels: eight, from 0
-/// to [width]. Each day takes as much of it as its weight in [weights].
+/// The edges of the seven days in a row of the agenda, on whole pixels: eight,
+/// from the end of the column of the hours to the [width] of the whole row. Each
+/// day takes as much of it as its weight in [weights].
 List<double> dayEdges({
   required double width,
   required List<double> weights,
   required TerminalMetrics metrics,
 }) {
+  final start = metrics.snap(agendaHoursWidth);
   final total = weights.fold(0.0, (sum, weight) => sum + weight);
   var taken = 0.0;
   return [
-    0,
+    start,
     for (final weight in weights.take(weights.length - 1))
-      metrics.snap(width * (taken += weight) / total),
+      start + metrics.snap((width - start) * (taken += weight) / total),
     width,
   ];
 }
@@ -73,8 +75,8 @@ double minuteTop(double minute, AgendaScale scale) {
       scale.hourHeight;
 }
 
-/// Where a block is inside its day, whose [dayWidth] leaves out the line on the
-/// left. Every side is on a whole pixel.
+/// Where a block is inside its day, which is [dayWidth] wide with the line on
+/// its left. Every side is on a whole pixel.
 Rect blockFrame(
   DaySpan span,
   LaneShare share, {
@@ -85,14 +87,15 @@ Rect blockFrame(
   final top = minuteTop(span.start.toDouble(), scale);
   final lasts = (span.end - span.start) / Duration.minutesPerHour;
   final height = max(lasts * scale.hourHeight, _leastBlock);
-  final left = share.lane / share.laneCount * dayWidth;
-  final right = (share.lane + share.laneSpan) / share.laneCount * dayWidth;
+  final width = dayWidth - metrics.hairline;
+  final left = share.lane / share.laneCount * width;
+  final right = (share.lane + share.laneSpan) / share.laneCount * width;
   return Rect.fromLTRB(
     metrics.snap(left + _blockSide),
     metrics.snap(top + _blockTop),
     metrics.snap(right - _blockSide),
     metrics.snap(top + _blockTop + height - _blockShort),
-  );
+  ).translate(metrics.hairline, 0);
 }
 
 /// The height of a strip whose fullest day has [mostChips], with its line
@@ -155,9 +158,8 @@ double hoursHeight(AgendaScale scale, TerminalMetrics metrics) {
   required List<double> edges,
   required double hoursTop,
 }) {
-  final across = inContent.dx - agendaHoursWidth;
   // The line between two days is the one on the left of the second.
-  final index = edges.lastIndexWhere((edge) => edge <= across);
+  final index = edges.lastIndexWhere((edge) => edge <= inContent.dx);
   final isInADay = index >= 0 && index < week.days.length;
   final hours = (inContent.dy - hoursTop) / scale.hourHeight;
   return (

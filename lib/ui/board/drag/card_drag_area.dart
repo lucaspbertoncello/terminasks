@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/board_scrolls.dart';
-import 'package:terminasks/ui/board/drag/card_drag_recognizer.dart';
 import 'package:terminasks/ui/board/drag/drag_hand.dart';
+import 'package:terminasks/ui/shared/drag/mouse_drag_recognizer.dart';
 
 /// Where the cards of the board are dragged.
 ///
@@ -35,7 +35,7 @@ class CardDragAreaState extends ConsumerState<CardDragArea>
     with SingleTickerProviderStateMixin {
   final BoardScrolls _scrolls = BoardScrolls();
   late final DragHand _hand;
-  late final CardDragRecognizer _recognizer;
+  late final MouseDragRecognizer _recognizer;
 
   @override
   void initState() {
@@ -46,7 +46,7 @@ class CardDragAreaState extends ConsumerState<CardDragArea>
       scrolls: _scrolls,
       readColumns: () => widget.columns,
     );
-    _recognizer = CardDragRecognizer(
+    _recognizer = MouseDragRecognizer(
       onStart: _hand.take,
       onMove: _hand.move,
       onDrop: _hand.drop,

@@ -70,7 +70,7 @@ void main() {
             block.span,
             block.share,
             scale: scale,
-            dayWidth: 392.64,
+            dayWidth: 393.64,
             metrics: _metrics(1),
           );
           final reason = block.task.id;
@@ -92,41 +92,42 @@ void main() {
     expect(blocks, greaterThan(20));
   });
 
-  test('a block leaves 2 px at each side of its lanes, on whole pixels', () {
+  test('a block leaves 2 px at each side of its lanes, after the line of the '
+      'day, on whole pixels', () {
     Rect frame(int lane, int count, int span, {double ratio = 1}) => blockFrame(
       (start: 600, end: 660),
       (lane: lane, laneCount: count, laneSpan: span),
       scale: (firstHour: 6, hourHeight: 44),
-      dayWidth: 300,
+      dayWidth: 301,
       metrics: _metrics(ratio),
     );
 
-    expect(frame(0, 1, 1), const Rect.fromLTWH(2, 177, 296, 41));
-    expect(frame(1, 3, 1), const Rect.fromLTWH(102, 177, 96, 41));
-    expect(frame(1, 3, 2), const Rect.fromLTWH(102, 177, 196, 41));
+    expect(frame(0, 1, 1), const Rect.fromLTWH(3, 177, 296, 41));
+    expect(frame(1, 3, 1), const Rect.fromLTWH(103, 177, 96, 41));
+    expect(frame(1, 3, 2), const Rect.fromLTWH(103, 177, 196, 41));
     final scaled = frame(1, 3, 1, ratio: 1.25);
     for (final side in [scaled.left, scaled.top, scaled.right, scaled.bottom]) {
       expect(side * 1.25, closeTo((side * 1.25).roundToDouble(), 1e-6));
     }
   });
 
-  test('the days share the width that they get, in whole pixels', () {
-    expect(dayEdges(width: 1783, weights: _thursday, metrics: _metrics(1)), [
-      0,
-      232,
-      463,
-      695,
-      1088,
-      1320,
-      1551,
-      1783,
+  test('the days share what the hours leave of the width, in whole pixels', () {
+    expect(dayEdges(width: 1875, weights: _thursday, metrics: _metrics(1)), [
+      92,
+      324,
+      555,
+      787,
+      1180,
+      1412,
+      1643,
+      1875,
     ]);
     final edges = dayEdges(
-      width: 1399.2,
+      width: 1491.2,
       weights: _thursday,
       metrics: _metrics(1.25),
     );
-    expect(edges.last, 1399.2);
+    expect(edges.last, 1491.2);
     expect(edges, hasLength(8));
     for (final edge in edges) {
       expect(edge / 0.8, closeTo((edge / 0.8).roundToDouble(), 1e-6));

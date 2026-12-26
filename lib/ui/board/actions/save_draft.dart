@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
+import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
+import 'package:terminasks/domain/tasks/create_task.dart';
+import 'package:terminasks/domain/tasks/edit_task.dart';
+import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_draft.dart';
+import 'package:terminasks/domain/tasks/task_position.dart';
+import 'package:terminasks/ui/board/day/today_provider.dart';
+
+/// Saves the new task that [draft] asks for, on top of its column, and gives it.
+///
+/// It runs inside the queue of writes.
+Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
+  final tasks = ref.read(tasksRepositoryProvider);
+  final created = createTask(
+    draft,
+    id: ref.read(newIdProvider)(),
+    today: ref.read(todayProvider),
+  );
+  if (created == null) {
+    throw _untitled();
+  }
+  final task = placeOnTop(created, await tasks.ofDay(created.day));
+  await tasks.add(task);
+  return task;
+}
+
+/// Saves the task with this [id] as [draft] says and gives it, or gives null
+/// when it is gone.
+///
+/// It runs inside the queue of writes.
+Future<Task?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
+  final tasks = ref.read(tasksRepositoryProvider);
+  final today = ref.read(todayProvider);
+  final before = await tasks.find(id);
+  if (before == null) {
+    return null;
+  }
+  final after = editTask(before, draft, today: today);
+  if (after == null) {
+    throw _untitled();
+  }
+  await tasks.save(after);
+  return after;
+}
+
+// The form does not let it get here.
+ArgumentError _untitled() => ArgumentError('A task needs a title.');

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_area.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item.dart';
 import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
 import 'package:terminasks/ui/board/categories/category_provider.dart';
@@ -12,7 +14,8 @@ import 'package:terminasks/ui/clock/second_provider.dart';
 /// A task of the agenda, with the clock, its category, the selection and the
 /// focus.
 ///
-/// Only a block with a lit fuse is drawn at each second.
+/// Only a block with a lit fuse is drawn at each second. The one that is
+/// dragged leaves its place empty: it is drawn over all the days.
 class AgendaItemView extends ConsumerWidget {
   /// Creates what goes in [spot].
   const AgendaItemView(
@@ -54,11 +57,23 @@ class AgendaItemView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final spot = this.spot;
     final task = spot.task;
+    if (spot is HoursSpot && !spot.block.isMoving && _isDragged(ref)) {
+      return const SizedBox.shrink();
+    }
     final minute = ref.watch(nowProvider);
     final isLit =
         spot is HoursSpot && (Fuse.of(task, now: minute)?.isLit ?? false);
+    final focusNode = hasFocusOfTask
+        ? ref.watch(cardFocusProvider(task.id))
+        : null;
     return AgendaItem(
+      // The block that is taken, and dropped, is the same one in another place:
+      // its ground and its shadow change little by little.
+      key: spot is HoursSpot && focusNode != null
+          ? GlobalObjectKey(focusNode)
+          : null,
       spot: spot,
       category: ref.watch(categoryProvider(task.categoryId)),
       now: isLit ? ref.watch(secondProvider) : minute,
@@ -67,8 +82,20 @@ class AgendaItemView extends ConsumerWidget {
       ),
       onToggle: onToggle,
       onOpen: onOpen,
-      focusNode: hasFocusOfTask ? ref.watch(cardFocusProvider(task.id)) : null,
+      focusNode: focusNode,
       isPopping: isPopping,
+      onGrab: (event, {required isStretching}) {
+        if (spot is HoursSpot) {
+          AgendaDragArea.maybeOf(context)
+              ?.press(event, block: spot.block, isStretching: isStretching);
+        }
+      },
+    );
+  }
+
+  bool _isDragged(WidgetRef ref) {
+    return ref.watch(
+      agendaDragProvider.select((drag) => drag?.task.id == spot.task.id),
     );
   }
 }

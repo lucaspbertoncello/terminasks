@@ -13,6 +13,14 @@ void showWindow(WidgetTester tester) {
   _go(tester, const [AppLifecycleState.inactive, AppLifecycleState.resumed]);
 }
 
+/// Another window takes the focus, until the end of the test. This one is still
+/// seen.
+Future<void> loseWindow(WidgetTester tester) async {
+  _go(tester, const [AppLifecycleState.inactive]);
+  addTearDown(() => showWindow(tester));
+  await tester.pump();
+}
+
 void _go(WidgetTester tester, List<AppLifecycleState> states) {
   if (tester.binding.lifecycleState != states.last) {
     states.forEach(tester.binding.handleAppLifecycleStateChanged);

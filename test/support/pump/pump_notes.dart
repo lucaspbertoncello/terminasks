@@ -49,8 +49,13 @@ Future<ProviderContainer> pumpNotes(
     overrides: overrides,
   );
   if (isOpen) {
-    container.read(notesPanelProvider.notifier).open();
-    await settleLayer(tester);
+    await openNotes(tester);
   }
   return container;
+}
+
+/// Opens the panel of the notes, and waits for it.
+Future<void> openNotes(WidgetTester tester) async {
+  tester.container().read(notesPanelProvider.notifier).open();
+  await settleLayer(tester);
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -11,6 +10,7 @@ import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
+import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/brief_notice.dart';
@@ -68,7 +68,7 @@ class ViewNotifier extends Notifier<AppView> {
   /// Whether nothing holds the view on screen. All that does is here.
   bool _mayChange() {
     final layer = ref.read(openLayerProvider);
-    return ref.read(cardDragProvider) == null &&
+    return !ref.read(draggingProvider) &&
         (layer == null || !layer.coversWindow);
   }
 

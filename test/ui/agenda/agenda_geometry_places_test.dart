@@ -74,7 +74,7 @@ void main() {
   group('the point of what scrolls', () {
     final week = agendaWeekOf(agendaState('agenda'));
     final edges = dayEdges(
-      width: 1783,
+      width: 1875,
       weights: const [1, 1, 1, 1.7, 1, 1, 1],
       metrics: metrics,
     );
@@ -96,12 +96,12 @@ void main() {
             block.span,
             block.share,
             scale: _scale,
-            dayWidth: edges[index + 1] - edges[index] - 1,
+            dayWidth: edges[index + 1] - edges[index],
             metrics: metrics,
           );
           final centre = frame.center;
 
-          final point = at(92 + edges[index] + 1 + centre.dx, top + centre.dy);
+          final point = at(edges[index] + centre.dx, top + centre.dy);
 
           // A short block is drawn longer than it lasts.
           final end = block.span.end < block.span.start + 30
@@ -123,15 +123,15 @@ void main() {
     });
 
     test('on the line between two days is the one on the right', () {
-      expect(at(92 + edges[3], top).day, Day(2026, 12, 24));
-      expect(at(92 + edges[3] - 0.5, top).day, Day(2026, 12, 23));
+      expect(at(edges[3], top).day, Day(2026, 12, 24));
+      expect(at(edges[3] - 0.5, top).day, Day(2026, 12, 23));
       expect(at(92, top).day, Day(2026, 12, 21));
     });
 
     test('over the hours and past Sunday there is no day', () {
       expect(at(50, top).day, isNull);
-      expect(at(92 + edges.last, top).day, isNull);
-      expect(at(92 + edges.last + 40, top).day, isNull);
+      expect(at(edges.last, top).day, isNull);
+      expect(at(edges.last + 40, top).day, isNull);
     });
   });
 }
