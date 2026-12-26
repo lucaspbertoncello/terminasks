@@ -10,14 +10,14 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The year of the heatmap: a cell for each day, in columns of weeks, with the
-/// months above and the days of the week on the left.
+/// months above and the days of the week on the left. Its days come in little by
+/// little when it appears.
 ///
 /// It takes the whole width that it is given, and has its own height.
 class HeatmapMap extends StatefulWidget {
   /// Draws the year of [heatmap].
   const HeatmapMap({
     required this.heatmap,
-    required this.entersInMotion,
     required this.gridFocusNode,
     required this.onChooseMonth,
     required this.onOpenDay,
@@ -26,10 +26,6 @@ class HeatmapMap extends StatefulWidget {
 
   /// What is drawn.
   final Heatmap heatmap;
-
-  /// Whether the days come in little by little when the map appears. Only then
-  /// does it count: changed later, it neither starts nor stops anything.
-  final bool entersInMotion;
 
   /// The focus of the days, which are one stop of the keyboard.
   final FocusNode gridFocusNode;
@@ -79,8 +75,10 @@ class _HeatmapMapState extends State<HeatmapMap> {
             clipBehavior: Clip.none,
             children: [
               for (final (:first, :column, :isOpen) in _cells.months)
+                // By the number of the month: another year goes on with the same
+                // button, and with its focus.
                 Positioned(
-                  key: ValueKey('month:${first.code.substring(0, 7)}'),
+                  key: ValueKey(first.month),
                   left:
                       geometry.columnLeft(column) -
                       metrics.snap(HeatmapMonth.sideRoom),
@@ -107,7 +105,6 @@ class _HeatmapMapState extends State<HeatmapMap> {
                 child: HeatmapGrid(
                   cells: _cells,
                   geometry: geometry,
-                  entersInMotion: widget.entersInMotion,
                   focusNode: widget.gridFocusNode,
                   onOpenDay: widget.onOpenDay,
                 ),

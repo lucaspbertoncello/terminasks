@@ -133,7 +133,7 @@ void main() {
         tester,
       ) async {
         for (final titled in [
-          FormHead(isNew: true, isRoutine: false, onClose: () {}),
+          FormHead(title: 'nova tarefa', onClose: () {}),
           const PanelBox(
             boxKey: ValueKey('box'),
             title: 'atalhos',

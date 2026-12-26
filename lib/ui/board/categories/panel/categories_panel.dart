@@ -60,6 +60,9 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
   // The last category asked about, until it is known whether it is used.
   String? _asked;
 
+  // The categories that are being deleted.
+  final Set<String> _deleting = {};
+
   @override
   void initState() {
     super.initState();
@@ -117,7 +120,12 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
   }
 
   Future<void> _delete(String id) async {
+    // A second click before the answer asks nothing more.
+    if (!_deleting.add(id)) {
+      return;
+    }
     final isDeleted = await widget.onDelete(id);
+    _deleting.remove(id);
     // The line may be gone by now, and its question with it.
     if (!mounted || _question?.id != id) {
       return;

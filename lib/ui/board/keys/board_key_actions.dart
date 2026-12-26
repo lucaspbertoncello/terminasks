@@ -18,7 +18,6 @@ import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
-import 'package:terminasks/ui/heatmap/heatmap_walk_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
@@ -43,8 +42,6 @@ class BoardKeyActions {
   /// Does [command].
   void run(BoardCommand command) {
     switch (command) {
-      case MoveCursor(:final move) when _isOnHeatmap:
-        _ref.read(heatmapWalkProvider).walk(move);
       case MoveCursor(:final move):
         _ref.read(cursorWalkProvider).walk(move);
       case GoDays(:final count):

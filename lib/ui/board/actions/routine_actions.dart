@@ -20,6 +20,7 @@ import 'package:terminasks/ui/board/actions/routine_saver.dart';
 import 'package:terminasks/ui/board/actions/whole_routine_actions.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/status_bar/brief_notice.dart';
 
 /// Does what the person asks of a routine, and tells what happened.
 ///
@@ -30,8 +31,6 @@ import 'package:terminasks/ui/sound/app_sound.dart';
 class RoutineActions {
   /// Creates the actions over the providers of the app.
   const RoutineActions(this._ref);
-
-  static const Duration _oneDayTime = Duration(milliseconds: 1600);
 
   final Ref _ref;
 
@@ -169,7 +168,7 @@ class RoutineActions {
     await tasks.save(edited, note: asked.newNote);
     return (
       notice: savedOnlyThisDayText,
-      barTime: _oneDayTime,
+      barTime: choiceNotice,
       created: null,
       sounds: _soundsOf(open, draft),
     );

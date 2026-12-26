@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 
 import '../../../support/pump/pump_themed.dart';
 
@@ -65,7 +65,7 @@ void main() {
         await tester.pump();
 
         unawaited(
-          revealCard(_card(tester), duration: duration, margin: _margin),
+          scrollToShow(_card(tester), duration: duration, margin: _margin),
         );
         await tester.pump();
         await tester.pump(duration);

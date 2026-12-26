@@ -22,6 +22,41 @@ const Rect popoverOwnerAt = Rect.fromLTWH(100, 200, 120, 36);
 const Key _panelKey = ValueKey('panel');
 const Key _ownerKey = ValueKey('owner');
 
+/// How the list of [pumpPopover] is laid out, as `Popover` takes it.
+class PopoverShape {
+  /// The layout of a list, the common one when nothing is said.
+  const PopoverShape({
+    this.minWidth = 0,
+    this.mayOpenUpwards = false,
+    this.roomNeeded,
+    this.indent = 0,
+    this.alignsRight = false,
+    this.padding = const EdgeInsets.all(4),
+    this.entrance,
+  });
+
+  /// The least width of the list.
+  final double minWidth;
+
+  /// Whether it may open above its owner.
+  final bool mayOpenUpwards;
+
+  /// The room that it asks for below, before it opens upwards.
+  final double? roomNeeded;
+
+  /// How far it starts from the left of its owner.
+  final double indent;
+
+  /// Whether it is aligned by the right of its owner.
+  final bool alignsRight;
+
+  /// The room inside of its border.
+  final EdgeInsets padding;
+
+  /// How it appears.
+  final PopoverEntrance? entrance;
+}
+
 /// Shows a button that opens and closes the list [content], over a ground that
 /// counts its presses in [onGround], ready to be captured. What closes the list
 /// is told to [onClose].
@@ -29,19 +64,12 @@ Future<void> pumpPopover(
   WidgetTester tester,
   Widget content, {
   Rect ownerAt = popoverOwnerAt,
-  double minWidth = 0,
-  bool mayOpenUpwards = false,
-  double? roomNeeded,
-  double indent = 0,
-  bool alignsRight = false,
-  EdgeInsets? padding,
-  PopoverEntrance? entrance,
+  PopoverShape shape = const PopoverShape(),
   ValueChanged<PopoverClose>? onClose,
   VoidCallback? onGround,
   FocusNode? ownerFocus,
   Tone tone = Tone.dark,
   double pixelRatio = 1,
-  Size physicalSize = const Size(1000, 600),
   bool isMotionReduced = false,
 }) {
   return pumpThemed(
@@ -52,30 +80,39 @@ Future<void> pumpPopover(
       ownerAt: ownerAt,
       owner: _Owner(
         focus: ownerFocus,
-        popover: (isOpen, close, owner) => Popover(
-          isOpen: isOpen,
-          onClose: (reason) {
-            onClose?.call(reason);
-            close();
-          },
-          gap: 6,
-          indent: indent,
-          alignsRight: alignsRight,
-          minWidth: minWidth,
-          mayOpenUpwards: mayOpenUpwards,
-          roomNeeded: roomNeeded,
-          padding: padding ?? const EdgeInsets.all(4),
-          entrance: entrance,
-          panelKey: _panelKey,
-          builder: (_) => content,
-          child: owner,
-        ),
+        popover: _listOf(content, shape, onClose),
       ),
     ),
     tone: tone,
     pixelRatio: pixelRatio,
-    physicalSize: physicalSize,
+    physicalSize: const Size(1000, 600),
     isMotionReduced: isMotionReduced,
+  );
+}
+
+/// Hangs the list [content] from the button that it is given.
+Widget Function(bool isOpen, VoidCallback close, Widget owner) _listOf(
+  Widget content,
+  PopoverShape shape,
+  ValueChanged<PopoverClose>? onClose,
+) {
+  return (isOpen, close, owner) => Popover(
+    isOpen: isOpen,
+    onClose: (reason) {
+      onClose?.call(reason);
+      close();
+    },
+    gap: 6,
+    indent: shape.indent,
+    alignsRight: shape.alignsRight,
+    minWidth: shape.minWidth,
+    mayOpenUpwards: shape.mayOpenUpwards,
+    roomNeeded: shape.roomNeeded,
+    padding: shape.padding,
+    entrance: shape.entrance,
+    panelKey: _panelKey,
+    builder: (_) => content,
+    child: owner,
   );
 }
 

@@ -14,6 +14,7 @@ import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/sound/sound_actions_provider.dart';
+import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
@@ -24,8 +25,6 @@ import 'package:terminasks/ui/views/view_actions_provider.dart';
 class CommandRunner {
   /// Creates the runner over the providers of the app.
   const CommandRunner(this._ref);
-
-  static const Duration _schemeNotice = Duration(milliseconds: 1600);
 
   final Ref _ref;
 
@@ -106,7 +105,7 @@ class CommandRunner {
     _messages.show(
       'tema: $schemeName',
       kind: StatusMessageKind.success,
-      duration: _schemeNotice,
+      duration: choiceNotice,
     );
   }
 }

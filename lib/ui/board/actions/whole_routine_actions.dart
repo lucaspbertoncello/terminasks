@@ -9,7 +9,7 @@ import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure_text.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';

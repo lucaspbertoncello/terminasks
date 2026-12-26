@@ -5,6 +5,7 @@ import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/sound/sound_on_provider.dart';
+import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -12,8 +13,6 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 class SoundActions {
   /// Creates the actions over the providers of the app.
   SoundActions(this._ref);
-
-  static const Duration _notice = Duration(milliseconds: 1600);
 
   final Ref _ref;
 
@@ -40,7 +39,7 @@ class SoundActions {
         .show(
           isOn ? 'som ligado' : 'som desligado',
           kind: StatusMessageKind.success,
-          duration: _notice,
+          duration: choiceNotice,
         );
     await _saver.save(_ref, savedSound(isOn: isOn));
   }

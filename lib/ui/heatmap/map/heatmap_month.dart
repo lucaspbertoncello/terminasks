@@ -37,13 +37,18 @@ class HeatmapMonth extends StatelessWidget {
     return Pressable(
       onPressed: () => onChoose(first),
       semanticLabel: monthTitle(first),
-      builder: (_, states) => _Face(
-        monthShort(first.month),
-        // Another one when it opens or closes: only the mouse and the tone
-        // change it little by little.
-        key: ValueKey(isOpen),
-        isOpen: isOpen,
-        isHovered: states.contains(WidgetState.hovered),
+      // The name that says the year is inside of the button, which stays from
+      // one year to the next.
+      builder: (_, states) => KeyedSubtree(
+        key: ValueKey('month:${first.code.substring(0, 7)}'),
+        child: _Face(
+          monthShort(first.month),
+          // Another one when it opens or closes: only the mouse and the tone
+          // change it little by little.
+          key: ValueKey(isOpen),
+          isOpen: isOpen,
+          isHovered: states.contains(WidgetState.hovered),
+        ),
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_typing.dart';
 import 'package:terminasks/ui/notes/text/note_void_area.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -58,8 +59,6 @@ class NoteField extends ConsumerStatefulWidget {
 
 /// The field of a note, for who opens a menu over it or changes a link.
 class NoteFieldState extends ConsumerState<NoteField> {
-  static const Duration _linkChangedTime = Duration(milliseconds: 1400);
-
   final GlobalKey<EditableTextState> _field = GlobalKey();
   late final NoteTyping _typing = NoteTyping(widget.controller.marks);
   late final NoteFieldActions _actions = NoteFieldActions(
@@ -173,7 +172,7 @@ class NoteFieldState extends ConsumerState<NoteField> {
         .show(
           'link trocado',
           kind: StatusMessageKind.success,
-          duration: _linkChangedTime,
+          duration: briefNotice,
         );
   }
 }

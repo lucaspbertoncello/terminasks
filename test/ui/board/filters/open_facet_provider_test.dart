@@ -44,4 +44,21 @@ void main() {
     facets.close();
     expect(sounds.asked, [AppSound.open, AppSound.open]);
   });
+
+  test('what is asked opens that list, and nothing closes the open one', () {
+    final sounds = RecordedSounds();
+    final container = ProviderContainer.test(
+      overrides: [soundPlayerProvider.overrideWithValue(sounds.play)],
+    );
+    final facets = container.read(openFacetProvider.notifier);
+    const asked = (facet: FilterFacet.shift, isByKeyboard: true);
+
+    facets.put(asked);
+    expect(container.read(openFacetProvider), asked);
+    expect(sounds.asked, [AppSound.open]);
+
+    facets.put(null);
+    expect(container.read(openFacetProvider), isNull);
+    expect(sounds.asked, [AppSound.open]);
+  });
 }

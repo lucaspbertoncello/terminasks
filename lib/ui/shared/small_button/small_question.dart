@@ -17,7 +17,6 @@ class SmallQuestion extends StatelessWidget {
     required this.keepLabel,
     required this.onConfirm,
     required this.onKeep,
-    this.confirmFocus,
     this.keepFocus,
     this.startRoom = defaultStartRoom,
     this.endRoom = defaultEndRoom,
@@ -46,9 +45,6 @@ class SmallQuestion extends StatelessWidget {
 
   /// What the answer that keeps does.
   final VoidCallback onKeep;
-
-  /// The focus of the answer that destroys, when who uses it needs to give it.
-  final FocusNode? confirmFocus;
 
   /// The focus of the answer that keeps, when who uses it needs to give it.
   final FocusNode? keepFocus;
@@ -91,7 +87,6 @@ class SmallQuestion extends StatelessWidget {
             key: const ValueKey('confirm'),
             label: confirmLabel,
             kind: SmallButtonKind.confirm,
-            focusNode: confirmFocus,
             onPressed: onConfirm,
           ),
           gap,

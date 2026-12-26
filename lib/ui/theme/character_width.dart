@@ -6,9 +6,13 @@ import 'package:flutter/painting.dart';
 /// Each system counts it a hair wider or narrower, and what falls in the middle
 /// of two pixels would go up in one and down in another: they agree up to a
 /// thousandth of a pixel.
-double characterWidth(TextStyle style) {
+double characterWidth(TextStyle style) => textWidth('0', style);
+
+/// The width of [text] in [style], in one line, whatever font each of its
+/// letters comes from: the systems agree on it as on [characterWidth].
+double textWidth(String text, TextStyle style) {
   final painter = TextPainter(
-    text: TextSpan(text: '0', style: style),
+    text: TextSpan(text: text, style: style),
     textDirection: TextDirection.ltr,
   )..layout();
   final width = painter.width;

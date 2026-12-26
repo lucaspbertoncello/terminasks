@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/heatmap/heatmap.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
+import 'package:terminasks/ui/shared/title/dashed_title.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -74,22 +75,7 @@ class _Title extends StatelessWidget {
       key: const ValueKey('title'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '─ ',
-                style: TextStyle(
-                  color: colors.line2,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              TextSpan(text: saysToday ? '$title ' : title),
-            ],
-          ),
-          softWrap: false,
-          style: style,
-        ),
+        DashedTitle(saysToday ? '$title ' : title, style: style),
         if (saysToday)
           Text(
             DetailHead._today,

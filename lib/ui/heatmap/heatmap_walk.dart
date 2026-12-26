@@ -3,6 +3,7 @@ import 'package:terminasks/domain/board/cursor_move.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/heatmap/heat_moves.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/heatmap/heatmap_focus_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
@@ -28,12 +29,9 @@ class HeatmapWalk {
       return;
     }
     _ref.read(openDayProvider.notifier).open(there);
-    final days = _ref.read(heatmapFocusProvider);
-    // Without a parent the map is still to be read, and the focus would come
-    // with it, from wherever it was by then.
-    if (days.parent != null) {
-      days.requestFocus();
-    }
+    // While the map is still to be read, the days take no focus: it would come
+    // with them, from wherever it was by then.
+    giveFocus(_ref.read(heatmapFocusProvider));
   }
 
   Day? _from(Day day, CursorMove move) => switch (move) {

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 
 // What the panels with lines that leave share: where the focus of a line goes,
 // and how who gets it is seen.
@@ -21,7 +21,7 @@ void keepInSight(FocusNode node) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (node.context case final place? when place.mounted) {
       unawaited(
-        revealCard(place, duration: Duration.zero, margin: _roomAround),
+        scrollToShow(place, duration: Duration.zero, margin: _roomAround),
       );
     }
   });

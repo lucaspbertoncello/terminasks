@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
-import 'package:terminasks/ui/shared/focus/tab_part.dart';
 import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
@@ -54,7 +54,7 @@ class WindowFrame extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TabPart(0, child: TitleBar(content: titleContent)),
+                    FocusPlace(0, child: TitleBar(content: titleContent)),
                     Expanded(
                       child: AnimatedContainer(
                         key: const ValueKey('ground'),
@@ -66,17 +66,17 @@ class WindowFrame extends StatelessWidget {
                           // The shadow of the side goes out of the body.
                           clipBehavior: Clip.none,
                           children: [
-                            TabPart(1, child: body),
+                            FocusPlace(1, child: body),
                             if (side case final side?)
                               Align(
                                 alignment: Alignment.topRight,
-                                child: TabPart(3, child: side),
+                                child: FocusPlace(3, child: side),
                               ),
                           ],
                         ),
                       ),
                     ),
-                    if (footer case final footer?) TabPart(2, child: footer),
+                    if (footer case final footer?) FocusPlace(2, child: footer),
                   ],
                 ),
               ),

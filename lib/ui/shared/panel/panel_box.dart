@@ -3,6 +3,7 @@ import 'package:terminasks/ui/shared/floating/dialog_box.dart';
 import 'package:terminasks/ui/shared/floating/dialog_place.dart';
 import 'package:terminasks/ui/shared/scroll/key_scrolling.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
+import 'package:terminasks/ui/shared/title/dashed_title.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -140,27 +141,15 @@ class _Title extends StatelessWidget {
         ExcludeSemantics(
           child: WholeWidth(
             key: const ValueKey('title'),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: '─ '),
-                  TextSpan(
-                    text: title,
-                    style: TextStyle(
-                      color: colors.fg,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              softWrap: false,
+            child: DashedTitle(
+              title,
               style: faint,
-              // The dash may come from another font, which would make the line
-              // higher.
-              strutStyle: StrutStyle.fromTextStyle(
-                faint,
-                forceStrutHeight: true,
+              titleStyle: TextStyle(
+                color: colors.fg,
+                fontWeight: FontWeight.w600,
               ),
+              dashColor: colors.fg3,
+              keepsLine: true,
             ),
           ),
         ),

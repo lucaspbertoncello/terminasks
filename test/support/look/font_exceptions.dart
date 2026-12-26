@@ -72,8 +72,10 @@ final class FontExceptions {
       return const Offset(-_windowButtons, 0);
     }
     if (_afterArrows.hasMatch(path)) {
-      final small = TerminalTypography(font: font).small;
-      return Offset(2 * characterWidth(small) - _arrows, 0);
+      // The cap has the room that the arrows take, from whatever font they
+      // come.
+      final key = TerminalTypography(font: font).keyName;
+      return Offset(textWidth('←→', key) - _arrows, 0);
     }
     return Offset(
       0,

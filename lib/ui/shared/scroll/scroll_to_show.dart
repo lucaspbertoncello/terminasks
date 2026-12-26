@@ -5,22 +5,23 @@ import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
-/// Scrolls the column of [card], and then the board, until all of it is seen,
-/// and not more than that. It takes [duration] to get there.
+/// Scrolls what [shown] is in, and then what that is in, until all of it is
+/// seen, and not more than that. It takes [duration] to get there: the column
+/// of a card and then the board, the list of a row.
 ///
-/// The [margin] is what must be in sight around the card: in the agenda, the
-/// header that is over what scrolls, and the room of the ring. Of a card that
-/// does not fit, the start is what is seen. One that is on its way to another
-/// place is shown there.
-Future<void> revealCard(
-  BuildContext card, {
+/// The [margin] is what must be in sight around it: in the agenda, the header
+/// that is over what scrolls, and the room of the ring. Of what does not fit,
+/// the start is what is seen. What is on its way to another place is shown
+/// there.
+Future<void> scrollToShow(
+  BuildContext shown, {
   required Duration duration,
   EdgeInsets margin = EdgeInsets.zero,
 }) async {
-  final TerminalThemeData(:metrics, :motion) = TerminalTheme.of(card);
+  final TerminalThemeData(:metrics, :motion) = TerminalTheme.of(shown);
   final arrivals = <Future<void>>[];
-  final target = _placeOf(card).findRenderObject();
-  BuildContext inside = card;
+  final target = _placeOf(shown).findRenderObject();
+  BuildContext inside = shown;
   while (target != null) {
     final area = Scrollable.maybeOf(inside);
     final seen = RenderAbstractViewport.maybeOf(inside.findRenderObject());
@@ -46,12 +47,12 @@ Future<void> revealCard(
   await Future.wait(arrivals);
 }
 
-/// The place of [card], which the layout knows: a movement only draws the card
-/// away from it.
-BuildContext _placeOf(BuildContext card) {
-  var place = card;
-  if (card.widget is! MotionPlace) {
-    card.visitAncestorElements((above) {
+/// The place of [shown], which the layout knows: a movement only draws it away
+/// from there.
+BuildContext _placeOf(BuildContext shown) {
+  var place = shown;
+  if (shown.widget is! MotionPlace) {
+    shown.visitAncestorElements((above) {
       final isPlace = above.widget is MotionPlace;
       if (isPlace) {
         place = above;

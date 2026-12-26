@@ -171,4 +171,16 @@ void main() {
     });
     expect(scroll.pixels, 17);
   }, variant: onWindows);
+
+  testWidgets('what is given the focus is shown also after a click of the '
+      'mouse', (tester) async {
+    await _pump(tester);
+    await clickOn(tester, find.byKey(const ValueKey('heading')));
+
+    notesFocusOf(tester).give(_last);
+    await tester.pumpAndSettle();
+
+    expect(placeInFocus(tester), _last);
+    _expectInSight(tester);
+  }, variant: onWindows);
 }

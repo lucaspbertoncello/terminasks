@@ -4,6 +4,7 @@ import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/categories/category_ids.dart';
 import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/heatmap/heat_day.dart';
 import 'package:terminasks/domain/heatmap/heat_row.dart';
@@ -28,7 +29,7 @@ final class Heatmap {
     required Day openDay,
     required Day today,
   }) {
-    final ids = {for (final category in categories) category.id};
+    final ids = categoryIds(categories);
     final known = choice.copyWith(filter: choice.filter.onlyWith(ids));
     final past = [
       for (final task in tasks)

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -138,21 +137,6 @@ void main() {
   test('rolloverNotice counts one or many', () {
     expect(rolloverNotice(1), 'virou o dia: 1 tarefa foi para atrasado');
     expect(rolloverNotice(3), 'virou o dia: 3 tarefas foram para atrasado');
-  });
-
-  test('writeFailureText tells a full disk from any other refusal', () {
-    String textWith({required bool isDiskFull}) => writeFailureText(
-      WriteFailure(isDiskFull: isDiskFull, cause: 'refused'),
-    );
-
-    expect(
-      textWith(isDiskFull: true),
-      'sem espaço no disco; a mudança foi desfeita',
-    );
-    expect(
-      textWith(isDiskFull: false),
-      'o banco recusou a gravação; a mudança foi desfeita',
-    );
   });
 
   test('movedAnnouncement says the column with a capital letter', () {

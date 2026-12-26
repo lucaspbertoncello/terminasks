@@ -1,5 +1,6 @@
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// A hint of the status bar: the names of some keys, and what they do.
 typedef KeyHint = ({List<String> keys, String name});
@@ -21,6 +22,7 @@ typedef KeyHintPlace = ({
 /// error on to the hints after it.
 List<KeyHintPlace> placeKeyHints(
   TerminalMetrics metrics,
+  TerminalTypography typography,
   List<KeyHint> hints, {
   required double start,
 }) {
@@ -32,7 +34,7 @@ List<KeyHintPlace> placeKeyHints(
     var at = next;
     for (final key in keys) {
       caps.add(metrics.snap(at) - left);
-      at += KeyCap.widthOf(metrics, key) + _capGap;
+      at += KeyCap.widthOf(typography, key) + _capGap;
     }
     at += _nameGap - _capGap;
     final end = at + name.length * metrics.smallCharacter;

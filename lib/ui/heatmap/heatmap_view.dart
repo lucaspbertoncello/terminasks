@@ -73,7 +73,7 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
         hasFailed: _hasFailed,
         openFacet: ref.watch(openFacetProvider),
         gridFocusNode: ref.watch(heatmapFocusProvider),
-        onOpenFacet: _openFacet,
+        onOpenFacet: (asked) => ref.read(openFacetProvider.notifier).put(asked),
         onStepYear: _stepYear,
         onMeasure: (measure) =>
             _choose((choice) => choice.chooseMeasure(measure)),
@@ -102,15 +102,6 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
       case AsyncLoading():
         break;
     }
-  }
-
-  void _openFacet(OpenFacet? facet) {
-    final openFacet = ref.read(openFacetProvider.notifier);
-    if (facet == null) {
-      openFacet.close();
-      return;
-    }
-    openFacet.open(facet.facet, isByKeyboard: facet.isByKeyboard);
   }
 
   /// Does [change] to what is chosen. It is heard also when nothing changes.

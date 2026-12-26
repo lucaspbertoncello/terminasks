@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/title/dashed_title.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -6,8 +7,6 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 class NotesHeading extends StatelessWidget {
   /// Creates the heading of [title].
   const NotesHeading(this.title, {super.key});
-
-  static const String _dash = '─ ';
 
   /// What is on screen.
   final String title;
@@ -25,25 +24,7 @@ class NotesHeading extends StatelessWidget {
       label: title,
       excludeSemantics: true,
       child: WholeWidth(
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: _dash,
-                style: TextStyle(
-                  color: theme.colors.line2,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              TextSpan(text: title),
-            ],
-          ),
-          softWrap: false,
-          style: style,
-          // The dash may come from another font, which would make the line
-          // higher.
-          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
-        ),
+        child: DashedTitle(title, style: style, keepsLine: true),
       ),
     );
   }

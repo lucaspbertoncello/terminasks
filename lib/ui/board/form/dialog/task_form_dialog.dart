@@ -116,12 +116,11 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
   @override
   Widget build(BuildContext context) {
     final form = widget.form;
-    final isNew = form.task == null;
-    final name = isNew
-        ? 'Nova tarefa'
+    final title = form.task == null
+        ? 'nova tarefa'
         : form.isRoutine
-        ? 'Editar tarefa fixa'
-        : 'Editar tarefa';
+        ? 'editar tarefa fixa'
+        : 'editar tarefa';
     // Tab goes around inside the dialog.
     return FocusScope(
       child: FocusTraversalGroup(
@@ -129,13 +128,9 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
         child: NotificationListener<UserScrollNotification>(
           onNotification: _hearScroll,
           child: DialogFrame(
-            name: name,
+            name: '${title[0].toUpperCase()}${title.substring(1)}',
             traversal: _traversal,
-            head: FormHead(
-              isNew: isNew,
-              isRoutine: form.isRoutine,
-              onClose: widget.onClose,
-            ),
+            head: FormHead(title: title, onClose: widget.onClose),
             body: FormBody(
               form: form,
               changes: widget.changes,
