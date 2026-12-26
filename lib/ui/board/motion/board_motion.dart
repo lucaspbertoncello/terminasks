@@ -16,6 +16,7 @@ import 'package:terminasks/ui/board/motion/day_change.dart';
 import 'package:terminasks/ui/board/motion/stage_drag.dart';
 import 'package:terminasks/ui/board/motion/stage_turn.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/board/motion/trip_sounds.dart';
 import 'package:terminasks/ui/shared/motion/before_frame.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -57,7 +58,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   late final StageTurn _turn;
   late final DayTurnNotifier _turns;
   late final BoardTrips _trips;
-  late final StageDrag _drag = StageDrag(ref);
+  late final TripSounds _sounds = TripSounds(ref);
+  late final StageDrag _drag = StageDrag(ref, _sounds);
 
   // Whether the first cards are still to come in.
   late bool _isComing = widget.entersInMotion;
@@ -65,7 +67,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   @override
   void initState() {
     super.initState();
-    final flights = BoardFlights(ref, _land);
+    final flights = BoardFlights(ref, _sounds, _land);
     _beforeFrame = BeforeFrame(_catchUp);
     _window = HiddenWindow(onHide: _hide);
     _turn = StageTurn(
@@ -132,17 +134,15 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   /// Goes to what the providers say now, unless something holds the board.
   void _catchUp({bool isAtOnce = false}) {
     final now = ref.read(boardPictureProvider);
-    if (now == _stage.picture || _isHeld) {
+    final before = _stage.picture;
+    if (now == before || _isHeld) {
       return;
     }
-    final change = boardChange(
-      _stage.picture,
-      now,
-      trips: ref.read(taskTripsProvider),
-    );
+    final change = boardChange(before, now, trips: ref.read(taskTripsProvider));
     setState(() {
       _stage.goTo(now, change, mayMove: !isAtOnce && _mayMove);
     });
+    _sounds.depart(before, now);
     _trips.checkSoon();
   }
 

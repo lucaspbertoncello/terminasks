@@ -15,7 +15,9 @@ base class MouseInHand {
     return tester.startGesture(place, kind: kind, pointer: _pointer);
   }
 
-  static const int _pointer = 7;
+  // Beyond the numbers that the tester gives, one after the other, to the other
+  // gestures of a whole run: another pointer may be down meanwhile.
+  static const int _pointer = 1 << 20;
 
   /// The test.
   final WidgetTester tester;

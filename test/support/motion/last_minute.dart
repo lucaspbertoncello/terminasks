@@ -9,10 +9,12 @@ import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
 
 import '../clock/moved_clock.dart';
 import '../pump/pump_day.dart';
+import '../sound/play_nothing.dart';
 import 'day_scene.dart';
 import 'trip_scene.dart';
 
@@ -54,7 +56,7 @@ final List<Task> lastTasks = [
 
 /// Shows the whole app at [lastMinute], or at the [start], with [tasks], which
 /// are [lastTasks] when they are not given, and the clock that the test moves.
-/// It is on [view].
+/// It is on [view]. The sounds go to [playSound].
 Future<(ProviderContainer, MovedClock)> pumpLastMinute(
   WidgetTester tester, {
   List<Task>? tasks,
@@ -62,6 +64,7 @@ Future<(ProviderContainer, MovedClock)> pumpLastMinute(
   List<Category>? categories,
   DateTime? start,
   AppView view = AppView.board,
+  SoundPlayer playSound = playNothing,
   List<Override> overrides = const [],
 }) async {
   final clock = MovedClock(start ?? lastMinute);
@@ -71,6 +74,7 @@ Future<(ProviderContainer, MovedClock)> pumpLastMinute(
     parts: parts,
     categories: categories,
     readNow: clock.read,
+    playSound: playSound,
     overrides: [initialViewProvider.overrideWithValue(view), ...overrides],
   );
   return (container, clock);

@@ -73,7 +73,10 @@ void main() {
     final trips = container.read(taskTripsProvider.notifier);
     final before = sampleTask(id: 't2');
 
-    final number = trips.start(before.copyWith(position: -1), before: before);
+    final number = trips.start(
+      before: before,
+      after: before.copyWith(position: -1),
+    );
     await waitForDatabase(tester);
     expect(container.read(taskTripsProvider), contains('t2'));
     expect(container.selected, isNull);
@@ -91,8 +94,8 @@ void main() {
     final retitled = sampleTask().copyWith(title: 'Podar as plantas');
 
     final number = trips.start(
-      retitled.copyWith(status: TaskStatus.done),
       before: retitled,
+      after: retitled.copyWith(status: TaskStatus.done),
     );
     await changeBoard(tester, container, (tasks) => tasks.save(retitled));
 
@@ -108,17 +111,15 @@ void main() {
   ) async {
     final container = await pumpTwoTasks(tester);
     final trips = container.read(taskTripsProvider.notifier);
-    final (first, second) = (
+    final (first, second, third) = (
       sampleTask().copyWith(position: -1),
       sampleTask().copyWith(position: -2),
+      sampleTask().copyWith(position: -3),
     );
     trips
-      ..start(first, before: sampleTask())
-      ..start(second, before: first);
-    final number = trips.start(
-      sampleTask().copyWith(position: -3),
-      before: second,
-    );
+      ..start(before: sampleTask(), after: first)
+      ..start(before: first, after: second);
+    final number = trips.start(before: second, after: third);
 
     await changeBoard(tester, container, (tasks) => tasks.save(first));
 

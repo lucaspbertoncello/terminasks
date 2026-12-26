@@ -15,7 +15,7 @@ Future<void> saveOnTrip(Ref ref, Task before, Task after) async {
     return tasks.save(after);
   }
   final trips = ref.read(taskTripsProvider.notifier);
-  final number = trips.start(after, before: before);
+  final number = trips.start(before: before, after: after);
   try {
     await tasks.save(after);
   } on Object {

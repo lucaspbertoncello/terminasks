@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/day_span.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
@@ -10,9 +11,9 @@ import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/agenda/agenda_provider.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
-import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/task_actions.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
+import 'package:terminasks/ui/board/actions/task_change.dart';
 
 import '../database/board_container.dart';
 import '../fakes/watched_tasks_repository.dart';
@@ -42,7 +43,9 @@ final class AgendaDragScene {
   AgendaDragScene._(this.container, this._lists, this._answer);
 
   /// Shows [sampleTask], today from 09:00 to 10:00, and takes it.
-  static Future<AgendaDragScene> taken() async {
+  static Future<AgendaDragScene> taken({
+    List<Override> overrides = const [],
+  }) async {
     final lists = StreamController<List<Task>>.broadcast();
     addTearDown(lists.close);
     final answer = Completer<TaskChange?>();
@@ -52,6 +55,7 @@ final class AgendaDragScene {
         taskActionsProvider.overrideWith(
           (ref) => _AnsweredActions(ref, () => answer.future),
         ),
+        ...overrides,
       ],
     );
     container.listen(agendaProvider, (_, _) {});

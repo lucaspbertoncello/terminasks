@@ -5,11 +5,13 @@ import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../input/has_focus.dart';
 import '../pump/pump_cards.dart';
 import '../pump/pump_day.dart';
 import '../pump/pump_until_done.dart';
+import '../sound/play_nothing.dart';
 import '../tasks/sample_task.dart';
 import 'flying_cards.dart';
 import 'moving_card.dart';
@@ -36,8 +38,12 @@ extension TripScene on ProviderContainer {
 }
 
 /// Shows the whole app with `t1` and `t2`, to do on [day], which is the open
-/// one: [today] when it is not given.
-Future<ProviderContainer> pumpTwoTasks(WidgetTester tester, {Day? day}) async {
+/// one: [today] when it is not given. The sounds go to [playSound].
+Future<ProviderContainer> pumpTwoTasks(
+  WidgetTester tester, {
+  Day? day,
+  SoundPlayer playSound = playNothing,
+}) async {
   final on = day ?? today;
   final container = await pumpDay(
     tester,
@@ -46,6 +52,7 @@ Future<ProviderContainer> pumpTwoTasks(WidgetTester tester, {Day? day}) async {
         sampleTask(id: id)
             .copyWith(day: on, dueDay: on, position: index.toDouble()),
     ],
+    playSound: playSound,
   );
   container.open(on);
   await waitForDatabase(tester);

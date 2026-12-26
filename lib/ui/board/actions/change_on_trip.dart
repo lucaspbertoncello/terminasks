@@ -4,10 +4,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/ui/board/actions/save_on_trip.dart';
+import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
-
-/// A task as it was and as it was saved.
-typedef TaskChange = ({Task before, Task after});
 
 /// How a rule leaves [task] on [today], or null when it refuses the change.
 typedef TaskRule = Task? Function(Task task, Day today);

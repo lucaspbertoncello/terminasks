@@ -5,6 +5,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 
 import '../support/drag/block_in_hand.dart';
 import '../support/input/has_focus.dart';
@@ -39,7 +40,7 @@ void main() {
 
     expect(agendaDragOf(tester), isNull);
     expect(container.read(openLayerProvider), isNull);
-    expect(sounds.asked, isEmpty);
+    expect(sounds.asked, [AppSound.pickUp, AppSound.drop]);
     expect(container.read(selectedTaskProvider), 'noon');
     expect(hasFocus(tester, agendaBlock('noon')), isTrue);
   }, variant: onWindows);

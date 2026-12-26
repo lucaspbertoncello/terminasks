@@ -4,8 +4,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
-import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/actions/change_sounds.dart';
 import 'package:terminasks/ui/board/actions/save_and_land.dart';
 import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
@@ -14,7 +14,6 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/selection/arriving_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
@@ -35,7 +34,10 @@ Future<void> createFromCommand(Ref ref, TaskDraft draft) async {
     openDay,
   ) {
     final landing = TaskLanding(ref)..ofCreation(task, openDay);
-    _play(ref, task);
+    savedSounds(
+      before: null,
+      after: task.priority,
+    ).forEach(ref.read(playSoundProvider));
     final isLeftOut = landing.isLeftOut(task, openDay);
     if (!isLeftOut) {
       ref
@@ -74,14 +76,6 @@ _Place _placeOf(Ref ref) {
     day: ref.read(openDayProvider),
     selected: ref.read(selectedTaskProvider),
   );
-}
-
-void _play(Ref ref, Task task) {
-  final play = ref.read(playSoundProvider);
-  play(AppSound.create);
-  if (task.priority == TaskPriority.extreme) {
-    play(AppSound.ignite);
-  }
 }
 
 /// Selects the new task [id], whose card gets the focus as soon as it is on the

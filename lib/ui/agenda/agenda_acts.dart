@@ -12,8 +12,6 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/sound/app_sound.dart';
-import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// What a click does in the agenda. Nothing in the week answers while another
 /// one is to come, nor while a block is dragged.
@@ -43,10 +41,7 @@ class AgendaActs {
   }
 
   /// Goes back to the standard size.
-  void restoreSize() {
-    _ref.read(playSoundProvider)(AppSound.tick);
-    _ref.read(agendaSizeProvider.notifier).restore();
-  }
+  void restoreSize() => _ref.read(agendaSizeProvider.notifier).restore();
 
   /// Completes the task [id], or reopens it.
   void toggle(String id) {

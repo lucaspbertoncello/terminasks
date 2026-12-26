@@ -10,6 +10,8 @@ import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_flights.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/week/week_places.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// What the stage of the board does when the day turns: the open cards fly to
@@ -146,15 +148,19 @@ class StageTurn implements DayTurnMotion {
         id: ArrivalMove(
           from: placeOfDay(day),
           delay: step * index,
-          onLand: () => _land(id),
+          onLand: ({required isInPlace}) => _land(id, isInPlace: isInPlace),
         ),
     };
   }
 
-  /// The card of the task [id] is in its place, or went away before that.
-  void _land(String id) {
+  /// The card of the task [id] is in its place, which is heard, or went away
+  /// before that.
+  void _land(String id, {required bool isInPlace}) {
     if (!_onTheirWay.contains(id)) {
       return;
+    }
+    if (isInPlace) {
+      _ref.read(playSoundProvider)(AppSound.lateArrival);
     }
     change(() => _onTheirWay = {..._onTheirWay}..remove(id));
     if (_onTheirWay.isEmpty) {

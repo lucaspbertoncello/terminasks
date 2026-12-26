@@ -13,6 +13,7 @@ import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/board/motion/card_flight.dart';
 import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
+import 'package:terminasks/ui/board/motion/trip_sounds.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/board/week/week_places.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
@@ -21,12 +22,13 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// The copies of the cards that the stage of the board sends over it: to
 /// another column, or to another day.
 class BoardFlights {
-  /// Creates them for the stage of [_ref]. It tells [_onLanded] the id of each
-  /// task whose copy got there.
-  BoardFlights(this._ref, this._onLanded)
+  /// Creates them for the stage of [_ref], where they are heard as [_sounds]. It
+  /// tells [_onLanded] the id of each task whose copy got there.
+  BoardFlights(this._ref, this._sounds, this._onLanded)
     : _flights = _ref.read(cardFlightsProvider.notifier);
 
   final WidgetRef _ref;
+  final TripSounds _sounds;
   final ValueChanged<String> _onLanded;
   final CardFlightsNotifier _flights;
 
@@ -37,16 +39,24 @@ class BoardFlights {
     };
   }
 
-  /// Takes off the cards of the tasks [ids], from where they are seen to their
-  /// places in the next [columns].
-  void takeOff(Set<String> ids, List<BoardColumn> columns) {
-    for (final task in _tasksOf(ids, columns)) {
+  /// Takes off the cards of the tasks [ids], which were in the columns [from],
+  /// from where they are seen to their places in the next ones, [to].
+  void takeOff(
+    Set<String> ids, {
+    required List<BoardColumn> from,
+    required List<BoardColumn> to,
+  }) {
+    for (final task in _tasksOf(ids, to)) {
+      final before = taskIn(from, task.id);
       final flight = _fly(
         task,
-        isNarrow: _hasNarrowCards(columns.length),
+        isNarrow: _hasNarrowCards(to.length),
         onLanded: () {
           if (task.status == TaskStatus.done) {
             _ref.read(boxPopsProvider.notifier).pop(task.id);
+          }
+          if (before != null) {
+            _sounds.land(before, task);
           }
         },
       );

@@ -23,4 +23,7 @@ class OpenDayNotifier extends Notifier<Day> {
     state = day;
     ref.read(playSoundProvider)(AppSound.navigate);
   }
+
+  /// Opens [day] in silence, because the day turned to it: nobody went there.
+  void turnTo(Day day) => state = day;
 }

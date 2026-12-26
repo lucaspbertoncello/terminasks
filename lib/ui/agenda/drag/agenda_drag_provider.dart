@@ -9,9 +9,11 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/agenda/agenda_provider.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag.dart';
-import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
+import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// The block of the agenda that is being moved or stretched, or null when none
 /// is.
@@ -27,6 +29,9 @@ final NotifierProvider<AgendaDragNotifier, AgendaDrag?> agendaDragProvider =
 class AgendaDragNotifier extends Notifier<AgendaDrag?> {
   Day? _origin;
   bool _isDropped = false;
+
+  // Whether the mouse did not move since it took the block.
+  bool _isJustTaken = false;
   ProviderSubscription<Day>? _openWeek;
 
   // Ends when there is no more use in waiting for what the drag saved. Each drag
@@ -49,6 +54,7 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
     }
     _origin = day;
     _isDropped = false;
+    _isJustTaken = true;
     _end = Completer<void>();
     _openWeek = ref.listen(
       openDayProvider.select((day) => day.weekStart),
@@ -64,11 +70,15 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
       ),
       isStretching: isStretching,
     );
+    _play(AppSound.pickUp);
   }
 
-  /// The block would be left on [day], at [times].
+  /// The block would be left on [day], at [times]. Each jump is heard, but for
+  /// the one of the very movement that took it.
   void aimAt(Day day, TaskTimes times) {
     final drag = state;
+    final isFirst = _isJustTaken;
+    _isJustTaken = false;
     if (drag == null || _isDropped || (drag.day, drag.times) == (day, times)) {
       return;
     }
@@ -79,15 +89,20 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
       times: times,
       isStretching: drag.isStretching,
     );
+    if (!isFirst) {
+      _play(AppSound.tick);
+    }
   }
 
-  /// Leaves the block where it is, and saves that when it is another place.
+  /// Leaves the block where it is, which is heard before the database answers,
+  /// and saves that when it is another place.
   Future<void> drop() async {
     final drag = state;
     if (drag == null || _isDropped) {
       return;
     }
     _isDropped = true;
+    _play(AppSound.drop);
     final end = _end;
     try {
       if (!_isAtOrigin(drag)) {
@@ -103,13 +118,14 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
 
   /// The block goes back to where it came from, unless it was dropped.
   void cancel() {
-    if (!_isDropped) {
+    if (state != null && !_isDropped) {
+      _play(AppSound.drop);
       forget();
     }
   }
 
-  /// Ends the drag at once, wherever it is: the agenda leaves the screen, or
-  /// shows another week. What was asked to be saved still is.
+  /// Ends the drag at once and in silence, wherever it is: the agenda leaves the
+  /// screen, or shows another week. What was asked to be saved still is.
   void forget() {
     if (!ref.mounted || state == null) {
       return;
@@ -118,6 +134,8 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
     _end.complete();
     state = null;
   }
+
+  void _play(AppSound sound) => ref.read(playSoundProvider)(sound);
 
   bool _isAtOrigin(AgendaDrag drag) {
     return drag.day == _origin && spanOfTimes(drag.times) == drag.from;

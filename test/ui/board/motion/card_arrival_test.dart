@@ -53,9 +53,13 @@ Future<void> _pump(
   );
 }
 
-/// A way from the tab after a [delay], which adds to [landed] when it ends.
+/// A way from the tab after a [delay], which adds to [landed] how it ends.
 ArrivalMove _move(List<String> landed, {Duration delay = arriveStep}) {
-  return ArrivalMove(from: 'tab', delay: delay, onLand: () => landed.add('t1'));
+  return ArrivalMove(
+    from: 'tab',
+    delay: delay,
+    onLand: ({required isInPlace}) => landed.add(isInPlace ? 't1' : 'gone'),
+  );
 }
 
 /// Expects the card to be as when [part] of its way is gone.
@@ -174,7 +178,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
 
-    expect(landed, ['t1']);
+    expect(landed, ['gone']);
   });
 
   testWidgets('with motion reduced it is in its place at once, with no '

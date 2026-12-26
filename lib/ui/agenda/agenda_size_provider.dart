@@ -5,6 +5,8 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
 import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -43,11 +45,13 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
     _change((size) => size.withHourHeight(height));
   }
 
-  /// Makes each hour [steps] steps of 6 px taller, or shorter when negative.
+  /// Makes each hour [steps] steps of 6 px taller, or shorter when negative. It
+  /// is heard also when there is no more to grow.
   void taller(int steps) {
     _change((size) {
       return size.withHourHeight((size.hourHeight + steps * _step).toDouble());
     });
+    ref.read(playSoundProvider)(AppSound.tick);
   }
 
   /// Makes the seven days, from Monday, as wide as [pixels].
@@ -55,9 +59,10 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
     _change((size) => size.withDayWidths(pixels));
   }
 
-  /// Goes back to the standard size, and says so.
+  /// Goes back to the standard size, which is heard, and says so.
   void restore() {
     _change((_) => AgendaSize.standard);
+    ref.read(playSoundProvider)(AppSound.tick);
     ref
         .read(statusMessageProvider.notifier)
         .show(
@@ -71,11 +76,12 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
   void holdSaves() => _held = state;
 
   /// The drag is over: saves what changed since [holdSaves] if it [hasChanged],
-  /// and otherwise goes back to the size of then, which is saved.
-  void releaseSaves({required bool hasChanged}) {
+  /// and otherwise goes back to the size of then, which is saved. Gives whether
+  /// the size is another one: past its limits a drag does not change it.
+  bool releaseSaves({required bool hasChanged}) {
     final before = _held;
     if (before == null) {
-      return;
+      return false;
     }
     _held = null;
     if (hasChanged) {
@@ -83,6 +89,7 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
     } else {
       state = before;
     }
+    return state != before;
   }
 
   void _change(AgendaSize Function(AgendaSize size) sizeFrom) {
