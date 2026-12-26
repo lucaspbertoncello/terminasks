@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/dist/
 
 # Written again by every build, for the plugins of that system
 linux/flutter/generated_plugin*
