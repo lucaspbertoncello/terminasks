@@ -131,7 +131,6 @@ class _NoteReadingLineState extends State<NoteReadingLine> {
         NoteLinkArea(
           pieces: pieces,
           word: word,
-          underline: widget.style.underline,
           onOpen: () => widget.onOpenLink(number),
         ),
       ),

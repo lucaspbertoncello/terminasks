@@ -37,6 +37,9 @@ class CardList extends StatefulWidget {
 class _CardListState extends State<CardList> {
   final GlobalKey _list = GlobalKey();
 
+  // Who had the focus last, here or not.
+  FocusNode? _last;
+
   @override
   void initState() {
     super.initState();
@@ -73,11 +76,19 @@ class _CardListState extends State<CardList> {
   /// On its own, Flutter scrolls only in the way of the Tab, and only to the
   /// button that got the focus.
   void _showFocused() {
-    if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+    final FocusManager(primaryFocus: focus, :rootScope, :highlightMode) =
+        FocusManager.instance;
+    // The root has it while the window does not, and then gives it back, also
+    // to a card that was asked for quietly: the column stays where the person
+    // left it.
+    if (focus == rootScope || focus == _last) {
+      return;
+    }
+    _last = focus;
+    if (highlightMode != FocusHighlightMode.traditional) {
       // The mouse is already on it.
       return;
     }
-    final focus = FocusManager.instance.primaryFocus;
     if (focus is CardFocusNode && focus.isQuiet) {
       return;
     }

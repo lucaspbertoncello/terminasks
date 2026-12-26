@@ -1,20 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/domain/notes/lines/toggle_box.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/note_text_provider.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
-import 'package:terminasks/ui/notes/text/note_reading.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/text/note_reading_keys.dart';
+import 'package:terminasks/ui/notes/text/note_text_area.dart';
+import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_text_order.dart';
 import 'package:terminasks/ui/notes/text/note_unread.dart';
-import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 
-/// The text of an open note. It is read from the database once, and from then on
-/// the text is here: what changes it is saved in a while.
+/// The text of an open note, read or written. It comes from the database once,
+/// and from then on it is here: what changes it is saved in a while.
 ///
 /// Nothing is written while the text has not come, nor when it could not be
 /// read.
@@ -30,88 +30,166 @@ class NoteTextView extends ConsumerStatefulWidget {
   ConsumerState<NoteTextView> createState() => NoteTextViewState();
 }
 
-/// The text of an open note, for who takes the focus to it.
+/// The text of an open note, for who takes the person to read it or to write
+/// it. Only here it goes from one to the other.
 class NoteTextViewState extends ConsumerState<NoteTextView> {
-  // The reading comes before everything in it.
-  static const double _first = -1;
-
   final ScrollController _scroll = ScrollController();
 
-  // The text since the first change made here.
-  String? _changed;
+  // It cannot be taken while the note is read.
+  final FocusNode _fieldFocus = FocusNode(canRequestFocus: false);
 
-  /// Goes to the reading, with the focus.
-  void read() => NotesFocus.maybeOf(context)?.give(openNotePlace);
+  // Null until the text comes.
+  NoteTextController? _text;
+
+  bool _isWriting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      noteTextProvider(widget.noteId),
+      fireImmediately: true,
+      (_, text) => _receive(text.value),
+    );
+  }
+
+  @override
+  void deactivate() {
+    // Otherwise Flutter gives the focus to who had it before, and a card that
+    // gets it is selected.
+    _fieldFocus.unfocus();
+    super.deactivate();
+  }
 
   @override
   void dispose() {
+    _text?.dispose();
+    _fieldFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
+  /// Goes to the reading, with the focus.
+  void read() {
+    _stopWriting();
+    NotesFocus.maybeOf(context)?.give(openNotePlace);
+  }
+
+  /// Goes to the writing, with the focus and with the caret at the end of the
+  /// line number [line], from 0; without it, at the end of the text.
+  void write({int? line}) {
+    final text = _text;
+    if (text == null) {
+      return;
+    }
+    text.placeCaret(line: line);
+    _startWriting();
+    _fieldFocus.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final text = ref.watch(noteTextProvider(widget.noteId));
-    final body = _changed ?? text.value;
+    final isUnread = ref.watch(
+      noteTextProvider(widget.noteId).select((text) => text.hasError),
+    );
     return NoteTextOrder(
-      child: FocusTraversalOrder(
-        order: const NumericFocusOrder(_first),
-        child: NotesFocusSpot(
-          place: openNotePlace,
-          builder: (_, focus) => NoteReadingKeys(
-            focusNode: focus,
-            controller: _scroll,
-            onEdit: () => _edit(null),
-            child: switch (body) {
-              final body? => _area(body),
-              null when text.hasError => const NoteUnread(),
-              null => const SizedBox.expand(),
-            },
-          ),
+      child: NotesFocusSpot(
+        place: openNotePlace,
+        builder: (_, focus) => NoteReadingKeys(
+          focusNode: focus,
+          controller: _scroll,
+          isReading: !_isWriting,
+          onFocus: _passFocus,
+          onEdit: write,
+          child: switch (_text) {
+            final text? => NoteTextArea(
+              text: text,
+              scroll: _scroll,
+              fieldFocus: _fieldFocus,
+              isWriting: _isWriting,
+              onChanged: _save,
+              onLeave: _leave,
+              onToggle: _toggle,
+              onOpenLink: _openLink,
+              onEdit: (line) => write(line: line),
+            ),
+            null when isUnread => const NoteUnread(),
+            null => const SizedBox.expand(),
+          },
         ),
       ),
     );
   }
 
-  Widget _area(String body) {
-    return RepaintBoundary(
-      child: LayoutBuilder(
-        builder: (_, room) => TerminalScrollArea(
-          controller: _scroll,
-          keepsBarRoom: true,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: room.maxHeight),
-            child: NoteReading(
-              body: body,
-              onToggle: _toggle,
-              onOpenLink: _openLink,
-              onEdit: _edit,
-            ),
-          ),
-        ),
-      ),
-    );
+  /// Takes the text that was read, and no other after it: what is saved from
+  /// here would bring the caret to another place. An empty one that the person
+  /// chose is to be written.
+  void _receive(String? body) {
+    if (body == null || _text != null) {
+      return;
+    }
+    setState(() => _text = NoteTextController(body));
+    if (body.trim().isEmpty && ref.read(notesPanelProvider).isNoteChosen) {
+      _startWriting();
+      if (_isReadingFocused) {
+        _passFocus();
+      }
+    }
+  }
+
+  void _startWriting() {
+    _fieldFocus.canRequestFocus = true;
+    setState(() => _isWriting = true);
+  }
+
+  void _stopWriting() {
+    if (!_isWriting) {
+      return;
+    }
+    _text?.foldAll();
+    _fieldFocus.canRequestFocus = false;
+    setState(() => _isWriting = false);
+  }
+
+  /// Follows the person out of the field, who took the focus somewhere else or,
+  /// when the field still has it, goes back to the reading.
+  void _leave() {
+    if (_fieldFocus.hasFocus) {
+      read();
+    } else if (!_isReadingFocused) {
+      _stopWriting();
+    }
+  }
+
+  bool get _isReadingFocused =>
+      NotesFocus.maybeOf(context)?.current == openNotePlace;
+
+  /// Who is given the text of a note that is being written is given the field.
+  void _passFocus() {
+    if (_isWriting) {
+      _fieldFocus.requestFocus();
+    }
   }
 
   void _toggle(int line) {
-    // A click may come before the frame in which a deleted note leaves.
-    final isInBook =
-        mounted && ref.read(lastBookProvider)?.find(widget.noteId) != null;
-    if (!isInBook) {
-      return;
+    if (_isInBook && (_text?.toggleLine(line) ?? false)) {
+      setState(() {});
+      _save();
     }
-    final body = _changed ?? ref.read(noteTextProvider(widget.noteId)).value;
-    final turned = body == null ? null : toggleBox(body, line);
-    if (turned == null) {
-      return;
-    }
-    setState(() => _changed = turned);
-    ref.read(noteWritesProvider.notifier).change(widget.noteId, body: turned);
   }
+
+  void _save() {
+    if (_text case final text? when _isInBook) {
+      ref
+          .read(noteWritesProvider.notifier)
+          .change(widget.noteId, body: text.body);
+    }
+  }
+
+  // A click may come before the frame in which a deleted note leaves.
+  bool get _isInBook =>
+      mounted && ref.read(lastBookProvider)?.find(widget.noteId) != null;
 
   // The menu of a link is still to come.
   void _openLink(int link) {}
-
-  // The field where the note is written is still to come.
-  void _edit(int? line) {}
 }

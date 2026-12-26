@@ -103,7 +103,7 @@ class _Face extends StatelessWidget {
         children: [
           Expanded(child: child),
           if (!isLocked)
-            TerminalGlyph(TerminalGlyphShape.expand, color: colors.fg3),
+            TerminalGlyph(TerminalGlyphShape.expandBody, color: colors.fg3),
         ],
       ),
     );

@@ -1,13 +1,16 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/form/dialog/body_focus.dart';
 import 'package:terminasks/ui/shared/floating/dialog_box.dart';
 import 'package:terminasks/ui/shared/floating/dialog_place.dart';
+import 'package:terminasks/ui/shared/scroll/key_scrolling.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// The box of the dialog, in the middle of its room: a head and a foot that
 /// stay, and between them, after a line and before another, a body that scrolls
-/// when it does not fit.
+/// when it does not fit, also with the keys while the focus is in it or after a
+/// press on it.
 class DialogFrame extends StatelessWidget {
   /// Creates the box, named [name] for the screen reader.
   const DialogFrame({
@@ -82,14 +85,19 @@ class _Box extends StatelessWidget {
           Flexible(
             child: FocusTraversalGroup(
               policy: frame.traversal,
-              child: TerminalScrollArea(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  metrics.snap(DialogFrame._bodyTop),
-                  side,
-                  metrics.snap(DialogFrame._bodyBottom),
+              child: KeyScrolling(
+                builder: (controller) => BodyFocus(
+                  child: TerminalScrollArea(
+                    controller: controller,
+                    padding: EdgeInsets.fromLTRB(
+                      side,
+                      metrics.snap(DialogFrame._bodyTop),
+                      side,
+                      metrics.snap(DialogFrame._bodyBottom),
+                    ),
+                    child: frame.body,
+                  ),
                 ),
-                child: frame.body,
               ),
             ),
           ),

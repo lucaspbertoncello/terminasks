@@ -6,12 +6,14 @@ import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
 NotesPanelState _state({
   bool isOpen = true,
   String? noteId = 'n1',
+  bool isNoteChosen = false,
   String folded = 'f1',
   NotesPrompt? prompt,
 }) {
   return NotesPanelState(
     isOpen: isOpen,
     noteId: noteId,
+    isNoteChosen: isNoteChosen,
     foldedFolders: {folded},
     prompt: prompt ?? AskingAboutNote(folded),
   );
@@ -27,6 +29,7 @@ void main() {
     for (final other in [
       _state(isOpen: false),
       _state(noteId: null),
+      _state(isNoteChosen: true),
       _state(folded: 'f2', prompt: const AskingAboutNote('f1')),
       _state(prompt: const AskingAboutNote('n2')),
     ]) {

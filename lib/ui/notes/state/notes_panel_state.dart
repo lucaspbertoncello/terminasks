@@ -9,6 +9,7 @@ final class NotesPanelState {
   const NotesPanelState({
     this.isOpen = false,
     this.noteId,
+    this.isNoteChosen = false,
     this.foldedFolders = const {},
     this.prompt,
   });
@@ -18,6 +19,10 @@ final class NotesPanelState {
 
   /// The note that is open, or null on the list.
   final String? noteId;
+
+  /// Whether the person chose the open note since the panel opened, and did not
+  /// find it there.
+  final bool isNoteChosen;
 
   /// The ids of the folders that hide their notes.
   final Set<String> foldedFolders;
@@ -30,6 +35,7 @@ final class NotesPanelState {
     return other is NotesPanelState &&
         other.isOpen == isOpen &&
         other.noteId == noteId &&
+        other.isNoteChosen == isNoteChosen &&
         setEquals(other.foldedFolders, foldedFolders) &&
         other.prompt == prompt;
   }
@@ -38,6 +44,7 @@ final class NotesPanelState {
   int get hashCode => Object.hash(
     isOpen,
     noteId,
+    isNoteChosen,
     Object.hashAllUnordered(foldedFolders),
     prompt,
   );

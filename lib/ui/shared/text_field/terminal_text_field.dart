@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/text_field/field_editable.dart';
 import 'package:terminasks/ui/shared/text_field/paste_as_browser.dart';
 import 'package:terminasks/ui/shared/text_field/select_on_tab.dart';
 import 'package:terminasks/ui/shared/text_field/text_field_hint.dart';
-import 'package:terminasks/ui/shared/text_field/text_length_limit.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Text that is written: only the text, since the box around it belongs to who
 /// uses it. Tab that reaches one of a single line selects all of it.
@@ -25,6 +23,11 @@ class TerminalTextField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.scrollController,
+    this.editableKey,
+    this.inputFormatters = const [],
+    this.mouseCursor,
+    this.strut,
+    this.padding = EdgeInsets.zero,
     super.key,
   });
 
@@ -66,6 +69,23 @@ class TerminalTextField extends StatefulWidget {
   /// How far the text is scrolled, for who draws a bar for it or scrolls it.
   final ScrollController? scrollController;
 
+  /// Reaches the text on the screen, for who asks where its letters are or
+  /// changes them as the person does.
+  final GlobalKey<EditableTextState>? editableKey;
+
+  /// What each change goes through, before [maxLength].
+  final List<TextInputFormatter> inputFormatters;
+
+  /// The cursor of the mouse over the text; without it, the one of writing.
+  final MouseCursor? mouseCursor;
+
+  /// The height of each line, when it is not left to the letters in it.
+  final StrutStyle? strut;
+
+  /// The room around the text that is part of the field: a press there is on the
+  /// nearest letter.
+  final EdgeInsets padding;
+
   @override
   State<TerminalTextField> createState() => _TerminalTextFieldState();
 }
@@ -73,7 +93,8 @@ class TerminalTextField extends StatefulWidget {
 class _TerminalTextFieldState extends State<TerminalTextField>
     implements TextSelectionGestureDetectorBuilderDelegate {
   @override
-  final GlobalKey<EditableTextState> editableTextKey = GlobalKey();
+  late final GlobalKey<EditableTextState> editableTextKey =
+      widget.editableKey ?? GlobalKey();
 
   @override
   bool get forcePressEnabled => false;
@@ -85,7 +106,11 @@ class _TerminalTextFieldState extends State<TerminalTextField>
       TextSelectionGestureDetectorBuilder(delegate: this);
 
   late final Map<Type, Action<Intent>> _actions = {
-    PasteTextIntent: PasteAsBrowser(editableTextKey),
+    // Who uses the field may have another above it.
+    PasteTextIntent: Action<PasteTextIntent>.overridable(
+      defaultAction: PasteAsBrowser(editableTextKey),
+      context: context,
+    ),
   };
 
   @override
@@ -101,29 +126,43 @@ class _TerminalTextFieldState extends State<TerminalTextField>
             actions: _actions,
             child: _gestures.buildGestureDetector(
               behavior: HitTestBehavior.translucent,
-              child: Stack(
-                fit: StackFit.passthrough,
-                children: [
-                  if (widget.hint case final hint?)
-                    TextFieldHint(
-                      hint,
-                      style: style.copyWith(fontWeight: widget.hintWeight),
-                      controller: widget.controller,
-                      isMultiline: widget.isMultiline,
-                    ),
-                  // The selection shows only with the focus, as in a browser.
-                  SelectOnTab(
-                    focusNode: widget.focusNode,
-                    child: ListenableBuilder(
-                      listenable: widget.focusNode,
-                      builder: (_, _) => _Editable(
-                        widget,
-                        editableKey: editableTextKey,
-                        style: style,
+              child: Padding(
+                padding: widget.padding,
+                child: Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    if (widget.hint case final hint?)
+                      TextFieldHint(
+                        hint,
+                        style: style.copyWith(fontWeight: widget.hintWeight),
+                        controller: widget.controller,
+                        isMultiline: widget.isMultiline,
+                        strut: widget.strut,
+                      ),
+                    // The selection shows only with the focus, as in a browser.
+                    SelectOnTab(
+                      focusNode: widget.focusNode,
+                      child: ListenableBuilder(
+                        listenable: widget.focusNode,
+                        builder: (_, _) => FieldEditable(
+                          editableKey: editableTextKey,
+                          controller: widget.controller,
+                          focusNode: widget.focusNode,
+                          style: style,
+                          isMultiline: widget.isMultiline,
+                          isObscured: widget.isObscured,
+                          inputFormatters: widget.inputFormatters,
+                          scrollController: widget.scrollController,
+                          strut: widget.strut,
+                          mouseCursor: widget.mouseCursor,
+                          maxLength: widget.maxLength,
+                          onChanged: widget.onChanged,
+                          onSubmitted: widget.onSubmitted,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -142,47 +181,5 @@ class _TerminalTextFieldState extends State<TerminalTextField>
       },
       _ => const {},
     };
-  }
-}
-
-/// The text of a field and its cursor.
-class _Editable extends StatelessWidget {
-  const _Editable(this.field, {required this.editableKey, required this.style});
-
-  final TerminalTextField field;
-  final GlobalKey<EditableTextState> editableKey;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :tints) = TerminalTheme.of(
-      context,
-    );
-    return EditableText(
-      key: editableKey,
-      controller: field.controller,
-      focusNode: field.focusNode,
-      scrollController: field.scrollController,
-      style: style,
-      cursorColor: colors.accent,
-      cursorWidth: metrics.hairline,
-      // Only the phones of Apple use it.
-      backgroundCursorColor: colors.fg3,
-      selectionColor: field.focusNode.hasFocus ? tints.selection : null,
-      selectAllOnFocus: false,
-      maxLines: field.isMultiline ? null : 1,
-      obscureText: field.isObscured,
-      obscuringCharacter: '•',
-      inputFormatters: [
-        if (field.maxLength case final maxLength?) TextLengthLimit(maxLength),
-      ],
-      // Flutter would add a bar of its own, with another look.
-      scrollBehavior: ScrollConfiguration.of(context)
-          .copyWith(scrollbars: false, overscroll: false),
-      // The mouse is heard by the gestures around it.
-      rendererIgnoresPointer: true,
-      onChanged: field.onChanged,
-      onSubmitted: field.onSubmitted,
-    );
   }
 }

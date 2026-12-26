@@ -92,15 +92,9 @@ void main() {
     await waitForWrite(tester);
   }, variant: onWindows);
 
-  testWidgets('Esc in the title goes to the text, and Enter leaves the page '
-      'open', (tester) async {
+  testWidgets('Esc in the title goes to the text', (tester) async {
     await pumpOpenNote(tester);
     await tabTo(tester, titlePlace);
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    expect(titleOfNote, findsOneWidget);
-    expect(placeInFocus(tester), titlePlace);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();

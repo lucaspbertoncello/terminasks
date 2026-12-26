@@ -15,7 +15,6 @@ class NoteLinkPainter extends CustomPainter {
   NoteLinkPainter(
     this._theme, {
     required this.pieces,
-    required this.underline,
     required this.light,
     required this.hasRing,
   }) : super(repaint: pieces);
@@ -31,9 +30,6 @@ class NoteLinkPainter extends CustomPainter {
   /// Where the link is, from the corner of the text.
   final ValueListenable<List<Rect>> pieces;
 
-  /// See [NoteTextStyle.underline].
-  final double underline;
-
   /// How much it is lit by the mouse, from 0 to 1.
   final double light;
 
@@ -42,7 +38,8 @@ class NoteLinkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final TerminalThemeData(:tints, :colors, :metrics) = _theme;
+    final TerminalThemeData(:tints, :colors) = _theme;
+    final style = NoteTextStyle(_theme);
     final ground = Paint()..color = fadeColor(tints.linkGround, light);
     final line = Paint()
       ..color =
@@ -60,12 +57,7 @@ class NoteLinkPainter extends CustomPainter {
       final row = piece.center.dy ~/ TerminalTypography.bodyLine;
       final letters = reach.deflateRect(piece);
       canvas.drawRect(
-        Rect.fromLTWH(
-          letters.left,
-          metrics.snap(row * TerminalTypography.bodyLine + underline),
-          letters.width,
-          metrics.hairline,
-        ),
+        style.underlineOf(row: row, left: letters.left, right: letters.right),
         line,
       );
       if (hasRing) {
@@ -85,7 +77,6 @@ class NoteLinkPainter extends CustomPainter {
   bool shouldRepaint(NoteLinkPainter oldDelegate) {
     return _theme != oldDelegate._theme ||
         pieces != oldDelegate.pieces ||
-        underline != oldDelegate.underline ||
         light != oldDelegate.light ||
         hasRing != oldDelegate.hasRing;
   }

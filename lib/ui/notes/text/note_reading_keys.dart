@@ -1,19 +1,22 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/keys/is_scroll_key.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shared/scroll/is_scroll_key.dart';
 import 'package:terminasks/ui/shared/scroll/scroll_keys.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Takes the focus for a note that is read, and hears its keys: the ones that
 /// scroll it, also with the focus on a link or on a box, and the ones that go to
-/// the writing.
+/// the writing. While it is written, the keys are of the field.
 class NoteReadingKeys extends StatefulWidget {
   /// Creates the keys around the reading, which is [child].
   const NoteReadingKeys({
     required this.focusNode,
     required this.controller,
+    required this.isReading,
+    required this.onFocus,
     required this.onEdit,
     required this.child,
     super.key,
@@ -24,6 +27,13 @@ class NoteReadingKeys extends StatefulWidget {
 
   /// Who scrolls the note.
   final ScrollController controller;
+
+  /// Whether Tab stops at the note itself: while it is written, only the field
+  /// in [child] is there.
+  final bool isReading;
+
+  /// Called when the note itself gets the focus.
+  final VoidCallback onFocus;
 
   /// Goes to the writing.
   final VoidCallback onEdit;
@@ -56,14 +66,22 @@ class _NoteReadingKeysState extends State<NoteReadingKeys> {
       child: Focus(
         focusNode: widget.focusNode,
         includeSemantics: false,
+        skipTraversal: !widget.isReading,
+        onFocusChange: (_) => _tellFocus(),
         onKeyEvent: _hear,
         child: widget.child,
       ),
     );
   }
 
+  void _tellFocus() {
+    if (widget.focusNode.hasPrimaryFocus) {
+      widget.onFocus();
+    }
+  }
+
   KeyEventResult _hear(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) {
+    if (event is KeyUpEvent || isWriting()) {
       return KeyEventResult.ignored;
     }
     if (node.hasPrimaryFocus && _isToEdit(event)) {

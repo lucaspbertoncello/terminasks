@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/keys/is_writing.dart';
 
-/// Takes Tab from the text of a note to its links and boxes, in the order in
-/// which they are written. The one to which a key takes the focus comes into
-/// sight, also from out of the text. A click scrolls nothing.
+/// Takes Tab from the text of a note itself to its links and boxes, in the order
+/// in which they are written. The one to which a key takes the focus comes into
+/// sight, also from out of the text. A click scrolls nothing, and a field shows
+/// its own caret.
 class NoteTextOrder extends StatefulWidget {
   /// Creates the order around the text, which is [child].
   const NoteTextOrder({required this.child, super.key});
@@ -18,6 +20,9 @@ class NoteTextOrder extends StatefulWidget {
 }
 
 class _NoteTextOrderState extends State<NoteTextOrder> {
+  // The text itself comes before everything in it.
+  static const double _first = -1;
+
   // The room of the ring.
   static const EdgeInsets _around = EdgeInsets.all(4);
 
@@ -40,7 +45,10 @@ class _NoteTextOrderState extends State<NoteTextOrder> {
   Widget build(BuildContext context) {
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
-      child: widget.child,
+      child: FocusTraversalOrder(
+        order: const NumericFocusOrder(_first),
+        child: widget.child,
+      ),
     );
   }
 
@@ -57,6 +65,7 @@ class _NoteTextOrderState extends State<NoteTextOrder> {
     final focused = primaryFocus?.context;
     if (focused != null &&
         highlightMode == FocusHighlightMode.traditional &&
+        !isWriting() &&
         _isHere(focused)) {
       unawaited(revealCard(focused, duration: Duration.zero, margin: _around));
     }

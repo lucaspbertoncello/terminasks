@@ -11,7 +11,6 @@ class NoteLinkArea extends StatefulWidget {
   const NoteLinkArea({
     required this.pieces,
     required this.word,
-    required this.underline,
     required this.onOpen,
     super.key,
   });
@@ -21,9 +20,6 @@ class NoteLinkArea extends StatefulWidget {
 
   /// What is written, which is all that the screen reader says.
   final String word;
-
-  /// Where the line under the letters is, from the top of the line of the text.
-  final double underline;
 
   /// Opens it.
   final VoidCallback onOpen;
@@ -60,7 +56,6 @@ class _NoteLinkAreaState extends State<NoteLinkArea> {
           painter: NoteLinkPainter(
             theme,
             pieces: widget.pieces,
-            underline: widget.underline,
             light: light,
             hasRing: states.contains(WidgetState.focused),
           ),

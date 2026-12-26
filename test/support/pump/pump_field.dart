@@ -16,6 +16,7 @@ typedef ShownField = ({TextEditingController text, FocusNode focus});
 const Offset fieldCorner = Offset(20, 10);
 
 /// Shows a field named `título` with [text], 300 px wide, ready to be captured.
+/// It is written in [style], one of those of [font], or in the text of the app.
 Future<ShownField> pumpField(
   WidgetTester tester, {
   String text = '',
@@ -25,6 +26,9 @@ Future<ShownField> pumpField(
   ValueChanged<String>? onChanged,
   ValueChanged<String>? onSubmitted,
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
+  TextStyle? style,
+  double pixelRatio = 1,
 }) async {
   final field = (text: TextEditingController(text: text), focus: FocusNode());
   addTearDown(field.text.dispose);
@@ -37,7 +41,7 @@ Future<ShownField> pumpField(
         controller: field.text,
         focusNode: field.focus,
         semanticLabel: 'título',
-        style: TerminalTypography(font: AppFont.geist).body,
+        style: style ?? TerminalTypography(font: font).body,
         hint: hint,
         maxLength: maxLength,
         isMultiline: isMultiline,
@@ -46,6 +50,8 @@ Future<ShownField> pumpField(
       ),
     ),
     tone: tone,
+    font: font,
+    pixelRatio: pixelRatio,
   );
   return field;
 }

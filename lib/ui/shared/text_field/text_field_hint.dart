@@ -10,6 +10,7 @@ class TextFieldHint extends StatelessWidget {
     required this.style,
     required this.controller,
     required this.isMultiline,
+    this.strut,
     super.key,
   });
 
@@ -25,12 +26,16 @@ class TextFieldHint extends StatelessWidget {
   /// Whether the hint goes on in other lines.
   final bool isMultiline;
 
+  /// The height of each line, when it is not left to the letters in it.
+  final StrutStyle? strut;
+
   @override
   Widget build(BuildContext context) {
     final hint = ExcludeSemantics(
       child: Text(
         text,
         softWrap: isMultiline,
+        strutStyle: strut,
         style: style.copyWith(color: TerminalTheme.of(context).colors.fg3),
       ),
     );
