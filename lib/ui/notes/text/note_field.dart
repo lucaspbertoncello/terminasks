@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/caret_reveal_gate.dart';
 import 'package:terminasks/ui/notes/text/note_field_actions.dart';
@@ -11,14 +10,10 @@ import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_typing.dart';
 import 'package:terminasks/ui/notes/text/note_void_area.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
-import 'package:terminasks/ui/sound/app_sound.dart';
-import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/status_bar/status_message.dart';
-import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// Where a note is written, over all the room of its text. It stays there while
 /// the note is read, without being seen, to keep what can be undone.
-class NoteField extends ConsumerStatefulWidget {
+class NoteField extends StatefulWidget {
   /// Creates the field of the text of [controller].
   const NoteField({
     required this.controller,
@@ -28,6 +23,8 @@ class NoteField extends ConsumerStatefulWidget {
     required this.onLeave,
     required this.onLinkMenu,
     required this.onOpenLink,
+    required this.onLinkChanged,
+    required this.onBoxTurned,
     super.key,
   });
 
@@ -54,22 +51,26 @@ class NoteField extends ConsumerStatefulWidget {
   /// Opens a link of the text, by its number from the start, from 0.
   final void Function(int link) onOpenLink;
 
+  /// Called when what the person did gave a link another address.
+  final VoidCallback onLinkChanged;
+
+  /// Called when the person turns a box from the field.
+  final VoidCallback onBoxTurned;
+
   @override
-  ConsumerState<NoteField> createState() => NoteFieldState();
+  State<NoteField> createState() => NoteFieldState();
 }
 
 /// The field of a note, for who opens a menu over it or changes a link.
-class NoteFieldState extends ConsumerState<NoteField> {
-  static const Duration _linkChangedTime = Duration(milliseconds: 1400);
-
+class NoteFieldState extends State<NoteField> {
   final GlobalKey<EditableTextState> _field = GlobalKey();
   late final NoteTyping _typing = NoteTyping(widget.controller.marks);
   late final NoteFieldActions _actions = NoteFieldActions(
     widget.controller,
     _typing,
     _field,
-    onLinkChanged: _tellLinkChanged,
-    onBoxTurned: () => ref.read(playSoundProvider)(AppSound.tick),
+    onLinkChanged: () => widget.onLinkChanged(),
+    onBoxTurned: () => widget.onBoxTurned(),
   );
   late final NoteFieldKeys _keys = NoteFieldKeys(
     _actions,
@@ -168,16 +169,5 @@ class NoteFieldState extends ConsumerState<NoteField> {
     if (controller.text != written) {
       onChanged();
     }
-  }
-
-  void _tellLinkChanged() {
-    ref
-        .read(statusMessageProvider.notifier)
-        .show(
-          'link trocado',
-          kind: StatusMessageKind.success,
-          duration: _linkChangedTime,
-        );
-    ref.read(playSoundProvider)(AppSound.save);
   }
 }

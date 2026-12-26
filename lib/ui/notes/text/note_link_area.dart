@@ -9,7 +9,7 @@ import 'package:terminasks/ui/shared/text_areas/area_pieces.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// A link of a note, under its letters. A click also gives it the focus; the
-/// right button, or the keys of the menus, ask for its menu.
+/// right button does it too and asks for its menu, as the keys of the menus do.
 class NoteLinkArea extends StatefulWidget {
   /// Creates the link on [pieces], that says [word].
   const NoteLinkArea({
@@ -57,6 +57,9 @@ class _NoteLinkAreaState extends State<NoteLinkArea> {
         excludeFromSemantics: true,
         onSecondaryTapUp: (details) {
           if (_isInside(details.localPosition)) {
+            _focus.requestFocus();
+            // At once: as it opens, the menu keeps who has it.
+            FocusManager.instance.applyFocusChangesIfNeeded();
             widget.onMenu(details.globalPosition);
           }
         },

@@ -62,6 +62,20 @@ void main() {
     );
   });
 
+  testWidgets('a link that was changed is told', (tester) async {
+    final (actions, container) = _actions(FakeLinkOpener());
+
+    actions.tellChanged();
+
+    await _expectMessage(
+      tester,
+      container,
+      'link trocado',
+      StatusMessageKind.success,
+      const Duration(milliseconds: 1400),
+    );
+  });
+
   testWidgets('copying puts the whole address on the clipboard', (
     tester,
   ) async {

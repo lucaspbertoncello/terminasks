@@ -7,7 +7,7 @@ import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
-import 'package:terminasks/ui/board/actions/draft_note.dart';
+import 'package:terminasks/ui/board/actions/savable_draft.dart';
 import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 
@@ -16,13 +16,12 @@ import 'package:terminasks/ui/board/day/today_provider.dart';
 ///
 /// It runs inside the queue of writes.
 Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
+  // All of it before the wait: the app may go while the draft is checked.
   final tasks = ref.read(tasksRepositoryProvider);
-  final asked = await withNoteThatIsThere(ref, draft);
-  final created = createTask(
-    asked,
-    id: ref.read(newIdProvider)(),
-    today: ref.read(todayProvider),
-  );
+  final newId = ref.read(newIdProvider);
+  final today = ref.read(todayProvider);
+  final asked = await savableDraft(ref, draft);
+  final created = createTask(asked, id: newId(), today: today);
   if (created == null) {
     throw _untitled();
   }
@@ -55,7 +54,7 @@ Future<TaskChange> saveEdited(
   TaskDraft draft, {
   required Day today,
 }) async {
-  final asked = await withNoteThatIsThere(ref, draft);
+  final asked = await savableDraft(ref, draft);
   final after = editTask(before, asked, today: today);
   if (after == null) {
     throw _untitled();

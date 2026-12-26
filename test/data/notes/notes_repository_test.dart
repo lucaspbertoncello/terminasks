@@ -43,6 +43,14 @@ void main() {
     });
   });
 
+  test('it knows whether a note is there', () async {
+    await seed();
+
+    expect(await notes.exists('n1'), isTrue);
+    expect(await notes.exists('n2'), isTrue);
+    expect(await notes.exists('gone'), isFalse);
+  });
+
   test('a new note goes into the folder asked for', () async {
     await seed();
 

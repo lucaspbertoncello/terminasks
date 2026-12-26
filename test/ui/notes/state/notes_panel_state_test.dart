@@ -40,6 +40,40 @@ void main() {
     }
   });
 
+  test('with another prompt, or none, everything else stays', () {
+    final state = _state(isNoteChosen: true);
+
+    for (final prompt in [const AskingAboutNote('n2'), null]) {
+      expect(
+        state.withPrompt(prompt),
+        NotesPanelState(
+          isOpen: true,
+          noteId: 'n1',
+          isNoteChosen: true,
+          foldedFolders: const {'f1'},
+          prompt: prompt,
+          openings: 1,
+        ),
+      );
+    }
+  });
+
+  test('with other folded folders, everything else stays', () {
+    final state = _state(isNoteChosen: true);
+
+    expect(
+      state.withFolded(const {'f2', 'f3'}),
+      const NotesPanelState(
+        isOpen: true,
+        noteId: 'n1',
+        isNoteChosen: true,
+        foldedFolders: {'f2', 'f3'},
+        prompt: AskingAboutNote('f1'),
+        openings: 1,
+      ),
+    );
+  });
+
   test('a prompt is equal to another of its kind about the same thing', () {
     List<NotesPrompt> prompts(String id) => [
       NamingFolder(id: id),

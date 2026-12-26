@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
 import 'package:terminasks/ui/board/keys/deletion_answer.dart';
 import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
@@ -143,9 +144,10 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
 
   /// Whether [event] is kept from everybody because the screen is busy. What the
   /// board does not take, Flutter does: Tab would take the focus, and the
-  /// selection with it, to another card.
+  /// selection with it, to another card. With a layer over all the window the
+  /// keys are of the layer.
   bool _isOfNobody(KeyEvent event) {
-    if (!_isBusy() || isWriting()) {
+    if (!_isBusy() || isWriting() || ref.read(isWindowCoveredProvider)) {
       return false;
     }
     final isTab =

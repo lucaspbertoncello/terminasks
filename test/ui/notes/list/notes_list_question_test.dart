@@ -75,7 +75,8 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('casa')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SmallButton), findsNWidgets(2));
+    // The buttons of the folder keep their place, unseen and untouchable.
+    expect(find.byType(SmallButton).hitTestable(), findsNWidgets(2));
     expect(
       find.descendant(
         of: listPart('folder:house', 'row'),
@@ -120,7 +121,14 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getRect(listPart('note:moving')).top, row.bottom);
 
-      await tester.tap(find.text('excluir'), kind: PointerDeviceKind.mouse);
+      // The place of the buttons of the folder keeps their words, unseen.
+      await tester.tap(
+        find.descendant(
+          of: listPart('confirm'),
+          matching: find.text('excluir'),
+        ),
+        kind: PointerDeviceKind.mouse,
+      );
       expect(actions.calls, ['deleteFolder house']);
     });
   }

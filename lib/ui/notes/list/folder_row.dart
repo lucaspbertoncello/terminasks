@@ -5,6 +5,7 @@ import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/list/folder_actions.dart';
+import 'package:terminasks/ui/notes/list/folder_actions_room.dart';
 import 'package:terminasks/ui/notes/list/folder_row_content.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_button.dart';
@@ -16,7 +17,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// The line of a folder: its name, and how many notes it has or what can be
 /// done with it.
 ///
-/// A folder with notes is asked about below its name.
+/// A folder with notes is asked about below its name, and the place of its
+/// buttons stays taken meanwhile.
 class FolderRow extends StatelessWidget {
   /// Creates the row of [folder].
   const FolderRow({
@@ -91,7 +93,9 @@ class FolderRow extends StatelessWidget {
                   height: SmallButton.height,
                   child: question,
                 )
-              else if (!isAsking && isLit)
+              else if (asksBelow)
+                FolderActionsRoom(folderId: folder.id)
+              else if (isLit)
                 FolderActions(folder: folder, actions: actions),
             ],
           ),

@@ -36,27 +36,14 @@ class NoteTextController extends TextEditingController {
   // the text: there may be thousands of them, each one as long as a note.
   final Map<int, TextSelection> _left = {};
 
-  // Only the lines that change are read and drawn again: a note may have
-  // hundreds of them.
-  final KeptLines<NoteLine> _readLines = KeptLines();
+  // Only the lines that change are drawn again: a note may have hundreds of
+  // them.
   final KeptLines<TextSpan> _drawnLines = KeptLines();
-  ({String text, List<NoteLine> lines})? _read;
   ({String text, List<LinkInNote> links})? _found;
   ({String text, TerminalThemeData theme, TextSpan span})? _drawn;
 
   /// The text as it is saved, with each address written in full.
   String get body => unfoldLinks(text, marks);
-
-  /// The lines of the text, as they are written.
-  List<NoteLine> get lines {
-    final read = _read;
-    if (read != null && read.text == text) {
-      return read.lines;
-    }
-    final lines = _readLines.of(text, _lineOf);
-    _read = (text: text, lines: lines);
-    return lines;
-  }
 
   /// The links of the text, put away or written in full, in order.
   List<LinkInNote> get links {

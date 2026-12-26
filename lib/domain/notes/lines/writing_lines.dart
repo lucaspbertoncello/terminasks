@@ -7,7 +7,8 @@ import 'package:terminasks/domain/notes/links/links_in_note.dart';
 /// The lines of a note as they are written: everything that the field has in
 /// [text], brackets included.
 ///
-/// Only a link put away has its address: one written in full opens nothing.
+/// Only a link put away has its address here. Who opens a link of the field
+/// reads it from `linksInNote`, which also has the ones written in full.
 List<NoteLine> writingLines(String text, LinkMarks marks) =>
     noteLinesOf(text, (rest) => _partsOf(rest, marks));
 

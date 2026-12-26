@@ -50,6 +50,8 @@ class LinkMenuPopover extends StatelessWidget {
       // The menu has its own.
       padding: EdgeInsets.zero,
       panelKey: const ValueKey('linkMenu'),
+      // A press out of the lines must not take the keys from them.
+      keepsFocus: true,
       entrance: PopoverEntrance(
         time: TerminalTheme.of(context).motion.linkMenuIn,
         way: 0,

@@ -14,6 +14,7 @@ class LinkActions {
 
   static const Duration _openTime = Duration(milliseconds: 2600);
   static const Duration _copyTime = Duration(milliseconds: 1600);
+  static const Duration _changeTime = Duration(milliseconds: 1400);
 
   final Ref _ref;
 
@@ -39,6 +40,12 @@ class LinkActions {
     if (_ref.mounted) {
       _ref.read(playSoundProvider)(AppSound.save);
     }
+  }
+
+  /// Tells that a link of a text got another address, which is heard.
+  void tellChanged() {
+    _tell('link trocado', StatusMessageKind.success, _changeTime);
+    _ref.read(playSoundProvider)(AppSound.save);
   }
 
   void _tell(String text, StatusMessageKind kind, Duration duration) {

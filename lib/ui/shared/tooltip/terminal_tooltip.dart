@@ -22,7 +22,7 @@ class TerminalTooltip extends StatelessWidget {
   // From the child.
   static const double _gap = 6;
 
-  /// What it says, in one line.
+  /// What it says: in one line, or in more when the window is not wide enough.
   final String text;
 
   /// What the mouse stops on.
@@ -83,8 +83,12 @@ class _TooltipBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
+    final window = MediaQuery.widthOf(context);
     return ExcludeSemantics(
       child: Container(
+        constraints: BoxConstraints(
+          maxWidth: window - 2 * TerminalMetrics.floatingEdge,
+        ),
         padding: EdgeInsets.symmetric(
           horizontal: metrics.snap(metrics.smallCharacter),
           vertical: metrics.snap(_padding),
@@ -93,7 +97,6 @@ class _TooltipBox extends StatelessWidget {
         child: WholeWidth(
           child: Text(
             text,
-            softWrap: false,
             style: theme.typography.small.copyWith(color: theme.colors.fg),
           ),
         ),
