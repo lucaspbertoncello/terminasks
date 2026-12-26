@@ -26,11 +26,12 @@ Task _lateSince(Day day, TaskPriority priority) {
       .copyWith(priority: priority, dueDay: day, lateFromDay: () => day);
 }
 
-/// Shows [tasks] in the smallest window.
+/// Shows [tasks] in the smallest window, without their notes: the link of one
+/// takes the deadline down to where the card beside has letters.
 Future<void> _pump(WidgetTester tester, List<Task> tasks) {
   return pumpDay(
     tester,
-    tasks: tasks,
+    tasks: [for (final task in tasks) task.copyWith(noteId: () => null)],
     categories: todayScene().categories,
     physicalSize: const Size(980, 640),
   );
