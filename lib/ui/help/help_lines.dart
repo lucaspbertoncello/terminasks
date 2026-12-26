@@ -23,6 +23,7 @@ const List<HelpLine> helpLines = [
   (keys: ['F'], text: 'tirar todos os filtros'),
   (keys: ['+', '-'], text: 'agenda: altura das horas'),
   (keys: ['0'], text: 'agenda: restaurar o tamanho'),
+  (keys: ['↑', '↓', '←', '→'], text: 'heatmap: trocar o dia aberto'),
   (keys: ['c'], text: 'modo claro ou escuro'),
   (keys: ['ctrl', 'enter'], text: 'salvar o formulário'),
   (keys: ['b'], text: 'abrir as notas'),

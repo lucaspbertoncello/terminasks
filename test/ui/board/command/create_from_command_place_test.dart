@@ -97,6 +97,7 @@ void main() {
   for (final (view, selected) in [
     (AppView.board, null),
     (AppView.agenda, 'new'),
+    (AppView.heatmap, null),
   ]) {
     test(
       'in ${view.code}, one for a day that is gone tells also where it went, '

@@ -7,7 +7,7 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// The selected task, or null when it is not on screen: in the columns of the
-/// board or, with the agenda, in the open week.
+/// board or, with the agenda, in the open week. The heatmap has none.
 ///
 /// It lets go of what it reads with who asks for it: the weeks of the agenda
 /// are not followed from the board.
@@ -26,5 +26,6 @@ final Provider<Task?> selectedCardProvider = Provider.autoDispose((ref) {
           .expand((column) => column.tasks)
           .where((task) => task.id == id)
           .firstOrNull,
+    AppView.heatmap => null,
   };
 });

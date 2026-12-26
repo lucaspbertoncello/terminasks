@@ -12,6 +12,7 @@ const Set<String> _parts = {
   'views',
   'views/view:status',
   'views/view:agenda',
+  'views/view:heatmap',
   'views/indicator',
 };
 
@@ -45,8 +46,10 @@ void main() {
 
     final board = tester.getRect(viewOption(AppView.board));
     final agenda = tester.getRect(viewOption(AppView.agenda));
+    final heatmap = tester.getRect(viewOption(AppView.heatmap));
 
     expect(agenda.left - board.right, moreOrLessEquals(2, epsilon: 0.01));
+    expect(heatmap.left - agenda.right, moreOrLessEquals(2, epsilon: 0.01));
   });
 
   testWidgets('every part of the switcher was compared', (tester) async {

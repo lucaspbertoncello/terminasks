@@ -11,6 +11,7 @@ import '../../../support/fonts/load_app_fonts.dart';
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/compare_colors.dart';
+import '../../../support/pixels/ink_columns.dart';
 import '../../../support/pixels/with_shadows.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_command_line.dart';
@@ -102,6 +103,30 @@ void main() {
       expect(tester.getSize(hintsBox).width, 620);
       expect(tester.getSize(hintsBox).height, lessThan(640 - 42));
     }
+  }, variant: onWindows);
+
+  testWidgets('a name wider than its place breaks only at the space', (
+    tester,
+  ) async {
+    await _pump(tester, 've');
+    final name = tester.getRect(
+      find.descendant(
+        of: _row(0),
+        matching: find.byKey(const ValueKey('name')),
+      ),
+    );
+    expect(name.height, 48);
+
+    final photo = await capturePixels(tester);
+    final lines = inkColumns(photo, [
+      for (final top in [name.top, name.top + 24])
+        Rect.fromLTWH(name.left, top, name.width, 24),
+    ], ground: photo.at(name.left.round() - 4, name.top.round()));
+
+    // `ver` and, below it, `<quadro|agenda|heatmap>`, at 7,8 px a letter.
+    expect(lines.first?.last, inInclusiveRange(2 * 7.8, 3 * 7.8));
+    expect(lines.last?.first, lessThan(7.8));
+    expect(lines.last?.last, inInclusiveRange(22 * 7.8, 23 * 7.8));
   }, variant: onWindows);
 
   testWidgets('it takes the mouse, but not beyond itself', (tester) async {

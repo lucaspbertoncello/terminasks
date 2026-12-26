@@ -6,6 +6,8 @@ const Map<String, AppView> _otherNames = {
   'quadro': AppView.board,
   'kanban': AppView.board,
   'calendario': AppView.agenda,
+  'mapa': AppView.heatmap,
+  'ano': AppView.heatmap,
 };
 
 /// The view that was [typed], or null when it is none: the start of the code of

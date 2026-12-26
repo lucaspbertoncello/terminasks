@@ -34,37 +34,32 @@ class CursorWalk {
   // Who gets the cursor of each card on its way out, by the id of its task.
   final Map<String, String?> _heirs = {};
 
-  bool get _isOnAgenda => _ref.read(viewProvider) == AppView.agenda;
+  AppView get _view => _ref.read(viewProvider);
 
   /// Goes by [move] from the selected card, or from its heir when it is on its
   /// way out. Where there is no card to go to, it does nothing.
   ///
   /// It is the only step of the person, and the only one that is heard: what the
   /// app does by itself goes by the others. In the agenda, also the step that
-  /// goes nowhere is heard.
+  /// goes nowhere is heard, and so is every one in the heatmap, which has no
+  /// task to go to.
   void walk(CursorMove move) {
     final selected = _ref.read(selectedTaskProvider);
-    if (_isOnAgenda) {
-      _walkInAgenda(selected, move);
-      return;
+    switch (_view) {
+      case AppView.board:
+        _walkOnBoard(selected, move);
+      case AppView.agenda:
+        _walkInAgenda(selected, move);
+      case AppView.heatmap:
+        _tick();
     }
-    final from = _heirs.containsKey(selected) ? _heirs[selected] : selected;
-    final columns = _ref.read(boardProvider).value?.columns ?? const [];
-    final next = moveCursor(columns, from, move);
-    // Who asks for an end of the column wants to see it, also from there.
-    final isToAnEnd = move == CursorMove.first || move == CursorMove.last;
-    if (next == null || (next == from && !isToAnEnd)) {
-      return;
-    }
-    _tick();
-    goTo(next);
   }
 
   /// The card that gets the cursor of the task [id], the one below or else the
   /// one above. Null when it is alone in its column, or not on the board:
-  /// another day may have been opened. In the agenda, nobody gets it.
+  /// another day may have been opened. Outside the board, nobody gets it.
   String? heirOf(String id) {
-    if (_isOnAgenda || !_isOnBoard(id)) {
+    if (_view != AppView.board || !_isOnBoard(id)) {
       return null;
     }
     final columns = _ref.read(boardProvider).value?.columns ?? const [];
@@ -114,7 +109,7 @@ class CursorWalk {
   /// screen.
   void show(String id) {
     final focus = _ref.read(cardFocusProvider(id));
-    if (_isOnAgenda) {
+    if (_view == AppView.agenda) {
       revealInAgenda(focus);
       return;
     }
@@ -136,6 +131,19 @@ class CursorWalk {
   }
 
   void _tick() => _ref.read(playSoundProvider)(AppSound.tick);
+
+  void _walkOnBoard(String? selected, CursorMove move) {
+    final from = _heirs.containsKey(selected) ? _heirs[selected] : selected;
+    final columns = _ref.read(boardProvider).value?.columns ?? const [];
+    final next = moveCursor(columns, from, move);
+    // Who asks for an end of the column wants to see it, also from there.
+    final isToAnEnd = move == CursorMove.first || move == CursorMove.last;
+    if (next == null || (next == from && !isToAnEnd)) {
+      return;
+    }
+    _tick();
+    goTo(next);
+  }
 
   void _walkInAgenda(String? selected, CursorMove move) {
     _tick();

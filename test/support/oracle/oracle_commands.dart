@@ -120,11 +120,12 @@ List<({String text, AppView? result})> oracleTypedViews() {
   );
 }
 
-/// A command that today's app ran: what was typed, what was in use, what was
-/// asked for, with which value, what the status bar told and for how long, and
-/// what was played.
+/// A command that today's app ran: what was typed, what was on screen and in
+/// use, what was asked for, with which value, what the status bar told and for
+/// how long, and what was played.
 typedef OracleRun = ({
   String text,
+  AppView view,
   AppFont font,
   Tone tone,
   bool isSoundOn,
@@ -150,6 +151,7 @@ OracleRun _run(
 }) {
   return (
     text: entry['text'] as String,
+    view: AppView.values.byName(entry['view'] as String? ?? 'board'),
     font: AppFont.values.byName(entry['font'] as String? ?? 'geist'),
     tone: Tone.values.byName(entry['tone'] as String? ?? 'dark'),
     isSoundOn: entry['isSoundOn'] as bool? ?? true,

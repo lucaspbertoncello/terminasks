@@ -5,7 +5,6 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/agenda/agenda_acts.dart';
 import 'package:terminasks/ui/agenda/agenda_arrival.dart';
-import 'package:terminasks/ui/agenda/agenda_entrance.dart';
 import 'package:terminasks/ui/agenda/agenda_focus.dart';
 import 'package:terminasks/ui/agenda/agenda_pane.dart';
 import 'package:terminasks/ui/agenda/agenda_pops.dart';
@@ -33,10 +32,7 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// one that was there, and nothing in it answers.
 class AgendaView extends ConsumerStatefulWidget {
   /// Creates the agenda, which fills its room.
-  const AgendaView({required this.entersInMotion, super.key});
-
-  /// Whether it comes up to its place, and is not there at once.
-  final bool entersInMotion;
+  const AgendaView({super.key});
 
   @override
   ConsumerState<AgendaView> createState() => _AgendaViewState();
@@ -119,7 +115,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     final size = ref.watch(agendaSizeProvider);
     final ground = (week: week, openDay: openDay, size: size);
     Widget blockOf(AgendaBlock block) => _itemIn(HoursSpot(block));
-    final agenda = AgendaRoom(
+    return AgendaRoom(
       child: AgendaDragArea(
         ground: ground,
         controller: _place.controller,
@@ -146,7 +142,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
         ),
       ),
     );
-    return widget.entersInMotion ? AgendaEntrance(child: agenda) : agenda;
   }
 
   Widget _itemIn(AgendaSpot spot) {

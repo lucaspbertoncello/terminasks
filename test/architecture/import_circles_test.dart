@@ -18,7 +18,7 @@ const List<Set<String>> _known = [
     'lib/ui/agenda/drag/agenda_drag_provider.dart',
     'lib/ui/board/actions/change_on_trip.dart',
     'lib/ui/board/actions/deselect_deleted.dart',
-    'lib/ui/board/actions/lands_in_agenda.dart',
+    'lib/ui/board/actions/lands_on_board.dart',
     'lib/ui/board/actions/save_on_trip.dart',
     'lib/ui/board/actions/task_actions.dart',
     'lib/ui/board/actions/task_actions_provider.dart',

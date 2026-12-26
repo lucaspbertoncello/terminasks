@@ -14,7 +14,7 @@ import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/routines/routine_parts_provider.dart';
 import 'package:terminasks/ui/board/tasks/task_at_hand.dart';
 
-/// The form of [target], as it opens over the board or the agenda.
+/// The form of [target], as it opens over the view on screen.
 ///
 /// It reads the board only once: nothing that changes behind the form touches
 /// what the person writes. Throws a [StateError] when the task is neither in

@@ -9,7 +9,9 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/views/initial_view_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
 import '../../../support/database/board_container.dart';
@@ -26,6 +28,7 @@ const String _todayId = 'r1@2026-12-24';
 Future<ActionsScene> _sceneOf({
   List<RoutinePart>? parts,
   BoardFilter filter = BoardFilter.empty,
+  AppView view = AppView.board,
 }) {
   var count = 0;
   return ActionsScene.of(
@@ -33,7 +36,10 @@ Future<ActionsScene> _sceneOf({
     parts: parts ?? [samplePart()],
     categories: [waterCategory],
     filter: filter,
-    overrides: [newIdProvider.overrideWithValue(() => 'new${++count}')],
+    overrides: [
+      newIdProvider.overrideWithValue(() => 'new${++count}'),
+      initialViewProvider.overrideWithValue(view),
+    ],
   );
 }
 
@@ -83,6 +89,24 @@ void main() {
       'a repetição parou; este dia ficou como tarefa normal',
     ]);
   });
+
+  for (final view in [AppView.agenda, AppView.heatmap]) {
+    test('on the ${view.name}, which has no filter of the board, only the '
+        'repetition that stopped is told', () async {
+      final scene = await _sceneOf(
+        filter: BoardFilter.empty.withText('plantas'),
+        view: view,
+      );
+      await boardLoaded(scene.container);
+
+      await scene.routineActions.saveAll(_todayId, draft, null);
+
+      expect(scene.message, isNull);
+      expect(scene.toasts, [
+        'a repetição parou; este dia ficou como tarefa normal',
+      ]);
+    });
+  }
 
   test('two saveAll in a row: the second finds the part that the first '
       'made', () async {

@@ -35,7 +35,7 @@ void main() {
   }
 
   test('a command with no options keeps its own line after a space', () {
-    expect(_suggested('ver ').single.name, 'ver <quadro|agenda>');
+    expect(_suggested('ver ').single.name, 'ver <quadro|agenda|heatmap>');
   });
 }
 

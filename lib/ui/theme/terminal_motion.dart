@@ -74,8 +74,8 @@ final class TerminalMotion {
   /// The marker of the view switcher, from one view to another.
   Duration get viewSlide => _milliseconds(340);
 
-  /// The agenda that takes the place of the board.
-  Duration get agendaIn => _milliseconds(300);
+  /// The agenda, or the heatmap, that takes the place of another view.
+  Duration get viewIn => _milliseconds(300);
 
   /// The cursor of the keyboard, from one card to another.
   Duration get cursorSlide => _milliseconds(200);

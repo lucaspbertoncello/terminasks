@@ -138,8 +138,8 @@ class DayTurnNotifier extends Notifier<bool> {
     }
   }
 
-  /// Whether the board, or the agenda, shows today, with nothing over it or on
-  /// its way that has to stay as it is.
+  /// Whether the view on screen shows today, with nothing over it or on its way
+  /// that has to stay as it is.
   bool _isTodaySeen() {
     return ref.read(openDayProvider) == ref.read(todayProvider) &&
         ref.read(openLayerProvider) is! TaskFormLayer &&

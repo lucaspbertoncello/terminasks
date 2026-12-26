@@ -79,6 +79,7 @@ BoardCommand? boardCommandOf(
     final isOfAnother = switch (view) {
       AppView.board => command.isOfAgenda,
       AppView.agenda => command.isOfFilters,
+      AppView.heatmap => command.isOfAgenda || command.isOfFilters,
     };
     return isOfAnother ? null : command;
   }

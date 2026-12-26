@@ -5,7 +5,7 @@ import 'package:terminasks/ui/help/help_lines.dart';
 import '../../support/look/today_look.dart';
 
 void main() {
-  test("the 38 lines are those of today's app, in its order", () {
+  test("the 39 lines are those of today's app, in its order", () {
     final parts = TodayLook.read('help').parts;
     final today = [
       for (var line = 0; parts.containsKey('help/line:$line'); line++)
@@ -18,7 +18,7 @@ void main() {
         ),
     ];
 
-    expect(today, hasLength(38));
+    expect(today, hasLength(39));
     expect(
       [for (final line in helpLines) '${line.keys} ${line.text}'],
       [for (final line in today) '${line.keys} ${line.text}'],

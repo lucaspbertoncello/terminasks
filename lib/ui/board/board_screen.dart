@@ -9,12 +9,15 @@ import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/filters/filter_bar_view.dart';
 import 'package:terminasks/ui/board/hero/day_hero.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
+import 'package:terminasks/ui/heatmap/heatmap_view.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
+import 'package:terminasks/ui/views/view_entrance.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 import 'package:terminasks/ui/views/view_switcher_view.dart';
 
 /// The open day: its date and its summary, the filters beside the switch of the
-/// views and, below them, its columns or the agenda of its week.
+/// views and, below them, its columns, the agenda of its week or the heatmap of
+/// its year.
 class BoardScreen extends ConsumerStatefulWidget {
   /// Creates the screen, which fills what the bars of the window leave.
   const BoardScreen({super.key});
@@ -62,8 +65,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: metrics.snap(_switcherGap),
             children: [
-              // The line of the filters is only of the board: the agenda shows
-              // every task.
+              // The line of the filters is only of the board: the other views do
+              // not use its filter.
               Expanded(
                 child: view == AppView.board
                     ? FilterBarView(
@@ -79,7 +82,16 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         Expanded(
           child: switch (view) {
             AppView.board => BoardColumnsView(entersInMotion: _hasSwitched),
-            AppView.agenda => AgendaView(entersInMotion: _hasSwitched),
+            AppView.agenda => ViewEntrance(
+              key: ValueKey(view),
+              entersInMotion: _hasSwitched,
+              child: const AgendaView(),
+            ),
+            AppView.heatmap => ViewEntrance(
+              key: ValueKey(view),
+              entersInMotion: _hasSwitched,
+              child: const HeatmapView(),
+            ),
           },
         ),
       ],

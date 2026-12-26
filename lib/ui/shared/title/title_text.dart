@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// The title of a card, or of a block of the agenda, broken as in today's app.
+/// The title of a card or of a block of the agenda, or the name of a suggestion
+/// of the command line, broken as in today's app.
 ///
 /// It takes all the width it is given, which has to have an end, and as many
 /// lines as it needs. The screen reader does not hear it: who uses it says the

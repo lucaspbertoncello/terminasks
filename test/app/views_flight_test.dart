@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
+import '../support/input/click_on.dart';
 import '../support/input/focus_task.dart';
 import '../support/input/is_with_frame.dart';
 import '../support/input/press_character.dart';
@@ -21,7 +22,9 @@ import '../support/pump/pump_agenda_day.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_columns.dart';
 import '../support/pump/pump_day.dart';
+import '../support/pump/pump_heatmap.dart';
 import '../support/pump/pump_until_done.dart';
+import '../support/pump/pump_view_switcher.dart';
 
 /// Shows the board with `t1` in the air.
 Future<ProviderContainer> _pumpInTheAir(WidgetTester tester) async {
@@ -51,7 +54,7 @@ Future<void> _expectDoneOnBoard(
   WidgetTester tester,
   ProviderContainer container,
 ) async {
-  await pressCharacter(tester, 'v');
+  await clickOn(tester, viewOption(AppView.board));
   await waitForDatabase(tester);
   await tester.pump(wholeFlight);
 
@@ -65,22 +68,23 @@ Future<void> _expectDoneOnBoard(
 }
 
 void main() {
-  testWidgets('v with a card in the air ends its flight at once, with nothing '
-      'selected, and the card is in its column when the board is back', (
-    tester,
-  ) async {
-    final container = await _pumpInTheAir(tester);
+  for (final (key, pane) in [('v', agendaPane), ('V', heatmapBox)]) {
+    testWidgets('$key with a card in the air ends its flight at once, with '
+        'nothing selected, and the card is in its column when the board is '
+        'back', (tester) async {
+      final container = await _pumpInTheAir(tester);
 
-    await pressCharacter(tester, 'v');
-    await tester.pump();
+      await pressCharacter(tester, key);
+      await tester.pump();
 
-    expect(flyingCopy('t1'), findsNothing);
-    expect(agendaPane, findsOneWidget);
-    _expectNothingOnItsWay(container);
-    await tester.pump(wholeFlight);
-    _expectNothingOnItsWay(container);
-    await _expectDoneOnBoard(tester, container);
-  }, variant: onWindows);
+      expect(flyingCopy('t1'), findsNothing);
+      expect(pane, findsOneWidget);
+      _expectNothingOnItsWay(container);
+      await tester.pump(wholeFlight);
+      _expectNothingOnItsWay(container);
+      await _expectDoneOnBoard(tester, container);
+    }, variant: onWindows);
+  }
 
   testWidgets('a card that would land in the very frame of the change selects '
       'nothing', (tester) async {
@@ -96,12 +100,12 @@ void main() {
     await _expectDoneOnBoard(tester, container);
   }, variant: onWindows);
 
-  testWidgets('v twice before a frame leaves the board there, with the card in '
+  testWidgets('v and V before a frame leave the board there, with the card in '
       'its column', (tester) async {
     final container = await _pumpInTheAir(tester);
 
     await pressCharacter(tester, 'v');
-    await pressCharacter(tester, 'v');
+    await pressCharacter(tester, 'V');
     await tester.pump();
 
     expect(container.read(viewProvider), AppView.board);
@@ -146,7 +150,7 @@ void main() {
     await pressCharacter(tester, 'v');
     await tester.pump();
     expect(agendaPane, findsOneWidget);
-    await pressCharacter(tester, 'v');
+    await pressCharacter(tester, 'V');
     await waitForDatabase(tester);
     await tester.pump(wholeFlight);
     final before = topOf(tester, 't2');

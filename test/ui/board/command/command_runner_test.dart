@@ -90,6 +90,7 @@ void main() {
 
   for (final (text, shown, heard) in [
     ('ver agenda', AppView.agenda, [AppSound.navigate]),
+    ('ver mapa', AppView.heatmap, [AppSound.navigate]),
     ('ver', AppView.values[1], [AppSound.navigate]),
     ('ver quadro', AppView.board, <AppSound>[]),
   ]) {

@@ -22,8 +22,11 @@ void main() {
   setUp(() => sounds = RecordedSounds());
 
   for (final view in AppView.values) {
-    test('in ${view.code}, the task is created, told, heard and selected, and '
-        'its card is waited for', () async {
+    // The heatmap has no card to go to.
+    final chosen = view == AppView.heatmap ? null : 'new';
+    test('in ${view.code}, the task is created, told and heard, and '
+        '${chosen == null ? 'nothing' : 'its card'} is selected and waited '
+        'for', () async {
       final scene = await createByCommandScene(view, sounds: sounds);
 
       await createByCommand(scene, draftOf(sampleTask()));
@@ -34,7 +37,7 @@ void main() {
       expect(scene.toasts, isEmpty);
       expect(scene.announced, [_created]);
       expect(sounds.asked, [AppSound.create]);
-      expectChosen(scene, selected: 'new', arriving: 'new');
+      expectChosen(scene, selected: chosen, arriving: chosen);
     });
   }
 

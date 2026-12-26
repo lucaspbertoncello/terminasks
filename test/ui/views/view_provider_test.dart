@@ -58,7 +58,9 @@ void main() {
     }
 
     expect(step(isForward: true), AppView.agenda);
+    expect(step(isForward: true), AppView.heatmap);
     expect(step(isForward: true), AppView.board);
+    expect(step(isForward: false), AppView.heatmap);
     expect(step(isForward: false), AppView.agenda);
     expect(step(isForward: false), AppView.board);
   });

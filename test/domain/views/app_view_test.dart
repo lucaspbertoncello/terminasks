@@ -6,6 +6,7 @@ void main() {
     expect(AppView.values.map((view) => (view.code, view.label)), [
       ('status', 'quadro'),
       ('agenda', 'agenda'),
+      ('heatmap', 'heatmap'),
     ]);
   });
 
@@ -16,7 +17,7 @@ void main() {
   });
 
   test('nothing saved, and what the app does not know, are the board', () {
-    for (final saved in [null, '', 'quadro', 'Agenda', 'mes']) {
+    for (final saved in [null, '', 'quadro', 'Agenda', 'mapa', 'mes']) {
       expect(appViewFromSaved(saved), AppView.board, reason: saved);
     }
   });

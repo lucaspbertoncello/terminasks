@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
+import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
@@ -48,17 +49,19 @@ TextEditingController commandText(WidgetTester tester) {
 }
 
 /// The names of the suggestions on the screen, in order.
-List<String?> hintNames(WidgetTester tester) => _hintTexts(tester, 'name');
+List<String> hintNames(WidgetTester tester) {
+  final names = tester.widgetList<TitleText>(_ofHints('name'));
+  return [for (final name in names) name.text];
+}
 
 /// What the suggestions on the screen say of each name, in order.
-List<String?> hintNotes(WidgetTester tester) => _hintTexts(tester, 'note');
+List<String?> hintNotes(WidgetTester tester) {
+  final notes = tester.widgetList<Text>(_ofHints('note'));
+  return [for (final note in notes) note.data];
+}
 
-List<String?> _hintTexts(WidgetTester tester, String part) {
-  final texts = find.descendant(
-    of: hintsBox,
-    matching: find.byKey(ValueKey(part)),
-  );
-  return [for (final text in tester.widgetList<Text>(texts)) text.data];
+Finder _ofHints(String part) {
+  return find.descendant(of: hintsBox, matching: find.byKey(ValueKey(part)));
 }
 
 /// Opens the command line of the app on the screen.

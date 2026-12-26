@@ -5,10 +5,12 @@ import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../../support/database/board_container.dart';
 import '../../../support/tasks/sample_task.dart';
@@ -67,6 +69,18 @@ void main() {
     open(_today);
 
     expect(container.read(selectedCardProvider), isNull);
+  });
+
+  test('is null with the heatmap on screen, which has no card', () async {
+    container.read(viewProvider.notifier).show(AppView.heatmap);
+    select('t1');
+    await pumpEventQueue();
+
+    expect(container.read(selectedCardProvider), isNull);
+
+    container.read(viewProvider.notifier).show(AppView.board);
+    select('t1');
+    expect(container.read(selectedCardProvider), sampleTask());
   });
 
   test('is null when the task is deleted', () async {

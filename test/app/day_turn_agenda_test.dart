@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 
 import '../support/clock/moved_clock.dart';
@@ -24,7 +25,7 @@ Future<(ProviderContainer, MovedClock)> _pumpEndOf(
 ) {
   return pumpLastMinute(
     tester,
-    isOnAgenda: true,
+    view: AppView.agenda,
     start: DateTime(day.year, day.month, day.dayOfMonth, 23, 59),
     tasks: [timedTask('noon', start: 12, end: 14, day: day)],
     overrides: [watchedTasksRepository()],

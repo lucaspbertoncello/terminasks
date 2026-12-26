@@ -6,7 +6,6 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/actions/lands_in_agenda.dart';
 import 'package:terminasks/ui/board/actions/save_and_land.dart';
 import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
@@ -47,9 +46,11 @@ Future<void> createFromCommand(Ref ref, TaskDraft draft) async {
           );
     }
     if (_placeOf(ref) == place) {
-      final isInSight = landsInAgenda(ref)
-          ? _isInWeek(ref, task, openDay)
-          : task.day == openDay && !isLeftOut;
+      final isInSight = switch (place.view) {
+        AppView.board => task.day == openDay && !isLeftOut,
+        AppView.agenda => _isInWeek(ref, task, openDay),
+        AppView.heatmap => false,
+      };
       _goTo(ref, isInSight ? task.id : null);
     }
   });

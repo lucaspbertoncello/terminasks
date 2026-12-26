@@ -55,12 +55,12 @@ void main() {
 
     final box = tester.getRect(helpPart());
     expect(box.height, 344);
-    expect(tester.getRect(helpPart('line:37')).bottom, greaterThan(box.bottom));
+    expect(tester.getRect(helpPart('line:38')).bottom, greaterThan(box.bottom));
 
     await turnWheel(tester, box.center, const Offset(0, 2000));
     await tester.pumpAndSettle();
 
-    expect(tester.getRect(helpPart('line:37')).bottom, lessThan(box.bottom));
+    expect(tester.getRect(helpPart('line:38')).bottom, lessThan(box.bottom));
     expect(tester.takeException(), isNull);
   });
 
@@ -69,7 +69,7 @@ void main() {
     await pumpHelp(tester);
 
     final box = tester.getRect(helpPart());
-    expect(tester.getRect(helpPart('line:37')).bottom, lessThan(box.bottom));
+    expect(tester.getRect(helpPart('line:38')).bottom, lessThan(box.bottom));
     expect(tester.getSize(helpPart('scrollbar')).isEmpty, isTrue);
   });
 

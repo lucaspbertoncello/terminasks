@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/command/command_hints.dart';
+import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -47,12 +48,17 @@ class CommandHintRow extends StatelessWidget {
               children: [
                 SizedBox(
                   width: nameEnd - side,
-                  child: Text(
-                    hint.name,
-                    key: const ValueKey('name'),
-                    style: style.copyWith(
-                      color: colors.fg,
-                      fontWeight: FontWeight.w600,
+                  // A name breaks only at its space. A `Text` would also break
+                  // it after each `|`.
+                  child: Semantics(
+                    label: hint.name,
+                    child: TitleText(
+                      hint.name,
+                      key: const ValueKey('name'),
+                      style: style.copyWith(
+                        color: colors.fg,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

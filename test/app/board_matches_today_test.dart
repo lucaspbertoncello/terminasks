@@ -21,7 +21,7 @@ const List<String> _buttons = ['todayButton', 'newTaskButton'];
 
 /// What is under the view switcher in today's smallest window: here the line of
 /// the filters ends before it.
-const List<String> _underSwitcher = ['search', 'clearFilters'];
+const List<String> _underSwitcher = ['filter:status', 'search', 'clearFilters'];
 
 /// How wide the buttons of the window are: today's app does not have them.
 const double _windowButtons = 138;

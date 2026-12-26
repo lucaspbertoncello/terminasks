@@ -163,7 +163,7 @@ void main() {
     await pressCharacter(tester, 'j');
     expect(container.read(selectedTaskProvider), 'past1');
 
-    await pressCharacter(tester, 'v');
+    await pressCharacter(tester, 'V');
     await settleLayer(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await pressCharacter(tester, 'j');

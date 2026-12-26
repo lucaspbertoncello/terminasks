@@ -57,7 +57,16 @@ void main() {
       final look = TodayLook.read('boardSmallest');
       await _pumpBar(tester, look, newFilterBar(), tone);
 
-      expect(await _differences(tester, look, tone), isEmpty);
+      expect(
+        await _differences(
+          tester,
+          look,
+          tone,
+          // Today's app has it under the switcher, which hides part of it.
+          covers: (path) => _isOfTheBar(path) && path != 'search/key',
+        ),
+        isEmpty,
+      );
     }, variant: onWindows);
 
     testWidgets('with choices and the categories open is the one of today, '
