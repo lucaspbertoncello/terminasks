@@ -50,8 +50,9 @@ void main() {
           tester,
           TodayLook.read(state),
           tone: tone,
-          covers: (path) => _isAround(path, state),
-          shiftOf: frameShiftOf,
+          covers: (path) =>
+              _isAround(path, state) && !isNotesMarkOfLight(path, tone),
+          shiftOf: (path) => frameShiftOf(path, tone),
         );
 
         expect(differences, isEmpty);

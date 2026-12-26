@@ -158,9 +158,8 @@ class AgendaHand {
 
   /// Whether something of the agenda is dragged, or the day turns: the week that
   /// it may open would take the block out of the hand.
-  bool get _isBusy {
-    return _ref.read(agendaDraggingProvider) || _ref.read(dayTurningProvider);
-  }
+  bool get _isBusy =>
+      _ref.read(agendaDraggingProvider) || _ref.read(dayTurningProvider);
 
   /// Whether nothing is over the agenda, which has the week that is open.
   bool _mayTake() {
