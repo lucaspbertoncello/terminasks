@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/motion/pop_scale.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Makes [child] pop: it is large for an instant, and jumps back to its size.
 class BoxPop extends StatefulWidget {
   /// Creates what pops each time that [count] grows.
   const BoxPop({required this.count, required this.child, super.key});
-
-  static const double _firstScale = 1.4;
 
   /// How many times it popped. The first count makes nothing pop.
   final int count;
@@ -42,11 +41,8 @@ class _BoxPopState extends State<BoxPop> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final curve = CurveTween(curve: TerminalTheme.of(context).motion.back);
     return ScaleTransition(
-      scale: _pop.drive(
-        Tween<double>(begin: BoxPop._firstScale, end: 1).chain(curve),
-      ),
+      scale: _pop.drive(popScale(TerminalTheme.of(context).motion.back)),
       child: widget.child,
     );
   }

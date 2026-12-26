@@ -21,7 +21,7 @@ enum StatusBarPart {
   /// of the clock, the message and the hints.
   line,
 
-  /// The button of the notes, when there is one.
+  /// The button of the notes.
   notes,
 
   /// The switch of the tone.
@@ -63,16 +63,13 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
     final tone = layoutChild(StatusBarPart.tone, free);
     final toneLeft = metrics.snap(size.width - tone.width);
     _place(StatusBarPart.tone, toneLeft, size, tone);
-    var lastLeft = toneLeft;
-    if (hasChild(StatusBarPart.notes)) {
-      final notes = layoutChild(StatusBarPart.notes, free);
-      final notesEnd =
-          size.width - toneWidth - _beforeTone * metrics.smallCharacter;
-      lastLeft = notesEnd - notes.width;
-      _place(StatusBarPart.notes, lastLeft, size, notes);
-    }
+    final notes = layoutChild(StatusBarPart.notes, free);
+    final notesEnd =
+        size.width - toneWidth - _beforeTone * metrics.smallCharacter;
+    final notesLeft = notesEnd - notes.width;
+    _place(StatusBarPart.notes, notesLeft, size, notes);
     // What is left for the others.
-    final end = lastLeft - gap;
+    final end = notesLeft - gap;
 
     final mode = layoutChild(StatusBarPart.mode, free);
     _place(StatusBarPart.mode, 0, size, mode);

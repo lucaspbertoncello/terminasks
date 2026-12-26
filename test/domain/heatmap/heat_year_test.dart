@@ -13,6 +13,15 @@ List<Day?> _cells(HeatYear year) {
   ];
 }
 
+/// How many columns go from each month of [year] to the next one.
+List<int> _spansOf(HeatYear year) {
+  final edges = [for (final month in year.months) month.column, year.columns];
+  return [
+    for (var month = 0; month < year.months.length; month++)
+      edges[month + 1] - edges[month],
+  ];
+}
+
 /// Checks that each day of [year] has one cell, and only one.
 void _expectOneCellForEachDay(HeatYear year) {
   final days = [
@@ -49,7 +58,8 @@ void main() {
       );
       expect(
         [
-          for (final month in year.months) [month.column, month.span],
+          for (final (index, month) in year.months.indexed)
+            [month.column, _spansOf(year)[index]],
         ],
         entry['months'],
         reason: 'months of ${year.year}',
@@ -85,7 +95,7 @@ void main() {
     expect(cells.skip(53 * 7).where((day) => day == null), hasLength(6));
     expect(year.dayAt(53, 0), Day(2040, 12, 31));
     expect(year.placeOf(Day(2040, 12, 31)), (column: 53, row: 0));
-    expect(year.months.last.column + year.months.last.span, 54);
+    expect(year.months.last.column + _spansOf(year).last, 54);
     _expectOneCellForEachDay(year);
   });
 

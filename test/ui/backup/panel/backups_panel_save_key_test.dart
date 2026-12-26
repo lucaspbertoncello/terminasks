@@ -6,11 +6,11 @@ import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/vault_with.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/pump/pump_backups_panel.dart';
 import '../../../support/pump/pump_backups_view.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 /// Goes with Tab from the last field to `guardar`, through `esquecer`, and
 /// presses Enter there.

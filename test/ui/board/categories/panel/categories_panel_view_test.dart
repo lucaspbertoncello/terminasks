@@ -4,6 +4,7 @@ import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/look/command_scene.dart';
 import '../../../../support/platform/on_windows.dart';

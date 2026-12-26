@@ -10,6 +10,11 @@ void main() {
     ], oracleFonts());
   });
 
+  test('the standard font is the one of an app with nothing saved', () {
+    expect(standardFont, AppFont.geist);
+    expect(fontFromSaved(null).font, standardFont);
+  });
+
   test('after each font comes the next one, and after the last the first', () {
     expect(AppFont.geist.next, AppFont.jetbrains);
     expect(AppFont.ubuntu.next, AppFont.martian);

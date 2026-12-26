@@ -2,12 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../../../support/input/field_gestures.dart';
 import '../../../support/look/command_states.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/today_look.dart';
 import '../../../support/look/whole_form_look.dart';
 import '../../../support/platform/on_windows.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 import '../../../support/pump/pump_command_app.dart';
 import '../../../support/pump/pump_command_line.dart';
 import '../../../support/pump/pump_layers.dart';

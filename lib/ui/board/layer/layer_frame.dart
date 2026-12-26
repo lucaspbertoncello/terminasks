@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/layer/layer_transition.dart';
 import 'package:terminasks/ui/shared/panel/dark_ground.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// What the form, the help and the panels have around their box: the dark
 /// ground, the way in and out, and the focus, which hears the keys also with no
@@ -12,22 +13,34 @@ import 'package:terminasks/ui/shared/panel/dark_ground.dart';
 class LayerFrame extends StatelessWidget {
   /// Creates the frame of [child], a box in the middle of the window.
   const LayerFrame({
-    required this.arrival,
+    required Duration this.arrival,
     required this.way,
     required this.onClose,
-    required this.onKey,
     required this.child,
+    this.onKey,
     this.fadesGround = false,
     this.isLeaving = false,
     this.onGone,
     super.key,
   });
 
-  /// The [way] of the help and of the panels.
-  static const double panelWay = 8;
+  /// Creates the frame of [child], a panel or the help, which all come the same
+  /// way.
+  const LayerFrame.panel({
+    required this.onClose,
+    required this.child,
+    this.onKey,
+    super.key,
+  }) : arrival = null,
+       way = _panelWay,
+       fadesGround = false,
+       isLeaving = false,
+       onGone = null;
 
-  /// How long the box takes to arrive.
-  final Duration arrival;
+  static const double _panelWay = 8;
+
+  /// How long the box takes to arrive; null for the time of the panels.
+  final Duration? arrival;
 
   /// How far below its place the box starts.
   final double way;
@@ -35,8 +48,8 @@ class LayerFrame extends StatelessWidget {
   /// What Esc and a click on the ground do.
   final VoidCallback onClose;
 
-  /// Answers the other keys that nobody in the box took.
-  final KeyEventResult Function(KeyEvent event) onKey;
+  /// Answers the other keys that nobody in the box took, when there is one.
+  final KeyEventResult Function(KeyEvent event)? onKey;
 
   /// The box.
   final Widget child;
@@ -73,7 +86,8 @@ class LayerFrame extends StatelessWidget {
                 ),
                 LayerTransition(
                   isLeaving: isLeaving,
-                  arrival: arrival,
+                  arrival:
+                      arrival ?? TerminalTheme.of(context).motion.layerPanelIn,
                   way: way,
                   child: child,
                 ),
@@ -87,7 +101,7 @@ class LayerFrame extends StatelessWidget {
 
   KeyEventResult _hearKey(KeyEvent event) {
     if (event.logicalKey != LogicalKeyboardKey.escape) {
-      return onKey(event);
+      return onKey?.call(event) ?? KeyEventResult.ignored;
     }
     // Only a new press: a held Esc may have closed a list of the box.
     if (event is KeyDownEvent) {

@@ -23,7 +23,11 @@ const List<String> _pieces = [
 
 const Widget _bar = Align(
   alignment: Alignment.bottomCenter,
-  child: StatusBar(mode: AppMode.normal, message: null),
+  child: StatusBar(
+    mode: AppMode.normal,
+    message: null,
+    notesButton: stillNotesButton,
+  ),
 );
 
 Widget _barSaying(String text) {
@@ -32,6 +36,7 @@ Widget _barSaying(String text) {
     child: StatusBar(
       mode: AppMode.normal,
       message: StatusMessage(text, kind: StatusMessageKind.info),
+      notesButton: stillNotesButton,
     ),
   );
 }
@@ -112,16 +117,17 @@ void main() {
     tester,
   ) async {
     await pumpBarPart(tester, _bar);
-    final before = tester.getRect(_piece('toneButton'));
+    final before = tester.getRect(_piece('notesButton'));
     final long = 'uma mensagem comprida demais ' * 20;
 
     await pumpBarPart(tester, _barSaying(long));
 
-    expect(tester.getRect(_piece('toneButton')), before);
-    // The gap of 12,48, less what the start was moved to be on a whole pixel.
+    expect(tester.getRect(_piece('notesButton')), before);
+    // The gap of 12,48, more what the button was moved to be on a whole pixel,
+    // less what the start was.
     expect(
       before.left - tester.getRect(find.text(long)).right,
-      moreOrLessEquals(12.44, epsilon: 0.01),
+      moreOrLessEquals(12.84, epsilon: 0.01),
     );
   });
 

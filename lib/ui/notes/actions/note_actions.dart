@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/notes/notes_repository_provider.dart';
 import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
-import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/notes/note_name.dart';
-import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
@@ -128,17 +127,16 @@ class NoteActions {
     required T refused,
   }) async {
     final status = _ref.read(statusMessageProvider.notifier);
-    try {
-      await _ref.read(writeQueueProvider).run(write);
-      if (_ref.mounted) {
-        _ref.read(playSoundProvider)(sound);
-      }
-      return saved;
-    } on WriteFailure catch (failure) {
+    final failure = await writeInQueue(_ref, write);
+    if (failure != null) {
       if (_ref.mounted) {
         status.showFailure(writeFailureText(failure));
       }
       return refused;
     }
+    if (_ref.mounted) {
+      _ref.read(playSoundProvider)(sound);
+    }
+    return saved;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_box_face.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/shared/motion/pop_scale.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -115,19 +116,11 @@ class _PoppingBox extends StatelessWidget {
     required this.states,
   });
 
-  static const double _popScale = 1.4;
   static const double _hoverScale = 1.08;
 
   final AgendaTaskBox box;
   final Animation<double> pop;
   final Set<WidgetState> states;
-
-  double _popped(Curve curve) {
-    return Tween<double>(
-      begin: _popScale,
-      end: 1,
-    ).transform(curve.transform(pop.value));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +138,9 @@ class _PoppingBox extends StatelessWidget {
         listenable: pop,
         // While the pop runs it is the only scale, as in a browser.
         builder: (_, child) => Transform.scale(
-          scale: pop.value < 1 ? _popped(motion.back) : underMouse,
+          scale: pop.value < 1
+              ? popScale(motion.back).transform(pop.value)
+              : underMouse,
           child: child,
         ),
         child: child,

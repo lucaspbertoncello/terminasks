@@ -12,6 +12,8 @@ import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
+import 'package:terminasks/ui/shared/motion/entrance.dart';
+import 'package:terminasks/ui/shared/motion/sliding_fade.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The panel of the notes while it is open. It comes from the right as it
@@ -61,18 +63,16 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
             ? const SizedBox.shrink()
             // The board under it is not drawn again as it comes.
             : RepaintBoundary(
-                child: TweenAnimationBuilder(
-                  tween: Tween<double>(begin: 0, end: 1),
+                child: Entrance(
+                  cue: true,
+                  isNew: true,
                   duration: motion.panelIn,
                   curve: motion.glide,
-                  builder: (_, shown, panel) => Opacity(
-                    opacity: shown,
-                    child: Transform.translate(
-                      offset: Offset((1 - shown) * _way, 0),
-                      child: panel,
-                    ),
+                  builder: (way, _) => SlidingFade(
+                    way: way,
+                    from: const Offset(_way, 0),
+                    child: const NotesPanelView(),
                   ),
-                  child: const NotesPanelView(),
                 ),
               ),
       ),

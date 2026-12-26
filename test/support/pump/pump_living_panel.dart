@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/category.dart';
 
 import 'pump_categories_panel.dart';
+import 'pump_panel.dart';
 
 /// Shows a panel whose list follows what it asks for, as the one of the app
 /// does: it starts with [categories], and gives back the list, which the test
@@ -35,7 +36,7 @@ Future<ValueNotifier<List<Category>>> pumpLivingPanel(
     return true;
   }
 
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     ValueListenableBuilder(
       valueListenable: list,

@@ -9,6 +9,11 @@ void main() {
     expect(Tone.light.label, 'claro');
   });
 
+  test('the standard tone is the one of an app with nothing saved', () {
+    expect(standardTone, Tone.dark);
+    expect(toneFromSaved(null).tone, standardTone);
+  });
+
   test('the opposite of a tone is the other one', () {
     expect(Tone.dark.opposite, Tone.light);
     expect(Tone.light.opposite, Tone.dark);

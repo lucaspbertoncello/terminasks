@@ -5,6 +5,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../../support/input/add_mouse.dart';
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/pixels/ground_of.dart';
 import '../../../../support/pixels/style_of.dart';
 import '../../../../support/pump/pump_categories_panel.dart';

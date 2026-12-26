@@ -5,7 +5,7 @@ import 'package:terminasks/domain/heatmap/heat_unit.dart';
 /// What a stretch of days adds up to, the days without a task too.
 final class HeatSummary {
   /// Adds up the days of [stretch], each with what [days] has of it.
-  factory HeatSummary.of(Map<Day, HeatDay> days, DaySpanOfYear stretch) {
+  factory HeatSummary.of(Map<Day, HeatDay> days, DayStretch stretch) {
     final length = stretch.first.daysUntil(stretch.last) + 1;
     // In the order of the calendar, which the best day of a tie follows.
     final calendar = List.generate(length, stretch.first.addDays);

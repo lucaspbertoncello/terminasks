@@ -16,7 +16,7 @@ void main() {
   setUp(() => file = StartupFile());
 
   test('a new file has the standard choice of the heatmap', () async {
-    expect((await file.loadReady()).heatChoice, const HeatChoice());
+    expect((await file.loadReady()).look.heatChoice, const HeatChoice());
   });
 
   test('the saved choice of the heatmap comes back', () async {
@@ -27,14 +27,14 @@ void main() {
     final ready = await file.loadReady();
 
     expect(
-      ready.heatChoice,
+      ready.look.heatChoice,
       HeatChoice(
         measure: HeatMeasure.hours,
         unit: HeatUnit.week,
         filter: BoardFilter.empty.toggled(FilterFacet.category, 'home'),
       ),
     );
-    expect(ready.filter, BoardFilter.empty);
+    expect(ready.look.filter, BoardFilter.empty);
   });
 
   test('what cannot be read is the standard one and stays saved', () async {
@@ -49,7 +49,7 @@ void main() {
 
     final ready = await file.loadReady();
 
-    expect(ready.heatChoice, const HeatChoice());
+    expect(ready.look.heatChoice, const HeatChoice());
     final settings = SettingsRepository(
       ready.database,
       now: () => measuredMoment,

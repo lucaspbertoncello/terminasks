@@ -15,13 +15,12 @@ final Finder _line = find.byKey(_lineKey);
 final Finder _notes = find.byKey(const ValueKey('notesButton'));
 final Finder _tone = find.byKey(const ValueKey('toneButton'));
 
-/// A bar [width] wide with a line 26 px high and a message, and the button of
-/// the notes unless [hasButton] is false.
+/// A bar [width] wide with a line 26 px high, a message and the button of the
+/// notes.
 Future<void> _pump(
   WidgetTester tester, {
   double width = 1920,
   double pixelRatio = 1,
-  bool hasButton = true,
   bool hasLine = true,
 }) {
   return pumpBarPart(
@@ -34,9 +33,11 @@ Future<void> _pump(
           mode: AppMode.command,
           message: const StatusMessage('salvo', kind: StatusMessageKind.info),
           line: hasLine ? const SizedBox(key: _lineKey, height: 26) : null,
-          notesButton: hasButton
-              ? NotesButton(isOpen: false, hasNotes: true, onPressed: () {})
-              : null,
+          notesButton: NotesButton(
+            isOpen: false,
+            hasNotes: true,
+            onPressed: () {},
+          ),
         ),
       ),
     ),
@@ -60,16 +61,6 @@ void main() {
     // The gap of 12,48.
     expect(
       tester.getRect(_notes).left - line.right,
-      moreOrLessEquals(12.48, epsilon: 1),
-    );
-  });
-
-  testWidgets('without the button of the notes it goes up to the switch of the '
-      'tone', (tester) async {
-    await _pump(tester, hasButton: false);
-
-    expect(
-      tester.getRect(_tone).left - tester.getRect(_line).right,
       moreOrLessEquals(12.48, epsilon: 1),
     );
   });

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/look/command_scene.dart';
 import '../../../../support/platform/on_windows.dart';

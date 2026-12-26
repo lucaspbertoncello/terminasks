@@ -15,7 +15,7 @@ HeatDay _day(int done, {int? total, Map<String, int>? byCategory}) {
 
 Day _march(int day) => Day(2026, 3, day);
 
-DaySpanOfYear _week() => (first: _march(2), last: _march(8));
+DayStretch _week() => (first: _march(2), last: _march(8));
 
 // The example of BR2-100, with one done task after the stretch.
 final Map<Day, HeatDay> _example = {

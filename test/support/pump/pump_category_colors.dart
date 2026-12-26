@@ -7,6 +7,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import '../input/click_on.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_categories_panel.dart';
+import 'pump_panel.dart';
 
 final Category _health = Category(
   id: 'h',
@@ -22,7 +23,7 @@ Future<List<String>> pumpHealthColors(
   Tone tone = Tone.dark,
 }) async {
   final log = <String>[];
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     loggedCategoriesPanel([_health], log: log),
     tone: tone,

@@ -105,7 +105,7 @@ List<_Option> _fontOptions(AppFont inUse) {
       (
         code: font.code,
         note:
-            '${font.label}${font == AppFont.geist ? _default : ''}'
+            '${font.label}${font == standardFont ? _default : ''}'
             '${font == inUse ? _inUse : ''}',
       ),
   ];
@@ -122,7 +122,7 @@ List<_Option> _toneOptions(Tone inUse) {
       (
         code: tone.label,
         note:
-            '${tone == Tone.dark ? 'padrão' : 'papel'}'
+            '${tone == standardTone ? 'padrão' : 'papel'}'
             '${tone == inUse ? _inUse : ''}',
       ),
   ];

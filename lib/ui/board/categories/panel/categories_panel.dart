@@ -77,15 +77,13 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
     if (_focus.newName.hasFocus && left.length != before.length) {
       keepInSight(_focus.newName);
     }
-    for (final Category(:id) in before) {
-      if (left.any((category) => category.id == id)) {
-        continue;
-      }
-      _passFocusOf(id, () => _focus.heirOf(id, before: before, left: left));
-      if (_question?.id == id) {
-        _question = null;
-      }
-      _focus.forget(id);
+    final question = _focus.followLines(
+      before: _idsOf(before),
+      left: _idsOf(left),
+      asked: _question?.id,
+    );
+    if (question == null) {
+      _question = null;
     }
   }
 
@@ -123,24 +121,19 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
     if (!mounted || _question?.id != id) {
       return;
     }
-    final categories = widget.categories;
-    _passFocusOf(
-      id,
-      () => isDeleted
-          ? _focus.heirOf(id, before: categories, left: categories)
+    final ids = _idsOf(widget.categories);
+    passFocusOfLine(
+      isInLine: _focus.isIn(id),
+      isAsked: true,
+      findHeir: () => isDeleted
+          ? _focus.heirOf(id, before: ids, left: ids)
           : _focus.of(id).delete,
     );
     setState(() => _question = null);
   }
 
-  /// Gives the focus of the line [id] to who [findHeir] finds, unless it is
-  /// somewhere else by now.
-  void _passFocusOf(String id, FocusNode Function() findHeir) {
-    passFocusOfLine(
-      isInLine: _focus.isIn(id),
-      isAsked: _question?.id == id,
-      findHeir: findHeir,
-    );
+  List<String> _idsOf(List<Category> categories) {
+    return [for (final category in categories) category.id];
   }
 
   @override

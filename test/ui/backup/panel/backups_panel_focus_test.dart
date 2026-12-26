@@ -7,10 +7,10 @@ import 'package:terminasks/ui/shared/panel/panel_box.dart';
 
 import '../../../support/backup/drawn_backups.dart';
 import '../../../support/backup/example_key.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 const Map<BucketKeyField, String> _names = {
   BucketKeyField.bucket: 'bucketField',

@@ -6,9 +6,10 @@ import 'package:terminasks/ui/shared/pressable/double_click_time.dart';
 
 import '../backup/drawn_backups.dart';
 import '../input/add_mouse.dart';
+import '../input/field_gestures.dart';
 import '../look/written_pieces.dart';
-import 'pump_categories_panel.dart';
 import 'pump_layers.dart';
+import 'pump_panel.dart';
 
 /// Who answers `guardar`.
 typedef SaveKey = Future<bool> Function({
@@ -65,7 +66,7 @@ Future<ShownBackups> pumpBackupsPanel(
   final log = <String>[];
   final shown = ValueNotifier(state);
   addTearDown(shown.dispose);
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     ValueListenableBuilder(
       valueListenable: shown,

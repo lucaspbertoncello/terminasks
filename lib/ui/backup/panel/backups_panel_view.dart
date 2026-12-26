@@ -11,7 +11,6 @@ import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The panel of the copies over what is on the screen, with the ones of this
 /// computer and of the bucket.
@@ -127,11 +126,8 @@ class _BackupsPanelViewState extends ConsumerState<BackupsPanelView> {
 
   @override
   Widget build(BuildContext context) {
-    return LayerFrame(
-      arrival: TerminalTheme.of(context).motion.helpIn,
-      way: LayerFrame.panelWay,
+    return LayerFrame.panel(
       onClose: _close,
-      onKey: (_) => KeyEventResult.ignored,
       child: BackupsPanel(
         state: ref.watch(backupsProvider),
         today: ref.watch(nowProvider.select(Day.of)),

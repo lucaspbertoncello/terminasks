@@ -9,7 +9,7 @@ import 'package:terminasks/ui/views/view_actions_provider.dart';
 import '../support/heatmap/coming_days.dart';
 import '../support/heatmap/shown_heatmap.dart';
 import '../support/motion/reduce_motion.dart';
-import '../support/pixels/opacity_around.dart';
+import '../support/motion/seen_through_fades.dart';
 import '../support/pump/pump_agenda_day.dart';
 import '../support/pump/pump_day.dart';
 import '../support/pump/pump_heatmap.dart';
@@ -30,7 +30,7 @@ Future<void> _show(WidgetTester tester, AppView view) async {
 void _expectOnTheWay(WidgetTester tester, Finder box, double way, double top) {
   final seen = _glide.transform(way);
   expect(tester.getRect(box).top, closeTo(top + 8 * (1 - seen), 0.001));
-  expect(opacityAround(tester, box), closeTo(seen, 0.001));
+  expect(seenThroughFades(tester, box), closeTo(seen, 0.001));
 }
 
 void main() {
@@ -45,7 +45,7 @@ void main() {
     expect(tester.getRect(heatmapBox), _place);
     // Not even whole: an opacity costs a layer.
     expect(
-      find.ancestor(of: heatmapBox, matching: find.byType(Opacity)),
+      find.ancestor(of: heatmapBox, matching: find.byType(FadeTransition)),
       findsNothing,
     );
     expect(find.byType(BoardColumnsView), findsNothing);
@@ -73,7 +73,7 @@ void main() {
       expect(daysOf(tester).at(0), closeTo(arrivedAfter(150), 0.001));
 
       await tester.pump(const Duration(milliseconds: 150) - _last);
-      expect(opacityAround(tester, heatmapBox), lessThan(1));
+      expect(seenThroughFades(tester, heatmapBox), lessThan(1));
 
       await tester.pump(_last);
       _expectOnTheWay(tester, heatmapBox, 1, _place.top);

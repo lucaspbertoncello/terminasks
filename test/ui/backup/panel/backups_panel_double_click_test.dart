@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/backup/drawn_backups.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_with_shift.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 const int _line = 2;
 const Duration _betweenClicks = Duration(milliseconds: 100);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/focus/has_focus_left.dart';
 
 /// Follows the focus of the field of a note: tells when the person takes it
 /// somewhere else, and when it only went away for a while brings the note back
@@ -59,10 +60,8 @@ final class NoteFieldFocus {
       return;
     }
     _onLost();
-    // While another window has the keyboard the root holds the focus, to give
-    // it back.
-    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
-    if (primaryFocus == rootScope) {
+    // Lost without leaving: another window has the keyboard, and gives it back.
+    if (!hasFocusLeft(_node)) {
       _isLent = true;
     } else if (!_isLent) {
       _onLeave();

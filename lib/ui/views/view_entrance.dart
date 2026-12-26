@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/motion/entrance.dart';
+import 'package:terminasks/ui/shared/motion/sliding_fade.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Brings a view up to its place as it takes the place of another one. The
@@ -27,18 +29,14 @@ class ViewEntrance extends StatelessWidget {
       return child;
     }
     final motion = TerminalTheme.of(context).motion;
-    return TweenAnimationBuilder(
-      tween: Tween<double>(begin: 0, end: 1),
+    // Nothing changes its cue: another view is another one of these.
+    return Entrance(
+      cue: true,
+      isNew: true,
       duration: motion.viewIn,
       curve: motion.glide,
-      builder: (_, shown, view) => Opacity(
-        opacity: shown,
-        child: Transform.translate(
-          offset: Offset(0, (1 - shown) * _way),
-          child: view,
-        ),
-      ),
-      child: child,
+      builder: (way, _) =>
+          SlidingFade(way: way, from: const Offset(0, _way), child: child),
     );
   }
 }

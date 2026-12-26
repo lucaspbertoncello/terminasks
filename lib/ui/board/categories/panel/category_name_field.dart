@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
 import 'package:terminasks/ui/shared/field_box/line_field_box.dart';
+import 'package:terminasks/ui/shared/focus/has_focus_left.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -99,10 +100,8 @@ class _CategoryNameFieldState extends State<CategoryNameField> {
     unawaited(_save());
   }
 
-  /// While another window has the keyboard, the root holds the focus.
   void _saveWhenLeft() {
-    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
-    if (!widget.focusNode.hasFocus && primaryFocus != rootScope) {
+    if (hasFocusLeft(widget.focusNode)) {
       unawaited(_save());
     }
   }

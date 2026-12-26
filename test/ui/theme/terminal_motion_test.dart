@@ -65,7 +65,7 @@ void main() {
     expect(motion.backdropOut, const Duration(milliseconds: 220));
     expect(motion.dialogIn, const Duration(milliseconds: 280));
     expect(motion.dialogOut, const Duration(milliseconds: 170));
-    expect(motion.helpIn, const Duration(milliseconds: 260));
+    expect(motion.layerPanelIn, const Duration(milliseconds: 260));
     expect(motion.panelIn, const Duration(milliseconds: 260));
     expect(motion.pageIn, const Duration(milliseconds: 200));
   });
@@ -133,7 +133,7 @@ void main() {
     expect(motion.backdropOut, Duration.zero);
     expect(motion.dialogIn, Duration.zero);
     expect(motion.dialogOut, Duration.zero);
-    expect(motion.helpIn, Duration.zero);
+    expect(motion.layerPanelIn, Duration.zero);
     expect(motion.panelIn, Duration.zero);
     expect(motion.pageIn, Duration.zero);
   });

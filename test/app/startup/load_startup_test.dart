@@ -57,8 +57,8 @@ void main() {
   test('a new file starts in the dark', () async {
     final ready = await loadReady();
 
-    expect(ready.tone, Tone.dark);
-    expect(ready.unknownTone, isNull);
+    expect(ready.look.tone, Tone.dark);
+    expect(ready.look.unknownTone, isNull);
     expect(file.existsSync(), isTrue);
   });
 
@@ -75,8 +75,8 @@ void main() {
 
     final ready = await loadReady();
 
-    expect(ready.tone, Tone.light);
-    expect(ready.unknownTone, isNull);
+    expect(ready.look.tone, Tone.light);
+    expect(ready.look.unknownTone, isNull);
     final settings = SettingsRepository(ready.database, now: () => _now);
     expect(await settings.read(SettingKey.mode), 'light');
   });
@@ -86,8 +86,8 @@ void main() {
 
     final ready = await loadReady();
 
-    expect(ready.tone, Tone.dark);
-    expect(ready.unknownTone, 'sepia');
+    expect(ready.look.tone, Tone.dark);
+    expect(ready.look.unknownTone, 'sepia');
   });
 
   test('a broken file is told, kept as it was and let go', () async {
@@ -135,7 +135,7 @@ void main() {
 
     other.close();
     // A result that is not ready stops the test here.
-    expect((await loadReady()).tone, Tone.dark);
+    expect((await loadReady()).look.tone, Tone.dark);
   });
 
   test('with no path there is no location, nor copies', () async {

@@ -11,7 +11,6 @@ import 'package:terminasks/ui/board/routines/list/listed_routines_provider.dart'
 import 'package:terminasks/ui/board/routines/list/routine_list_panel.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The list of the routines over the board, with the ones in the database.
 class RoutineListView extends ConsumerWidget {
@@ -24,11 +23,8 @@ class RoutineListView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = ref.watch(routineActionsProvider);
-    return LayerFrame(
-      arrival: TerminalTheme.of(context).motion.helpIn,
-      way: LayerFrame.panelWay,
+    return LayerFrame.panel(
       onClose: onClose,
-      onKey: (_) => KeyEventResult.ignored,
       child: RoutineListPanel(
         routines: ref.watch(listedRoutinesProvider),
         categories: ref.watch(categoriesProvider).value ?? const [],

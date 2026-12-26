@@ -6,7 +6,8 @@ import 'package:terminasks/ui/board/columns/board_columns_view.dart';
 import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/input/turn_wheel.dart';
-import '../support/pixels/opacity_around.dart';
+import '../support/motion/seen_through_fades.dart';
+import '../support/platform/window_visibility.dart';
 import '../support/pump/pump_agenda_day.dart';
 import '../support/pump/pump_day.dart';
 import '../support/tasks/sample_task.dart';
@@ -18,7 +19,7 @@ const Curve _glide = Cubic(0.16, 1, 0.3, 1);
 ({double top, double opacity}) _pose(WidgetTester tester) {
   return (
     top: tester.getRect(agendaPane).top,
-    opacity: opacityAround(tester, agendaPane),
+    opacity: seenThroughFades(tester, agendaPane),
   );
 }
 
@@ -36,7 +37,7 @@ void main() {
     expect(tester.getRect(agendaPane), const Rect.fromLTWH(16, 233, 1888, 789));
     // Not even whole: an opacity costs a layer.
     expect(
-      find.ancestor(of: agendaPane, matching: find.byType(Opacity)),
+      find.ancestor(of: agendaPane, matching: find.byType(FadeTransition)),
       findsNothing,
     );
     expect(tester.hasRunningAnimations, isFalse);
@@ -81,6 +82,20 @@ void main() {
     expect(_pose(tester).opacity, 0);
     expect(agendaScroll(tester).pixels, opening);
     await tester.pump(_time);
+  });
+
+  testWidgets('shown with the window hidden, it is in its place when the '
+      'window is back', (tester) async {
+    await pumpDay(tester);
+    tester.container().read(viewActionsProvider).show(AppView.agenda);
+    // The frame that was already asked for is drawn with the window hidden.
+    hideWindow(tester);
+    await tester.pump();
+
+    showWindow(tester);
+    await tester.pump();
+
+    expect(_pose(tester), (top: 233.0, opacity: 1.0));
   });
 
   testWidgets('without motion it is there in the next frame', (tester) async {

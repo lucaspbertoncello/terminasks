@@ -13,11 +13,12 @@ import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 
 import '../backup/day_copies.dart';
 import '../backup/fake_backups.dart';
+import '../input/field_gestures.dart';
 import '../oracle/measured_moment.dart';
 import '../sound/recorded_sounds.dart';
 import 'pump_backups_panel.dart';
-import 'pump_categories_panel.dart';
 import 'pump_layers.dart';
+import 'pump_panel.dart';
 import 'type_key.dart';
 
 /// The panel of the copies with its providers and no database, as over the
@@ -33,7 +34,7 @@ final class BackupsViewScene {
   }) async {
     final scene = BackupsViewScene._(tester, backups);
     addTearDown(scene._isOpen.dispose);
-    await pumpCategoriesPanel(
+    await pumpPanel(
       tester,
       ProviderScope(
         overrides: [

@@ -9,7 +9,7 @@ void main() {
   setUp(() => file = StartupFile());
 
   test('a new file opens with the sound on', () async {
-    expect((await file.loadReady()).isSoundOn, isTrue);
+    expect((await file.loadReady()).look.isSoundOn, isTrue);
   });
 
   for (final (saved, isOn) in [('off', false), ('on', true), ('alto', true)]) {
@@ -18,7 +18,7 @@ void main() {
       () async {
         await file.saveSetting(SettingKey.sound, saved);
 
-        expect((await file.loadReady()).isSoundOn, isOn);
+        expect((await file.loadReady()).look.isSoundOn, isOn);
       },
     );
   }

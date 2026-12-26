@@ -8,7 +8,6 @@ import 'package:terminasks/ui/board/categories/panel/categories_panel.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The panel of the categories over the board, with the ones in the database.
 class CategoriesPanelView extends ConsumerWidget {
@@ -21,11 +20,8 @@ class CategoriesPanelView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = ref.watch(categoryActionsProvider);
-    return LayerFrame(
-      arrival: TerminalTheme.of(context).motion.helpIn,
-      way: LayerFrame.panelWay,
+    return LayerFrame.panel(
       onClose: onClose,
-      onKey: (_) => KeyEventResult.ignored,
       child: CategoriesPanel(
         categories: ref.watch(categoriesProvider).value ?? const [],
         onCreate: (name) async => await actions.create(name) != null,

@@ -44,6 +44,9 @@ enum AppFont {
   AppFont get next => values[(index + 1) % values.length];
 }
 
+/// The font of an app where none was chosen.
+const AppFont standardFont = AppFont.geist;
+
 /// The first font whose code starts with what was [typed], whatever the case
 /// and the accents. Null when there is none, or when nothing was typed.
 AppFont? fontStartingWith(String typed) {
@@ -61,7 +64,7 @@ String unknownFontText(String typed) => 'E186: fonte não encontrada: $typed';
 
 /// Reads the font that was [saved], by its whole code.
 ///
-/// The font is Geist Mono when nothing was saved and when the code is not
+/// The font is [standardFont] when nothing was saved and when the code is not
 /// known; in the second case, `unknown` brings the code back.
 ({AppFont font, String? unknown}) fontFromSaved(String? saved) {
   for (final font in AppFont.values) {
@@ -69,5 +72,5 @@ String unknownFontText(String typed) => 'E186: fonte não encontrada: $typed';
       return (font: font, unknown: null);
     }
   }
-  return (font: AppFont.geist, unknown: saved);
+  return (font: standardFont, unknown: saved);
 }

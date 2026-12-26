@@ -37,21 +37,14 @@ final class HeatYear {
     );
   }
 
-  /// The twelve months: the first day of each, the column where it is and how
-  /// many columns go from there to the next month.
-  List<({Day first, int column, int span})> get months {
+  /// The twelve months: the first day of each and the column where it is.
+  List<({Day first, int column})> get months {
     final starts = [
       for (var month = DateTime.january; month <= DateTime.december; month++)
         Day(year, month, 1),
     ];
-    final edges = [for (final day in starts) placeOf(day).column, columns];
     return [
-      for (final (index, day) in starts.indexed)
-        (
-          first: day,
-          column: edges[index],
-          span: edges[index + 1] - edges[index],
-        ),
+      for (final day in starts) (first: day, column: placeOf(day).column),
     ];
   }
 }

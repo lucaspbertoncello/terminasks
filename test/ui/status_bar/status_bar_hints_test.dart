@@ -8,7 +8,7 @@ import 'package:terminasks/ui/status_bar/status_message.dart';
 import '../../support/pump/pump_bar_part.dart';
 
 final Finder _firstHint = find.byKey(const ValueKey('hint:0'));
-final Finder _toneButton = find.byKey(const ValueKey('toneButton'));
+final Finder _notesButton = find.byKey(const ValueKey('notesButton'));
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -26,6 +26,7 @@ Future<void> _pump(
           message: message == null
               ? null
               : StatusMessage(message, kind: StatusMessageKind.info),
+          notesButton: stillNotesButton,
         ),
       ),
     ),
@@ -62,14 +63,14 @@ void main() {
     expect(tester.getRect(_firstHint).left, 319);
   });
 
-  testWidgets('the hints stop before the button of the tone', (tester) async {
+  testWidgets('the hints stop before the button of the notes', (tester) async {
     await _pump(tester, width: 1000);
 
     expect(
-      tester.getRect(_toneButton).left -
+      tester.getRect(_notesButton).left -
           tester.getRect(find.byType(KeyHints)).right,
-      // The gap of 12,48, to a whole pixel.
-      moreOrLessEquals(12, epsilon: 0.01),
+      // The gap of 12,48, from a whole pixel to another.
+      moreOrLessEquals(13, epsilon: 0.01),
     );
   });
 

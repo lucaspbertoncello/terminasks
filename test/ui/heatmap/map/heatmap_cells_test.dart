@@ -50,7 +50,7 @@ void main() {
   test('the months start where the year says, and the one of the open day is '
       'open', () {
     expect(cells.months, [
-      for (final (:first, :column, span: _) in heatmap.year.months)
+      for (final (:first, :column) in heatmap.year.months)
         (first: first, column: column, isOpen: first.month == DateTime.may),
     ]);
   });

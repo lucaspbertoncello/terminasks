@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/look/written_pieces.dart';
 import '../../../../support/pump/pump_categories_panel.dart';
 

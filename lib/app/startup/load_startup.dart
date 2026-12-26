@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:terminasks/app/startup/failure_reason.dart';
 import 'package:terminasks/app/startup/lost_data.dart';
+import 'package:terminasks/app/startup/saved_look.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/backup/backup_swap.dart';
@@ -10,17 +11,8 @@ import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
-import 'package:terminasks/domain/agenda/agenda_size.dart';
-import 'package:terminasks/domain/board/board_filter.dart';
-import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/heatmap/heat_choice.dart';
-import 'package:terminasks/domain/settings/app_font.dart';
-import 'package:terminasks/domain/settings/saved_sound.dart';
-import 'package:terminasks/domain/settings/setting_key.dart';
-import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/views/app_view.dart';
 
 /// Opens the database in [databaseFile], reads what was saved of how the app
 /// looks, and takes what was left open to the late ones of the day that [now]
@@ -46,7 +38,7 @@ Future<StartupResult> loadStartup({
     final isLost = await hasLostData(copies, report: report);
     final database = opened = openAppDatabase(file, now: now);
     // The first query is the one that opens the file.
-    final saved = await _readSaved(SettingsRepository(database, now: now));
+    final look = await readSavedLook(SettingsRepository(database, now: now));
     final today = Day.of(now());
     // Always the last step: a failure after it would lose the count, and the
     // next try would find nothing to move.
@@ -56,7 +48,7 @@ Future<StartupResult> loadStartup({
       report,
     );
     return _readyWith(
-      saved,
+      look,
       database: database,
       backups: copies,
       today: today,
@@ -84,25 +76,12 @@ StartupFailed _failedBy(
   );
 }
 
-/// How the app looked when it was last used.
-typedef _Saved = ({
-  Tone tone,
-  String? unknownTone,
-  AppFont font,
-  String? unknownFont,
-  BoardFilter filter,
-  AppView view,
-  AgendaSize agendaSize,
-  HeatChoice heatChoice,
-  bool isSoundOn,
-});
-
 /// How many tasks went to the late ones, or why none did.
 typedef _Rollover = ({int movedCount, WriteFailure? failure});
 
 /// Puts together what the app opens with.
 StartupReady _readyWith(
-  _Saved saved, {
+  SavedLook look, {
   required AppDatabase database,
   required BackupFolder backups,
   required Day today,
@@ -113,49 +92,12 @@ StartupReady _readyWith(
   return StartupReady(
     database: database,
     backups: backups,
-    tone: saved.tone,
-    unknownTone: saved.unknownTone,
-    font: saved.font,
-    unknownFont: saved.unknownFont,
-    filter: saved.filter,
-    view: saved.view,
-    agendaSize: saved.agendaSize,
-    heatChoice: saved.heatChoice,
-    isSoundOn: saved.isSoundOn,
+    look: look,
     today: today,
     movedCount: rollover.movedCount,
     rolloverFailure: rollover.failure,
     hasLostData: hasLostData,
     hasEndedSwap: hasEndedSwap,
-  );
-}
-
-/// Reads how the app looked when it was last used. What was never saved, or
-/// cannot be read, is the default.
-Future<_Saved> _readSaved(SettingsRepository settings) async {
-  final (:tone, unknown: unknownTone) = toneFromSaved(
-    await settings.read(SettingKey.mode),
-  );
-  final (:font, unknown: unknownFont) = fontFromSaved(
-    await settings.read(SettingKey.font),
-  );
-  return (
-    tone: tone,
-    unknownTone: unknownTone,
-    font: font,
-    unknownFont: unknownFont,
-    filter: filterFromSaved(await settings.read(SettingKey.boardFilter)),
-    view: appViewFromSaved(await settings.read(SettingKey.view)),
-    agendaSize: AgendaSize.fromSaved(
-      hourHeight: await settings.read(SettingKey.agendaRowHeight),
-      dayWidths: await settings.read(SettingKey.agendaDayWidth),
-    ),
-    heatChoice: HeatChoice.fromSaved(
-      measure: await settings.read(SettingKey.heatMeasure),
-      unit: await settings.read(SettingKey.heatUnit),
-      categories: await settings.read(SettingKey.heatCategories),
-    ),
-    isSoundOn: soundFromSaved(await settings.read(SettingKey.sound)),
   );
 }
 

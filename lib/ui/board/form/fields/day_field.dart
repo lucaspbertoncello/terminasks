@@ -5,6 +5,7 @@ import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/ui/board/form/fields/day_words.dart';
 import 'package:terminasks/ui/board/form/fields/picker_button.dart';
 import 'package:terminasks/ui/board/form/pickers/day_picker.dart';
+import 'package:terminasks/ui/shared/focus/has_focus_left.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/tooltip/locked_tooltip.dart';
@@ -140,11 +141,9 @@ class _DayFieldState extends State<DayField> {
     return KeyEventResult.handled;
   }
 
-  /// The calendar is of who has the focus: Tab closes it on the way out. While
-  /// another window has the keyboard the root holds the focus, to give it back.
+  /// The calendar is of who has the focus: Tab closes it on the way out.
   void _closeWithoutFocus() {
-    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
-    if (!_focus.hasFocus && primaryFocus != rootScope) {
+    if (hasFocusLeft(_focus)) {
       widget.onShow(isOpen: false);
     }
   }

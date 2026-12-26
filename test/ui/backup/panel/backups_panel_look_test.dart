@@ -4,12 +4,12 @@ import 'package:terminasks/domain/settings/tone.dart';
 import '../../../support/backup/drawn_backups.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/input/add_mouse.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/pump_look.dart';
 import '../../../support/look/today_look.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 // The file kept the letters of this field, and the screen shows dots.
 const String _secretField = 'backups/secretField';

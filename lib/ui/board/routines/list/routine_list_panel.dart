@@ -73,23 +73,11 @@ class _RoutineListPanelState extends State<RoutineListPanel> {
   void didUpdateWidget(RoutineListPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     final RoutineListPanel(routines: before) = oldWidget;
-    final left = widget.routines;
-    final staying = {for (final routine in left) routine.part.routineId};
-    for (final routine in before) {
-      final id = routine.part.routineId;
-      if (staying.contains(id)) {
-        continue;
-      }
-      passFocusOfLine(
-        isInLine: _focus.isIn(id),
-        isAsked: _question == id,
-        findHeir: () => _focus.heirOf(id, before: before, left: left),
-      );
-      if (_question == id) {
-        _question = null;
-      }
-      _focus.forget(id);
-    }
+    _question = _focus.followLines(
+      before: _idsOf(before),
+      left: _idsOf(widget.routines),
+      asked: _question,
+    );
   }
 
   @override
@@ -120,15 +108,19 @@ class _RoutineListPanelState extends State<RoutineListPanel> {
     if (!mounted || _question != id) {
       return;
     }
-    final routines = widget.routines;
+    final ids = _idsOf(widget.routines);
     passFocusOfLine(
       isInLine: _focus.isIn(id),
       isAsked: true,
       findHeir: () => isStopped
-          ? _focus.heirOf(id, before: routines, left: routines)
+          ? _focus.heirOf(id, before: ids, left: ids)
           : _focus.of(id).stop,
     );
     setState(() => _question = null);
+  }
+
+  List<String> _idsOf(List<ListedRoutine> routines) {
+    return [for (final routine in routines) routine.part.routineId];
   }
 
   /// Takes the Esc of an open question, which cancels it and closes nothing.

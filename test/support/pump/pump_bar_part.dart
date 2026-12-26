@@ -6,6 +6,7 @@ import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/status_bar/notes_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
@@ -14,6 +15,16 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 import '../fakes/fake_settings_repository.dart';
 import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
+
+void _nothing() {}
+
+/// The button of the notes of a bar where nothing is asked of it: the panel is
+/// closed, and there are notes.
+const NotesButton stillNotesButton = NotesButton(
+  isOpen: false,
+  hasNotes: true,
+  onPressed: _nothing,
+);
 
 /// Shows [child], a part of the status bar, with the providers it needs and,
 /// as in the app, a theme that follows the tone.

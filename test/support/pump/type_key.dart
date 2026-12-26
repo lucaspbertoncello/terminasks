@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../backup/example_key.dart';
+import '../input/field_gestures.dart';
 import 'pump_backups_panel.dart';
-import 'pump_categories_panel.dart';
 
 /// What is written in each of the three fields of the key.
 List<String> fieldsOfKey(WidgetTester tester) {

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 
+import '../../support/input/field_gestures.dart';
 import '../../support/platform/on_windows.dart';
 import '../../support/pump/pump_categories_panel.dart';
 import '../../support/pump/pump_layers.dart';

@@ -12,6 +12,12 @@ final class BackupsFocus extends LineFocuses<BackupRowFocus> {
   /// The focus of the box, where it is when the panel opens with a key.
   final FocusNode box = FocusNode();
 
+  @override
+  FocusNode heirNode(BackupRowFocus line) => line.restore;
+
+  @override
+  FocusNode get emptyNode => box;
+
   // Whether a copy was asked to take the place of the data, and nothing was
   // wrong since then.
   bool _isWaiting = false;
@@ -39,36 +45,6 @@ final class BackupsFocus extends LineFocuses<BackupRowFocus> {
         );
       }
     });
-  }
-
-  /// Lets go of the lines of [before] that are not [left], and gives the
-  /// question that stays of the one that was [asked]. The focus of a line that
-  /// leaves goes to `restaurar` of the next one, or of the one before when it
-  /// was the last, or to the box without any.
-  String? followLines({
-    required List<String> before,
-    required List<String> left,
-    required String? asked,
-  }) {
-    var question = asked;
-    for (final id in before) {
-      if (left.contains(id)) {
-        continue;
-      }
-      passFocusOfLine(
-        isInLine: isIn(id),
-        isAsked: question == id,
-        findHeir: () {
-          final heir = heirLine(id, before: before, left: left);
-          return heir == null ? box : of(heir).restore;
-        },
-      );
-      if (question == id) {
-        question = null;
-      }
-      forget(id);
-    }
-    return question;
   }
 
   @override

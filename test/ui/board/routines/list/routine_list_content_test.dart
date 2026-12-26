@@ -6,7 +6,7 @@ import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 
 import '../../../../support/platform/on_windows.dart';
-import '../../../../support/pump/pump_categories_panel.dart';
+import '../../../../support/pump/pump_panel.dart';
 import '../../../../support/pump/pump_routine_list.dart';
 import '../../../../support/routines/sample_part.dart';
 
@@ -32,7 +32,7 @@ void main() {
       startTime: ClockTime(18, 30),
       endTime: ClockTime(19, 30),
     );
-    await pumpCategoriesPanel(
+    await pumpPanel(
       tester,
       loggedRoutineList(
         [(part: part, changesOn: Day(2026, 12, 29))],
@@ -62,7 +62,7 @@ void main() {
   testWidgets('without any routine it says so, over `+ nova tarefa fixa`', (
     tester,
   ) async {
-    await pumpCategoriesPanel(tester, loggedRoutineList(const []));
+    await pumpPanel(tester, loggedRoutineList(const []));
 
     expect(
       find.text(

@@ -122,8 +122,8 @@ class _StartupGateState extends State<StartupGate> {
         home: switch (result) {
           StartupReady() => BackupWatch(
             child: AppShell(
-              unknownTone: result.unknownTone,
-              unknownFont: result.unknownFont,
+              unknownTone: result.look.unknownTone,
+              unknownFont: result.look.unknownFont,
               movedCount: result.movedCount,
               rolloverFailure: result.rolloverFailure,
               news: startupNews(result, restored: _restored),

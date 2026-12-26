@@ -3,11 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/input/press_character.dart';
 import '../../../../support/input/press_tab.dart';
 import '../../../../support/platform/on_windows.dart';
-import '../../../../support/pump/pump_categories_panel.dart';
+import '../../../../support/pump/pump_panel.dart';
 import '../../../../support/pump/pump_routine_list.dart';
 
 /// Three of the scene, in the order of the list: `bed`, `plants` and `trash`.
@@ -84,7 +85,7 @@ void main() {
       'goes on to who is around without one', (tester) async {
     final passed = <LogicalKeyboardKey>[];
     final log = <String>[];
-    await pumpCategoriesPanel(
+    await pumpPanel(
       tester,
       HearKeys(
         onKey: (event) {

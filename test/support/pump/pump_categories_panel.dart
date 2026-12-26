@@ -1,16 +1,11 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/categories/panel/categories_panel.dart';
-import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../input/click_on.dart';
-import '../pixels/capture_pixels.dart';
-import 'pump_layers.dart';
-import 'pump_themed.dart';
+import 'pump_panel.dart';
 
 /// A blue category called [name].
 Category blueCategory(String id, String name) {
@@ -65,25 +60,6 @@ Widget loggedCategoriesPanel(
   );
 }
 
-/// Shows [panel] over the ground of the app, in the whole window, ready to be
-/// captured.
-Future<void> pumpCategoriesPanel(
-  WidgetTester tester,
-  Widget panel, {
-  Tone tone = Tone.dark,
-  Size physicalSize = const Size(1920, 1080),
-}) {
-  return pumpThemed(
-    tester,
-    RepaintBoundary(
-      key: capturedKey,
-      child: ColoredBox(color: clayPalette(tone).bg, child: panel),
-    ),
-    tone: tone,
-    physicalSize: physicalSize,
-  );
-}
-
 /// Shows the panel of [categories], or of [twoCategories], as
 /// [loggedCategoriesPanel] makes it. Gives back what it asks for.
 Future<List<String>> pumpLoggedPanel(
@@ -97,7 +73,7 @@ Future<List<String>> pumpLoggedPanel(
   Tone tone = Tone.dark,
 }) async {
   final log = <String>[];
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     loggedCategoriesPanel(
       categories ?? twoCategories,
@@ -111,24 +87,6 @@ Future<List<String>> pumpLoggedPanel(
     tone: tone,
   );
   return log;
-}
-
-/// Clicks on [part] and waits for what it changes.
-Future<void> clickPart(WidgetTester tester, Finder part) async {
-  await clickOn(tester, part);
-  await tester.pumpAndSettle();
-}
-
-/// Writes [text] in the field in [part], which takes the focus.
-Future<void> writeIn(WidgetTester tester, Finder part, String text) async {
-  await focusField(tester, part);
-  await writeText(tester, text);
-}
-
-/// Presses Enter in the field that has the focus, as the system tells it.
-Future<void> pressEnterInField(WidgetTester tester) async {
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await tester.pumpAndSettle();
 }
 
 /// The box of the panel.
@@ -149,25 +107,4 @@ Finder rowPart(String id, String name) {
     of: panelPart('category:$id'),
     matching: panelPart(name),
   );
-}
-
-/// What is written in the field in [part].
-String textIn(WidgetTester tester, Finder part) {
-  return _editable(tester, part).controller.text;
-}
-
-/// Where the cursor is in the field in [part].
-TextSelection cursorIn(WidgetTester tester, Finder part) {
-  return _editable(tester, part).controller.selection;
-}
-
-EditableText _editable(WidgetTester tester, Finder part) {
-  final field = find.descendant(of: part, matching: find.byType(EditableText));
-  return tester.widget<EditableText>(field);
-}
-
-/// Gives the focus to the field in [part], as the panel does when it opens.
-Future<void> focusField(WidgetTester tester, Finder part) async {
-  _editable(tester, part).focusNode.requestFocus();
-  await tester.pumpAndSettle();
 }

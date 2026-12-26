@@ -6,6 +6,7 @@ import '../../../../support/look/expect_bar_inside_box.dart';
 import '../../../../support/look/today_look.dart';
 import '../../../../support/platform/on_windows.dart';
 import '../../../../support/pump/pump_categories_panel.dart';
+import '../../../../support/pump/pump_panel.dart';
 
 void main() {
   for (final tone in Tone.values) {
@@ -16,7 +17,7 @@ void main() {
         file: 'command_look.json',
       );
       final scene = commandScene();
-      await pumpCategoriesPanel(
+      await pumpPanel(
         tester,
         loggedCategoriesPanel([...scene.categories, ...scene.many]),
         tone: tone,

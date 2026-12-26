@@ -22,9 +22,9 @@ void main() {
 
       final ready = await file.loadReady();
 
-      expect(ready.font, font);
-      expect(ready.unknownFont, unknown);
-      expect(ready.unknownTone, isNull);
+      expect(ready.look.font, font);
+      expect(ready.look.unknownFont, unknown);
+      expect(ready.look.unknownTone, isNull);
     });
   }
 }

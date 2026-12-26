@@ -1,7 +1,7 @@
 import 'package:terminasks/domain/calendar/day.dart';
 
 /// The days from [first] to [last], both counting.
-typedef DaySpanOfYear = ({Day first, Day last});
+typedef DayStretch = ({Day first, Day last});
 
 /// What one click on the heatmap chooses.
 enum HeatUnit {
@@ -26,7 +26,7 @@ enum HeatUnit {
   String get code => name;
 
   /// The days that this unit covers around [day].
-  DaySpanOfYear stretchOf(Day day) => switch (this) {
+  DayStretch stretchOf(Day day) => switch (this) {
     HeatUnit.day => (first: day, last: day),
     HeatUnit.week => (
       first: day.weekStart,

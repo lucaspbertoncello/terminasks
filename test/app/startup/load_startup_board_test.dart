@@ -19,7 +19,7 @@ void main() {
     final ready = await file.loadReady();
 
     expect(ready.today, Day(2026, 12, 24));
-    expect(ready.filter, BoardFilter.empty);
+    expect(ready.look.filter, BoardFilter.empty);
   });
 
   test('a new file gets its first rows at the time of the clock', () async {
@@ -39,7 +39,7 @@ void main() {
         .toggled(FilterFacet.status, 'late');
     await file.saveSetting(SettingKey.boardFilter, saveFilter(filter));
 
-    expect((await file.loadReady()).filter, filter);
+    expect((await file.loadReady()).look.filter, filter);
   });
 
   test('a filter that cannot be read opens empty and stays saved', () async {
@@ -47,7 +47,7 @@ void main() {
 
     final ready = await file.loadReady();
 
-    expect(ready.filter, BoardFilter.empty);
+    expect(ready.look.filter, BoardFilter.empty);
     final settings = SettingsRepository(
       ready.database,
       now: () => measuredMoment,

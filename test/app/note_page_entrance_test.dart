@@ -79,7 +79,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(seenThroughFades(tester, noteTextPlace), 1);
+    expect(
+      seenThroughFades(tester, noteTextPlace),
+      seenThroughFades(tester, notesPanel),
+    );
     final panel = tester.getTopLeft(notesPanel).dx;
     expect(tester.getTopLeft(noteTextPlace).dx, panel + 1);
     await tester.pumpAndSettle();

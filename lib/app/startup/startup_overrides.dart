@@ -17,27 +17,29 @@ import 'package:terminasks/ui/views/initial_view_provider.dart';
 List<Override> startupOverrides(StartupResult result) {
   return [
     initialToneProvider.overrideWithValue(switch (result) {
-      StartupReady(:final tone) || StartupSwapping(:final tone) => tone,
-      StartupFailed() => Tone.dark,
+      StartupReady(:final look) => look.tone,
+      StartupSwapping(:final tone) => tone,
+      StartupFailed() => standardTone,
     }),
     initialFontProvider.overrideWithValue(switch (result) {
-      StartupReady(:final font) || StartupSwapping(:final font) => font,
-      StartupFailed() => AppFont.geist,
+      StartupReady(:final look) => look.font,
+      StartupSwapping(:final font) => font,
+      StartupFailed() => standardFont,
     }),
     // Only the app has sounds: the panel of the copies is silent over data that
     // did not open.
     initialSoundOnProvider.overrideWithValue(
-      result is StartupReady && result.isSoundOn,
+      result is StartupReady && result.look.isSoundOn,
     ),
     if (result.backups case final backups?)
       backupFolderProvider.overrideWithValue(backups),
     if (result is StartupReady) ...[
       appDatabaseProvider.overrideWithValue(result.database),
       initialTodayProvider.overrideWithValue(result.today),
-      initialFilterProvider.overrideWithValue(result.filter),
-      initialViewProvider.overrideWithValue(result.view),
-      initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
-      initialHeatChoiceProvider.overrideWithValue(result.heatChoice),
+      initialFilterProvider.overrideWithValue(result.look.filter),
+      initialViewProvider.overrideWithValue(result.look.view),
+      initialAgendaSizeProvider.overrideWithValue(result.look.agendaSize),
+      initialHeatChoiceProvider.overrideWithValue(result.look.heatChoice),
     ],
   ];
 }

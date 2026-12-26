@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 
 import '../../../support/backup/drawn_backups.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 /// Shows the panel and answers `trocar` to the question of [mondayCopy], which
 /// is only in the bucket.

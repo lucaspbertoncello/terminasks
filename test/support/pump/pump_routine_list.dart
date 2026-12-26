@@ -10,11 +10,12 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/routines/list/routine_list_panel.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../input/field_gestures.dart';
 import '../look/command_scene.dart';
 import '../sound/play_nothing.dart';
-import 'pump_categories_panel.dart';
 import 'pump_command_app.dart';
 import 'pump_layers.dart';
+import 'pump_panel.dart';
 
 /// The day of `command_look.json`.
 final Day listToday = Day(2026, 12, 24);
@@ -68,7 +69,7 @@ Future<List<String>> pumpLoggedList(
   Size physicalSize = const Size(1920, 1080),
 }) async {
   final log = <String>[];
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     loggedRoutineList(
       routines ?? sceneRoutines(),
@@ -109,7 +110,7 @@ Future<ValueNotifier<List<ListedRoutine>>> pumpLivingList(
     return true;
   }
 
-  await pumpCategoriesPanel(
+  await pumpPanel(
     tester,
     ValueListenableBuilder(
       valueListenable: list,

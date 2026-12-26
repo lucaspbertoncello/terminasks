@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/input/click_on.dart';
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/input/press_tab.dart';
 import '../../../../support/platform/on_windows.dart';

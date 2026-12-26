@@ -9,10 +9,10 @@ import '../../../support/backup/day_copies.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/fake_backups.dart';
 import '../../../support/backup/vault_with.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/pump/pump_backups_panel.dart';
 import '../../../support/pump/pump_backups_view.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 import '../../../support/pump/type_key.dart';
 
 const BucketRefused _wrongSecret = BucketRefused(

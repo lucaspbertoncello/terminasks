@@ -2,12 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/backup/drawn_backups.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/input/press_with_shift.dart';
 import '../../../support/look/expect_focus_in_sight.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 void main() {
   testWidgets('Tab goes around: `trocar a chave` and `restaurar` of each line, '

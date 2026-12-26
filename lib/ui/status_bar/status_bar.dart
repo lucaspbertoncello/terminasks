@@ -17,8 +17,8 @@ class StatusBar extends StatelessWidget {
   const StatusBar({
     required this.mode,
     required this.message,
+    required this.notesButton,
     this.line,
-    this.notesButton,
     super.key,
   });
 
@@ -32,8 +32,8 @@ class StatusBar extends StatelessWidget {
   /// of the keys.
   final Widget? line;
 
-  /// The button of the notes, before the switch of the tone, when there is one.
-  final Widget? notesButton;
+  /// The button of the notes, before the switch of the tone.
+  final Widget notesButton;
 
   // The line at the top is part of this.
   static const double _height = 34;
@@ -83,8 +83,7 @@ class StatusBar extends StatelessWidget {
                   if (room.maxWidth + 2 * side > _narrow)
                     LayoutId(id: StatusBarPart.hints, child: const KeyHints()),
                 ],
-                if (notesButton case final button?)
-                  LayoutId(id: StatusBarPart.notes, child: button),
+                LayoutId(id: StatusBarPart.notes, child: notesButton),
                 LayoutId(id: StatusBarPart.tone, child: const ToneButton()),
               ],
             ),

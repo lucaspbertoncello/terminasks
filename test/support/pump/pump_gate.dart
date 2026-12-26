@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/app/startup/saved_look.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
@@ -95,16 +96,18 @@ StartupReady readyStartup({
   return StartupReady(
     database: database ?? WatchedDatabase(),
     backups: backups ?? FakeBackupFolder(),
-    tone: tone,
-    unknownTone: unknownTone,
-    font: font,
-    unknownFont: unknownFont,
+    look: SavedLook(
+      tone: tone,
+      unknownTone: unknownTone,
+      font: font,
+      unknownFont: unknownFont,
+      filter: filter,
+      view: view,
+      agendaSize: agendaSize,
+      heatChoice: heatChoice,
+      isSoundOn: isSoundOn,
+    ),
     today: today ?? Day.of(measuredMoment),
-    filter: filter,
-    view: view,
-    agendaSize: agendaSize,
-    heatChoice: heatChoice,
-    isSoundOn: isSoundOn,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,
     hasLostData: hasLostData,

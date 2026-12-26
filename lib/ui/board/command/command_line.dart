@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/command/command_text_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
+import 'package:terminasks/ui/shared/focus/has_focus_left.dart';
 import 'package:terminasks/ui/shared/keys/answer_enter_and_escape.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
@@ -116,10 +117,8 @@ class _CommandLineState extends ConsumerState<CommandLine> {
     }
   }
 
-  /// While another window has the keyboard, the root holds the focus.
   void _closeWhenLeft() {
-    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
-    if (!_focus.hasFocus && primaryFocus != rootScope) {
+    if (hasFocusLeft(_focus)) {
       _close();
     }
   }

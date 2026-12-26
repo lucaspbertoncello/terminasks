@@ -1,13 +1,10 @@
+import 'package:terminasks/app/startup/saved_look.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
-import 'package:terminasks/domain/agenda/agenda_size.dart';
-import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/views/app_view.dart';
 
 /// What came out of loading the data of the app.
 sealed class StartupResult {
@@ -29,15 +26,7 @@ final class StartupReady extends StartupResult {
   const StartupReady({
     required this.database,
     required this.backups,
-    required this.tone,
-    required this.unknownTone,
-    required this.font,
-    required this.unknownFont,
-    required this.filter,
-    required this.view,
-    required this.agendaSize,
-    required this.heatChoice,
-    required this.isSoundOn,
+    required this.look,
     required this.today,
     required this.movedCount,
     required this.rolloverFailure,
@@ -51,32 +40,8 @@ final class StartupReady extends StartupResult {
   @override
   final BackupFolder backups;
 
-  /// The tone in which the app starts.
-  final Tone tone;
-
-  /// What was saved as the tone, when the app does not know it.
-  final String? unknownTone;
-
-  /// The font in which the app starts.
-  final AppFont font;
-
-  /// What was saved as the font, when the app does not know it.
-  final String? unknownFont;
-
-  /// The filter the board opens with.
-  final BoardFilter filter;
-
-  /// The view the app opens on.
-  final AppView view;
-
-  /// The size the agenda opens in.
-  final AgendaSize agendaSize;
-
-  /// The choice the heatmap opens with.
-  final HeatChoice heatChoice;
-
-  /// Whether the app opens with its sounds on.
-  final bool isSoundOn;
+  /// How the app looked when it was last used, and opens.
+  final SavedLook look;
 
   /// The day it was when the data opened, and to which the tasks left open
   /// before it were taken.

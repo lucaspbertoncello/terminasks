@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/category.dart';
 
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/input/press_tab.dart';
 import '../../../../support/platform/on_windows.dart';

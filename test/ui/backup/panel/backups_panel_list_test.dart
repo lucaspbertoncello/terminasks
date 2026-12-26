@@ -4,9 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
 
 import '../../../support/backup/drawn_backups.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/has_focus.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
+import '../../../support/pump/pump_panel.dart';
 
 /// Shows the panel with the question of the line [index] open.
 Future<ShownBackups> _asked(WidgetTester tester, int index) async {
@@ -85,7 +86,7 @@ void main() {
   testWidgets('Esc with a question cancels only the question, also after a '
       'click on the title and on a blank of the box', (tester) async {
     final above = <LogicalKeyboardKey>[];
-    await pumpCategoriesPanel(
+    await pumpPanel(
       tester,
       Focus(
         canRequestFocus: false,

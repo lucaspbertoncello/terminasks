@@ -25,7 +25,7 @@ final class HeatmapCells {
       open: all.singleWhere((cell) => cell.isOpen),
       today: all.where((cell) => cell.isToday).firstOrNull,
       months: List.unmodifiable([
-        for (final (:first, :column, span: _) in year.months)
+        for (final (:first, :column) in year.months)
           (first: first, column: column, isOpen: first.month == openDay.month),
       ]),
     );

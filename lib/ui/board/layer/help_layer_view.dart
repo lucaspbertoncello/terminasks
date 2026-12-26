@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
 import 'package:terminasks/ui/help/help_panel.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The help over the board. Besides Esc and the ground, `?` and `q` close it.
 class HelpLayerView extends StatelessWidget {
@@ -17,9 +16,7 @@ class HelpLayerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayerFrame(
-      arrival: TerminalTheme.of(context).motion.helpIn,
-      way: LayerFrame.panelWay,
+    return LayerFrame.panel(
       onClose: onClose,
       onKey: _hearKey,
       child: const HelpPanel(),

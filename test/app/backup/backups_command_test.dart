@@ -9,13 +9,13 @@ import 'package:terminasks/ui/sound/app_sound.dart';
 
 import '../../support/backup/day_copies.dart';
 import '../../support/backup/fake_backups.dart';
+import '../../support/input/field_gestures.dart';
 import '../../support/input/focus_task.dart';
 import '../../support/input/has_focus.dart';
 import '../../support/platform/on_windows.dart';
 import '../../support/pump/pump_backups_layer.dart';
 import '../../support/pump/pump_backups_panel.dart';
 import '../../support/pump/pump_cards.dart';
-import '../../support/pump/pump_categories_panel.dart';
 import '../../support/pump/pump_command_line.dart';
 import '../../support/pump/pump_day.dart';
 import '../../support/pump/pump_layers.dart';

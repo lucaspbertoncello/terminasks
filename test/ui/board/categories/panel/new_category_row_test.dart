@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/input/click_on.dart';
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/pump/pump_categories_panel.dart';
+import '../../../../support/pump/pump_panel.dart';
 
 void main() {
   for (final (way, send) in [
@@ -27,7 +29,7 @@ void main() {
     ]) {
       testWidgets('$way asks for the new category and $answer', (tester) async {
         final log = <String>[];
-        await pumpCategoriesPanel(
+        await pumpPanel(
           tester,
           loggedCategoriesPanel([], log: log, isAccepted: isAccepted),
         );

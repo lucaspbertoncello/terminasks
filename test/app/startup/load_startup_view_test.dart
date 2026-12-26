@@ -17,8 +17,8 @@ void main() {
   test('a new file opens on the board, with the standard agenda', () async {
     final ready = await file.loadReady();
 
-    expect(ready.view, AppView.board);
-    expect(ready.agendaSize, AgendaSize.standard);
+    expect(ready.look.view, AppView.board);
+    expect(ready.look.agendaSize, AgendaSize.standard);
   });
 
   test('the saved view and the saved size of the agenda come back', () async {
@@ -28,9 +28,9 @@ void main() {
 
     final ready = await file.loadReady();
 
-    expect(ready.view, AppView.agenda);
-    expect(ready.agendaSize.hourHeight, 60);
-    expect(ready.agendaSize.dayWidths, [1, 2, 1, 1, 0.5, 0.5, 1]);
+    expect(ready.look.view, AppView.agenda);
+    expect(ready.look.agendaSize.hourHeight, 60);
+    expect(ready.look.agendaSize.dayWidths, [1, 2, 1, 1, 0.5, 0.5, 1]);
   });
 
   test('what cannot be read is the standard one and stays saved, and the rest '
@@ -46,9 +46,9 @@ void main() {
 
     final ready = await file.loadReady();
 
-    expect(ready.view, AppView.board);
-    expect(ready.agendaSize.hourHeight, AgendaSize.standard.hourHeight);
-    expect(ready.agendaSize.dayWidths, isNotNull);
+    expect(ready.look.view, AppView.board);
+    expect(ready.look.agendaSize.hourHeight, AgendaSize.standard.hourHeight);
+    expect(ready.look.agendaSize.dayWidths, isNotNull);
     final settings = SettingsRepository(
       ready.database,
       now: () => measuredMoment,

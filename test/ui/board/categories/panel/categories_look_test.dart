@@ -4,6 +4,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 
 import '../../../../support/input/add_mouse.dart';
 import '../../../../support/input/click_and_stay.dart';
+import '../../../../support/input/field_gestures.dart';
 import '../../../../support/look/command_scene.dart';
 import '../../../../support/look/look_differences.dart';
 import '../../../../support/look/pump_look.dart';

@@ -8,13 +8,13 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/routines/routine_parts_arrival_provider.dart';
 import 'package:terminasks/ui/board/tasks/week_tasks_provider.dart';
+import 'package:terminasks/ui/shared/reading/when_all_arrive.dart';
 
 /// The agenda of the open week.
 ///
 /// It is loading until the categories come too, as the board: without them,
 /// every task would pass for one with no category. It waits for the parts of
-/// the routines too, which the form needs, and for nothing else of them. A
-/// failure is worth more than what was read before it.
+/// the routines too, which the form needs, and for nothing else of them.
 final Provider<AsyncValue<AgendaWeek>> agendaProvider = Provider.autoDispose((
   ref,
 ) {
@@ -24,25 +24,14 @@ final Provider<AsyncValue<AgendaWeek>> agendaProvider = Provider.autoDispose((
   final late = _lateTasks(ref, monday: monday, today: today);
   final categories = ref.watch(categoriesProvider);
   final parts = ref.watch(routinePartsArrivalProvider);
-  return switch ((own, late, categories, parts)) {
-    (AsyncError(:final error, :final stackTrace), _, _, _) ||
-    (_, AsyncError(:final error, :final stackTrace), _, _) ||
-    (_, _, AsyncError(:final error, :final stackTrace), _) ||
-    (
-      _,
-      _,
-      _,
-      AsyncError(:final error, :final stackTrace),
-    ) => AsyncError(error, stackTrace),
-    (
-      AsyncData(value: final own),
-      AsyncData(value: final late),
-      AsyncData(),
-      AsyncData(),
-    ) =>
-      AsyncData(agendaWeek([...own, ...late], openDay: monday, today: today)),
-    _ => const AsyncLoading(),
-  };
+  return whenAllArrive(
+    [own, late, categories, parts],
+    () => agendaWeek(
+      [...own.requireValue, ...late.requireValue],
+      openDay: monday,
+      today: today,
+    ),
+  );
 });
 
 /// Where the late tasks are: they live in [today], and a week that is over

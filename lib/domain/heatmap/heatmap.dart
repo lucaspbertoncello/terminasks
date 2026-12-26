@@ -85,7 +85,7 @@ final class Heatmap {
 
   final Map<Day, HeatDay> _days;
   final HeatScale _scale;
-  final DaySpanOfYear _stretch;
+  final DayStretch _stretch;
 
   /// The numbers of the summary of the stretch, from four to six.
   final List<HeatStat> stats;

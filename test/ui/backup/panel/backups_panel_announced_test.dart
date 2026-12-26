@@ -4,9 +4,9 @@ import 'package:terminasks/domain/backup/bucket_failure.dart';
 import 'package:terminasks/domain/backup/restore_failure.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 
+import '../../../support/input/field_gestures.dart';
 import '../../../support/pump/pump_backups_panel.dart';
 import '../../../support/pump/pump_backups_view.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 
 /// What the screen reader is told since the last time that this was asked.
 List<String> _said(WidgetTester tester) {

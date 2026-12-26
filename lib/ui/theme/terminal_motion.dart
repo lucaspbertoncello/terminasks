@@ -188,8 +188,9 @@ final class TerminalMotion {
   /// A form that closes.
   Duration get dialogOut => _milliseconds(170);
 
-  /// The help that opens.
-  Duration get helpIn => _milliseconds(260);
+  /// A panel of a layer that opens: the help, the categories, the routines and
+  /// the copies.
+  Duration get layerPanelIn => _milliseconds(260);
 
   /// The panel of the notes that opens.
   Duration get panelIn => _milliseconds(260);

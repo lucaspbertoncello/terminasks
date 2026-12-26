@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/backup/bucket_key.dart';
 
 import '../../../support/backup/drawn_backups.dart';
+import '../../../support/input/field_gestures.dart';
 import '../../../support/input/turn_wheel.dart';
 import '../../../support/look/expect_focus_in_sight.dart';
 import '../../../support/pump/pump_backups_panel.dart';
-import '../../../support/pump/pump_categories_panel.dart';
 import '../../../support/pump/type_key.dart';
 
 /// Scrolls the panel to its end.

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
+import 'package:terminasks/data/notes/notes_repository.dart';
+import 'package:terminasks/data/notes/notes_repository_provider.dart';
 import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/ui/notes/actions/note_actions.dart';
@@ -41,6 +43,14 @@ _scene() {
 Future<List<Object?>> _folderNames(AppDatabase database) async {
   final rows = await rowsOf(database, 'note_folders');
   return [for (final row in rows) row['name']];
+}
+
+/// Notes whose reading breaks before anything is written.
+final class _UnreadableNotes extends Fake implements NotesRepository {
+  @override
+  Future<void> move(String id, {required String? folderId}) async {
+    throw const FormatException('unreadable');
+  }
 }
 
 void main() {
@@ -147,4 +157,18 @@ void main() {
       expect(container.read(statusMessageProvider)?.text, _refusal);
     });
   }
+
+  test('a reading that fails before the write is told too', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        notesRepositoryProvider.overrideWithValue(_UnreadableNotes()),
+      ],
+    );
+    container.listen(statusMessageProvider, (_, _) {});
+    final actions = container.read(noteActionsProvider);
+
+    expect(await actions.moveNote('note-1', folderId: null), isFalse);
+
+    expect(container.read(statusMessageProvider)?.text, _refusal);
+  });
 }

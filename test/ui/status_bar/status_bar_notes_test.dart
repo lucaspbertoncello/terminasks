@@ -13,15 +13,12 @@ const double _character = 7.8;
 
 final Finder _notes = find.byKey(const ValueKey('notesButton'));
 final Finder _tone = find.byKey(const ValueKey('toneButton'));
-final Finder _firstHint = find.byKey(const ValueKey('hint:0'));
 
-/// A bar [width] wide that says [message], with the button of the notes unless
-/// [hasButton] is false.
+/// A bar [width] wide that says [message], with the button of the notes.
 Future<void> _pump(
   WidgetTester tester, {
   double width = 1920,
   String? message,
-  bool hasButton = true,
   double pixelRatio = 1,
 }) {
   return pumpBarPart(
@@ -35,9 +32,11 @@ Future<void> _pump(
           message: message == null
               ? null
               : StatusMessage(message, kind: StatusMessageKind.info),
-          notesButton: hasButton
-              ? NotesButton(isOpen: true, hasNotes: true, onPressed: () {})
-              : null,
+          notesButton: NotesButton(
+            isOpen: true,
+            hasNotes: true,
+            onPressed: () {},
+          ),
         ),
       ),
     ),
@@ -57,20 +56,6 @@ void main() {
     );
     expect(notes.top, tone.top);
     expect(notes.height, tone.height);
-  });
-
-  testWidgets('the hints and the tone stay where they are without it', (
-    tester,
-  ) async {
-    await _pump(tester, hasButton: false);
-    final hint = tester.getRect(_firstHint);
-    final tone = tester.getRect(_tone);
-
-    await _pump(tester);
-
-    expect(_notes, findsOneWidget);
-    expect(tester.getRect(_firstHint), hint);
-    expect(tester.getRect(_tone), tone);
   });
 
   testWidgets('the hints stop before it', (tester) async {

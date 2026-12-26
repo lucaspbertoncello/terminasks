@@ -4,8 +4,8 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 
 import '../../support/database/refused_writes.dart';
+import '../../support/input/field_gestures.dart';
 import '../../support/platform/on_windows.dart';
-import '../../support/pump/pump_categories_panel.dart';
 import '../../support/pump/pump_layers.dart';
 import '../../support/pump/pump_routine_list.dart';
 import '../../support/pump/pump_task_form.dart';
