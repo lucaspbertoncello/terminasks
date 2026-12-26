@@ -1,13 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/form/dialog/delete_zone.dart';
+import 'package:terminasks/ui/board/form/dialog/foot_line.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/shared/tooltip/locked_tooltip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The bottom of the form: the delete zone at the left and, at the right, the
-/// button that gives up and the ones that save.
+/// button that gives up and the ones that save, which go to a line below when
+/// they do not fit beside it.
 ///
 /// While the question of a fixed task is open it takes the whole bottom.
 class FormFoot extends StatefulWidget {
@@ -51,7 +53,6 @@ class FormFoot extends StatefulWidget {
 class _FormFootState extends State<FormFoot> {
   static const double _top = 12;
   static const double _bottom = 14;
-  static const double _gap = 8;
 
   bool _isAsking = false;
 
@@ -59,7 +60,6 @@ class _FormFootState extends State<FormFoot> {
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
     final side = metrics.snap(2 * metrics.bodyCharacter);
-    final gap = SizedBox(width: metrics.snap(_gap));
     final form = widget.form;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -68,40 +68,38 @@ class _FormFootState extends State<FormFoot> {
         side,
         metrics.snap(_bottom),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: form.task == null
-                ? const SizedBox.shrink()
-                : DeleteZone(
-                    onDelete: widget.onDelete,
-                    onStop: form.isRoutine ? widget.onStop : null,
-                    onAsking: (isAsking) =>
-                        setState(() => _isAsking = isAsking),
-                  ),
-          ),
-          if (!(_isAsking && form.isRoutine)) ...[
-            TerminalButton(
-              key: const ValueKey('cancel'),
-              label: 'cancelar',
-              onPressed: widget.onClose,
-            ),
-            gap,
-            if (form.isRoutine && !form.isWholeRoutine) ...[
-              _OnlyThisDay(
-                isLocked: form.hasNewRepetition,
-                onPressed: widget.onSaveOnlyThisDay,
+      child: FootLine(
+        start: form.task == null
+            ? null
+            : DeleteZone(
+                onDelete: widget.onDelete,
+                onStop: form.isRoutine ? widget.onStop : null,
+                onAsking: (isAsking) => setState(() => _isAsking = isAsking),
               ),
-              gap,
-            ],
-            TerminalButton(
-              key: const ValueKey('submit'),
-              label: _mainLabel(),
-              kind: TerminalButtonKind.primary,
-              onPressed: widget.onSave,
-            ),
-          ],
-        ],
+        end: _isAsking && form.isRoutine
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: metrics.snap(FootLine.gap),
+                children: [
+                  TerminalButton(
+                    key: const ValueKey('cancel'),
+                    label: 'cancelar',
+                    onPressed: widget.onClose,
+                  ),
+                  if (form.isRoutine && !form.isWholeRoutine)
+                    _OnlyThisDay(
+                      isLocked: form.hasNewRepetition,
+                      onPressed: widget.onSaveOnlyThisDay,
+                    ),
+                  TerminalButton(
+                    key: const ValueKey('submit'),
+                    label: _mainLabel(),
+                    kind: TerminalButtonKind.primary,
+                    onPressed: widget.onSave,
+                  ),
+                ],
+              ),
       ),
     );
   }

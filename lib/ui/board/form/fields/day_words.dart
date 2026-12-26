@@ -5,8 +5,10 @@ import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-/// A day in words: its weekday, its date and whether it is today.
+/// A day in words: its weekday, its date and whether it is today. What does not
+/// fit whole at the end of the line, as `hoje` in the widest fonts, is not seen.
 class DayWords extends StatelessWidget {
   /// Creates the words of [day].
   const DayWords(this.day, {required this.isToday, super.key});
@@ -22,21 +24,23 @@ class DayWords extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
-    final gap = SizedBox(width: metrics.snap(_gap));
-    return Row(
-      children: [
-        _Word(
-          weekdayShort(day.weekday),
-          ink: colors.fg3,
-          key: const ValueKey('weekday'),
-        ),
-        gap,
-        _Word('${dayMonthDigits(day)}/${day.year}', ink: colors.fg),
-        if (isToday) ...[
-          gap,
-          _Word('hoje', ink: colors.green, key: const ValueKey('today')),
+    // Only the first line is seen: what does not fit goes to a second one.
+    return SizedBox(
+      height: TerminalTypography.bodyLine,
+      child: Wrap(
+        clipBehavior: Clip.hardEdge,
+        spacing: metrics.snap(_gap),
+        children: [
+          _Word(
+            weekdayShort(day.weekday),
+            ink: colors.fg3,
+            key: const ValueKey('weekday'),
+          ),
+          _Word('${dayMonthDigits(day)}/${day.year}', ink: colors.fg),
+          if (isToday)
+            _Word('hoje', ink: colors.green, key: const ValueKey('today')),
         ],
-      ],
+      ),
     );
   }
 }

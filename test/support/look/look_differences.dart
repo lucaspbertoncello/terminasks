@@ -22,7 +22,11 @@ const int _photoSlack = 3;
 /// by [covers] that differs, with all that differs in it. Empty when it looks
 /// the same.
 ///
-/// A part may be drawn elsewhere: [shiftOf] says how far from today's place.
+/// A part may be drawn elsewhere: [shiftOf] says how far from today's place. Its
+/// letters may stand lower in it: [lettersDownOf] says how many rows, and one
+/// more or one less differs. It says null when their row tells nothing. What
+/// comes after other words in a line may be more to a side, or wider:
+/// [sideSlackOf] says how many pixels beyond what any part may.
 /// The screen has to be inside [capturedKey], with one physical pixel in each
 /// logical one. The radius of the corners is not compared.
 ///
@@ -33,6 +37,8 @@ Future<List<String>> lookDifferences(
   required Tone tone,
   required bool Function(String path) covers,
   Offset Function(String path)? shiftOf,
+  int? Function(String path)? lettersDownOf,
+  double Function(String path)? sideSlackOf,
 }) async {
   final covered = [
     for (final MapEntry(key: path, value: part) in look.parts.entries)
@@ -48,8 +54,19 @@ Future<List<String>> lookDifferences(
     final differences = switch (findLookPart(tester, look, path)) {
       [] => ['is not on the screen'],
       [final found] => [
-        ..._placeDifferences(part.rect.shift(shift), found.rect),
-        ...textDifferences(part, found, photo, shift: shift, tone: tone),
+        ..._placeDifferences(
+          part.rect.shift(shift),
+          found.rect,
+          sideSlack: sideSlackOf?.call(path) ?? 0,
+        ),
+        ...textDifferences(
+          part,
+          found,
+          photo,
+          shift: shift,
+          lettersDown: lettersDownOf == null ? 0 : lettersDownOf(path),
+          tone: tone,
+        ),
         for (final probe in part.probes)
           ?_probeDifference(probe, photo, shift, tone),
       ],
@@ -62,15 +79,19 @@ Future<List<String>> lookDifferences(
   return lines;
 }
 
-List<String> _placeDifferences(Rect place, Rect found) {
+List<String> _placeDifferences(
+  Rect place,
+  Rect found, {
+  required double sideSlack,
+}) {
   return [
-    for (final (side, now, today) in [
-      ('left', found.left, place.left),
-      ('top', found.top, place.top),
-      ('width', found.width, place.width),
-      ('height', found.height, place.height),
+    for (final (side, now, today, slack) in [
+      ('left', found.left, place.left, sideSlack),
+      ('top', found.top, place.top, 0),
+      ('width', found.width, place.width, sideSlack),
+      ('height', found.height, place.height, 0),
     ])
-      if ((now - today).abs() > _placeSlack + precisionErrorTolerance)
+      if ((now - today).abs() > _placeSlack + slack + precisionErrorTolerance)
         '$side is ${now.toStringAsFixed(2)}, not ${today.toStringAsFixed(2)}',
   ];
 }

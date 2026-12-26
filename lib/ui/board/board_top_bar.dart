@@ -72,6 +72,7 @@ class BoardTopBar extends ConsumerWidget {
 }
 
 /// The days of the open week, without their names when they do not fit whole.
+/// When not even so they do, they scroll.
 class _Week extends ConsumerWidget {
   const _Week();
 
@@ -105,6 +106,7 @@ class _Week extends ConsumerWidget {
               pulse: pulse,
               isTurning: ref.watch(dayTurnProvider),
               isCompact: wholeWidth > room.maxWidth,
+              maxWidth: room.maxWidth,
               onOpen: (day) => ref.read(openDayProvider.notifier).open(day),
             ),
           ),

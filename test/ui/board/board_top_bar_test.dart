@@ -98,20 +98,35 @@ void main() {
   ) async {
     final container = await pumpDay(tester);
     final window = container.read(appWindowProvider) as FakeAppWindow;
-    final today = tester.getRect(_todayButton);
+    final [previous, thursday, friday, next, today, newTask] = [
+      for (final part in [
+        'weekPrevious',
+        'day:2026-12-24',
+        'day:2026-12-25',
+        'weekNext',
+        'todayButton',
+        'newTaskButton',
+      ])
+        tester.getRect(weekPart(part)),
+    ];
+    final monday = tester.getRect(weekPart('day:2026-12-21'));
 
-    for (final (left, right) in [
-      (tester.getRect(weekPart('weekNext')).right, today.left),
-      (today.right, tester.getRect(_newTaskButton).left),
+    for (final place in [
+      (next.centerRight + today.centerLeft) / 2,
+      (today.centerRight + newTask.centerLeft) / 2,
+      (previous.centerRight + monday.centerLeft) / 2,
+      (thursday.centerRight + friday.centerLeft) / 2,
+      // Above it is the edge that resizes the window.
+      thursday.bottomCenter + const Offset(0, 3),
     ]) {
       window.calls.clear();
       await tester.dragFrom(
-        Offset((left + right) / 2, today.center.dy),
+        place,
         const Offset(30, 0),
         kind: PointerDeviceKind.mouse,
       );
       await tester.pump(kDoubleTapMinTime);
-      expect(window.calls, ['startDragging']);
+      expect(window.calls, ['startDragging'], reason: '$place');
     }
   }, variant: onWindows);
 

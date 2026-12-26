@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
@@ -32,6 +33,7 @@ class AppShell extends ConsumerStatefulWidget {
   /// Creates the shell, which tells once what happened while the data opened.
   const AppShell({
     this.unknownTone,
+    this.unknownFont,
     this.movedCount = 0,
     this.rolloverFailure,
     super.key,
@@ -39,6 +41,9 @@ class AppShell extends ConsumerStatefulWidget {
 
   /// What was saved as the tone, when the app does not know it.
   final String? unknownTone;
+
+  /// What was saved as the font, when the app does not know it.
+  final String? unknownFont;
 
   /// How many tasks the turn of the day took to the late ones.
   final int movedCount;
@@ -114,8 +119,14 @@ class _AppShellState extends ConsumerState<AppShell> {
         kind: StatusMessageKind.failure,
       );
     }
-    // After the tone, to take its place: the bar holds one message, and the
-    // unknown tone is still there to be told the next time.
+    // Each one takes the place of the one before: the bar holds one message, and
+    // what is unknown is still there to be told the next time.
+    if (widget.unknownFont case final unknownFont?) {
+      messages.show(
+        unknownFontText(unknownFont),
+        kind: StatusMessageKind.failure,
+      );
+    }
     if (widget.rolloverFailure case final failure?) {
       messages.showFailure(writeFailureText(failure));
     }

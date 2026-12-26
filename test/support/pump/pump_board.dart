@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
@@ -28,13 +29,15 @@ import 'pump_layers.dart';
 const Duration _stillness = Duration(seconds: 1);
 
 /// Shows the whole app as today's app was when the [state] of `board_look.json`
-/// was measured, with its window and its tasks. The sounds go to [playSound]
-/// while the sound is on, as [isSoundOn] says that it starts. Gives the
-/// providers of the app.
+/// was measured, with its window and its tasks, and with no notes. Who asks for
+/// a [font] other than Geist Mono loads it first, with `loadAppFonts`. The
+/// sounds go to [playSound] while the sound is on, as [isSoundOn] says that it
+/// starts. Gives the providers of the app.
 Future<ProviderContainer> pumpBoard(
   WidgetTester tester,
   String state, {
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
   double pixelRatio = 1,
   SoundPlayer playSound = playNothing,
   bool isSoundOn = true,
@@ -47,6 +50,7 @@ Future<ProviderContainer> pumpBoard(
     readNow: () => scene.now,
     filter: state == 'filters' ? _measuredFilter : BoardFilter.empty,
     tone: tone,
+    font: font,
     physicalSize: TodayLook.read(state).window * pixelRatio,
     pixelRatio: pixelRatio,
     playSound: playSound,

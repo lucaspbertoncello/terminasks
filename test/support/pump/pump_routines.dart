@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../input/add_mouse.dart';
@@ -12,7 +13,8 @@ import 'pump_layers.dart';
 import 'pump_task_form.dart';
 
 /// Shows the whole app over the week of `routine_look.json` and takes it, by
-/// the keys and the mouse, to where today's app was when [state] was measured.
+/// the keys and the mouse, to where today's app was when [state] was measured,
+/// in its window or in one of [physicalSize].
 ///
 /// Gives the mouse, which is away from everything: the states that need it over
 /// something are for who asked to move it.
@@ -20,6 +22,8 @@ Future<TestGesture> pumpRoutines(
   WidgetTester tester,
   String state, {
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
+  Size? physicalSize,
 }) async {
   final scene = routineScene();
   await pumpDay(
@@ -30,7 +34,9 @@ Future<TestGesture> pumpRoutines(
     categories: scene.categories,
     readNow: () => scene.now,
     tone: tone,
-    physicalSize: TodayLook.read(state, file: 'routine_look.json').window,
+    font: font,
+    physicalSize:
+        physicalSize ?? TodayLook.read(state, file: 'routine_look.json').window,
   );
   final mouse = await addMouse(tester);
   await _goTo(tester, mouse, state);

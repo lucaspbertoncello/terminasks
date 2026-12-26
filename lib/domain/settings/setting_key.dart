@@ -16,7 +16,10 @@ enum SettingKey {
   agendaDayWidth('agenda_day_width'),
 
   /// Whether the app plays its sounds.
-  sound('sound');
+  sound('sound'),
+
+  /// The font of all the text.
+  font('font');
 
   const SettingKey(this.code);
 

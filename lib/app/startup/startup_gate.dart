@@ -14,11 +14,13 @@ import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/data/secrets/secret_store_provider.dart';
 import 'package:terminasks/data/version/app_build_provider.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
+import 'package:terminasks/ui/font/initial_font_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
@@ -111,6 +113,10 @@ class _StartupGateState extends State<StartupGate> {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,
         }),
+        initialFontProvider.overrideWithValue(switch (result) {
+          StartupReady(:final font) => font,
+          StartupFailed() => AppFont.geist,
+        }),
         if (result.backups case final backups?)
           backupFolderProvider.overrideWithValue(backups),
         if (result is StartupReady) ...[
@@ -127,6 +133,7 @@ class _StartupGateState extends State<StartupGate> {
           StartupReady() => BackupWatch(
             child: AppShell(
               unknownTone: result.unknownTone,
+              unknownFont: result.unknownFont,
               movedCount: result.movedCount,
               rolloverFailure: result.rolloverFailure,
             ),

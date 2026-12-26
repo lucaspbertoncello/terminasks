@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
@@ -32,6 +33,7 @@ Future<ProviderContainer> pumpNotes(
   List<Task> tasks = const [],
   bool isOpen = true,
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   List<Override> overrides = const [],
@@ -44,6 +46,7 @@ Future<ProviderContainer> pumpNotes(
         fillNotes(database, book ?? scene.book, bodies: scene.bodies),
     readNow: () => scene.now,
     tone: tone,
+    font: font,
     physicalSize: physicalSize,
     pixelRatio: pixelRatio,
     overrides: overrides,

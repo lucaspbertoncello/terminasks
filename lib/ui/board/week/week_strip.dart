@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -7,6 +9,7 @@ import 'package:terminasks/ui/board/week/week_box.dart';
 import 'package:terminasks/ui/board/week/week_days.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
 import 'package:terminasks/ui/board/week/week_places.dart';
+import 'package:terminasks/ui/board/week/week_scroller.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -23,6 +26,7 @@ class WeekStrip extends StatelessWidget {
     this.pulse,
     this.isCompact = false,
     this.isTurning = false,
+    this.maxWidth = double.infinity,
     super.key,
   });
 
@@ -48,7 +52,12 @@ class WeekStrip extends StatelessWidget {
   /// when it is of the same week.
   final bool isTurning;
 
-  /// How wide the strip is drawn, with or without today in its week.
+  /// The room there is. In less than what the strip takes, the days scroll
+  /// between the two buttons, which stay at its sides.
+  final double maxWidth;
+
+  /// How wide the strip is drawn when it has the room, with or without today in
+  /// its week.
   static double width(
     TerminalMetrics metrics, {
     required bool hasToday,
@@ -76,43 +85,46 @@ class WeekStrip extends StatelessWidget {
       todayIndex: todayIndex,
       isCompact: isCompact,
     );
+    final width = min(layout.width, metrics.wholeWithin(maxWidth));
+    final reach = metrics.snap(WeekScroller.reach);
     return SizedBox(
-      width: layout.width,
+      width: width,
       height: metrics.snap(WeekLayout.height),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          WeekBox(
+          _WeekButton(
             layout.previous,
-            child: MotionPlace(
-              name: previousWeekPlace,
-              child: WeekArrow.previous(
-                key: const ValueKey('weekPrevious'),
-                onPressed: () => _openAway(-DateTime.daysPerWeek),
-              ),
-            ),
+            isNext: false,
+            onPressed: () => _openAway(-DateTime.daysPerWeek),
           ),
-          Positioned.fill(
-            child: WeekDays(
-              days: days,
+          Positioned(
+            left: layout.previous.width,
+            right: layout.next.width,
+            top: -reach,
+            bottom: -reach,
+            child: WeekScroller(
               layout: layout,
-              openDay: openDay,
-              todayIndex: todayIndex,
-              marks: marks,
-              pulse: pulse,
-              isCompact: isCompact,
-              isTurning: isTurning,
-              onOpen: onOpen,
-            ),
-          ),
-          WeekBox(
-            layout.next,
-            child: MotionPlace(
-              name: nextWeekPlace,
-              child: WeekArrow.next(
-                key: const ValueKey('weekNext'),
-                onPressed: () => _openAway(DateTime.daysPerWeek),
+              monday: monday,
+              openIndex: days.indexOf(openDay),
+              room: width,
+              child: WeekDays(
+                days: days,
+                layout: layout,
+                openDay: openDay,
+                todayIndex: todayIndex,
+                marks: marks,
+                pulse: pulse,
+                isCompact: isCompact,
+                isTurning: isTurning,
+                onOpen: onOpen,
               ),
             ),
+          ),
+          _WeekButton(
+            (left: width - layout.next.width, width: layout.next.width),
+            isNext: true,
+            onPressed: () => _openAway(DateTime.daysPerWeek),
           ),
         ],
       ),
@@ -121,4 +133,37 @@ class WeekStrip extends StatelessWidget {
 
   /// Asks for the day that is [count] days from the open one.
   void _openAway(int count) => onOpen(openDay.addDays(count));
+}
+
+/// The button of the week after the open one, or of the one before, where a
+/// card in the air finds it. It has to be in a [Stack].
+class _WeekButton extends StatelessWidget {
+  const _WeekButton(
+    this.place, {
+    required this.isNext,
+    required this.onPressed,
+  });
+
+  final WeekPlace place;
+  final bool isNext;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return WeekBox(
+      place,
+      child: MotionPlace(
+        name: isNext ? nextWeekPlace : previousWeekPlace,
+        child: isNext
+            ? WeekArrow.next(
+                key: const ValueKey('weekNext'),
+                onPressed: onPressed,
+              )
+            : WeekArrow.previous(
+                key: const ValueKey('weekPrevious'),
+                onPressed: onPressed,
+              ),
+      ),
+    );
+  }
 }
