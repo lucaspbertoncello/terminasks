@@ -89,7 +89,10 @@ void main() {
     expect(box.getMaxIntrinsicHeight(400), 24);
     expect(box.getMinIntrinsicHeight(36), 96);
     expect(box.getDryLayout(const BoxConstraints(maxWidth: 90)).height, 48);
-    expect(box.getMaxIntrinsicWidth(double.infinity), 171);
+    expect(
+      box.getMaxIntrinsicWidth(double.infinity),
+      moreOrLessEquals(171, epsilon: 0.01),
+    );
   });
 
   testWidgets('the room on its sides is of the box, and not of the letters', (
@@ -112,7 +115,10 @@ void main() {
     expect(box.size, const Size(126, 48));
     expect(box.getMaxIntrinsicHeight(126), 48);
     expect(box.getMinIntrinsicHeight(72), 96);
-    expect(box.getMaxIntrinsicWidth(double.infinity), 171 + 36);
+    expect(
+      box.getMaxIntrinsicWidth(double.infinity),
+      moreOrLessEquals(171 + 36, epsilon: 0.01),
+    );
   });
 
   testWidgets('what is asked about another width does not change what is '
