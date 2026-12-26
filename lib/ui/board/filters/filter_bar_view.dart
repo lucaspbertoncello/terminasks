@@ -4,6 +4,7 @@ import 'package:terminasks/domain/board/filter_count_text.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/filters/category_list_focus_provider.dart';
 import 'package:terminasks/ui/board/filters/filter_bar.dart';
 import 'package:terminasks/ui/board/filters/filter_counts_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
@@ -54,7 +55,7 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
     return FilterBar(
       filter: ref.watch(boardFilterProvider),
       categories: ref.watch(categoriesProvider).value ?? const [],
-      countsOf: (_) => counts,
+      counts: counts,
       count: board == null ? null : _countOf(board),
       openFacet: open,
       onOpenFacet: _open,
@@ -64,6 +65,7 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
       onSearch: (text) => _filter.search(text),
       onLeaveSearch: widget.onLeaveSearch,
       searchFocus: ref.watch(searchFocusProvider),
+      categoryListFocus: ref.watch(categoryListFocusProvider),
     );
   }
 

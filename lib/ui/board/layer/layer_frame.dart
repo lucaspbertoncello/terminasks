@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/layer_transition.dart';
 import 'package:terminasks/ui/shared/panel/dark_ground.dart';
 
@@ -8,7 +11,8 @@ import 'package:terminasks/ui/shared/panel/dark_ground.dart';
 /// field focused.
 ///
 /// While it shows, the screen reader finds nothing behind it. On its way out it
-/// is only a drawing: it takes no key, no mouse and no focus.
+/// is only a drawing, which takes no key and no focus. Its ground still keeps
+/// the mouse from what is behind, for the second of two clicks to do nothing.
 class LayerFrame extends StatelessWidget {
   /// Creates the frame of [child], a box in the middle of the window.
   const LayerFrame({
@@ -56,33 +60,45 @@ class LayerFrame extends StatelessWidget {
       blocking: !isLeaving,
       child: ExcludeSemantics(
         excluding: isLeaving,
-        child: IgnorePointer(
-          ignoring: isLeaving,
-          child: FocusScope(
-            autofocus: true,
-            canRequestFocus: !isLeaving,
-            onKeyEvent: (_, event) => _hearKey(event),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                DarkGround(
+        child: FocusScope(
+          autofocus: true,
+          canRequestFocus: !isLeaving,
+          onKeyEvent: (_, event) => _hearKey(event),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Listener(
+                onPointerDown: isLeaving ? (_) => _keepFocus() : null,
+                child: DarkGround(
                   fades: fadesGround,
                   isLeaving: isLeaving,
                   onPressed: onClose,
                   onGone: onGone,
                 ),
-                LayerTransition(
+              ),
+              IgnorePointer(
+                ignoring: isLeaving,
+                child: LayerTransition(
                   isLeaving: isLeaving,
                   arrival: arrival,
                   way: way,
                   child: child,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
+  }
+
+  /// Leaves the focus where it is, though the press is outside of who has it.
+  void _keepFocus() {
+    if (FocusManager.instance.primaryFocus case final focused?) {
+      // Who has it lets it go in this same event, and would take the request
+      // along.
+      scheduleMicrotask(() => giveFocus(focused));
+    }
   }
 
   KeyEventResult _hearKey(KeyEvent event) {

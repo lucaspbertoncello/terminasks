@@ -22,21 +22,20 @@ class CardDrop {
   /// are what the person sees.
   Future<void> save(CardDrag drag, List<BoardColumn> columns) async {
     final notifier = _ref.read(cardDragProvider.notifier);
+    final position = _positionOf(drag, columns);
+    final changesNothing =
+        drag.over == drag.task.status && position == drag.task.position;
     Task? saved;
     try {
       final change = await _ref
           .read(taskActionsProvider)
-          .drop(
-            drag.task.id,
-            to: drag.over,
-            position: _positionOf(drag, columns),
-          );
+          .drop(drag.task.id, to: drag.over, position: position);
       if (change != null && _ref.context.mounted) {
         await _seen(change, drag.task);
         saved = change.after;
       }
     } finally {
-      notifier.answer(saved);
+      notifier.answer(saved, isRefused: saved == null && !changesNothing);
     }
   }
 

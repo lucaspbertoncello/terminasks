@@ -151,7 +151,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   void _followDrag(CardDrag? last, CardDrag? next) {
     final drags = ref.read(cardDragProvider.notifier);
     final saved = drags.lastSaved();
-    final isRefused = saved == null && !drags.wasCancelled();
+    final isRefused = drags.wasRefused();
     setState(() {
       if (last == null) {
         _stage.forgetEntrances();

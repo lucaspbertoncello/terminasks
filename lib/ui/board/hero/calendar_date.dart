@@ -34,41 +34,45 @@ class CalendarDate extends ConsumerWidget {
     final isOpen = ref.watch(openLayerProvider) is MonthCalendarLayer;
     ref.listen(openDayProvider, (_, _) => _close(ref));
     final motion = TerminalTheme.of(context).motion;
-    return Popover(
-      isOpen: isOpen,
-      // Unlike the other lists, it stays when the window changes its size.
-      onClose: (reason) {
-        switch (reason) {
-          case PopoverClose.escape:
-            _closeToDate(ref);
-          case PopoverClose.outside:
-            // The focus goes where the person pressed.
-            _close(ref);
-          case PopoverClose.resize:
-            break;
-        }
-      },
-      gap: _gap,
-      indent: _gap,
-      padding: EdgeInsets.zero,
-      entrance: PopoverEntrance(
-        time: motion.calendarIn,
-        way: _way,
-        scale: _scale,
-      ),
-      panelKey: const ValueKey('calendar'),
-      builder: (_) => const MonthCalendarView(),
-      child: DayDate(
-        day: ref.watch(openDayProvider),
-        today: ref.watch(todayProvider),
-        clock: clock,
-        isExpanded: isOpen,
-        focusNode: ref.watch(dateFocusProvider),
-        onPressed: () => isOpen
-            ? _closeToDate(ref)
-            : ref
-                  .read(openLayerProvider.notifier)
-                  .open(const MonthCalendarLayer()),
+    // Its own group: Tab goes through all of the calendar, which hangs over the
+    // cards, right after the date.
+    return FocusTraversalGroup(
+      child: Popover(
+        isOpen: isOpen,
+        // Unlike the other lists, it stays when the window changes its size.
+        onClose: (reason) {
+          switch (reason) {
+            case PopoverClose.escape:
+              _closeToDate(ref);
+            case PopoverClose.outside:
+              // The focus goes where the person pressed.
+              _close(ref);
+            case PopoverClose.resize:
+              break;
+          }
+        },
+        gap: _gap,
+        indent: _gap,
+        padding: EdgeInsets.zero,
+        entrance: PopoverEntrance(
+          time: motion.calendarIn,
+          way: _way,
+          scale: _scale,
+        ),
+        panelKey: const ValueKey('calendar'),
+        builder: (_) => const MonthCalendarView(),
+        child: DayDate(
+          day: ref.watch(openDayProvider),
+          today: ref.watch(todayProvider),
+          clock: clock,
+          isExpanded: isOpen,
+          focusNode: ref.watch(dateFocusProvider),
+          onPressed: () => isOpen
+              ? _closeToDate(ref)
+              : ref
+                    .read(openLayerProvider.notifier)
+                    .open(const MonthCalendarLayer()),
+        ),
       ),
     );
   }

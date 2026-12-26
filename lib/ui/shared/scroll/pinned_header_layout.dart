@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/slotted_box/slotted_box.dart';
 
 /// The parts of a [PinnedHeaderLayout].
 enum PinnedHeaderSlot {
@@ -57,7 +58,9 @@ class PinnedHeaderLayout
 
 // The viewport paints it again each time it scrolls: nothing to listen to.
 class _RenderPinnedHeader extends RenderBox
-    with SlottedContainerRenderObjectMixin<PinnedHeaderSlot, RenderBox> {
+    with
+        SlottedContainerRenderObjectMixin<PinnedHeaderSlot, RenderBox>,
+        SlottedBox<PinnedHeaderSlot> {
   _RenderPinnedHeader(this._position);
 
   ScrollPosition _position;
@@ -121,7 +124,7 @@ class _RenderPinnedHeader extends RenderBox
   void paint(PaintingContext context, Offset offset) {
     for (final slot in PinnedHeaderSlot.values) {
       if (childForSlot(slot) case final child?) {
-        context.paintChild(child, offset + _placeOf(child));
+        context.paintChild(child, offset + placeOf(child));
       }
     }
   }
@@ -133,12 +136,12 @@ class _RenderPinnedHeader extends RenderBox
     if (header == null || content == null) {
       return false;
     }
-    final top = _placeOf(header).dy;
+    final top = placeOf(header).dy;
     final isOnHeader =
         position.dy >= top && position.dy < top + header.size.height;
     final child = isOnHeader ? header : content;
     return result.addWithPaintOffset(
-      offset: _placeOf(child),
+      offset: placeOf(child),
       position: position,
       hitTest: (result, position) => child.hitTest(result, position: position),
     );
@@ -146,20 +149,18 @@ class _RenderPinnedHeader extends RenderBox
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    final Offset(:dx, :dy) = _placeOf(child);
+    final Offset(:dx, :dy) = placeOf(child);
     transform.translateByDouble(dx, dy, 0, 1);
   }
 
   // The header is as far down as it takes for it to be seen at the top.
-  Offset _placeOf(RenderBox child) {
+  @override
+  Offset placeOf(RenderBox child) {
     if (child == childForSlot(PinnedHeaderSlot.header)) {
       final pixels = _position.hasPixels ? _position.pixels : 0.0;
       final last = max(0.0, size.height - child.size.height);
       return Offset(0, pixels.clamp(0.0, last));
     }
-    return switch (child.parentData) {
-      BoxParentData(:final offset) => offset,
-      _ => Offset.zero,
-    };
+    return super.placeOf(child);
   }
 }

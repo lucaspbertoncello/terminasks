@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
@@ -88,6 +89,31 @@ void main() {
     await settleLayer(tester);
 
     expect(hasFocus(tester, filterOption(0)), isTrue);
+  }, variant: onWindows);
+
+  testWidgets('f again takes the focus back to the list that it opened, and '
+      'Space chooses there', (tester) async {
+    final container = await _pump(tester);
+    await pressCharacter(tester, 'f');
+    await settleLayer(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await pressCharacter(tester, 'j');
+    await settleLayer(tester);
+    expect(hasFocus(tester, cardPart('t1')), isTrue);
+
+    await pressCharacter(tester, 'f');
+    await settleLayer(tester);
+    expect(hasFocus(tester, filterOption(0)), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await settleLayer(tester);
+
+    final filter = container.read(boardFilterProvider);
+    expect(filter.chosen(FilterFacet.category), hasLength(1));
+    final kept = await tester.runAsync(
+      () => container.read(tasksRepositoryProvider).find('t1'),
+    );
+    expect(kept, sampleTask());
   }, variant: onWindows);
 
   testWidgets('after j leaves an open list, Esc closes it and the card keeps '

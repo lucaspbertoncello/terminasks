@@ -21,7 +21,7 @@ class CardDragNotifier extends Notifier<CardDrag?> {
   int _origin = 0;
   bool _hasLanded = false;
   bool _isAnswered = false;
-  bool _isCancelled = false;
+  bool _isRefused = false;
   Task? _saved;
 
   @override
@@ -47,8 +47,8 @@ class CardDragNotifier extends Notifier<CardDrag?> {
   /// when nothing changed.
   Task? lastSaved() => _saved;
 
-  /// Whether the last card went back without being dropped anywhere else.
-  bool wasCancelled() => _isCancelled;
+  /// Whether what the last card that was dropped asked for was refused.
+  bool wasRefused() => _isRefused;
 
   /// Takes the card of [task] from [from], where it is seen in the window, by
   /// the point under [pointer]. It was at [place] in its column.
@@ -66,7 +66,7 @@ class CardDragNotifier extends Notifier<CardDrag?> {
     _origin = place;
     _hasLanded = false;
     _isAnswered = false;
-    _isCancelled = false;
+    _isRefused = false;
     _saved = null;
     state = (
       task: task,
@@ -121,14 +121,15 @@ class CardDragNotifier extends Notifier<CardDrag?> {
     final drag = state;
     if (drag != null && !drag.isFalling) {
       _isAnswered = true;
-      _isCancelled = true;
       _change(over: drag.task.status, place: _origin, isFalling: true);
     }
   }
 
-  /// The board shows the task as it was [saved], or nothing was with null.
-  void answer(Task? saved) {
+  /// The board shows the task as it was [saved]. With null nothing was: what the
+  /// drop asked for [isRefused], or it changed nothing.
+  void answer(Task? saved, {required bool isRefused}) {
     _isAnswered = true;
+    _isRefused = isRefused;
     _saved = saved;
     _endWhenDone();
   }

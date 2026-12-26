@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/filters/filter_counts_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 
 import '../../../support/input/click_on.dart';
@@ -68,6 +69,24 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  testWidgets('nothing is counted for a list that is not open', (tester) async {
+    final counted = <FilterFacet>[];
+    await pumpDay(
+      tester,
+      overrides: [
+        filterCountsProvider.overrideWith((_, facet) {
+          counted.add(facet);
+          return const {};
+        }),
+      ],
+    );
+    expect(counted, isEmpty);
+
+    await _clickButton(tester, FilterFacet.shift);
+
+    expect(counted, [FilterFacet.shift]);
   });
 
   testWidgets('a list opened by the keyboard takes the focus to its first '

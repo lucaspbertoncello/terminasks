@@ -20,13 +20,10 @@ final class NothingMoves extends BoardChange {
 /// Another day opened.
 final class AnotherDay extends BoardChange {
   /// Creates the change of day.
-  const AnotherDay({required this.isLater, required this.isAnotherWeek});
+  const AnotherDay({required this.isLater});
 
   /// Whether the new day comes after the old one.
   final bool isLater;
-
-  /// Whether the new day is of another week.
-  final bool isAnotherWeek;
 }
 
 /// Cards come in, go away and fly to another column or to another day, and the
@@ -86,10 +83,7 @@ BoardChange boardChange(
   Map<String, TaskTrip> trips = const {},
 }) {
   if (after.day != before.day) {
-    return AnotherDay(
-      isLater: after.day.isAfter(before.day),
-      isAnotherWeek: after.day.weekStart != before.day.weekStart,
-    );
+    return AnotherDay(isLater: after.day.isAfter(before.day));
   }
   if (before.columns == null ||
       after.columns == null ||

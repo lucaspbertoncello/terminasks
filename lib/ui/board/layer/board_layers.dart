@@ -46,8 +46,8 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   // The forms on their way out, the first to leave at the bottom.
   final List<_Shown> _leaving = [];
 
-  // Whether the Enter that is down is not for the board.
-  bool _isEnterIgnored = false;
+  // Whether the Enter or the Space that is down is not for the board.
+  bool _isPressIgnored = false;
 
   @override
   void initState() {
@@ -170,16 +170,18 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
     }
   }
 
-  /// Ignores an Enter pressed while a form leaves, until it is released: it is
-  /// the second one of who saved, and the button that got the focus back would
-  /// open another form.
+  /// Ignores an Enter or a Space pressed while a form leaves, until it is
+  /// released: it is the second one of who saved. The button that got the focus
+  /// back would open another form, and the card would complete its task.
   KeyEventResult _hearKey(KeyEvent event) {
-    if (!isEnter(event) || event is KeyUpEvent) {
+    final isPress =
+        isEnter(event) || event.logicalKey == LogicalKeyboardKey.space;
+    if (!isPress || event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
     if (event is KeyDownEvent) {
-      _isEnterIgnored = _open == null && _leaving.isNotEmpty;
+      _isPressIgnored = _open == null && _leaving.isNotEmpty;
     }
-    return _isEnterIgnored ? KeyEventResult.handled : KeyEventResult.ignored;
+    return _isPressIgnored ? KeyEventResult.handled : KeyEventResult.ignored;
   }
 }

@@ -20,7 +20,7 @@ class FilterBar extends StatefulWidget {
   const FilterBar({
     required this.filter,
     required this.categories,
-    required this.countsOf,
+    required this.counts,
     required this.count,
     required this.openFacet,
     required this.onOpenFacet,
@@ -30,6 +30,7 @@ class FilterBar extends StatefulWidget {
     required this.onSearch,
     required this.onLeaveSearch,
     required this.searchFocus,
+    required this.categoryListFocus,
     super.key,
   });
 
@@ -39,9 +40,8 @@ class FilterBar extends StatefulWidget {
   /// The categories there are.
   final List<Category> categories;
 
-  /// The tasks each option would bring, asked in [State.build] of the line and
-  /// only for the open facet.
-  final Map<String, int> Function(FilterFacet facet) countsOf;
+  /// The tasks that each option of the open list would bring, by its code.
+  final Map<String, int> counts;
 
   /// How many tasks the filter keeps, in words, or null until the day is read.
   final String? count;
@@ -70,6 +70,9 @@ class FilterBar extends StatefulWidget {
   /// The focus of the search field.
   final FocusNode searchFocus;
 
+  /// The focus of the first line of the list of the categories.
+  final FocusNode categoryListFocus;
+
   @override
   State<FilterBar> createState() => _FilterBarState();
 }
@@ -80,17 +83,20 @@ class _FilterBarState extends State<FilterBar> {
   // Besides the gap, after the label and before the count.
   static const double _margin = 4;
 
-  // Of each button and of the first line of its list.
-  final Map<FilterFacet, ({FocusNode button, FocusNode list})> _focusNodes = {
+  final Map<FilterFacet, FocusNode> _buttonFocus = {
+    for (final facet in FilterFacet.values) facet: FocusNode(),
+  };
+
+  // Of the first line of each list but the one of the categories.
+  final Map<FilterFacet, FocusNode> _listFocus = {
     for (final facet in FilterFacet.values)
-      facet: (button: FocusNode(), list: FocusNode()),
+      if (facet != FilterFacet.category) facet: FocusNode(),
   };
 
   @override
   void dispose() {
-    for (final (:button, :list) in _focusNodes.values) {
-      button.dispose();
-      list.dispose();
+    for (final node in [..._buttonFocus.values, ..._listFocus.values]) {
+      node.dispose();
     }
     super.dispose();
   }
@@ -128,15 +134,13 @@ class _FilterBarState extends State<FilterBar> {
               key: ValueKey('filterLabel'),
             ),
             wideGap,
-            for (final MapEntry(key: facet, value: nodes)
-                in _focusNodes.entries) ...[
+            for (final MapEntry(key: facet, value: focus)
+                in _buttonFocus.entries) ...[
               _FacetButton(
                 widget,
                 facet: facet,
-                nodes: nodes,
-                counts: widget.openFacet?.facet == facet
-                    ? widget.countsOf(facet)
-                    : const {},
+                focus: focus,
+                listFocus: _listFocus[facet] ?? widget.categoryListFocus,
               ),
               gap,
             ],
@@ -164,17 +168,16 @@ class _FacetButton extends StatelessWidget {
   const _FacetButton(
     this.bar, {
     required this.facet,
-    required this.nodes,
-    required this.counts,
+    required this.focus,
+    required this.listFocus,
   });
 
   final FilterBar bar;
   final FilterFacet facet;
+  final FocusNode focus;
 
-  // Of the button and of the first line of its list.
-  final ({FocusNode button, FocusNode list}) nodes;
-
-  final Map<String, int> counts;
+  // Of the first line of its list.
+  final FocusNode listFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -182,10 +185,10 @@ class _FacetButton extends StatelessWidget {
       facet: facet,
       filter: bar.filter,
       categories: bar.categories,
-      counts: counts,
+      counts: bar.counts,
       openFacet: bar.openFacet,
-      focusNode: nodes.button,
-      listFocusNode: nodes.list,
+      focusNode: focus,
+      listFocusNode: listFocus,
       onOpenFacet: bar.onOpenFacet,
       onToggle: (code) => bar.onToggle(facet, code),
       onClear: () => bar.onClear(facet),

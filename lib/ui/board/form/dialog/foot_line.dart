@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/slotted_box/slotted_box.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -56,7 +57,9 @@ class FootLine
 }
 
 class _RenderFootLine extends RenderBox
-    with SlottedContainerRenderObjectMixin<FootSlot, RenderBox> {
+    with
+        SlottedContainerRenderObjectMixin<FootSlot, RenderBox>,
+        SlottedBox<FootSlot> {
   _RenderFootLine(this._metrics);
 
   TerminalMetrics _metrics;
@@ -107,31 +110,5 @@ class _RenderFootLine extends RenderBox
     if (childForSlot(slot)?.parentData case final BoxParentData data) {
       data.offset = offset;
     }
-  }
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    for (final child in children) {
-      context.paintChild(child, offset + _placeOf(child));
-    }
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    return children.any(
-      (child) => result.addWithPaintOffset(
-        offset: _placeOf(child),
-        position: position,
-        hitTest: (result, position) =>
-            child.hitTest(result, position: position),
-      ),
-    );
-  }
-
-  Offset _placeOf(RenderBox child) {
-    return switch (child.parentData) {
-      BoxParentData(:final offset) => offset,
-      _ => Offset.zero,
-    };
   }
 }

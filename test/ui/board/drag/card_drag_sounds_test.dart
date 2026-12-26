@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -6,18 +5,9 @@ import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../../../support/drag/start_drag.dart';
 import '../../../support/sound/recorded_sounds.dart';
 import '../../../support/tasks/sample_task.dart';
-
-void _take(CardDragNotifier drag, {String id = 't1'}) {
-  drag.start(
-    sampleTask(id: id),
-    from: const Rect.fromLTWH(100, 200, 400, 100),
-    pointer: const Offset(150, 230),
-    isNarrow: false,
-    place: 2,
-  );
-}
 
 void main() {
   late RecordedSounds sounds;
@@ -29,12 +19,12 @@ void main() {
       overrides: [soundPlayerProvider.overrideWithValue(sounds.play)],
     );
     drag = container.read(cardDragProvider.notifier);
-    _take(drag);
+    takeInDrag(drag);
   });
 
   test('a card is heard as it is lifted, and not again while it is in the '
       'hand', () {
-    _take(drag, id: 't2');
+    takeInDrag(drag, id: 't2');
     drag
       ..aimAt(TaskStatus.done, 0)
       ..end();
@@ -65,7 +55,7 @@ void main() {
       drag
         ..end()
         ..end()
-        ..answer(null);
+        ..answer(null, isRefused: true);
 
       expect(sounds.asked, [AppSound.pickUp, AppSound.drop]);
     });
@@ -76,10 +66,13 @@ void main() {
       ..aimAt(TaskStatus.done, 0)
       ..drop()
       ..end()
-      ..answer(sampleTask().copyWith(status: TaskStatus.done));
+      ..answer(
+        sampleTask().copyWith(status: TaskStatus.done),
+        isRefused: false,
+      );
     expect(sounds.asked, [AppSound.pickUp]);
 
-    _take(drag);
+    takeInDrag(drag);
     drag
       ..drop()
       ..end();
