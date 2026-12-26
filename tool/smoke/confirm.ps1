@@ -7,8 +7,6 @@ the lines about what it saw. The functions that take $App need window_api.ps1.
 Usage: . "$PSScriptRoot/confirm.ps1"
 #>
 
-$TopBarHeight = 40
-
 # An annotation is a single line. The percent sign goes first: it starts the
 # codes of the other two.
 function Write-Annotation([string]$Kind, [string]$Text) {
@@ -54,14 +52,14 @@ function Confirm-AppTop([string]$Case, $App) {
   }
 }
 
-# The window has to cross the work area of a monitor, with the whole height of
-# its top bar inside: that is what the person grabs to move it.
-function Confirm-Reachable($App) {
-  $area = Get-WindowArea $App.Window
+# All that the app draws has to be inside the work area of a monitor. The borders
+# of the window are invisible, and may be outside.
+function Confirm-OnScreen([string]$Case, $App) {
+  $area = Get-AppArea $App.Window
   $work = Get-WorkArea $area
-  $barEnd = $area.Top + $TopBarHeight * $App.Scale
-  $crosses = $area.Left -lt $work.Right -and $area.Right -gt $work.Left
-  if (-not $crosses -or $area.Top -lt $work.Top -or $barEnd -gt $work.Bottom) {
-    Confirm-Equal 'missing monitor' "the top bar inside $work" "the window at $area"
+  $fits = $area.Left -ge $work.Left -and $area.Top -ge $work.Top -and
+    $area.Right -le $work.Right -and $area.Bottom -le $work.Bottom
+  if (-not $fits) {
+    Confirm-Equal "${Case}, place of the app" "all of it inside $work" $area
   }
 }

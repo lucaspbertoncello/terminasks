@@ -13,7 +13,8 @@ import 'package:window_manager/window_manager.dart';
 final class WindowManagerAppWindow with WindowListener implements AppWindow {
   WindowManagerAppWindow._(this._askToEnd);
 
-  // What the app needs to draw itself.
+  // What the app needs to draw itself. linux/runner/my_application.cc says it
+  // too: they change together.
   static const Size _minimumAppSize = Size(980, 640);
 
   // On Windows the least size is that of the whole window, and the library
