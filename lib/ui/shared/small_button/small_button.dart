@@ -48,8 +48,9 @@ class SmallButton extends StatelessWidget {
   /// What the button says.
   final String label;
 
-  /// What a click, Enter or Space does.
-  final VoidCallback onPressed;
+  /// What a click, Enter or Space does; null disables the button, which looks as
+  /// at rest and is out of Tab.
+  final VoidCallback? onPressed;
 
   /// What the button does, which is how it looks.
   final SmallButtonKind kind;
