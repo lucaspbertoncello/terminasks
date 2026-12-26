@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
@@ -75,6 +76,26 @@ void main() {
     expect(small.width, moreOrLessEquals(whole.width * 0.97));
     expect(small.height, moreOrLessEquals(whole.height * 0.97));
     expect(opacityAround(tester, linkMenu), 1);
+  }, variant: onWindows);
+
+  testWidgets('each key ends 6 px before the end of its line', (tester) async {
+    await pumpNoteText(tester, '[casa]($exampleAddress)');
+
+    await openLinkMenu(tester, letterPlace(0, 2));
+
+    // Exact: the comparison with today lets a part be 1 px to either side.
+    for (final name in linkMenuItems) {
+      final line = linkMenuItem(name);
+      final key = find.descendant(
+        of: line,
+        matching: find.byKey(const ValueKey('key')),
+      );
+      expect(
+        tester.getRect(line).right - tester.getRect(key).right,
+        moreOrLessEquals(6, epsilon: 0.01),
+        reason: name,
+      );
+    }
   }, variant: onWindows);
 
   testWidgets('near the right side of the window it stays 8 px from it', (

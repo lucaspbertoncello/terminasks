@@ -152,6 +152,37 @@ void main() {
     expect(await differences(null), hasLength(1));
   });
 
+  testWidgets('what is out of the key given is not compared', (tester) async {
+    await pumpLook(
+      tester,
+      look,
+      Stack(
+        children: [
+          DrawnPart(look, 'filterLabel'),
+          KeyedSubtree(
+            key: const ValueKey('panel'),
+            child: DrawnPart(look, 'filterLabel'),
+          ),
+        ],
+      ),
+      at: placeOf('filterLabel'),
+      tone: Tone.dark,
+    );
+
+    Future<List<String>> differences(Key? within) {
+      return lookDifferences(
+        tester,
+        look,
+        tone: Tone.dark,
+        covers: (path) => path == 'filterLabel',
+        within: within,
+      );
+    }
+
+    expect(await differences(null), ['filterLabel: is on the screen 2 times']);
+    expect(await differences(const ValueKey('panel')), isEmpty);
+  });
+
   testWidgets('to cover no part is a mistake', (tester) async {
     await pumpLook(
       tester,

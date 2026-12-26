@@ -13,6 +13,7 @@ import '../../support/pump/pump_agenda_day.dart';
 import '../../support/pump/pump_board.dart';
 import '../../support/pump/pump_day.dart';
 import '../../support/pump/pump_layers.dart';
+import '../../support/pump/pump_note_page.dart';
 import '../../support/pump/pump_notes.dart';
 import '../../support/pump/pump_routines.dart';
 import '../../support/pump/pump_task_form.dart';
@@ -130,6 +131,27 @@ void main() {
       'newFolder',
       'list',
     ]);
+  });
+
+  testWidgets('an open note fits, with its buttons', (tester) async {
+    await pumpNotes(tester, font: _widest, physicalSize: _smallest);
+
+    await clickOn(tester, find.text('mudança'));
+    await settleLayer(tester);
+
+    _expectWholeIn(tester, tester.getRect(notesPanel), [
+      'back',
+      'heading',
+      'close',
+      'folder',
+      'delete',
+      'text',
+      'foot',
+    ]);
+    // The least that is left for the title beside the buttons.
+    final title = tester.getRect(noteTitle);
+    expect(title.width, greaterThanOrEqualTo(120));
+    expect(title.right, lessThan(tester.getRect(noteFolder).left));
   });
 
   for (final day in [Day(2026, 12, 21), Day(2026, 12, 27)]) {

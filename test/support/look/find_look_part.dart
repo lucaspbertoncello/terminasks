@@ -21,18 +21,26 @@ typedef FoundPart = ({RenderBox box, Rect rect, List<WrittenRun> runs});
 /// that of the panel.
 ///
 /// The `extra` of a card has no key: it is a piece of the text of its `due`.
-List<FoundPart> findLookPart(WidgetTester tester, TodayLook look, String path) {
+///
+/// With [within], only what has this key and what is inside of it is looked at:
+/// the title of an open note is not the one of a card.
+List<FoundPart> findLookPart(
+  WidgetTester tester,
+  TodayLook look,
+  String path, {
+  Key? within,
+}) {
   final names = path.split('/');
   if (names.last == 'extra') {
     final due = [...names.take(names.length - 1), 'due'].join('/');
     final text = look.parts[path]?.text ?? '';
     return [
-      for (final found in findLookPart(tester, look, due))
+      for (final found in findLookPart(tester, look, due, within: within))
         ?_pieceOf(found, text),
     ];
   }
   return [
-    for (final element in _keyedElements(tester, names, look))
+    for (final element in _keyedElements(tester, names, look, within))
       if (element.renderObject case final RenderBox box)
         (
           box: box,
@@ -46,6 +54,7 @@ List<Element> _keyedElements(
   WidgetTester tester,
   List<String> names,
   TodayLook look,
+  Key? within,
 ) {
   final found = <Element>[];
   void visit(Element element, List<String> keysAbove) {
@@ -59,7 +68,15 @@ List<Element> _keyedElements(
     element.debugVisitOnstageChildren((child) => visit(child, keys));
   }
 
-  tester.binding.rootElement?.visitChildren((child) => visit(child, const []));
+  void enter(Element element) {
+    if (within == null || element.widget.key == within) {
+      visit(element, const []);
+    } else {
+      element.debugVisitOnstageChildren(enter);
+    }
+  }
+
+  tester.binding.rootElement?.visitChildren(enter);
   return found;
 }
 
