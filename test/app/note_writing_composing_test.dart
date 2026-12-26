@@ -60,6 +60,27 @@ void main() {
     }, variant: onWindows);
   }
 
+  testWidgets('Shift and a click in the void select from the letter that is '
+      'being composed to the end, also when that puts an address away', (
+    tester,
+  ) async {
+    const address = 'https://frete.example.com/a/b/c/d/e/f/g';
+    await pumpWriting(tester, ' fim');
+    noteFieldText(tester).selection = const TextSelection.collapsed(offset: 0);
+    await insertInNote(tester, address);
+    await insertInNote(tester, '"', isComposing: true);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await _clickInVoid(tester);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+
+    expect(tester.takeException(), isNull);
+    final text = noteFieldText(tester);
+    expect(shownInNote(tester), '[frete.example.com]↗" fim');
+    expect(text.selection.textInside(text.text), ' fim');
+    expect(text.selection.extentOffset, text.text.length);
+  }, variant: onWindows);
+
   for (final (name, goAway, isStillWriting) in [
     (
       'a click out of the panel',

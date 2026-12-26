@@ -32,6 +32,7 @@ const Map<String, List<String>> _forbidden = {
     'dart:ffi',
     'package:window_manager/window_manager.dart',
     'package:win32/win32.dart',
+    'package:url_launcher/url_launcher.dart',
     'package:terminasks/data/tasks/task_repository.dart',
     'package:terminasks/data/tasks/tasks_provider_row.dart',
     'package:terminasks/data/database/app_database_provider.dart',
@@ -43,6 +44,8 @@ const Map<String, List<String>> _forbidden = {
     'package:cupertino_ui/cupertino_ui.dart',
     'package:window_manager/window_manager.dart',
     'package:win32/win32.dart',
+    'package:url_launcher/url_launcher.dart',
+    'package:url_launcher_windows/url_launcher_windows.dart',
     '../ui/tasks/task_card.dart',
   ],
   'lib/app/windows_only/sound_voices.dart': ['package:win32/win32.dart'],
@@ -78,6 +81,9 @@ const Map<String, List<String>> _allowed = {
   ],
   'lib/app/window/window_manager_app_window.dart': [
     'package:window_manager/window_manager.dart',
+  ],
+  'lib/app/links/open_with_system.dart': [
+    'package:url_launcher/url_launcher.dart',
   ],
   'lib/app/sound/windows_sound_device.dart': ['package:win32/win32.dart'],
   'lib/app/windows_vault.dart': ['package:win32/win32.dart'],

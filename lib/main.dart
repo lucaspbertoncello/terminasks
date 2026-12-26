@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/app/links/open_with_system.dart';
 import 'package:terminasks/app/logs/report_errors.dart';
 import 'package:terminasks/app/menu/mac_menu.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion.dart';
@@ -66,6 +67,7 @@ Future<void> main() async {
       window: window,
       report: _log.write,
       playSound: playSound,
+      openLink: openWithSystem,
       vault: _vault,
       appBuild: _build,
     ),

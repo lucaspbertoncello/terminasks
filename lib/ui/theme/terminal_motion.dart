@@ -50,6 +50,9 @@ final class TerminalMotion {
   /// A list that opens.
   Duration get popover => _milliseconds(160);
 
+  /// The menu of a link that opens.
+  Duration get linkMenuIn => _milliseconds(140);
+
   /// The calendar of the board that opens.
   Duration get calendarIn => _milliseconds(240);
 

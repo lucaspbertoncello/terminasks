@@ -33,8 +33,9 @@ class PopoverPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final snap = theme.metrics.snap;
-    final (:time, :way, :scale) =
-        entrance ?? (time: theme.motion.popover, way: _usualWay, scale: 1);
+    final PopoverEntrance(:time, :way, :scale, :from) =
+        entrance ??
+        PopoverEntrance(time: theme.motion.popover, way: _usualWay, scale: 1);
     return TweenAnimationBuilder(
       tween: Tween<double>(begin: 0, end: 1),
       duration: time,
@@ -45,6 +46,7 @@ class PopoverPanel extends StatelessWidget {
           offset: Offset(0, (shown - 1) * way),
           child: Transform.scale(
             scale: scale + (1 - scale) * shown,
+            alignment: from,
             child: box,
           ),
         ),

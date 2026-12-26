@@ -1,39 +1,26 @@
-import 'dart:ui';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/input/turn_wheel.dart';
 import '../support/input/write_in_note.dart';
+import '../support/platform/focus_window.dart';
 import '../support/platform/on_windows.dart';
 import '../support/platform/window_visibility.dart';
 import '../support/pump/pump_note_page.dart';
 import '../support/pump/pump_note_text.dart';
 import '../support/pump/pump_writing.dart';
 
-/// Tells the app that its window has the keyboard, or has lost it.
-Future<void> _focusWindow(WidgetTester tester, {required bool isFocused}) {
-  tester.binding.handleViewFocusChanged(
-    ViewFocusEvent(
-      viewId: tester.view.viewId,
-      state: isFocused ? ViewFocusState.focused : ViewFocusState.unfocused,
-      direction: ViewFocusDirection.undefined,
-    ),
-  );
-  return tester.pump();
-}
-
 void main() {
   for (final (name, leave, comeBack) in [
     (
       'the window without the focus, and then inactive',
       (WidgetTester tester) async {
-        await _focusWindow(tester, isFocused: false);
+        await focusWindow(tester, isFocused: false);
         await loseWindow(tester);
       },
       (WidgetTester tester) async {
         showWindow(tester);
-        await _focusWindow(tester, isFocused: true);
+        await focusWindow(tester, isFocused: true);
       },
     ),
     (
@@ -91,14 +78,14 @@ void main() {
       scroll.jumpTo(100);
       await tester.pump();
 
-      await _focusWindow(tester, isFocused: false);
+      await focusWindow(tester, isFocused: false);
       await turnWheel(
         tester,
         tester.getCenter(noteTextPlace),
         const Offset(0, 300),
       );
       expect(scroll.pixels, 400);
-      await _focusWindow(tester, isFocused: true);
+      await focusWindow(tester, isFocused: true);
       await comeBack(tester);
       await tester.pumpAndSettle();
 
@@ -115,8 +102,8 @@ void main() {
     await pumpWriting(tester, '[a](https://a.example.com)');
     await insertInNote(tester, '´', isComposing: true);
 
-    await _focusWindow(tester, isFocused: false);
-    await _focusWindow(tester, isFocused: true);
+    await focusWindow(tester, isFocused: false);
+    await focusWindow(tester, isFocused: true);
     await tester.sendKeyEvent(LogicalKeyboardKey.home);
     await tester.pump();
     await typeInNote(tester, 'b');

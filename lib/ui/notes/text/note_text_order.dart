@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
+import 'package:terminasks/ui/notes/links/link_menu.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 
 /// Takes Tab from the text of a note itself to its links and boxes, in the order
@@ -56,9 +58,12 @@ class _NoteTextOrderState extends State<NoteTextOrder> {
   void _showFocused() {
     final FocusManager(:primaryFocus, :rootScope, :highlightMode) =
         FocusManager.instance;
-    // The root has it while the window does not, and then gives it back: the
-    // text stays where the person left it.
-    if (primaryFocus == rootScope || primaryFocus == _last) {
+    // The root has it while the window does not, and the menu of a link while
+    // it is open; then they give it back, and the text stays where the person
+    // left it.
+    if (primaryFocus == rootScope ||
+        primaryFocus == _last ||
+        isFocusIn<LinkMenu>()) {
       return;
     }
     _last = primaryFocus;

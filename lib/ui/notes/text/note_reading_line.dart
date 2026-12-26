@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/lines/note_line.dart';
 import 'package:terminasks/domain/notes/lines/note_line_kind.dart';
 import 'package:terminasks/domain/notes/lines/note_part.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_box_area.dart';
 import 'package:terminasks/ui/notes/text/note_line_area.dart';
 import 'package:terminasks/ui/notes/text/note_line_span.dart';
@@ -23,6 +24,7 @@ class NoteReadingLine extends StatefulWidget {
     required this.style,
     required this.onToggle,
     required this.onOpenLink,
+    required this.onLinkMenu,
     super.key,
   });
 
@@ -47,6 +49,9 @@ class NoteReadingLine extends StatefulWidget {
 
   /// Opens the link of the note with the number it is given.
   final void Function(int link) onOpenLink;
+
+  /// Asks for the menu of a link of the note.
+  final ValueChanged<LinkPlace> onLinkMenu;
 
   @override
   State<NoteReadingLine> createState() => _NoteReadingLineState();
@@ -84,7 +89,7 @@ class _NoteReadingLineState extends State<NoteReadingLine> {
       final start = at;
       at += part.text.length;
       if (part.kind == NotePartKind.link) {
-        areas.add(_linkArea(part.text, link++, start: start));
+        areas.add(_linkArea(part, link++, start: start));
       } else if (part.kind == NotePartKind.lineMark &&
           kind == NoteLineKind.done) {
         box = _boxArea(start, at, isDone: true);
@@ -121,7 +126,8 @@ class _NoteReadingLineState extends State<NoteReadingLine> {
     );
   }
 
-  TextArea _linkArea(String word, int number, {required int start}) {
+  TextArea _linkArea(NotePart part, int number, {required int start}) {
+    final NotePart(text: word, :address) = part;
     return TextArea(
       start: start,
       end: start + word.length,
@@ -132,6 +138,8 @@ class _NoteReadingLineState extends State<NoteReadingLine> {
           pieces: pieces,
           word: word,
           onOpen: () => widget.onOpenLink(number),
+          onMenu: (at) =>
+              widget.onLinkMenu((link: number, address: address ?? '', at: at)),
         ),
       ),
     );

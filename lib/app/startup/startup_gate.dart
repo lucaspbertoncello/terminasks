@@ -20,6 +20,8 @@ import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/backup/restore_backup_provider.dart';
+import 'package:terminasks/ui/notes/links/link_opener.dart';
+import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -40,6 +42,7 @@ class StartupGate extends StatefulWidget {
     required this.window,
     required this.report,
     required this.playSound,
+    required this.openLink,
     required this.vault,
     required this.appBuild,
     super.key,
@@ -65,6 +68,9 @@ class StartupGate extends StatefulWidget {
 
   /// Plays the sounds of the app in this computer.
   final SoundPlayer playSound;
+
+  /// Opens the links of the notes out of the app.
+  final LinkOpener openLink;
 
   /// The vault of passwords of the system.
   final SecretStore vault;
@@ -105,6 +111,7 @@ class _StartupGateState extends State<StartupGate> {
         reportErrorProvider.overrideWithValue(widget.report),
         asksForLessMotionProvider.overrideWithValue(widget.asksForLessMotion),
         soundPlayerProvider.overrideWithValue(widget.playSound),
+        linkOpenerProvider.overrideWithValue(widget.openLink),
         secretStoreProvider.overrideWithValue(widget.vault),
         appBuildProvider.overrideWithValue(widget.appBuild),
         restoreBackupProvider.overrideWithValue(_restore),

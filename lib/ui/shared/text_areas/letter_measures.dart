@@ -32,3 +32,10 @@ LetterMeasures measureLetters(TextStyle style, {required StrutStyle strut}) {
   painter.dispose();
   return measures;
 }
+
+/// From where to where the letters of [measures] go in their line, from its
+/// top, as in a browser, which rounds the font.
+({double top, double bottom}) letterRows(LetterMeasures measures) {
+  final (:foot, :ascent, :descent, line: _) = measures;
+  return (top: foot - ascent.round(), bottom: foot + descent.round());
+}

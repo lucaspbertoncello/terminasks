@@ -15,6 +15,7 @@ class OptionLine extends StatelessWidget {
     required this.duration,
     required this.child,
     this.line = TerminalTypography.smallLine,
+    this.end = _side,
     super.key,
   });
 
@@ -38,17 +39,24 @@ class OptionLine extends StatelessWidget {
   /// How high [child] is: a line of small text, or what is given.
   final double line;
 
+  /// The room after [child].
+  final double end;
+
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics, :motion, :typography) =
         TerminalTheme.of(context);
     final room = metrics.snap(height) - metrics.snap(line);
-    final side = metrics.snap(_side);
     return AnimatedContainer(
       duration: duration,
       curve: motion.soft,
       height: metrics.snap(height),
-      padding: EdgeInsets.fromLTRB(side, metrics.snap(room / 2), side, 0),
+      padding: EdgeInsets.fromLTRB(
+        metrics.snap(_side),
+        metrics.snap(room / 2),
+        metrics.snap(end),
+        0,
+      ),
       decoration: BoxDecoration(
         color: isLit ? colors.bg3 : null,
         borderRadius: BorderRadius.circular(TerminalCorners.control),

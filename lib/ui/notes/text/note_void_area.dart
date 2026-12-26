@@ -57,10 +57,12 @@ class _NoteVoidAreaState extends State<NoteVoidArea> {
       return;
     }
     final NoteVoidArea(:controller, :focusNode) = widget;
-    final before = controller.selection.baseOffset;
-    controller.placeCaret();
     if (HardwareKeyboard.instance.isShiftPressed) {
-      controller.selection = controller.selection.copyWith(baseOffset: before);
+      controller.selection = controller.selection.copyWith(
+        extentOffset: controller.text.length,
+      );
+    } else {
+      controller.placeCaret();
     }
     _base = controller.selection.baseOffset;
     focusNode.requestFocus();

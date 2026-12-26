@@ -6,6 +6,7 @@ import 'package:terminasks/domain/notes/lines/continue_list.dart';
 import 'package:terminasks/domain/notes/lines/note_edit.dart';
 import 'package:terminasks/domain/notes/lines/toggle_box.dart';
 import 'package:terminasks/domain/notes/links/fold_links.dart';
+import 'package:terminasks/domain/notes/links/open_link.dart';
 import 'package:terminasks/domain/notes/links/paste_in_note.dart';
 import 'package:terminasks/domain/notes/links/settle_links.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
@@ -66,6 +67,22 @@ final class NoteFieldActions {
     if (edit != null) {
       _settle(edit);
     }
+  }
+
+  /// Takes the address of the link number [link], from 0, back out into sight,
+  /// selected to be changed.
+  void editLink(int link) {
+    final NoteTextController(:text, :links, :marks) = _controller;
+    final found = links.elementAtOrNull(link);
+    if (found == null) {
+      return;
+    }
+    final opened = openLink(text, found, marks);
+    _put(
+      opened.text,
+      TextSelection(baseOffset: opened.start, extentOffset: opened.end),
+      SelectionChangedCause.keyboard,
+    );
   }
 
   void _settle(NoteEdit edit) {

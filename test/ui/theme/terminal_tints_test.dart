@@ -32,6 +32,7 @@ Map<String, Color> _today(Tone tone) {
     'struckNote': colors.fg3.withValues(alpha: 0.6),
     'linkLine': accent.withValues(alpha: 0.55),
     'linkGround': accent.withValues(alpha: 0.12),
+    'linkArrowGround': accent.withValues(alpha: 0.16),
   };
 }
 
@@ -70,5 +71,6 @@ Map<String, Color> _byName(TerminalTints tints) {
     'struckNote': tints.struckNote,
     'linkLine': tints.linkLine,
     'linkGround': tints.linkGround,
+    'linkArrowGround': tints.linkArrowGround,
   };
 }

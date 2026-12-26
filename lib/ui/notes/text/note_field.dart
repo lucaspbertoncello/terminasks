@@ -1,9 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
+import 'package:terminasks/ui/notes/text/caret_reveal_gate.dart';
 import 'package:terminasks/ui/notes/text/note_field_actions.dart';
+import 'package:terminasks/ui/notes/text/note_field_focus.dart';
 import 'package:terminasks/ui/notes/text/note_field_keys.dart';
+import 'package:terminasks/ui/notes/text/note_field_links.dart';
 import 'package:terminasks/ui/notes/text/note_field_text.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_typing.dart';
@@ -22,6 +24,8 @@ class NoteField extends ConsumerStatefulWidget {
     required this.isWriting,
     required this.onChanged,
     required this.onLeave,
+    required this.onLinkMenu,
+    required this.onOpenLink,
     super.key,
   });
 
@@ -42,11 +46,18 @@ class NoteField extends ConsumerStatefulWidget {
   /// focus, or by taking it somewhere else.
   final VoidCallback onLeave;
 
+  /// Asks for the menu of a link.
+  final ValueChanged<LinkPlace> onLinkMenu;
+
+  /// Opens a link of the text, by its number from the start, from 0.
+  final void Function(int link) onOpenLink;
+
   @override
-  ConsumerState<NoteField> createState() => _NoteFieldState();
+  ConsumerState<NoteField> createState() => NoteFieldState();
 }
 
-class _NoteFieldState extends ConsumerState<NoteField> {
+/// The field of a note, for who opens a menu over it or changes a link.
+class NoteFieldState extends ConsumerState<NoteField> {
   static const Duration _linkChangedTime = Duration(milliseconds: 1400);
 
   final GlobalKey<EditableTextState> _field = GlobalKey();
@@ -63,22 +74,22 @@ class _NoteFieldState extends ConsumerState<NoteField> {
     onEscape: _escape,
   );
 
-  bool _hadFocus = false;
-
-  // Whether it was another window that took the keyboard.
-  bool _isWindowLeft = false;
+  late final NoteFieldFocus _focus;
 
   @override
   void initState() {
     super.initState();
-    _hadFocus = widget.focusNode.hasFocus;
-    widget.focusNode.addListener(_followFocus);
+    _focus = NoteFieldFocus(
+      widget.focusNode,
+      onLost: _finishTyping,
+      onLeave: () => widget.onLeave(),
+    );
     widget.controller.addListener(_followText);
   }
 
   @override
   void dispose() {
-    widget.focusNode.removeListener(_followFocus);
+    _focus.dispose();
     widget.controller.removeListener(_followText);
     super.dispose();
   }
@@ -91,20 +102,27 @@ class _NoteFieldState extends ConsumerState<NoteField> {
         onKey: _keys.hear,
         child: Actions(
           actions: _actions.byIntent,
-          child: MouseRegion(
-            cursor: SystemMouseCursors.text,
-            child: NoteVoidArea(
+          child: NoteFieldLinks(
+            controller: widget.controller,
+            editableKey: _field,
+            onOpenLink: widget.onOpenLink,
+            onLinkMenu: widget.onLinkMenu,
+            builder: (_, lights) => NoteVoidArea(
               controller: widget.controller,
               focusNode: widget.focusNode,
               editableKey: _field,
               child: Align(
                 alignment: Alignment.topCenter,
-                child: NoteFieldText(
-                  controller: widget.controller,
-                  focusNode: widget.focusNode,
-                  editableKey: _field,
-                  typing: _typing,
-                  onChanged: widget.onChanged,
+                child: CaretRevealGate(
+                  isShut: () => _focus.isStill,
+                  child: NoteFieldText(
+                    controller: widget.controller,
+                    focusNode: widget.focusNode,
+                    editableKey: _field,
+                    typing: _typing,
+                    lights: lights,
+                    onChanged: widget.onChanged,
+                  ),
                 ),
               ),
             ),
@@ -114,52 +132,22 @@ class _NoteFieldState extends ConsumerState<NoteField> {
     );
   }
 
+  /// See [NoteFieldFocus.lend].
+  void lendFocus() => _focus.lend();
+
+  /// See [NoteFieldFocus.endLoan].
+  void endLoan() => _focus.endLoan();
+
+  /// Takes the address of the link number [link], from 0, back out into sight,
+  /// selected to be changed.
+  void editLink(int link) {
+    _focus.showCaret();
+    _actions.editLink(link);
+  }
+
   void _escape() {
     _finishTyping();
     widget.onLeave();
-  }
-
-  void _followFocus() {
-    final hadFocus = _hadFocus;
-    _hadFocus = widget.focusNode.hasFocus;
-    if (_hadFocus) {
-      _stayInPlace();
-      return;
-    }
-    if (!hadFocus) {
-      return;
-    }
-    _finishTyping();
-    // While another window has the keyboard the root holds the focus, to give
-    // it back.
-    final FocusManager(:primaryFocus, :rootScope) = FocusManager.instance;
-    if (primaryFocus == rootScope) {
-      _isWindowLeft = true;
-    } else {
-      widget.onLeave();
-    }
-  }
-
-  /// Coming back from another window does not scroll: the note stays where it
-  /// is now, as the wheel turns it also without the keyboard. Flutter goes to
-  /// the caret whenever the focus comes: it asks for it right after this, to
-  /// begin once the frame is done, and there it is stopped.
-  void _stayInPlace() {
-    if (!_isWindowLeft) {
-      return;
-    }
-    _isWindowLeft = false;
-    final place = Scrollable.maybeOf(context)?.position.pixels;
-    if (place == null) {
-      return;
-    }
-    scheduleMicrotask(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          Scrollable.maybeOf(context)?.position.jumpTo(place);
-        }
-      });
-    });
   }
 
   /// A letter stops being composed also when the caret goes away from it.

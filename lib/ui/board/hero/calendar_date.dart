@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
+import 'package:terminasks/ui/shared/popover/popover_entrance.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The date of the open day, which opens the calendar that hangs from it and
@@ -50,7 +51,11 @@ class CalendarDate extends ConsumerWidget {
       gap: _gap,
       indent: _gap,
       padding: EdgeInsets.zero,
-      entrance: (time: motion.calendarIn, way: _way, scale: _scale),
+      entrance: PopoverEntrance(
+        time: motion.calendarIn,
+        way: _way,
+        scale: _scale,
+      ),
       panelKey: const ValueKey('calendar'),
       builder: (_) => const MonthCalendarView(),
       child: DayDate(

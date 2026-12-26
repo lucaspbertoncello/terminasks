@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/notes/text/note_field_painter.dart';
+import 'package:terminasks/ui/notes/text/note_link_lights.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_text_style.dart';
 import 'package:terminasks/ui/notes/text/note_typing.dart';
@@ -15,6 +16,7 @@ class NoteFieldText extends StatelessWidget {
     required this.focusNode,
     required this.editableKey,
     required this.typing,
+    required this.lights,
     required this.onChanged,
     super.key,
   });
@@ -30,6 +32,9 @@ class NoteFieldText extends StatelessWidget {
 
   /// What all that is typed goes through.
   final NoteTyping typing;
+
+  /// How much each link is lit.
+  final NoteLinkLights lights;
 
   /// Called at each change that the person makes in the text.
   final VoidCallback onChanged;
@@ -55,6 +60,7 @@ class NoteFieldText extends StatelessWidget {
       theme,
       controller,
       editableKey,
+      lights,
       layer: layer,
       corner: corner,
     );
@@ -76,6 +82,8 @@ class NoteFieldText extends StatelessWidget {
           right: style.sideRoom - _cursorGap - theme.metrics.hairline,
         ),
         inputFormatters: [typing],
+        // It is of who hears the mouse on the links.
+        mouseCursor: MouseCursor.defer,
         onChanged: (_) => onChanged(),
       ),
     );
