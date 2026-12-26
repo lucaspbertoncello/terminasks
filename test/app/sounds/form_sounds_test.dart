@@ -81,7 +81,7 @@ void main() {
         tester,
         inOrder([_tab, _tab]),
         // From the title to the day. The first Esc closes the list of hours.
-        before: [_escape, _escape, openFormOf('bill'), _tab, _tab],
+        before: [_escape, _escape, openFormOf('bill'), _tab, _tab, _tab],
       ),
       isEmpty,
     );
