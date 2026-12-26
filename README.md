@@ -61,6 +61,8 @@ The app keeps its data in a local SQLite file, outside this repository. Only a p
 
 On Linux, `$XDG_DATA_HOME` takes the place of `~/.local/share` when it is set.
 
-An error that nobody expected leaves a trace in `erros.log`, in that same folder: `%APPDATA%\terminasks\erros.log` in the published version on Windows, for instance. Each entry has the time, the version (`teste` in a build for tests), the kind of the error, the code that SQLite or the system gave, and the path in the code, with the name of the read when that path does not tell it. It never has the message of the error, nor anything of a task or of a note. At 256 KB the file becomes `erros-anterior.log`, in the place of the one before, and a new one starts. Nothing leaves the computer.
+An error that nobody expected leaves a trace in `erros.log`, in that same folder: `%APPDATA%\terminasks\erros.log` in the published version on Windows, for instance. Each entry has the time, the version (`teste` in a build for tests), the kind of the error, the code that SQLite or the system gave, and the path in the code, with the name of the read when that path does not tell it. It never has the message of the error, nor anything of a task or of a note. At 256 KB the file becomes `erros-anterior.log`, in the place of the one before, and a new one starts. It never leaves the computer.
+
+Once a day, the app puts a copy of the data in `copias`, inside that folder, and keeps the 14 newest.
 
 No credential, personal data or database file belongs in the code, in the tests or in the history.
