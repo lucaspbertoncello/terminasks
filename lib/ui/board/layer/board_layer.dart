@@ -31,6 +31,12 @@ final class CategoriesLayer extends BoardLayer {
   const CategoriesLayer();
 }
 
+/// The list of the routines, each to edit or to stop, and a new one to create.
+final class RoutineListLayer extends BoardLayer {
+  /// Creates the list.
+  const RoutineListLayer();
+}
+
 /// The calendar of the month, under the date. The board stays alive under it.
 final class MonthCalendarLayer extends BoardLayer {
   /// Creates the calendar.

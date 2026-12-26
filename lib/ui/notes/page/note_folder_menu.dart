@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/shared/choice_list/choice_list.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The button that says the folder of the open note, and the list that hangs
@@ -77,7 +77,7 @@ class _NoteFolderMenuState extends State<NoteFolderMenu> {
           onClose: () => _closeTo(focus),
           maxWidth: metrics.snap(_maxWidth) - 2 * metrics.hairline,
         ),
-        child: NotesChip(
+        child: SmallButton(
           key: const ValueKey('folder'),
           label: 'pasta: ${folder?.name ?? _root}',
           opensList: true,

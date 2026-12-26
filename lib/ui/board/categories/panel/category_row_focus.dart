@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/layer/line_focus.dart';
 
 /// The focus of each thing of one line of the categories that the panel may
 /// send it to, and of the line. The colors keep their own, as radio buttons.
-final class CategoryRowFocus {
-  /// What holds all that is in the line, and takes no focus.
-  final FocusNode line = FocusNode();
-
+final class CategoryRowFocus extends LineFocus {
   /// The focus of the field with the name.
   final FocusNode name = FocusNode();
 
@@ -15,11 +13,11 @@ final class CategoryRowFocus {
   /// The focus of `manter`, in the question.
   final FocusNode keep = FocusNode();
 
-  /// Lets them go.
+  @override
   void dispose() {
-    line.dispose();
     name.dispose();
     delete.dispose();
     keep.dispose();
+    super.dispose();
   }
 }

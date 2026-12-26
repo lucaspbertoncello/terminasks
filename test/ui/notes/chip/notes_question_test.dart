@@ -2,8 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/style_of.dart';
@@ -36,13 +36,13 @@ void main() {
 
     expect(tester.getSize(find.byType(NotesQuestion)).height, 24);
     final text = tester.getRect(find.text('excluir a nota?'));
-    final chips = tester.widgetList<NotesChip>(find.byType(NotesChip));
+    final chips = tester.widgetList<SmallButton>(find.byType(SmallButton));
     expect(
       [for (final chip in chips) (chip.label, chip.kind)],
-      [('excluir', NotesChipKind.confirm), ('manter', NotesChipKind.plain)],
+      [('excluir', SmallButtonKind.confirm), ('manter', SmallButtonKind.plain)],
     );
-    final confirm = tester.getRect(find.byType(NotesChip).first);
-    final keep = tester.getRect(find.byType(NotesChip).last);
+    final confirm = tester.getRect(find.byType(SmallButton).first);
+    final keep = tester.getRect(find.byType(SmallButton).last);
     expect(text.left, 10);
     expect(confirm.left, moreOrLessEquals(text.right + 6, epsilon: 0.5));
     expect(keep.left, confirm.right + 6);

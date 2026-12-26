@@ -3,8 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/fakes/fake_notes_list_actions.dart';
@@ -46,7 +46,7 @@ void main() {
   ) async {
     await pumpNotesList(tester);
 
-    expect(find.byType(NotesChip), findsNothing);
+    expect(find.byType(SmallButton), findsNothing);
     expect(find.text('hoje'), findsOneWidget);
     expect(_inHouseRow('side'), findsOneWidget);
     expect(groundOf(tester, listPart('folder:house', 'row'))?.a ?? 0, 0);
@@ -73,7 +73,7 @@ void main() {
     final row = tester.getRect(houseRow);
     final chips = [
       for (var at = 0; at < 3; at++)
-        tester.getRect(find.byType(NotesChip).at(at)),
+        tester.getRect(find.byType(SmallButton).at(at)),
     ];
     expect(chips[2].right, row.right - 6);
     expect(chips[1].right, chips[2].left - 4);
@@ -92,7 +92,7 @@ void main() {
 
     await mouse.moveTo(Offset.zero);
     await tester.pumpAndSettle();
-    expect(find.byType(NotesChip), findsNothing);
+    expect(find.byType(SmallButton), findsNothing);
     expect(_inHouseRow('side'), findsOneWidget);
     expect(groundOf(tester, houseRow)?.a ?? 0, 0);
   });
@@ -174,7 +174,7 @@ void main() {
 
     expectWholePixels([
       for (var at = 0; at < 3; at++)
-        tester.getRect(find.byType(NotesChip).at(at)),
+        tester.getRect(find.byType(SmallButton).at(at)),
     ], 1.25);
   });
 }

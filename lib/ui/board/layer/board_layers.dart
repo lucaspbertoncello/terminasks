@@ -13,6 +13,7 @@ import 'package:terminasks/ui/board/layer/help_layer_view.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
+import 'package:terminasks/ui/board/routines/list/routine_list_view.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -88,6 +89,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
       CategoriesLayer() => CategoriesPanelView(onClose: () => _close(shown)),
+      RoutineListLayer() => RoutineListView(onClose: () => _close(shown)),
       MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
     };
   }
@@ -150,6 +152,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       case TaskFormLayer(target: NewTaskTarget() || RoutineTarget()):
       case HelpLayer():
       case CategoriesLayer():
+      case RoutineListLayer():
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));
         }

@@ -4,6 +4,7 @@ import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/ui/board/categories/panel/categories_focus.dart';
 import 'package:terminasks/ui/board/categories/panel/category_row.dart';
 import 'package:terminasks/ui/board/categories/panel/new_category_row.dart';
+import 'package:terminasks/ui/board/layer/panel_focus.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -73,7 +74,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
     final CategoriesPanel(categories: before) = oldWidget;
     final left = widget.categories;
     if (_focus.newName.hasFocus && left.length != before.length) {
-      _focus.keepInSight(_focus.newName);
+      keepInSight(_focus.newName);
     }
     for (final Category(:id) in before) {
       if (left.any((category) => category.id == id)) {
@@ -106,13 +107,13 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
     _asked = null;
     if (widget.categories.any((category) => category.id == id)) {
       setState(() => _question = (id: id, isUsed: isUsed));
-      _focus.give(_focus.of(id).keep);
+      giveFocusInSight(_focus.of(id).keep);
     }
   }
 
   void _keep(String id) {
     setState(() => _question = null);
-    _focus.give(_focus.of(id).delete);
+    giveFocusInSight(_focus.of(id).delete);
   }
 
   Future<void> _delete(String id) async {
@@ -132,13 +133,13 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
   }
 
   /// Gives the focus of the line [id] to who [findHeir] finds, unless it is
-  /// somewhere else by now. A click on `excluir` of the question leaves it
-  /// nowhere.
+  /// somewhere else by now.
   void _passFocusOf(String id, FocusNode Function() findHeir) {
-    final isOfQuestion = _question?.id == id && _focus.isNowhere;
-    if (isOfQuestion || _focus.isIn(id)) {
-      _focus.give(findHeir());
-    }
+    passFocusOfLine(
+      isInLine: _focus.isIn(id),
+      isAsked: _question?.id == id,
+      findHeir: findHeir,
+    );
   }
 
   @override

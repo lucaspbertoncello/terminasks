@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/text/tall_small_text.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
+import 'package:terminasks/ui/shared/small_text/tall_small_text.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';

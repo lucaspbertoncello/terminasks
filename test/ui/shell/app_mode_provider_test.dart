@@ -25,6 +25,8 @@ void main() {
     expect(mode(), AppMode.help);
     layers.open(const CategoriesLayer());
     expect(mode(), AppMode.insert);
+    layers.open(const RoutineListLayer());
+    expect(mode(), AppMode.insert);
     layers.open(const MonthCalendarLayer());
     expect(mode(), AppMode.normal);
     layers.open(DeleteQuestionLayer(sampleTask()));

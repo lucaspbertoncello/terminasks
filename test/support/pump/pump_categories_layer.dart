@@ -8,9 +8,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
-import '../look/command_scene.dart';
 import '../sound/play_nothing.dart';
-import 'pump_day.dart';
+import 'pump_command_app.dart';
 import 'pump_layers.dart';
 import 'pump_until_done.dart';
 
@@ -27,21 +26,9 @@ Future<ProviderContainer> pumpCategoriesLayer(
   Size physicalSize = const Size(1920, 1080),
   SoundPlayer playSound = playNothing,
 }) async {
-  final scene = commandScene();
-  final shown = categories ?? scene.categories;
-  bool isHere(String? id) => id == null || shown.any((one) => one.id == id);
-  final container = await pumpDay(
+  final container = await pumpCommandApp(
     tester,
-    tasks: [
-      for (final task in scene.tasks)
-        if (isHere(task.categoryId)) task,
-    ],
-    parts: [
-      for (final part in scene.parts)
-        if (isHere(part.content.categoryId)) part,
-    ],
-    categories: shown,
-    readNow: () => scene.now,
+    categories: categories,
     tone: tone,
     physicalSize: physicalSize,
     playSound: playSound,

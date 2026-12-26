@@ -24,6 +24,7 @@ void main() {
     (const TaskFormLayer(NewTaskTarget()), 'Nova tarefa'),
     (const HelpLayer(), 'Atalhos'),
     (const CategoriesLayer(), 'Categorias'),
+    (const RoutineListLayer(), 'Tarefas fixas'),
   ]) {
     testWidgets('with $name open, the screen reader finds nothing behind it', (
       tester,

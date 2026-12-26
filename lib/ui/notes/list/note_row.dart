@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/notes/book/note.dart';
 import 'package:terminasks/domain/notes/book/note_date_text.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
@@ -13,6 +12,7 @@ import 'package:terminasks/ui/notes/list/notes_row_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_button.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
 import 'package:terminasks/ui/notes/middle/notes_middle.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 /// A note in the list: its name and when it last changed, or what can be done
 /// with it.
@@ -71,7 +71,7 @@ class NoteRow extends StatelessWidget {
           if (isAsking)
             NotesMiddle(
               room: NotesRowFrame.height,
-              height: NotesChip.height,
+              height: SmallButton.height,
               child: NotesQuestion(
                 key: const ValueKey('question'),
                 id: note.id,
@@ -85,11 +85,11 @@ class NoteRow extends StatelessWidget {
               children: [
                 NotesFocusSpot(
                   place: (spot: NotesSpot.deleteNote, id: note.id),
-                  builder: (_, focus) => NotesChip(
+                  builder: (_, focus) => SmallButton(
                     key: const ValueKey('action:delete'),
                     label: deleteWord,
                     semanticLabel: '$_deleteLabel ${note.title}',
-                    kind: NotesChipKind.delete,
+                    kind: SmallButtonKind.delete,
                     focusNode: focus,
                     onPressed: () => actions.ask(AskingAboutNote(note.id)),
                   ),

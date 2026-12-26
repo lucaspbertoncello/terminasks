@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/middle/notes_middle.dart';
@@ -7,6 +6,7 @@ import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/panel/notes_heading.dart';
 import 'package:terminasks/ui/notes/panel/notes_status_text.dart';
 import 'package:terminasks/ui/shared/button/arrow_button.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -42,7 +42,7 @@ class NotesHead extends StatelessWidget {
   /// How the saving of the open note goes.
   final NoteSaveStatus status;
 
-  /// The buttons before `×`, each [NotesChip.headHeight] high.
+  /// The buttons before `×`, each [SmallButton.headHeight] high.
   final List<Widget> actions;
 
   @override
@@ -85,7 +85,7 @@ class NotesHead extends StatelessWidget {
           if (index > 0) actionsGap,
           NotesMiddle(
             room: _Bar.roomIn(metrics),
-            height: NotesChip.headHeight,
+            height: SmallButton.headHeight,
             child: action,
           ),
         ],

@@ -60,6 +60,20 @@ void main() {
     expect(findLookPart(tester, look, 'date/weekday'), hasLength(1));
   });
 
+  testWidgets('a part of the one in between is not one of the outer', (
+    tester,
+  ) async {
+    final list = TodayLook.read('routines', file: 'command_look.json');
+    await _pump(tester, [
+      _keyed(['routines', 'title'], width: 1),
+      _keyed(['routines', 'routine:walk', 'title'], width: 2),
+    ]);
+
+    final found = findLookPart(tester, list, 'routines/title');
+
+    expect(found.single.rect.width, 1);
+  });
+
   testWidgets('every place of a part is found, but not offstage', (
     tester,
   ) async {

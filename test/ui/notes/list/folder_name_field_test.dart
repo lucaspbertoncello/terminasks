@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/list/folder_caret.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 import '../../../support/input/has_focus.dart';
 import '../../../support/oracle/layout_expectations.dart';
@@ -36,7 +36,7 @@ void main() {
     for (final key in ['caret', 'name', 'side']) {
       expect(inRow(key), findsNothing, reason: key);
     }
-    expect(find.byType(NotesChip), findsNothing);
+    expect(find.byType(SmallButton), findsNothing);
     expect(find.byType(FolderCaret), findsNWidgets(2));
     expect(listPart('note:moving'), findsOneWidget);
   });

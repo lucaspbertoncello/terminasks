@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/list/notes_row_actions.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 /// The small buttons of a folder: a note in it, its name and deleting it.
 class FolderActions extends StatelessWidget {
@@ -33,7 +33,7 @@ class FolderActions extends StatelessWidget {
       children: [
         NotesFocusSpot(
           place: (spot: NotesSpot.addNoteIn, id: id),
-          builder: (_, focus) => NotesChip(
+          builder: (_, focus) => SmallButton(
             key: const ValueKey('action:newNote'),
             label: _newNote,
             semanticLabel: '$_newNoteLabel $name',
@@ -43,7 +43,7 @@ class FolderActions extends StatelessWidget {
         ),
         NotesFocusSpot(
           place: (spot: NotesSpot.renameFolder, id: id),
-          builder: (_, focus) => NotesChip(
+          builder: (_, focus) => SmallButton(
             key: const ValueKey('action:rename'),
             label: _rename,
             semanticLabel: '$_renameLabel $name',
@@ -53,11 +53,11 @@ class FolderActions extends StatelessWidget {
         ),
         NotesFocusSpot(
           place: (spot: NotesSpot.deleteFolder, id: id),
-          builder: (_, focus) => NotesChip(
+          builder: (_, focus) => SmallButton(
             key: const ValueKey('action:delete'),
             label: deleteWord,
             semanticLabel: '$_deleteLabel $name',
-            kind: NotesChipKind.delete,
+            kind: SmallButtonKind.delete,
             focusNode: focus,
             onPressed: () => actions.ask(AskingAboutFolder(id)),
           ),
