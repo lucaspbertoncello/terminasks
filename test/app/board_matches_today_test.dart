@@ -82,7 +82,7 @@ void main() {
     final leftOut = {
       for (final state in _states)
         for (final path in TodayLook.read(state).parts.keys)
-          if (!isFrameOfToday(path, state)) '$state ${path.split('/')[0]}',
+          if (!_isHere(path, state)) '$state ${path.split('/')[0]}',
     };
 
     expect(leftOut, {

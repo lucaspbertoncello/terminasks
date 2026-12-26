@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/motion/reduce_motion.dart';
 import '../support/motion/seen_through_fades.dart';
@@ -17,7 +17,7 @@ const Set<TaskStatus> _empty = {TaskStatus.doing, TaskStatus.done};
 /// Shows the board in place of the agenda, with nothing in the [_empty] columns.
 Future<void> _comeBack(WidgetTester tester) async {
   await pumpAgendaDay(tester, tasks: tasksInARow(TaskStatus.todo, 2));
-  tester.container().read(viewProvider.notifier).show(AppView.board);
+  tester.container().read(viewActionsProvider).show(AppView.board);
   await tester.pump();
   expect(agendaPane, findsNothing);
 }
