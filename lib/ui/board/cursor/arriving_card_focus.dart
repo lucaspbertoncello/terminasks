@@ -8,7 +8,7 @@ import 'package:terminasks/ui/board/selection/arriving_card_provider.dart';
 /// Gives the focus to the card, or to the block of the agenda, of the task that
 /// a command made, once it is on the screen, and shows it whole.
 ///
-/// Each view has its own, which ends with it.
+/// The screen of the board has one, for all its views.
 class ArrivingCardFocus {
   /// Creates it over the providers of [_ref], waiting for nothing.
   ArrivingCardFocus(this._ref);

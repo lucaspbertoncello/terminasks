@@ -4,6 +4,7 @@ import 'package:terminasks/domain/board/cursor_move.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/agenda/agenda_view.dart';
 import 'package:terminasks/ui/board/columns/board_columns_view.dart';
+import 'package:terminasks/ui/board/cursor/arriving_card_focus.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/filters/filter_bar_view.dart';
 import 'package:terminasks/ui/board/hero/day_hero.dart';
@@ -37,6 +38,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   @override
   void initState() {
     super.initState();
+    ArrivingCardFocus(ref).start();
     ref.listenManual(viewProvider, (_, _) {
       _hasSwitched = true;
       _releaseFocus();

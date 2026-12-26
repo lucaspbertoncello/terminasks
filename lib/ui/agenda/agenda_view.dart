@@ -22,7 +22,6 @@ import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
 import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
-import 'package:terminasks/ui/board/motion/arriving_card_focus.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -67,7 +66,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   @override
   void initState() {
     super.initState();
-    ArrivingCardFocus(ref).start();
     _shown = arrivedAgenda(ref) ?? emptyAgenda(ref, hasFailed: false);
     _reach = AgendaReach(onArrive: _hold, onReach: _acts.select);
     ref

@@ -26,7 +26,7 @@ void main() {
         'its card is waited for', () async {
       final scene = await createByCommandScene(view, sounds: sounds);
 
-      await scene.actions.createByCommand(draftOf(sampleTask()));
+      await createByCommand(scene, draftOf(sampleTask()));
 
       expect((await scene.find('new'))?.title, 'Regar as plantas');
       expect(scene.message?.text, _created);
@@ -42,7 +42,7 @@ void main() {
     final scene = await createByCommandScene(AppView.board, sounds: sounds);
     final extreme = sampleTask().copyWith(priority: TaskPriority.extreme);
 
-    await scene.actions.createByCommand(draftOf(extreme));
+    await createByCommand(scene, draftOf(extreme));
 
     expect(sounds.asked, [AppSound.create, AppSound.ignite]);
   });
@@ -54,7 +54,7 @@ void main() {
     final queue = scene.container.read(writeQueueProvider);
     unawaited(queue.run(() => ahead.future));
 
-    final created = scene.actions.createByCommand(draftOf(sampleTask()));
+    final created = createByCommand(scene, draftOf(sampleTask()));
     final after = queue.run(() async => scene.message);
     await pumpEventQueue();
     expect(scene.message, isNull);
@@ -80,7 +80,7 @@ void main() {
     });
 
     await pumpUntilDone(tester, () async {
-      await scene.actions.createByCommand(draftOf(sampleTask()));
+      await createByCommand(scene, draftOf(sampleTask()));
       return true;
     });
 

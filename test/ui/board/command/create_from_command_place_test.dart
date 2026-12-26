@@ -39,7 +39,7 @@ void main() {
       filter: _onlyDone,
     );
 
-    await scene.actions.createByCommand(draftOf(sampleTask()));
+    await createByCommand(scene, draftOf(sampleTask()));
 
     expect(scene.message?.text, 'criada, mas fora do filtro de agora');
     expect(scene.announced, hasLength(1));
@@ -55,7 +55,7 @@ void main() {
       filter: _onlyDone,
     );
 
-    await scene.actions.createByCommand(draftOf(sampleTask(), day: _tomorrow));
+    await createByCommand(scene, draftOf(sampleTask(), day: _tomorrow));
 
     expect(scene.message?.text, _created);
     expect(scene.toasts, ['tarefa marcada para sex, 25 de dezembro']);
@@ -66,7 +66,7 @@ void main() {
       'new day, and nothing is selected', () async {
     final scene = await createByCommandScene(AppView.board, sounds: sounds);
     final turned = scene.actions.rollOver(_tomorrow);
-    final created = scene.actions.createByCommand(draftOf(sampleTask()));
+    final created = createByCommand(scene, draftOf(sampleTask()));
 
     await turned;
     await created;
@@ -87,7 +87,7 @@ void main() {
         filter: _onlyDone,
       );
 
-      await scene.actions.createByCommand(draftOf(sampleTask()));
+      await createByCommand(scene, draftOf(sampleTask()));
 
       expect(scene.message?.text, _created);
       expectChosen(scene, selected: 'new', arriving: 'new');
@@ -106,9 +106,7 @@ void main() {
         scene.container.read(openDayProvider.notifier).open(_yesterday);
         sounds.clear();
 
-        await scene.actions.createByCommand(
-          draftOf(sampleTask(), day: _yesterday),
-        );
+        await createByCommand(scene, draftOf(sampleTask(), day: _yesterday));
 
         expect((await scene.find('new'))?.lateFromDay, _yesterday);
         expect(scene.toasts, ['tarefa marcada para qui, 24 de dezembro']);
@@ -140,7 +138,7 @@ void main() {
       ]) {
     test('who $name before the task was saved stays there', () async {
       final scene = await createByCommandScene(AppView.board, sounds: sounds);
-      final created = scene.actions.createByCommand(draftOf(sampleTask()));
+      final created = createByCommand(scene, draftOf(sampleTask()));
 
       go(scene.container);
       await created;

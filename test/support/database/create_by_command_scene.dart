@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
+import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/command/create_from_command.dart';
 import 'package:terminasks/ui/board/selection/arriving_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -11,6 +14,14 @@ import '../sound/recorded_sounds.dart';
 import '../tasks/sample_task.dart';
 import 'actions_scene.dart';
 import 'board_container.dart';
+
+// Who runs a command has the `Ref` of a provider.
+final Provider<Ref> _refProvider = Provider((ref) => ref);
+
+/// Creates the task that [draft] asks for in [scene], as a command does.
+Future<void> createByCommand(ActionsScene scene, TaskDraft draft) {
+  return createFromCommand(scene.container.read(_refProvider), draft);
+}
 
 /// The app in [view] with the task `t1`, which is selected, ready for a command
 /// that creates the task `new`. The sounds go to [sounds].

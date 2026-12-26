@@ -3,8 +3,8 @@ import 'package:terminasks/domain/command/command_request.dart';
 import 'package:terminasks/domain/command/read_command.dart';
 import 'package:terminasks/domain/settings/scheme_name.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/command/create_from_command.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
@@ -37,7 +37,7 @@ class CommandRunner {
       case RefusedRequest(:final text):
         _messages.show(text, kind: StatusMessageKind.failure);
       case AddTaskRequest(:final draft):
-        await _ref.read(taskActionsProvider).createByCommand(draft);
+        await createFromCommand(_ref, draft);
       case OpenDayRequest(:final day):
         _ref.read(openDayProvider.notifier).open(day);
       case ViewRequest(:final view):

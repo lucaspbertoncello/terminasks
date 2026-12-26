@@ -10,7 +10,6 @@ import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/actions/change_on_trip.dart';
-import 'package:terminasks/ui/board/actions/create_by_command.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
 import 'package:terminasks/ui/board/actions/roll_over.dart';
 import 'package:terminasks/ui/board/actions/save_and_land.dart';
@@ -97,13 +96,6 @@ class TaskActions {
       () => saveNewTask(_ref, draft),
       _landing.ofCreation,
     );
-  }
-
-  /// Creates the task that [draft] asks for, as [create] does, for the command
-  /// line: it also tells and plays how it went, a refusal too, and the card of
-  /// the new task is the selected one.
-  Future<void> createByCommand(TaskDraft draft) {
-    return createFromCommand(_ref, draft);
   }
 
   /// Changes the task with this [id] to what [draft] says. It keeps its place
