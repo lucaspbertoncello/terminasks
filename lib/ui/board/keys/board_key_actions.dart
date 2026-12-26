@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -70,6 +71,10 @@ class BoardKeyActions {
         _ref.read(notesPanelProvider.notifier).toggle();
       case SwitchView(:final isForward):
         _ref.read(viewProvider.notifier).step(isForward: isForward);
+      case SizeHours(:final steps):
+        _ref.read(agendaSizeProvider.notifier).taller(steps);
+      case RestoreAgenda():
+        _ref.read(agendaSizeProvider.notifier).restore();
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
       case SwitchSound():

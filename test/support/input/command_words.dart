@@ -22,6 +22,7 @@ String? wordsOf(BoardCommand? command) {
     ShowHelp() => 'help',
     OpenCommandLine() => 'command',
     LetGo() => 'let go',
+    SizeHours() || RestoreAgenda() => 'size',
     SwitchView(:final isForward) => isForward ? 'view on' : 'view back',
   };
 }

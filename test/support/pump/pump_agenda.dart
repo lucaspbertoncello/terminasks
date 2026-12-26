@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/agenda_block.dart';
@@ -13,7 +14,8 @@ import '../look/today_look.dart';
 import 'agenda_items.dart';
 
 /// What the agenda of [pumpAgenda] asked for, in order: `open 2026-12-25`,
-/// `restore` or `touched`.
+/// `restore`, `touched`, `hold resizeUpDown`, `hours 46.0`,
+/// `days 232 292 171 ...` or `let go, changed`.
 typedef AgendaCalls = List<String>;
 
 /// Shows the pane of [state] in its place in the window, with a plain box of the
@@ -88,6 +90,15 @@ AgendaPane agendaPaneOf(
     onTouched: () => calls?.add('touched'),
     onOpenDay: (day) => calls?.add('open ${day.code}'),
     onRestore: () => calls?.add('restore'),
+    onHourHeight: (height) => calls?.add('hours $height'),
+    onDayWidths: (widths) =>
+        calls?.add('days ${widths.map((width) => width.round()).join(' ')}'),
+    onResizeStart: (cursor) {
+      calls?.add('hold ${(cursor as SystemMouseCursor).kind}');
+      return true;
+    },
+    onResizeEnd: ({required hasChanged}) =>
+        calls?.add(hasChanged ? 'let go, changed' : 'let go, the same'),
     blockBuilder: items?.block ?? (block) => _blockBox(state.look, block, tone),
     chipBuilder:
         items?.chip ??

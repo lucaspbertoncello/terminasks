@@ -81,31 +81,37 @@ class _Name extends StatelessWidget {
     final room = metrics.snap(agendaHeaderHeight) - TerminalTypography.bodyLine;
     return Padding(
       padding: EdgeInsets.only(top: metrics.snap(room / 2)),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Lit, and not open: the accent is not behind it, as in the week.
-          DayName(
-            key: const ValueKey('weekday'),
-            name: weekdayShort(day.weekday),
-            isStarred: isToday,
-            isOpen: false,
-            isLit: isLit,
-          ),
-          SizedBox(width: metrics.snap(_gap)),
-          WholeWidth(
-            key: const ValueKey('number'),
-            child: Text(
-              '${day.dayOfMonth}'.padLeft(2, '0'),
-              softWrap: false,
-              style: typography.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isOpen ? colors.accent : colors.fg,
+      // In a day that was dragged to less than its name, both sides are out.
+      child: OverflowBox(
+        alignment: Alignment.topCenter,
+        minWidth: 0,
+        maxWidth: double.infinity,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Lit, and not open: the accent is not behind it, as in the week.
+            DayName(
+              key: const ValueKey('weekday'),
+              name: weekdayShort(day.weekday),
+              isStarred: isToday,
+              isOpen: false,
+              isLit: isLit,
+            ),
+            SizedBox(width: metrics.snap(_gap)),
+            WholeWidth(
+              key: const ValueKey('number'),
+              child: Text(
+                '${day.dayOfMonth}'.padLeft(2, '0'),
+                softWrap: false,
+                style: typography.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: isOpen ? colors.accent : colors.fg,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

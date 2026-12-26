@@ -17,17 +17,25 @@ typedef AgendaScene = ({
   TerminalMetrics metrics,
 });
 
+/// What is in the middle of what scrolls, in [minute]s of the day, with the
+/// scroll at [place] and [room] for it.
+typedef _Middle = ({double minute, double place, double room});
+
 /// Where the agenda is scrolled to.
 ///
 /// Until the person touches it, it is where the agenda opens. From then on it
 /// is where the person left it: the same hour in the same place, whatever comes
-/// above the hours.
+/// above the hours, and the same hour in the middle, however high they are.
 class AgendaScrollPlace {
   /// Starts where [_scene] opens.
   AgendaScrollPlace(this._scene);
 
   AgendaScene _scene;
   bool _isTouched = false;
+
+  // Of the last change of height, for the next one: the scroll stops on whole
+  // pixels, and what it loses in each change would add up.
+  _Middle? _middle;
 
   /// Who scrolls the agenda.
   late final ScrollController controller = ScrollController(
@@ -51,9 +59,14 @@ class AgendaScrollPlace {
       return;
     }
     final position = controller.position;
-    final wished = _isTouched
-        ? _sameHour(position.pixels, before, scene)
-        : _openingOf(scene);
+    final middle = before.size.hourHeight == scene.size.hourHeight
+        ? null
+        : _middleOf(position, before);
+    final wished = switch (middle) {
+      _ when !_isTouched => _openingOf(scene),
+      null => _sameHour(position.pixels, before, scene),
+      final minute => _topOf(minute, scene) - position.viewportDimension / 2,
+    };
     // What the person sets in motion goes through parts of a pixel. As long as
     // nothing changes above the hours, it is not stopped.
     final isOnItsWay =
@@ -63,9 +76,29 @@ class AgendaScrollPlace {
       0,
       _endOf(scene, room: position.viewportDimension),
     );
+    if (middle != null) {
+      final room = position.viewportDimension;
+      _middle = (minute: middle, place: place, room: room);
+    } else if (before.week != scene.week || before.metrics != scene.metrics) {
+      _middle = null;
+    }
     if (place != position.pixels) {
       _jump(position, place);
     }
+  }
+
+  /// The minute of the day in the middle of what scrolls, or null when it is
+  /// above the hours. It is the one of the last change of height until the
+  /// scroll goes anywhere else.
+  double? _middleOf(ScrollPosition position, AgendaScene scene) {
+    final ScrollPosition(:pixels, viewportDimension: room) = position;
+    final last = _middle;
+    if (last != null && last.place == pixels && last.room == room) {
+      return last.minute;
+    }
+    final inHours = pixels + room / 2 - hoursTop(scene.week, scene.metrics);
+    final hours = scene.week.firstHour + inHours / scene.size.hourHeight;
+    return inHours < 0 ? null : hours * Duration.minutesPerHour;
   }
 
   /// Puts [position] at [place], which may be past the end that it knows: it is
@@ -85,6 +118,12 @@ double _endOf(AgendaScene scene, {required double room}) {
   final height =
       hoursTop(week, metrics) + hoursHeight(_scaleOf(week, size), metrics);
   return metrics.wholeWithin(max(0, height - room));
+}
+
+/// How far down what scrolls [minute] of the day is.
+double _topOf(double minute, AgendaScene scene) {
+  return hoursTop(scene.week, scene.metrics) +
+      minuteTop(minute, _scaleOf(scene.week, scene.size));
 }
 
 double _openingOf(AgendaScene scene) {

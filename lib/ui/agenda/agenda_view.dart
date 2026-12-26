@@ -20,6 +20,8 @@ import 'package:terminasks/ui/agenda/drag/agenda_drag_layer.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
 import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
+import 'package:terminasks/ui/agenda/resize/agenda_resize_hand.dart';
+import 'package:terminasks/ui/agenda/resize/agenda_resize_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
@@ -48,6 +50,8 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
 
   late final AgendaActs _acts = AgendaActs(ref, isWaiting: () => _isWaiting);
 
+  late final AgendaResizeHand _resize;
+
   late final AgendaFocus _focus = AgendaFocus(
     nodeOf: (id) => ref.read(cardFocusProvider(id)),
   );
@@ -67,6 +71,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   void initState() {
     super.initState();
     _shown = arrivedAgenda(ref) ?? emptyAgenda(ref, hasFailed: false);
+    _resize = AgendaResizeHand(ref);
     _reach = AgendaReach(onArrive: _hold, onReach: _acts.select);
     ref
       ..listenManual(agendaProvider, (_, _) => _receive())
@@ -82,6 +87,12 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
         if (_isOfShownWeek(day) || _shown.hasFailed) {
           _receive();
         }
+      })
+      ..listenManual(agendaSizeProvider, (_, _) {
+        // By the keys, by the mouse or by the button.
+        _place
+          ..hold()
+          ..follow(_scene);
       })
       ..listenManual(nowProvider, (_, _) => _place.follow(_scene));
   }
@@ -122,7 +133,12 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
           controller: _place.controller,
           onTouched: _place.hold,
           onOpenDay: _acts.openDay,
-          onRestore: _restore,
+          onRestore: _acts.restoreSize,
+          isSizing: ref.watch(agendaResizeProvider),
+          onHourHeight: _resize.dragHours,
+          onDayWidths: _resize.dragDays,
+          onResizeStart: _resize.take,
+          onResizeEnd: _resize.letGo,
           blockBuilder: blockOf,
           chipBuilder: (chip, {required isLate}) =>
               _itemIn(StripSpot(chip, isLate: isLate)),
@@ -176,10 +192,4 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   // Not the one of the place itself, which needs the measures of the screen to
   // be created.
   void _hold() => _place.hold();
-
-  /// Goes back to the standard size, with the scroll where it is.
-  void _restore() {
-    _place.hold();
-    ref.read(agendaSizeProvider.notifier).restore();
-  }
 }

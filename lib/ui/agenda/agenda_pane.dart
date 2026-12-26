@@ -8,6 +8,7 @@ import 'package:terminasks/domain/agenda/agenda_week_text.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_body.dart';
 import 'package:terminasks/ui/agenda/agenda_tools.dart';
+import 'package:terminasks/ui/agenda/resize/size_drag.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -28,8 +29,13 @@ class AgendaPane extends StatelessWidget {
     required this.onTouched,
     required this.onOpenDay,
     required this.onRestore,
+    required this.onHourHeight,
+    required this.onDayWidths,
+    required this.onResizeStart,
+    required this.onResizeEnd,
     required this.blockBuilder,
     required this.chipBuilder,
+    this.isSizing = false,
     this.overDays,
     super.key,
   });
@@ -65,11 +71,27 @@ class AgendaPane extends StatelessWidget {
   /// What restores the standard size.
   final VoidCallback onRestore;
 
+  /// What dragging the hours does, with the pixels that each one should have.
+  final ValueChanged<double> onHourHeight;
+
+  /// What dragging the border of a day does, with the pixels of the seven.
+  final ValueChanged<List<double>> onDayWidths;
+
+  /// What the start of either drag does.
+  final SizeDragStart onResizeStart;
+
+  /// What its end does.
+  final SizeDragEnd onResizeEnd;
+
   /// Draws a block, which fills the frame that it gets.
   final Widget Function(AgendaBlock block) blockBuilder;
 
   /// Draws a chip of a strip, which fills the box that it gets.
   final Widget Function(AgendaChip chip, {required bool isLate}) chipBuilder;
+
+  /// Whether either drag is under way: nothing under the mouse lights up nor
+  /// shows its tooltip.
+  final bool isSizing;
 
   /// What goes over the strips and the hours, as large as both, and scrolls
   /// with them.

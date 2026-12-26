@@ -8,6 +8,7 @@ const Map<String, LogicalKeyboardKey> _shifted = {
   '?': LogicalKeyboardKey.slash,
   '+': LogicalKeyboardKey.equal,
   ':': LogicalKeyboardKey.semicolon,
+  '_': LogicalKeyboardKey.minus,
 };
 
 /// The key that writes [character], as `j`, `G` or `?`.
