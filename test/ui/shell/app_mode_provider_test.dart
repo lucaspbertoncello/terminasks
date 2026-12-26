@@ -2,6 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
+import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -74,6 +77,26 @@ void main() {
       ..cancel()
       ..end();
     expect(mode(), AppMode.help);
+  });
+
+  test('while a block of the agenda is moved or stretched it is the same', () {
+    final container = ProviderContainer.test(
+      overrides: [initialTodayProvider.overrideWithValue(Day(2026, 12, 24))],
+    );
+    AppMode mode() => container.read(appModeProvider);
+    container.read(notesPanelProvider.notifier).open();
+    expect(mode(), AppMode.insert);
+
+    final drag = container.read(agendaDragProvider.notifier)
+      ..start(
+        sampleTask(),
+        from: (start: 540, end: 600),
+        day: Day(2026, 12, 24),
+        isStretching: true,
+      );
+    expect(mode(), AppMode.move);
+    drag.cancel();
+    expect(mode(), AppMode.insert);
   });
 
   test('the modes are named as the status bar shows them', () {

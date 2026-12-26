@@ -29,21 +29,26 @@ class AgendaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    final side = metrics.snap(agendaHoursWidth);
     return LayoutBuilder(
       builder: (_, constraints) {
         final edges = dayEdges(
-          width: constraints.maxWidth - side,
+          width: constraints.maxWidth,
           weights: weights,
           metrics: metrics,
         );
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned(left: 0, top: 0, bottom: 0, width: side, child: corner),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: edges.first,
+              child: corner,
+            ),
             for (final (index, day) in days.indexed)
               Positioned(
-                left: side + edges[index],
+                left: edges[index],
                 top: 0,
                 bottom: 0,
                 width: edges[index + 1] - edges[index],

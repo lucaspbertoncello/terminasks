@@ -1,15 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tells the drag of a card from a click on it: it begins when the mouse or a
-/// pen, with only the main button down, is more than 5 px from the press.
+/// Tells a drag from a click: it begins when the mouse or a pen, with only the
+/// main button down, is more than 5 px from the press.
 ///
 /// A finger and two fingers on a trackpad scroll, and never drag.
-class CardDragRecognizer extends PanGestureRecognizer {
+class MouseDragRecognizer extends PanGestureRecognizer {
   /// Creates it. It tells [onStart] where the press was, [onMove] each place
   /// since, the first one too, and then either [onDrop], when the button is
   /// released, or [onCancel], when anything else ends the drag.
-  CardDragRecognizer({
+  MouseDragRecognizer({
     required ValueChanged<Offset> onStart,
     required ValueChanged<Offset> onMove,
     required VoidCallback onDrop,

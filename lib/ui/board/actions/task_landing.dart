@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/actions/lands_in_agenda.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -40,6 +41,17 @@ class TaskLanding {
     );
     if (notice != null) {
       _ref.read(toastProvider.notifier).show(notice);
+    }
+  }
+
+  /// Tells the day where [task] was dropped in the agenda and its [times] there,
+  /// and that a day that is gone sent it to the late ones.
+  void ofReschedule(Task task, {required TaskTimes times}) {
+    _ref.read(announceProvider)(
+      rescheduledAnnouncement(task, day: task.dueDay, times: times),
+    );
+    if (task.lateFromDay != null && task.day != task.dueDay) {
+      _ref.read(toastProvider.notifier).show(droppedOnPastDayText);
     }
   }
 

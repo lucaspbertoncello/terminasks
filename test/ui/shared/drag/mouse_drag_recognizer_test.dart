@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/board/drag/card_drag_recognizer.dart';
+import 'package:terminasks/ui/shared/drag/mouse_drag_recognizer.dart';
 
 import '../../../support/pump/pump_themed.dart';
 
@@ -11,7 +11,7 @@ const Offset _start = Offset(100, 100);
 /// `move`, `drop`, `cancel` and, when it was no drag, `tap`.
 Future<List<String>> _pumpRoom(WidgetTester tester) async {
   final told = <String>[];
-  final drag = CardDragRecognizer(
+  final drag = MouseDragRecognizer(
     onStart: (press) => told.add('start $press'),
     onMove: (place) => told.add('move $place'),
     onDrop: () => told.add('drop'),

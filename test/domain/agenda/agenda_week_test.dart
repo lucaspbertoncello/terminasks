@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/agenda/agenda_outcome.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/agenda/build_agenda_week.dart';
 import 'package:terminasks/domain/agenda/lane_share.dart';
@@ -43,6 +44,28 @@ void main() {
     expect(week.blockOf('d'), tasks[3]);
     expect(week.has('none'), isFalse);
     expect(week.blockOf('none'), isNull);
+  });
+
+  test('the block that may be dragged comes with its day', () {
+    final week = _week(tasks);
+
+    final found = week.draggableBlock('a');
+
+    expect(found?.day, _today);
+    expect(found?.block, week.days[3].blocks.first);
+  });
+
+  test('a plate, a done task, one of a strip and one that is not there are not '
+      'dragged', () {
+    final done = sampleTask(id: 'e').copyWith(status: TaskStatus.done);
+    final week = _week([...tasks, done]);
+
+    expect(week.days.first.blocks.single.outcome, AgendaOutcome.late);
+    expect(week.draggableBlock('d'), isNull);
+    expect(week.blockOf('e'), done);
+    expect(week.draggableBlock('e'), isNull);
+    expect(week.draggableBlock('c'), isNull);
+    expect(week.draggableBlock('none'), isNull);
   });
 
   test('a late one without a block is still had', () {

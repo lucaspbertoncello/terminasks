@@ -4,6 +4,7 @@ import 'package:terminasks/domain/agenda/day_span.dart';
 import 'package:terminasks/domain/agenda/lane_share.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_status.dart';
 
 /// What the agenda shows of one week. It does not change.
 final class AgendaWeek {
@@ -24,7 +25,18 @@ final class AgendaWeek {
   bool get hasLate => days.any((day) => day.late.isNotEmpty);
 
   /// The task [id] when it has a block in this week, or null.
-  Task? blockOf(String id) => _blockWith(id)?.task;
+  Task? blockOf(String id) => _placeOf(id)?.block.task;
+
+  /// The block of the task [id] and its day. Null when it has none, or one that
+  /// is not dragged: a plate, or the one of a done task.
+  ({Day day, AgendaBlock block})? draggableBlock(String id) {
+    final place = _placeOf(id);
+    final isFixed =
+        place == null ||
+        place.block.outcome != null ||
+        place.block.task.status == TaskStatus.done;
+    return isFixed ? null : place;
+  }
 
   /// The tasks of the seven days, day by day. A late one may come twice: in its
   /// strip and with a plate in the hours.
@@ -47,7 +59,7 @@ final class AgendaWeek {
   ///
   /// The other blocks, the strips and the first hour stay as they are.
   AgendaWeek moving(String id, {required Day day, required DaySpan span}) {
-    final block = _blockWith(id);
+    final block = _placeOf(id)?.block;
     if (block == null) {
       return this;
     }
@@ -76,11 +88,11 @@ final class AgendaWeek {
     );
   }
 
-  AgendaBlock? _blockWith(String id) {
+  ({Day day, AgendaBlock block})? _placeOf(String id) {
     for (final day in days) {
       for (final block in day.blocks) {
         if (block.task.id == id) {
-          return block;
+          return (day: day.day, block: block);
         }
       }
     }

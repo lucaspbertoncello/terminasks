@@ -19,6 +19,7 @@ class AgendaItem extends StatelessWidget {
     required this.onOpen,
     this.focusNode,
     this.isPopping = false,
+    this.onGrab,
     super.key,
   });
 
@@ -46,6 +47,9 @@ class AgendaItem extends StatelessWidget {
   /// The box pops when this turns true, also when it is born with it.
   final bool isPopping;
 
+  /// Hears the press that may drag a block. Nothing else is dragged.
+  final AgendaGrab? onGrab;
+
   @override
   Widget build(BuildContext context) {
     final spot = this.spot;
@@ -71,6 +75,7 @@ class AgendaItem extends StatelessWidget {
         onOpen: onOpen,
         focusNode: focusNode,
         isPopping: isPopping,
+        onGrab: onGrab,
       ),
       StripSpot(:final isLate) => AgendaTaskChip(
         task: spot.task,

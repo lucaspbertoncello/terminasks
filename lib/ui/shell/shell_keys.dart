@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
-import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
@@ -17,6 +16,7 @@ import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
@@ -129,11 +129,11 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
     );
   }
 
-  /// Whether [event] is kept from everybody because the board is busy. What it
-  /// does not take, Flutter does: an arrow or Tab would take the focus, and the
-  /// selection with it, to another card.
+  /// Whether [event] is kept from everybody because the screen is busy. What the
+  /// board does not take, Flutter does: an arrow or Tab would take the focus,
+  /// and the selection with it, to another card.
   bool _isOfNobody(KeyEvent event) {
-    if (!_isBoardBusy() || isWriting()) {
+    if (!_isBusy() || isWriting()) {
       return false;
     }
     final isTab =
@@ -141,16 +141,14 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
     return isTab || _commandOf(event) != null;
   }
 
-  /// Whether a card is dragged, or the day turns on the screen.
-  bool _isBoardBusy() {
-    return ref.read(cardDragProvider) != null || ref.read(dayTurnProvider);
-  }
+  /// Whether something is dragged, or the day turns on the screen.
+  bool _isBusy() => ref.read(draggingProvider) || ref.read(dayTurnProvider);
 
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.
   bool _isListening() {
     return !isWriting() &&
-        !_isBoardBusy() &&
+        !_isBusy() &&
         !ref.read(notesPanelFocusProvider).hasFocus;
   }
 

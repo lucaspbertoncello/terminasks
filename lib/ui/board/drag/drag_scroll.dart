@@ -1,10 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/columns/board_scrolls.dart';
-import 'package:terminasks/ui/board/drag/edge_scroll.dart';
+import 'package:terminasks/ui/shared/drag/edge_scroll.dart';
+import 'package:terminasks/ui/shared/drag/scroll_pace.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Where the mouse is among what scrolls: at [pointer], over the board, which
@@ -28,45 +26,42 @@ class DragScroll {
     required TickerProvider vsync,
     required this.findRoom,
   }) {
-    _ticker = vsync.createTicker(_pass);
+    _pace = ScrollPace(vsync: vsync, scroll: _scroll);
   }
+
+  // How near an edge, in pixels.
+  static const double _edge = 56;
+  static const double _pixelsPerSecond = 600;
 
   final BoardScrolls _scrolls;
 
   /// Finds where the mouse is now.
   final DragRoom? Function() findRoom;
 
-  late final Ticker _ticker;
-  final EdgeScroll _sideways = EdgeScroll();
-  final EdgeScroll _upright = EdgeScroll();
+  late final ScrollPace _pace;
+  final EdgeScroll _sideways = _newEdgeScroll();
+  final EdgeScroll _upright = _newEdgeScroll();
 
-  Duration _last = Duration.zero;
+  static EdgeScroll _newEdgeScroll() {
+    return EdgeScroll(
+      nearStart: _edge,
+      nearEnd: _edge,
+      pixelsPerSecond: _pixelsPerSecond,
+    );
+  }
 
   /// The mouse moved.
-  void follow() {
-    if (!_ticker.isActive && _scroll(Duration.zero)) {
-      _last = Duration.zero;
-      unawaited(_ticker.start());
-    }
-  }
+  void follow() => _pace.follow();
 
   /// The card is not in the hand anymore.
   void stop() {
-    _ticker.stop();
+    _pace.stop();
     _sideways.forget();
     _upright.forget();
   }
 
   /// Lets the frames go.
-  void dispose() => _ticker.dispose();
-
-  void _pass(Duration elapsed) {
-    final time = elapsed - _last;
-    _last = elapsed;
-    if (!_scroll(time)) {
-      _ticker.stop();
-    }
-  }
+  void dispose() => _pace.dispose();
 
   /// Gives whether something goes on.
   bool _scroll(Duration time) {

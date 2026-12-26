@@ -1,24 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
+import 'package:terminasks/domain/agenda/place_in_agenda.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/create_task.dart';
-import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/move_task.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
-import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
 import 'package:terminasks/ui/board/actions/roll_over.dart';
+import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
-import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -68,12 +66,32 @@ class TaskActions {
     );
   }
 
+  /// Takes the task with this [id] to [day], at [times], as the agenda does. It
+  /// keeps its place in the column, and one of a routine keeps its day.
+  ///
+  /// Gives null when it is gone, is done, would stay the same or could not be
+  /// saved.
+  Future<TaskChange?> reschedule(
+    String id, {
+    required Day day,
+    required TaskTimes times,
+  }) {
+    return _change(
+      id,
+      (task, today) => task.status == TaskStatus.done
+          ? null
+          : placeInAgenda(task, day: day, times: times, today: today),
+      place: (task) => task,
+      land: (change, _) => _landing.ofReschedule(change.after, times: times),
+    );
+  }
+
   /// Creates the task that [draft] asks for, on top of its column.
   ///
   /// Gives null when it was saved, and otherwise why not, which is for who
   /// asked to show.
   Future<WriteFailure?> create(TaskDraft draft) {
-    return _saveAndLand(() => _createAndSave(draft), _landing.ofCreation);
+    return _saveAndLand(() => saveNewTask(_ref, draft), _landing.ofCreation);
   }
 
   /// Changes the task with this [id] to what [draft] says. It keeps its place
@@ -82,7 +100,7 @@ class TaskActions {
   /// Gives null when it was saved or is gone, and otherwise why it was not
   /// saved, which is for who asked to show.
   Future<WriteFailure?> edit(String id, TaskDraft draft) {
-    return _saveAndLand(() => _editAndSave(id, draft), _landing.ofEdit);
+    return _saveAndLand(() => saveEditedTask(_ref, id, draft), _landing.ofEdit);
   }
 
   /// Deletes the task with this [id], and says nothing: that is for who asked.
@@ -102,10 +120,13 @@ class TaskActions {
   /// it, and says nothing: that is for who asked.
   Future<RollOver> rollOver(Day today) => rollOverTo(_ref, today);
 
+  /// Changes the task by [rule] in the queue, and has [land] tell what happened:
+  /// without it, the column where the task went.
   Future<TaskChange?> _change(
     String id,
     TaskRule rule, {
     TaskPlace? place,
+    void Function(TaskChange change, Day openDay)? land,
   }) async {
     // The day the person acted on: another one may open before the write ends.
     final openDay = _ref.read(openDayProvider);
@@ -126,40 +147,17 @@ class TaskActions {
     if (failure != null) {
       _ref.read(statusMessageProvider.notifier).showFailure(failure);
     }
-    if (change != null && change.after.status != change.before.status) {
-      _landing.ofMove(change.before, change.after, openDay: openDay);
+    if (change != null) {
+      (land ?? _landMove)(change, openDay);
     }
     return change;
   }
 
-  Future<Task?> _createAndSave(TaskDraft draft) async {
-    final tasks = _ref.read(tasksRepositoryProvider);
-    final created = createTask(
-      draft,
-      id: _ref.read(newIdProvider)(),
-      today: _ref.read(todayProvider),
-    );
-    if (created == null) {
-      throw _untitled();
+  void _landMove(TaskChange change, Day openDay) {
+    final (:before, :after) = change;
+    if (after.status != before.status) {
+      _landing.ofMove(before, after, openDay: openDay);
     }
-    final task = placeOnTop(created, await tasks.ofDay(created.day));
-    await tasks.add(task);
-    return task;
-  }
-
-  Future<Task?> _editAndSave(String id, TaskDraft draft) async {
-    final tasks = _ref.read(tasksRepositoryProvider);
-    final today = _ref.read(todayProvider);
-    final before = await tasks.find(id);
-    if (before == null) {
-      return null;
-    }
-    final after = editTask(before, draft, today: today);
-    if (after == null) {
-      throw _untitled();
-    }
-    await tasks.save(after);
-    return after;
   }
 
   /// Saves a task by [save], and has [land] tell where it went.
@@ -182,7 +180,4 @@ class TaskActions {
   Future<WriteFailure?> _write(Future<void> Function() write) {
     return writeInQueue(_ref, write);
   }
-
-  // The form does not let it get here.
-  ArgumentError _untitled() => ArgumentError('A task needs a title.');
 }

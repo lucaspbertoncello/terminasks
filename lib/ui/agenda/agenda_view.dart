@@ -1,9 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/agenda/agenda_block.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/agenda/agenda_acts.dart';
 import 'package:terminasks/ui/agenda/agenda_arrival.dart';
 import 'package:terminasks/ui/agenda/agenda_entrance.dart';
 import 'package:terminasks/ui/agenda/agenda_focus.dart';
@@ -15,16 +15,13 @@ import 'package:terminasks/ui/agenda/agenda_room.dart';
 import 'package:terminasks/ui/agenda/agenda_scroll_place.dart';
 import 'package:terminasks/ui/agenda/agenda_shown.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_area.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_layer.dart';
+import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
 import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
-import 'package:terminasks/ui/agenda/reveal_in_agenda.dart';
-import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
-import 'package:terminasks/ui/board/layer/board_layer.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
-import 'package:terminasks/ui/board/layer/task_form_target.dart';
-import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -49,6 +46,8 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   late final AgendaScrollPlace _place = AgendaScrollPlace(_scene);
   late final AgendaPops _pops = AgendaPops(onEnd: () => setState(() {}));
 
+  late final AgendaActs _acts = AgendaActs(ref, isWaiting: () => _isWaiting);
+
   late final AgendaFocus _focus = AgendaFocus(
     nodeOf: (id) => ref.read(cardFocusProvider(id)),
   );
@@ -68,9 +67,15 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   void initState() {
     super.initState();
     _shown = arrivedAgenda(ref) ?? emptyAgenda(ref, hasFailed: false);
-    _reach = AgendaReach(onArrive: _hold, onReach: _select);
+    _reach = AgendaReach(onArrive: _hold, onReach: _acts.select);
     ref
       ..listenManual(agendaProvider, (_, _) => _receive())
+      ..listenManual(agendaDragProvider, (_, drag) {
+        // What arrived meanwhile, with the block where it was dropped.
+        if (drag == null) {
+          _receive();
+        }
+      })
       ..listenManual(openDayProvider, (_, day) {
         // Another week is told by the agenda, once it comes. After a failure it
         // may have nothing new to tell: the same failure is not told again.
@@ -100,21 +105,29 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   @override
   Widget build(BuildContext context) {
     final (:week, :openDay, :today, :hasFailed) = _shown;
+    final size = ref.watch(agendaSizeProvider);
+    final ground = (week: week, openDay: openDay, size: size);
+    Widget blockOf(AgendaBlock block) => _itemIn(HoursSpot(block));
     final agenda = AgendaRoom(
-      child: AgendaPane(
-        week: week,
-        openDay: openDay,
-        today: today,
-        now: ref.watch(nowProvider),
-        size: ref.watch(agendaSizeProvider),
-        hasFailed: hasFailed,
+      child: AgendaDragArea(
+        ground: ground,
         controller: _place.controller,
-        onTouched: _place.hold,
-        onOpenDay: _openDay,
-        onRestore: _restore,
-        blockBuilder: (block) => _itemIn(HoursSpot(block)),
-        chipBuilder: (chip, {required isLate}) =>
-            _itemIn(StripSpot(chip, isLate: isLate)),
+        child: AgendaPane(
+          week: week,
+          openDay: openDay,
+          today: today,
+          now: ref.watch(nowProvider),
+          size: size,
+          hasFailed: hasFailed,
+          controller: _place.controller,
+          onTouched: _place.hold,
+          onOpenDay: _acts.openDay,
+          onRestore: _restore,
+          blockBuilder: blockOf,
+          chipBuilder: (chip, {required isLate}) =>
+              _itemIn(StripSpot(chip, isLate: isLate)),
+          overDays: AgendaDragLayer(ground: ground, blockBuilder: blockOf),
+        ),
       ),
     );
     return widget.entersInMotion ? AgendaEntrance(child: agenda) : agenda;
@@ -128,17 +141,18 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
       hasFocusOfTask: spot is HoursSpot || _shown.week.blockOf(id) == null,
       // One that is open again may be born in another place before its pop ends.
       isPopping: spot.task.status == TaskStatus.done && _pops.has(id),
-      onToggle: () => _toggle(id),
-      onOpen: () => _open(id),
+      onToggle: () => _acts.toggle(id),
+      onOpen: () => _acts.open(id),
     );
   }
 
   bool _isOfShownWeek(Day day) => day.weekStart == _shown.openDay.weekStart;
 
   /// Puts on screen what arrived, with the focus and the scroll in their places
-  /// before it is drawn.
+  /// before it is drawn. While a block is dragged, it waits for the end.
   void _receive() {
-    final arrived = arrivedAgenda(ref);
+    final isDragging = ref.read(agendaDragProvider) != null;
+    final arrived = isDragging ? null : arrivedAgenda(ref);
     if (arrived == null) {
       return;
     }
@@ -163,37 +177,9 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   // be created.
   void _hold() => _place.hold();
 
-  void _select(String id) {
-    if (!_isWaiting) {
-      ref.read(selectedTaskProvider.notifier).select(id);
-    }
-  }
-
-  void _openDay(Day day) {
-    if (!_isWaiting) {
-      ref.read(openDayProvider.notifier).open(day);
-    }
-  }
-
   /// Goes back to the standard size, with the scroll where it is.
   void _restore() {
     _place.hold();
     ref.read(agendaSizeProvider.notifier).restore();
-  }
-
-  void _toggle(String id) {
-    if (!_isWaiting) {
-      unawaited(ref.read(taskActionsProvider).toggle(id));
-    }
-  }
-
-  /// Selects the task [id], shows where it is and opens its form.
-  void _open(String id) {
-    if (_isWaiting) {
-      return;
-    }
-    ref.read(selectedTaskProvider.notifier).select(id);
-    revealInAgenda(ref.read(cardFocusProvider(id)));
-    ref.read(openLayerProvider.notifier).open(TaskFormLayer(TaskTarget(id)));
   }
 }

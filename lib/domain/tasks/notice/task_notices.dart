@@ -1,8 +1,10 @@
+import 'package:terminasks/domain/calendar/calendar_names.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/domain/tasks/task_times.dart';
 
 /// Said when the tasks could not be read.
 const String readFailureText = 'não deu para ler as tarefas agora.';
@@ -15,6 +17,10 @@ const String createdOutsideFilterText = 'criada, mas fora do filtro de agora';
 
 /// Said when a task was deleted.
 const String deletedText = 'tarefa excluída';
+
+/// Said when a task was dropped in the agenda on a day that is gone.
+const String droppedOnPastDayText =
+    'esse dia já passou: a tarefa foi para o atraso de hoje';
 
 /// Said when the person does not confirm that a task is to be deleted.
 const String deletionCancelledText = 'cancelado';
@@ -72,4 +78,16 @@ String writeFailureText(WriteFailure failure) {
 String movedAnnouncement(Task task) {
   final column = task.status.label;
   return '${task.title}: ${column[0].toUpperCase()}${column.substring(1)}.';
+}
+
+/// What a screen reader says when [task] is dropped in the agenda on [day], at
+/// [times], as `Comprar pão: sexta-feira, das 14:00 às 15:00.`
+String rescheduledAnnouncement(
+  Task task, {
+  required Day day,
+  required TaskTimes times,
+}) {
+  final where = weekdayLong(day.weekday);
+  final TaskTimes(:start, :end) = times;
+  return '${task.title}: $where, das $start às $end.';
 }

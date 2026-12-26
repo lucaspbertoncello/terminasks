@@ -8,7 +8,6 @@ import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
-import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel.dart';
@@ -17,8 +16,10 @@ import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/shared/tooltip/quiet_tooltips.dart';
 import 'package:terminasks/ui/shell/close_guard.dart';
+import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/status_bar_view.dart';
+import 'package:terminasks/ui/shell/window_cursor_layer.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
@@ -75,22 +76,25 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     return QuietTooltips(
-      isQuiet: ref.watch(cardDragProvider.select((drag) => drag != null)),
+      isQuiet: ref.watch(draggingProvider),
       child: const CloseGuard(
         child: ShellKeys(
-          child: MotionPlaces(
-            child: WindowFrame(
-              titleContent: BoardTopBar(),
-              body: BoardScreen(),
-              side: NotesPanel(),
-              footer: StatusBarView(),
-              // The cards go over the board and the bars, and under what opens.
-              layers: [
-                CardFlightsLayer(),
-                CardDragLayer(),
-                BoardLayers(),
-                ToastStackView(),
-              ],
+          child: WindowCursorLayer(
+            child: MotionPlaces(
+              child: WindowFrame(
+                titleContent: BoardTopBar(),
+                body: BoardScreen(),
+                side: NotesPanel(),
+                footer: StatusBarView(),
+                // The cards go over the board and the bars, and under what
+                // opens.
+                layers: [
+                  CardFlightsLayer(),
+                  CardDragLayer(),
+                  BoardLayers(),
+                  ToastStackView(),
+                ],
+              ),
             ),
           ),
         ),

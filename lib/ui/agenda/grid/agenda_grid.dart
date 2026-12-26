@@ -88,7 +88,6 @@ class _Day extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (_, constraints) {
-          final dayWidth = constraints.maxWidth - metrics.hairline;
           return Stack(
             // The ball of the line goes out of the day.
             clipBehavior: Clip.none,
@@ -101,9 +100,9 @@ class _Day extends StatelessWidget {
                     block.span,
                     block.share,
                     scale: scale,
-                    dayWidth: dayWidth,
+                    dayWidth: constraints.maxWidth,
                     metrics: metrics,
-                  ).translate(metrics.hairline, 0),
+                  ),
                   child: FocusPlace(place, child: grid.blockBuilder(block)),
                 ),
               if (hasLine)

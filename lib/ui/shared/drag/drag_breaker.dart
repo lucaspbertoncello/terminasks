@@ -4,13 +4,13 @@ import 'package:flutter/widgets.dart';
 /// Tells when something other than the mouse ends a drag: Esc, or another
 /// window that takes the focus.
 class DragBreaker {
-  /// Creates it. It calls [onBreak] when the card should go back, and [onHide]
-  /// when nobody sees it go, because the window is hidden.
+  /// Creates it. It calls [onBreak] when what is dragged should go back, and
+  /// [onHide] when nobody sees it go, because the window is hidden.
   DragBreaker({required this.onBreak, required VoidCallback onHide}) {
     _window = AppLifecycleListener(onInactive: onBreak, onHide: onHide);
   }
 
-  /// The card should go back.
+  /// What is dragged should go back.
   final VoidCallback onBreak;
 
   late final AppLifecycleListener _window;

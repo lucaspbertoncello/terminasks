@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/board/drag/edge_scroll.dart';
+import 'package:terminasks/ui/shared/drag/edge_scroll.dart';
 
 import '../../../support/pump/pump_themed.dart';
 import '../../../support/pump/pump_week.dart';
@@ -25,6 +25,19 @@ Future<ScrollPosition> _pumpScroll(WidgetTester tester) async {
     ),
   );
   return controller.position;
+}
+
+/// The one of the board, unless told otherwise.
+EdgeScroll _edgeScroll({
+  double nearStart = 56,
+  double nearEnd = 56,
+  double pixelsPerSecond = 600,
+}) {
+  return EdgeScroll(
+    nearStart: nearStart,
+    nearEnd: nearEnd,
+    pixelsPerSecond: pixelsPerSecond,
+  );
 }
 
 /// Lets [time] go by with the mouse at [place], between the edges 200 and 600.
@@ -57,7 +70,7 @@ void main() {
         '$pixels', (tester) async {
       final position = await _pumpScroll(tester);
 
-      final goesOn = _pass(EdgeScroll(), position, place);
+      final goesOn = _pass(_edgeScroll(), position, place);
 
       expect(position.pixels, pixels);
       expect(goesOn, pixels != 100);
@@ -68,7 +81,7 @@ void main() {
     tester,
   ) async {
     final position = await _pumpScroll(tester);
-    final scroll = EdgeScroll();
+    final scroll = _edgeScroll();
 
     for (var frame = 0; frame < 14; frame++) {
       _pass(scroll, position, 599, const Duration(microseconds: 6900));
@@ -81,10 +94,34 @@ void main() {
 
   testWidgets('it stops at the end, and says so', (tester) async {
     final position = await _pumpScroll(tester);
-    final scroll = EdgeScroll();
+    final scroll = _edgeScroll();
 
     expect(_pass(scroll, position, 599, _tenth * 9), isFalse);
 
     expect(position.pixels, 300);
   });
+
+  for (final (place, pixels) in [
+    (291.0, 100.0),
+    (289.0, 46.0),
+    (563.0, 100.0),
+    (565.0, 154.0),
+  ]) {
+    testWidgets(
+      'with 90 px at the start, 36 at the end and 540 px each second, '
+      'the mouse at $place leaves it at $pixels',
+      (tester) async {
+        final position = await _pumpScroll(tester);
+        final scroll = _edgeScroll(
+          nearStart: 90,
+          nearEnd: 36,
+          pixelsPerSecond: 540,
+        );
+
+        _pass(scroll, position, place);
+
+        expect(position.pixels, pixels);
+      },
+    );
+  }
 }

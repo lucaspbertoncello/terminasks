@@ -6,9 +6,22 @@ import 'package:terminasks/ui/theme/terminal_metrics.dart';
 /// Scrolls something in one axis while the mouse is near one of its edges, or
 /// beyond it.
 class EdgeScroll {
-  // How near, in pixels.
-  static const double _edge = 56;
-  static const double _pixelsPerSecond = 600;
+  /// Creates it for a mouse that is less than [nearStart] or [nearEnd] pixels
+  /// from an edge, at [pixelsPerSecond].
+  EdgeScroll({
+    required this.nearStart,
+    required this.nearEnd,
+    required this.pixelsPerSecond,
+  });
+
+  /// How near the start the mouse has to be, in pixels.
+  final double nearStart;
+
+  /// How near the end the mouse has to be, in pixels.
+  final double nearEnd;
+
+  /// How fast it scrolls.
+  final double pixelsPerSecond;
 
   // Where it would be without stopping only on whole pixels.
   double? _exact;
@@ -35,7 +48,7 @@ class EdgeScroll {
         exact != null &&
         wholeScroll(position, exact, metrics) == position.pixels;
     final passed =
-        _pixelsPerSecond * time.inMicroseconds / Duration.microsecondsPerSecond;
+        pixelsPerSecond * time.inMicroseconds / Duration.microsecondsPerSecond;
     final next = clampDouble(
       (isMine ? exact : position.pixels) + way * passed,
       position.minScrollExtent,
@@ -54,9 +67,9 @@ class EdgeScroll {
   void forget() => _exact = null;
 
   int _wayAt(double place, double start, double end) {
-    if (place < start + _edge) {
+    if (place < start + nearStart) {
       return -1;
     }
-    return place > end - _edge ? 1 : 0;
+    return place > end - nearEnd ? 1 : 0;
   }
 }
