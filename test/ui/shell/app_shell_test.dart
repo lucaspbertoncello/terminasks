@@ -1,10 +1,10 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -17,9 +17,7 @@ import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
-import '../../support/input/press_tone_key.dart';
 import '../../support/pixels/capture_pixels.dart';
-import '../../support/pixels/ground_of.dart';
 import '../../support/pixels/style_of.dart';
 import '../../support/pump/pump_shell.dart';
 import '../../support/pump/pump_toasts.dart';
@@ -28,8 +26,13 @@ const String _unknown = 'E187: modo desconhecido: sepia · use claro ou escuro';
 const String _refused = 'o banco recusou a gravação; a mudança foi desfeita';
 const WriteFailure _refusal = WriteFailure(isDiskFull: false, cause: 'busy');
 
-final Finder _ground = find.byKey(const ValueKey('ground'));
-final Finder _titleBar = find.byKey(const ValueKey('titleBar'));
+/// Shows the shell with a toast that is already in its place.
+Future<void> _pumpToast(WidgetTester tester) async {
+  await pumpShell(tester);
+  tester.container().read(toastProvider.notifier).show('tarefa criada');
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 280));
+}
 
 void main() {
   testWidgets('says that the saved tone is unknown for 2,6 s', (tester) async {
@@ -129,10 +132,7 @@ void main() {
   testWidgets('a toast floats over the foot of the window for 3 s', (
     tester,
   ) async {
-    await pumpShell(tester);
-    tester.container().read(toastProvider.notifier).show('tarefa criada');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 280));
+    await _pumpToast(tester);
 
     expect(tester.getRect(shownToasts).bottom, 1080 - 48);
     expect(tester.getRect(shownToasts).center.dx, closeTo(960, 0.5));
@@ -142,13 +142,14 @@ void main() {
     expect(shownToasts, findsNothing);
   });
 
-  testWidgets('the cards fly under what opens over the board, and the toasts '
-      'are above it all', (tester) async {
+  testWidgets('the cards fly and are dragged under what opens over the '
+      'board, and the toasts are above it all', (tester) async {
     await pumpShell(tester);
 
     final frame = tester.widget<WindowFrame>(find.byType(WindowFrame));
     expect(frame.layers, [
       isA<CardFlightsLayer>(),
+      isA<CardDragLayer>(),
       isA<BoardLayers>(),
       isA<ToastStackView>(),
     ]);
@@ -156,10 +157,7 @@ void main() {
 
   testWidgets('a toast is painted over the window', (tester) async {
     final colors = clayPalette(Tone.dark);
-    await pumpShell(tester);
-    tester.container().read(toastProvider.notifier).show('tarefa criada');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 280));
+    await _pumpToast(tester);
 
     final toast = tester.getRect(shownToasts);
     final (x, y) = (toast.left.round(), toast.center.dy.round());
@@ -170,29 +168,5 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2720));
     await tester.pumpAndSettle();
-  });
-
-  testWidgets('a new tone changes the bar at the top at once and the ground '
-      'in 300 ms', (tester) async {
-    final from = clayPalette(Tone.dark);
-    final to = clayPalette(Tone.light);
-    await pumpShell(tester);
-    expect(groundOf(tester, _ground), from.bg);
-
-    await pressToneKey(tester);
-    await tester.pump();
-    expect(groundOf(tester, _titleBar), to.bg1);
-    expect(groundOf(tester, _ground), from.bg);
-
-    await tester.pump(const Duration(milliseconds: 150));
-    expect(
-      groundOf(tester, _ground),
-      Color.lerp(from.bg, to.bg, Curves.ease.transform(0.5)),
-    );
-    await tester.pump(const Duration(milliseconds: 140));
-    expect(groundOf(tester, _ground), isNot(to.bg));
-    await tester.pump(const Duration(milliseconds: 10));
-    expect(groundOf(tester, _ground), to.bg);
-    await tester.pump(const Duration(seconds: 2));
   });
 }

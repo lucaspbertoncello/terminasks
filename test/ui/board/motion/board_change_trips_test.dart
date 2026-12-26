@@ -40,6 +40,13 @@ void main() {
       moves(added: {'c'}, crossing: {'b'}),
     ),
     ('that is on its way back', aOnly, ab, 'b', moves(crossing: {'b'})),
+    (
+      'that has another place in its column, inside a filter',
+      pictureOf(['a', 'b'], filter: searchFilter),
+      pictureOf(['b', 'a'], filter: searchFilter),
+      'b',
+      moves(),
+    ),
     ('that did not leave yet', ab, retitled(ab), 'b', nothingMoves),
     ('that was already there', aOnly, retitled(aOnly), 'b', nothingMoves),
     ('that is gone', ab, pictureOf(['a']), 'b', moves(removed: {'b'})),

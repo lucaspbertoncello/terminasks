@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/board_columns.dart';
-import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/empty_column_text.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
@@ -19,52 +18,45 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 ///
 /// The stage is built again after each call that changes it.
 class BoardStage {
-  /// Creates it with [_picture], with nothing moving, in the [_context] of the
+  /// Creates it with [picture], with nothing moving, in the [_context] of the
   /// stage. When [_day] tells that the cards of a day are gone, it is time to
   /// call [enterDay].
-  BoardStage(this._context, this._picture, this._flights, this._day);
+  BoardStage(this._context, this.picture, this._flights, this._day);
 
   final BuildContext _context;
   final BoardFlights _flights;
   final DayChange _day;
 
-  BoardPicture _picture;
+  /// The last one it was taken to: the day of before may still be leaving.
+  BoardPicture picture;
 
-  // The cards that are leaving, by the ids of their tasks, and which of them
-  // are not seen, because their copies fly to another day.
+  // The cards that are leaving, by the ids of their tasks, and the ones not
+  // seen, because their copies fly to another day.
   Map<String, HeldCard> _held = const {};
   Set<String> _away = const {};
 
   // The ids of the last cards that came. They may be in their places already.
   Set<String> _entering = const {};
 
-  // Whether nothing moved since everything took its place at once.
+  // Whether nothing moved since everything took its place.
   bool _isSettled = true;
-
-  /// The last one it was taken to. The cards of the day of before may still be
-  /// on their way out.
-  BoardPicture get picture => _picture;
 
   /// Whether the card of the task [id] is on its way out.
   bool holds(String id) => _held.containsKey(id);
 
-  /// What to draw now. When the reading [hasFailed], the empty columns say so.
-  /// It tells [onGone] the id of each card that is not seen anymore.
+  /// What to draw now: with [hasFailed], the empty columns say so. It tells
+  /// [onGone] the id of each card that is not seen anymore.
   BoardScene scene({
     required bool hasFailed,
     required ValueChanged<String> onGone,
   }) {
-    final (:filter, :columns, day: _) = _day.leaving ?? _picture;
-    // Whatever the filter leaves out, the failure has where to be told.
-    final seen =
-        columns ??
-        boardColumns(
-          const [],
-          hasFailed ? BoardFilter.empty : filter,
-          categoryIds: const {},
-        );
+    final shown = _day.leaving ?? picture;
+    final (:filter, :columns, day: _) = shown;
     return (
-      columns: columnsWithHeld(seen, _held.values),
+      columns: columnsWithHeld(
+        columns ?? emptyColumns(shown, hasFailed: hasFailed),
+        _held.values,
+      ),
       emptyText: (status) => switch (columns) {
         null => hasFailed ? readFailureText : null,
         _ => emptyColumnText(status, isFiltered: filter.isActive),
@@ -72,6 +64,7 @@ class BoardStage {
       isAway: _isAway,
       dressCard: (id, card) => _dressCard(id, card, onGone),
       dressNote: _day.dressNote,
+      placeholder: null,
     );
   }
 
@@ -91,17 +84,16 @@ class BoardStage {
         }
       case CardsMove():
         _moveCards(change, next);
-      case NothingMoves() when hasSamePlaces(_picture, next):
+      case NothingMoves() when hasSamePlaces(picture, next):
         // What is on its way goes on: only what the cards say is new.
         break;
       case NothingMoves():
         settle();
     }
-    _picture = next;
+    picture = next;
   }
 
-  /// Ends every movement: each card takes its place at once, and the ones that
-  /// were leaving are gone.
+  /// Ends every movement: each card is in its place, or is gone if it left.
   void settle() {
     _flights.dropAll();
     _slide(Duration.zero);
@@ -113,10 +105,15 @@ class BoardStage {
   }
 
   /// The cards of the day of before are gone: the ones of the new day come in.
-  void enterDay() => _bringIn(_picture);
+  void enterDay() => _bringIn(picture);
 
-  /// The card of the task [id], which it [holds], is not seen anymore: the
-  /// others close its room.
+  /// The cards that came do not come in again when a hand takes them elsewhere.
+  void forgetEntrances() {
+    _entering = const {};
+    _day.forget();
+  }
+
+  /// The card of [id], which it [holds], is not seen anymore: its room closes.
   void letGo(String id) {
     _slide(_motion.makeRoom);
     _held = {..._held}..remove(id);
@@ -130,7 +127,7 @@ class BoardStage {
 
   /// The columns on the screen.
   List<BoardColumn> get _columns {
-    final columns = (_day.leaving ?? _picture).columns ?? const [];
+    final columns = (_day.leaving ?? picture).columns ?? const [];
     return columnsWithHeld(columns, _held.values);
   }
 
@@ -155,7 +152,7 @@ class BoardStage {
     if (_day.leaving != null) {
       return;
     }
-    if (placedCards(_picture.columns).isEmpty) {
+    if (placedCards(picture.columns).isEmpty) {
       _bringIn(next);
       return;
     }
@@ -163,7 +160,7 @@ class BoardStage {
     _slide(_motion.makeRoom);
     _held = {..._held}..removeWhere((id, _) => _away.contains(id));
     _away = const {};
-    _day.leave(_picture, _motion);
+    _day.leave(picture, _motion);
   }
 
   void _bringIn(BoardPicture picture) {

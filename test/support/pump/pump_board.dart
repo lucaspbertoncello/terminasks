@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
@@ -14,6 +15,7 @@ import '../input/add_mouse.dart';
 import '../input/press_character.dart';
 import '../look/today_look.dart';
 import '../look/today_scene.dart';
+import 'pump_cards.dart';
 import 'pump_day.dart';
 import 'pump_filter_bar.dart';
 import 'pump_layers.dart';
@@ -66,10 +68,24 @@ Future<ProviderContainer> pumpBoard(
       container.read(selectedTaskProvider.notifier).select('essay');
       await tester.pump();
       await pressCharacter(tester, 'd');
+    case 'dragging':
+      await _dragMeasuredCard(tester);
   }
   await tester.pump();
   await tester.pump(_stillness);
   return container;
+}
+
+/// Takes `dinner` from what is to do to what is under way, as it was measured.
+/// It is still in the hand when the test ends.
+Future<void> _dragMeasuredCard(WidgetTester tester) async {
+  final press = tester.getCenter(cardPart('dinner', 'title'));
+  final mouse = await tester.startGesture(press, kind: PointerDeviceKind.mouse);
+  final way = Offset(1198 - press.dx, -60);
+  for (final part in [0.1, 0.4, 0.7, 1.0]) {
+    await mouse.moveTo(press + way * part);
+    await tester.pump();
+  }
 }
 
 final BoardFilter _measuredFilter = BoardFilter.empty

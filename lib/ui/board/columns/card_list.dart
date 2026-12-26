@@ -13,17 +13,22 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// it, is shown whole, unless it was asked for quietly.
 class CardList extends StatefulWidget {
   /// Creates the list of [cards].
-  const CardList({required this.cards, super.key});
+  const CardList({required this.cards, this.controller, super.key});
 
   /// How far the list goes above and below the cards: the room of what is drawn
   /// around one of them.
   static const double reach = 4;
 
+  /// The room between two cards.
+  static const double gap = 10;
+
   static const double _right = 8;
-  static const double _gap = 10;
 
   /// The cards from the top. The key of each one keeps its state.
   final List<Widget> cards;
+
+  /// Who else scrolls it, when somebody does.
+  final ScrollController? controller;
 
   @override
   State<CardList> createState() => _CardListState();
@@ -49,6 +54,7 @@ class _CardListState extends State<CardList> {
     final metrics = TerminalTheme.of(context).metrics;
     final reach = metrics.snap(CardList.reach);
     return TerminalScrollArea(
+      controller: widget.controller,
       padding: EdgeInsets.fromLTRB(
         0,
         reach,
@@ -58,7 +64,7 @@ class _CardListState extends State<CardList> {
       child: Column(
         key: _list,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: metrics.snap(CardList._gap),
+        spacing: metrics.snap(CardList.gap),
         children: widget.cards,
       ),
     );

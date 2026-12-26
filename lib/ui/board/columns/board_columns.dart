@@ -3,6 +3,7 @@ import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/columns/board_column_panel.dart';
+import 'package:terminasks/ui/board/columns/board_scrolls.dart';
 import 'package:terminasks/ui/board/columns/column_widths.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
@@ -18,6 +19,8 @@ class BoardColumns extends StatelessWidget {
     required this.cardBuilder,
     this.dressNote,
     this.above,
+    this.dimmed,
+    this.scrolls,
     super.key,
   });
 
@@ -43,6 +46,12 @@ class BoardColumns extends StatelessWidget {
   /// with them, and no list cuts it.
   final Widget? above;
 
+  /// The column that does not take the card that is dragged, when there is one.
+  final TaskStatus? dimmed;
+
+  /// Who else scrolls the board and its columns, when somebody does.
+  final BoardScrolls? scrolls;
+
   /// What the columns of a board of [width] divide.
   static double availableIn(double width, TerminalMetrics metrics) {
     return width - 2 * metrics.snap(_side);
@@ -61,6 +70,7 @@ class BoardColumns extends StatelessWidget {
       key: const ValueKey('board'),
       builder: (_, room) => TerminalScrollArea(
         axis: Axis.horizontal,
+        controller: scrolls?.board,
         padding: padding,
         child: Stack(
           fit: StackFit.passthrough,
@@ -106,6 +116,8 @@ class _ColumnRow extends StatelessWidget {
               emptyText: emptyText(column.status),
               cardBuilder: (task) => cardBuilder(task, isNarrow: isNarrow),
               dressNote: (note) => dressNote?.call(column.status, note) ?? note,
+              isDimmed: column.status == board.dimmed,
+              controller: board.scrolls?.listOf(column.status),
             ),
           ),
         ],

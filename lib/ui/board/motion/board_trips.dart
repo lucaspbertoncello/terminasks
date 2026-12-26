@@ -88,12 +88,7 @@ class BoardTrips {
     };
   }
 
-  Task? _findCard(String id) {
-    return (_readColumns() ?? const <BoardColumn>[])
-        .expand((column) => column.tasks)
-        .where((task) => task.id == id)
-        .firstOrNull;
-  }
+  Task? _findCard(String id) => taskIn(_readColumns() ?? const [], id);
 
   /// Whether [card] waits for the write of its [trip]. Once it shows something
   /// new, the trip was saved, wherever a later write took the task.

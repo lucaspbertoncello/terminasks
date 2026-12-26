@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
@@ -61,6 +62,10 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   }
 
   KeyEventResult _hear(KeyEvent event) {
+    if (event is! KeyUpEvent && _isOfDrag(event)) {
+      _held[event.logicalKey] = null;
+      return KeyEventResult.handled;
+    }
     if (event is KeyRepeatEvent) {
       return _repeat(event.logicalKey);
     }
@@ -111,9 +116,21 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
         : KeyEventResult.handled;
   }
 
+  /// Whether [event] is kept from everybody because a card is dragged. What
+  /// the board does not take, Flutter does: an arrow or Tab would take the
+  /// focus, and the selection with it, to another card.
+  bool _isOfDrag(KeyEvent event) {
+    if (ref.read(cardDragProvider) == null || isWriting()) {
+      return false;
+    }
+    final isTab =
+        event.logicalKey == LogicalKeyboardKey.tab && !hasCommandKey(_pressed);
+    return isTab || boardCommandOf(event, pressed: _pressed) != null;
+  }
+
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.
-  bool _isListening() => !isWriting();
+  bool _isListening() => !isWriting() && ref.read(cardDragProvider) == null;
 
   /// Whether the keys are of the board now, and not of what is open over it.
   bool _isBoardListening() {

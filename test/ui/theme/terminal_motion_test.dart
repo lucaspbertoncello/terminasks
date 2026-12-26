@@ -32,6 +32,9 @@ void main() {
     expect(motion.cardIn, const Duration(milliseconds: 440));
     expect(motion.cardOut, const Duration(milliseconds: 200));
     expect(motion.lift, const Duration(milliseconds: 240));
+    expect(motion.dragRoom, const Duration(milliseconds: 240));
+    expect(motion.drop, const Duration(milliseconds: 280));
+    expect(motion.dimColumn, const Duration(milliseconds: 240));
     expect(motion.checkPop, const Duration(milliseconds: 300));
     expect(motion.dayOut, const Duration(milliseconds: 140));
     expect(motion.dayInDelay, const Duration(milliseconds: 130));
@@ -82,6 +85,9 @@ void main() {
     expect(motion.cardIn, Duration.zero);
     expect(motion.cardOut, Duration.zero);
     expect(motion.lift, Duration.zero);
+    expect(motion.dragRoom, Duration.zero);
+    expect(motion.drop, Duration.zero);
+    expect(motion.dimColumn, Duration.zero);
     expect(motion.checkPop, Duration.zero);
     expect(motion.dayOut, Duration.zero);
     expect(motion.dayInDelay, Duration.zero);

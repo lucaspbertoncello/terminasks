@@ -4,11 +4,14 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
+import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
+import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
+import 'package:terminasks/ui/shared/tooltip/quiet_tooltips.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/status_bar_view.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
@@ -50,14 +53,22 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return const ShellKeys(
-      child: MotionPlaces(
-        child: WindowFrame(
-          titleContent: BoardTopBar(),
-          body: BoardScreen(),
-          footer: StatusBarView(),
-          // The cards fly over the board and the bars, and under what opens.
-          layers: [CardFlightsLayer(), BoardLayers(), ToastStackView()],
+    return QuietTooltips(
+      isQuiet: ref.watch(cardDragProvider.select((drag) => drag != null)),
+      child: const ShellKeys(
+        child: MotionPlaces(
+          child: WindowFrame(
+            titleContent: BoardTopBar(),
+            body: BoardScreen(),
+            footer: StatusBarView(),
+            // The cards go over the board and the bars, and under what opens.
+            layers: [
+              CardFlightsLayer(),
+              CardDragLayer(),
+              BoardLayers(),
+              ToastStackView(),
+            ],
+          ),
         ),
       ),
     );

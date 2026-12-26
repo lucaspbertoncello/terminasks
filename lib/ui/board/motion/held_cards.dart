@@ -40,8 +40,5 @@ List<BoardColumn> columnsWithHeld(
         .firstWhere((index) => index >= 0, orElse: () => -1);
     tasks.insert(neighbor + 1, task);
   }
-  return [
-    for (final status in TaskStatus.values)
-      if (shown[status] case final tasks?) (status: status, tasks: tasks),
-  ];
+  return columnsInOrder(shown);
 }

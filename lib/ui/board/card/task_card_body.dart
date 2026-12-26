@@ -24,6 +24,7 @@ class TaskCardBody extends StatelessWidget {
     required this.onToggle,
     required this.onMoveOn,
     required this.onReach,
+    required this.onPressButton,
     super.key,
   });
 
@@ -54,6 +55,9 @@ class TaskCardBody extends StatelessWidget {
   /// The focus came to the box or to the button.
   final VoidCallback onReach;
 
+  /// The box or the button was pressed. It is told before the card hears it.
+  final PointerDownEventListener onPressButton;
+
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
@@ -61,8 +65,9 @@ class TaskCardBody extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _FocusArrival(
+        _CardButton(
           onArrive: onReach,
+          onPress: onPressButton,
           child: TaskBox(
             key: const ValueKey('box'),
             task: task,
@@ -97,8 +102,9 @@ class TaskCardBody extends StatelessWidget {
                     final onMoveOn?,
                   )) ...[
                     gap,
-                    _FocusArrival(
+                    _CardButton(
                       onArrive: onReach,
+                      onPress: onPressButton,
                       child: MoveButton(
                         key: const ValueKey('move'),
                         to: next,
@@ -117,11 +123,17 @@ class TaskCardBody extends StatelessWidget {
   }
 }
 
-/// Tells when the focus comes to what is inside [child].
-class _FocusArrival extends StatelessWidget {
-  const _FocusArrival({required this.onArrive, required this.child});
+/// Tells when the focus comes to what is inside [child], and when that is
+/// pressed.
+class _CardButton extends StatelessWidget {
+  const _CardButton({
+    required this.onArrive,
+    required this.onPress,
+    required this.child,
+  });
 
   final VoidCallback onArrive;
+  final PointerDownEventListener onPress;
   final Widget child;
 
   @override
@@ -135,7 +147,7 @@ class _FocusArrival extends StatelessWidget {
           onArrive();
         }
       },
-      child: child,
+      child: Listener(onPointerDown: onPress, child: child),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/filter_counts.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/domain/tasks/task_status.dart';
 
 import '../../support/oracle/oracle_board.dart';
 import '../../support/tasks/sample_task.dart';
@@ -47,6 +48,14 @@ void main() {
     expect(one.toggled(FilterFacet.shift, 'morning'), BoardFilter.empty);
     expect(one.chosen(FilterFacet.shift), {'morning'});
     expect(BoardFilter.empty.chosen(FilterFacet.shift), isEmpty);
+  });
+
+  test('every column may be there until a status is chosen, and then only its '
+      'own', () {
+    final done = BoardFilter.empty.toggled(FilterFacet.status, 'done');
+
+    expect(TaskStatus.values.where(full.showsColumn), TaskStatus.values);
+    expect(TaskStatus.values.where(done.showsColumn), [TaskStatus.done]);
   });
 
   test('the chosen options cannot be changed from outside', () {

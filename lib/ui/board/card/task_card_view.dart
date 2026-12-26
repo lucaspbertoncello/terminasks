@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/card/box_pops_provider.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
+import 'package:terminasks/ui/board/drag/card_drag_area.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -70,6 +71,11 @@ class TaskCardView extends ConsumerWidget {
       onEdit: () => ref
           .read(openLayerProvider.notifier)
           .open(TaskFormLayer(taskId: task.id)),
+      onGrab: _isCopy
+          ? null
+          : (press) =>
+                CardDragArea.maybeOf(context)
+                    ?.press(press, task: task, isNarrow: isNarrow),
       focusNode: _isCopy ? null : ref.watch(cardFocusProvider(task.id)),
     );
   }

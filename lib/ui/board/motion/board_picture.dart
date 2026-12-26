@@ -14,6 +14,19 @@ typedef BoardPicture = ({
   List<BoardColumn>? columns,
 });
 
+/// The columns to draw for a [picture] that has none. Whatever its filter
+/// leaves out, the reading that [hasFailed] has where to be told.
+List<BoardColumn> emptyColumns(
+  BoardPicture picture, {
+  required bool hasFailed,
+}) {
+  return boardColumns(
+    const [],
+    hasFailed ? BoardFilter.empty : picture.filter,
+    categoryIds: const {},
+  );
+}
+
 /// What there is to show now. Its parts change together: the columns are never
 /// of another day or of another filter.
 final Provider<BoardPicture> boardPictureProvider = Provider((ref) {

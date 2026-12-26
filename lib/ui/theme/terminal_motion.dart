@@ -80,6 +80,15 @@ final class TerminalMotion {
   /// The look of a card that is lifted from the board, or put back on it.
   Duration get lift => _milliseconds(240);
 
+  /// The cards that make room for the one that is dragged.
+  Duration get dragRoom => _milliseconds(240);
+
+  /// A card that was let go, down to its place.
+  Duration get drop => _milliseconds(280);
+
+  /// A column that does not take the card that is dragged.
+  Duration get dimColumn => _milliseconds(240);
+
   /// The box of a task that was just done.
   Duration get checkPop => _milliseconds(300);
 
