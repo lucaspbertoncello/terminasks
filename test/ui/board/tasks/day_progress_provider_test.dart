@@ -5,14 +5,14 @@ import 'package:terminasks/domain/tasks/day_progress.dart';
 import 'package:terminasks/ui/board/tasks/day_progress_provider.dart';
 
 import '../../../support/database/board_container.dart';
+import '../../../support/database/today_board.dart';
 import '../../../support/look/today_scene.dart';
 
 void main() {
   test('counts the whole day, whatever the filter shows', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
+    final container = await todayBoard(
+      scene,
       filter: BoardFilter.empty
           .toggled(FilterFacet.category, 'pes')
           .toggled(FilterFacet.priority, '3'),

@@ -51,8 +51,9 @@ void main() {
     tester,
   ) async {
     final shown = await pumpTaskForm(tester, form: essayForm());
-    // Past the description, the day, the hours, the presets and repetir.
-    for (var press = 0; press < 14; press++) {
+    // Past the description, the note, the day, the hours, the presets and
+    // repetir.
+    for (var press = 0; press < 15; press++) {
       await pressTab(tester);
     }
     shown.log.clear();

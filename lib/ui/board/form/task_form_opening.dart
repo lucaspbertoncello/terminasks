@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_choices.dart';
 import 'package:terminasks/domain/routines/list/whole_routine_task.dart';
 import 'package:terminasks/domain/routines/part_of.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
+import 'package:terminasks/domain/tasks/chosen_note.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -13,6 +15,7 @@ import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/routines/routine_parts_provider.dart';
 import 'package:terminasks/ui/board/tasks/task_at_hand.dart';
+import 'package:terminasks/ui/notes/state/note_book_provider.dart';
 
 /// The form of [target], as it opens over the view on screen.
 ///
@@ -37,15 +40,32 @@ TaskFormState openTaskForm(Ref ref, TaskFormTarget target) {
 }
 
 TaskFormState _formOf(Ref ref, Task task, {bool isWholeRoutine = false}) {
-  final category = _categoriesOf(ref)
-      .where((category) => category.id == task.categoryId)
-      .firstOrNull;
+  // One that a list already read does not have counts as none. Without the
+  // list, the form cannot tell, and keeps what the task has.
+  final categories = ref.read(categoriesProvider).value;
   return TaskFormState.of(
     task,
-    category: category,
+    category: categories
+        ?.where((category) => category.id == task.categoryId)
+        .firstOrNull,
+    unreadCategoryId: categories == null ? task.categoryId : null,
+    note: _noteOf(ref, task),
     repetition: _repetitionOf(ref, task),
     isWholeRoutine: isWholeRoutine,
   );
+}
+
+/// The note of [task], as the form keeps it: null when a book already read
+/// does not have it.
+ChosenNote? _noteOf(Ref ref, Task task) {
+  final id = task.noteId;
+  if (id == null) {
+    return null;
+  }
+  final note = (id: id, isNew: false);
+  // A failure comes without a book.
+  final book = ref.read(noteBookProvider).value;
+  return book == null ? note : noteIn(book, note);
 }
 
 Task _taskOf(Ref ref, String id) {

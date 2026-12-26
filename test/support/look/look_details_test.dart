@@ -126,10 +126,10 @@ void main() {
   });
 
   testWidgets('a color measured in one tone only counts in it', (tester) async {
-    const card = 'card:playlist';
-    final notebook = TodayLook.read('boardNotebook');
+    const card = 'card:bill';
+    final dragging = TodayLook.read('dragging');
     final drawing = DrawnPart(
-      notebook,
+      dragging,
       card,
       border: const Color(0xFF34332F),
       ground: const Color(0xFF00FF00),
@@ -137,15 +137,15 @@ void main() {
 
     final differences = await pumpAndCompare(
       tester,
-      notebook,
+      dragging,
       drawing,
       at: card,
       covers: {card},
     );
 
-    // The point (416, 748) was measured in the light tone only.
+    // The point (1477, 574) was measured in the light tone only.
     expect(differences, [
-      '$card: ground at (415, 748) is #00FF00, not #2B2A27',
+      '$card: ground at (1476, 574) is #00FF00, not #2A2926',
     ]);
   });
 

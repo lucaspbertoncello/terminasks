@@ -6,6 +6,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/heatmap/heat_choice.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -26,8 +27,9 @@ const int _manyTurns = 20;
 /// it is not given, with [tasks] in the database, some of them [removed] from
 /// their day, and the routines that have [parts], and waits for the board.
 ///
-/// The [categories] take the place of the five that a new database has, and
-/// [fill] puts in it what else there is. The sounds go to [playSound] while the
+/// The [categories] take the place of the five that a new database has, the
+/// notes of [book], with the [bodies] as their texts, are saved before the tasks
+/// that point at them, and [fill] puts in it what else there is. The sounds go to [playSound] while the
 /// sound is on, as [isSoundOn] says that it starts. A [home] takes the place of
 /// the shell. Gives the providers of the app.
 Future<ProviderContainer> pumpDay(
@@ -36,6 +38,8 @@ Future<ProviderContainer> pumpDay(
   List<RoutinePart> parts = const [],
   Set<String> removed = const {},
   List<Category>? categories,
+  NoteBook? book,
+  Map<String, String> bodies = const {},
   Future<void> Function(AppDatabase database)? fill,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
@@ -59,6 +63,8 @@ Future<ProviderContainer> pumpDay(
       parts: parts,
       removed: removed,
       categories: categories,
+      book: book,
+      bodies: bodies,
       now: now,
     );
     await fill?.call(database);

@@ -70,6 +70,7 @@ TaskDraft oracleDraft(Object? json) {
     ),
     priority: oraclePriority(fields['priority']),
     categoryId: fields['categoryId'] as String?,
+    note: null,
   );
 }
 

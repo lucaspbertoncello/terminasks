@@ -86,6 +86,20 @@ final class FakeFormChanges implements TaskFormChanges {
   }
 
   @override
+  void chooseNote(String? id) {
+    log.add('note $id');
+    form.value = form.value.copyWith(
+      note: () => id == null ? null : (id: id, isNew: false),
+    );
+  }
+
+  @override
+  void createNote() {
+    log.add('new note');
+    form.value = form.value.copyWith(note: () => (id: 'drawn', isNew: true));
+  }
+
+  @override
   void chooseRepetition(RepetitionKind kind) {
     log.add('repeat ${kind.name}');
     final TaskFormState(:repetition, :day) = form.value;

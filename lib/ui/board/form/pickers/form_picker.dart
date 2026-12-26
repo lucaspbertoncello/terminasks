@@ -11,6 +11,9 @@ enum FormPicker {
 
   /// The categories.
   category,
+
+  /// The notes.
+  note,
 }
 
 /// Asks for a picker to be open, or for it to close.

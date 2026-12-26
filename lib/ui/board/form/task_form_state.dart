@@ -2,15 +2,17 @@ import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
+import 'package:terminasks/domain/tasks/chosen_note.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/form/task_form_opened.dart';
+import 'package:terminasks/ui/board/form/task_form_values.dart';
 
 /// What the form of a task shows.
-final class TaskFormState {
+final class TaskFormState with TaskFormValues {
   const TaskFormState._({
     required this._opened,
     required this.title,
@@ -21,6 +23,8 @@ final class TaskFormState {
     required this.priority,
     required this.category,
     required this.repetition,
+    this.note,
+    this._unreadCategoryId,
     this.isTitleMissing = false,
     this.failure,
   });
@@ -46,12 +50,14 @@ final class TaskFormState {
     );
   }
 
-  /// The form of [task], as it opens. Its [category] is null when it has none
-  /// or when the one it had is gone, and its [repetition] is null when it does
-  /// not repeat. With [isWholeRoutine], it is of every day of its routine.
+  /// The form of [task], as it opens. [category], [note] and [repetition] are
+  /// null when it has none, or no longer has it. With [isWholeRoutine], it is of
+  /// every day of its routine. [unreadCategoryId] stands for an untold one.
   factory TaskFormState.of(
     Task task, {
     required Category? category,
+    String? unreadCategoryId,
+    ChosenNote? note,
     Repetition? repetition,
     bool isWholeRoutine = false,
   }) {
@@ -66,6 +72,8 @@ final class TaskFormState {
       priority: task.priority,
       category: category,
       repetition: opened,
+      note: note,
+      unreadCategoryId: unreadCategoryId,
     );
   }
 
@@ -91,6 +99,15 @@ final class TaskFormState {
 
   /// The category, or null.
   final Category? category;
+
+  // Of the task, until the field is changed.
+  final String? _unreadCategoryId;
+
+  /// The id of the category that is saved.
+  String? get categoryId => category?.id ?? _unreadCategoryId;
+
+  /// The note, or null.
+  final ChosenNote? note;
 
   /// How it repeats.
   final Repetition repetition;
@@ -125,7 +142,8 @@ final class TaskFormState {
     day: day,
     times: TaskTimes(start, end),
     priority: priority,
-    categoryId: category?.id,
+    categoryId: categoryId,
+    note: note,
   );
 
   /// This state with the given fields changed.
@@ -140,6 +158,7 @@ final class TaskFormState {
     ClockTime? end,
     TaskPriority? priority,
     Category? Function()? category,
+    ChosenNote? Function()? note,
     Repetition? repetition,
     bool? isTitleMissing,
     String? Function()? failure,
@@ -153,6 +172,8 @@ final class TaskFormState {
       end: end ?? this.end,
       priority: priority ?? this.priority,
       category: category == null ? this.category : category(),
+      unreadCategoryId: category == null ? _unreadCategoryId : null,
+      note: note == null ? this.note : note(),
       repetition: repetition ?? this.repetition,
       isTitleMissing: isTitleMissing ?? this.isTitleMissing,
       failure: failure == null ? this.failure : failure(),
@@ -160,40 +181,19 @@ final class TaskFormState {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is TaskFormState &&
-      other._opened == _opened &&
-      other.title == title &&
-      other.description == description &&
-      other.day == day &&
-      other.start == start &&
-      other.end == end &&
-      other.priority == priority &&
-      other.category == category &&
-      other.repetition == repetition &&
-      other.isTitleMissing == isTitleMissing &&
-      other.failure == failure;
-
-  @override
-  int get hashCode => Object.hash(
-    _opened,
-    title,
-    description,
-    day,
-    start,
-    end,
-    priority,
-    category,
-    repetition,
-    isTitleMissing,
-    failure,
+  Record get values => (
+    opened: _opened,
+    title: title,
+    description: description,
+    day: day,
+    start: start,
+    end: end,
+    priority: priority,
+    category: category,
+    unreadCategoryId: _unreadCategoryId,
+    note: note,
+    repetition: repetition,
+    isTitleMissing: isTitleMissing,
+    failure: failure,
   );
-
-  @override
-  String toString() =>
-      'TaskFormState(opened: $_opened, title: $title, '
-      'description: $description, day: $day, start: $start, end: $end, '
-      'priority: ${priority.name}, category: $category, '
-      'repetition: $repetition, isTitleMissing: $isTitleMissing, '
-      'failure: $failure)';
 }

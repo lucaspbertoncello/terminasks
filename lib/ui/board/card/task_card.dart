@@ -12,8 +12,8 @@ import 'package:terminasks/ui/board/card/task_card_body.dart';
 
 /// A task on the board. It takes the width it is given.
 ///
-/// The keyboard reaches it, then its box and its button. It draws no focus ring
-/// of its own: the cursor of the board shows which one is selected.
+/// The keyboard reaches it, then its box, its link and its button. It draws no
+/// focus ring of its own: the cursor of the board shows which one is selected.
 class TaskCard extends StatefulWidget {
   /// Creates the card of [task].
   const TaskCard({
@@ -26,6 +26,7 @@ class TaskCard extends StatefulWidget {
     required this.onSelect,
     required this.onTap,
     required this.onEdit,
+    required this.onOpenNote,
     this.onGrab,
     this.isLifted = false,
     this.boxPops = 0,
@@ -67,6 +68,10 @@ class TaskCard extends StatefulWidget {
 
   /// Two clicks on the card, outside of its buttons.
   final VoidCallback onEdit;
+
+  /// Opens the note of the task, from the link that a card with one has. It
+  /// neither selects the card nor gives it the focus.
+  final VoidCallback onOpenNote;
 
   /// The card was pressed outside of its buttons, and may be dragged.
   final void Function(PointerDownEvent press)? onGrab;
@@ -121,8 +126,12 @@ class _TaskCardState extends State<TaskCard> {
               onTap: widget.onTap,
               onEdit: widget.onEdit,
               onGrab: widget.onGrab,
-              builder: ({required isHovered, required onPressButton}) =>
-                  CardFrame(
+              builder:
+                  ({
+                    required isHovered,
+                    required onPressButton,
+                    required onPressLink,
+                  }) => CardFrame(
                     isHovered: isHovered,
                     isSkipped: dueKind(task, now: now) == DueKind.skipped,
                     isLifted: widget.isLifted,
@@ -135,8 +144,10 @@ class _TaskCardState extends State<TaskCard> {
                       boxPops: widget.boxPops,
                       onToggle: () => _act(widget.onToggle),
                       onMoveOn: onMoveOn == null ? null : () => _act(onMoveOn),
+                      onOpenNote: widget.onOpenNote,
                       onReach: widget.onSelect,
                       onPressButton: onPressButton,
+                      onPressLink: onPressLink,
                     ),
                   ),
             ),

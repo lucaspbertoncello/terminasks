@@ -156,6 +156,15 @@ void main() {
     expect(after(_list, _list, then: loose), isNull);
   });
 
+  test('asked for again, the open note takes the focus back to its text', () {
+    const again = NotesPanelState(isOpen: true, noteId: 'gifts', openings: 1);
+
+    expect(after(_note('gifts'), again), text);
+    // One that is still to come is not on the screen to take it.
+    const early = NotesPanelState(isOpen: true, noteId: 'new', openings: 1);
+    expect(after(_note('new'), early), isNull);
+  });
+
   test('a folder that shuts leaves the focus where it is', () {
     const shut = NotesPanelState(isOpen: true, foldedFolders: {'house'});
     expect(after(_list, shut), isNull);

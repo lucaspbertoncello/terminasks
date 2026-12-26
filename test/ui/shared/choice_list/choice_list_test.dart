@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/shared/choice_list/choice_list.dart';
 
 import '../../../support/input/click_on.dart';
 import '../../../support/input/press_with_shift.dart';
@@ -118,4 +120,68 @@ void main() {
       );
     }
   });
+
+  testWidgets('the folder of a choice comes before its name, also for the '
+      'screen reader', (tester) async {
+    await pumpChoiceList(tester, _folded());
+
+    expect(find.text('casa/'), findsOneWidget);
+    // As far from it as the name is from the mark, as today.
+    expect(
+      tester.getRect(find.byKey(const ValueKey('folder'))).right + 10,
+      tester.getRect(find.text('mudança')).left,
+    );
+    expect(
+      tester.getSemantics(choiceAt(1)),
+      isSemantics(label: 'casa/mudança'),
+    );
+  });
+
+  testWidgets('the line that creates comes last, and the arrows reach it going '
+      'around', (tester) async {
+    var created = 0;
+    await pumpChoiceList(tester, _folded(onCreate: () => created++));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+    expect(created, 1);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('create'))).top,
+      greaterThan(tester.getRect(choiceAt(1)).bottom),
+    );
+  });
+
+  testWidgets('it opens on the line that creates when that is the chosen '
+      'one', (tester) async {
+    var created = 0;
+    await pumpChoiceList(
+      tester,
+      _folded(isCreateChosen: true, onCreate: () => created++),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+
+    expect(created, 1);
+  });
+}
+
+/// A list with a choice of a folder and the line that creates.
+ChoiceList _folded({bool isCreateChosen = false, VoidCallback? onCreate}) {
+  return ChoiceList(
+    choices: const [
+      (value: null, folder: null, label: 'nenhuma'),
+      (value: 'moving', folder: 'casa', label: 'mudança'),
+    ],
+    chosen: isCreateChosen ? 'drawn' : null,
+    maxWidth: 360,
+    onChoose: (_) {},
+    onClose: () {},
+    create: (
+      label: 'criar',
+      isChosen: isCreateChosen,
+      onPressed: onCreate ?? () {},
+    ),
+  );
 }

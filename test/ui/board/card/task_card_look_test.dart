@@ -32,7 +32,9 @@ void main() {
       (
         state: 'boardNotebook',
         isNarrow: false,
-        cards: _boardCards.where((id) => id != 'donate').toList(),
+        cards: _boardCards
+            .where((id) => id != 'donate' && id != 'playlist')
+            .toList(),
       ),
       (
         state: 'boardSmallest',
@@ -84,6 +86,26 @@ void main() {
         isTrue,
         reason: colorCode(column[289]),
       );
+    });
+
+    testWidgets('with the mouse on the link of its note a card is the one of '
+        'today, in ${tone.code}', (tester) async {
+      final look = TodayLook.read('noteHover');
+      await _pumpInPlace(tester, look, 'dinner', tone);
+      final mouse = await addMouse(tester);
+
+      await mouse.moveTo(tester.getCenter(cardPart('dinner', 'note')));
+      await tester.pumpAndSettle();
+
+      final differences = await lookDifferences(
+        tester,
+        look,
+        tone: tone,
+        covers: (path) =>
+            _isOf('dinner', path) &&
+            !path.startsWith(RegExp('card:dinner/(box|move)')),
+      );
+      expect(differences, isEmpty);
     });
 
     // Each of the two was measured with the mouse on it, one at a time.

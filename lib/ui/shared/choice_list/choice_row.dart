@@ -11,8 +11,11 @@ import 'package:terminasks/ui/theme/terminal_typography.dart';
 /// A line of a `ChoiceList`: the mark and the name, cut with `…` in a room that
 /// is too narrow.
 class ChoiceRow extends StatelessWidget {
-  /// Creates the line of the choice called [label].
+  /// Creates the line of the choice called [label], of [folder] when it is in
+  /// one. The folder takes at most [folderRoom].
   const ChoiceRow({
+    required this.folder,
+    required this.folderRoom,
     required this.label,
     required this.isChosen,
     required this.focusNode,
@@ -25,6 +28,13 @@ class ChoiceRow extends StatelessWidget {
 
   /// How high each line is.
   static double heightIn(TerminalMetrics metrics) => metrics.snap(_height);
+
+  /// The folder of the choice, written before its name; null when it is in
+  /// none.
+  final String? folder;
+
+  /// The most room of the folder, which is cut in less than it needs.
+  final double folderRoom;
 
   /// The name of the choice.
   final String label;
@@ -47,7 +57,7 @@ class ChoiceRow extends StatelessWidget {
     const nameLine = TerminalTypography.smallLine;
     return Pressable(
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: folder == null ? label : '$folder/$label',
       isChosen: isChosen,
       hasFocusRing: false,
       focusNode: focusNode,
@@ -75,6 +85,10 @@ class ChoiceRow extends StatelessWidget {
               ),
             ),
             SizedBox(width: metrics.snap(_gap)),
+            if (folder case final folder?) ...[
+              _Folder(folder, room: folderRoom),
+              SizedBox(width: metrics.snap(_gap)),
+            ],
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
@@ -88,6 +102,39 @@ class ChoiceRow extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The folder of a choice, with the `/` after it.
+class _Folder extends StatelessWidget {
+  const _Folder(this.name, {required this.room});
+
+  final String name;
+  final double room;
+
+  @override
+  Widget build(BuildContext context) {
+    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
+    const line = TerminalTypography.bodyLine;
+    const nameLine = TerminalTypography.smallLine;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: room),
+      child: WholeWidth(
+        key: const ValueKey('folder'),
+        child: SizedBox(
+          height: metrics.snap(line),
+          child: Padding(
+            padding: EdgeInsets.only(top: metrics.snap((line - nameLine) / 2)),
+            child: Text(
+              '$name/',
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: colors.fg3),
+            ),
+          ),
         ),
       ),
     );

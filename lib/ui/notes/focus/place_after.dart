@@ -17,6 +17,10 @@ NotesPlace? placeAfter(NotesView from, NotesView to) {
   if (note != shownNoteOf(from.panel, from.book)) {
     return note == null ? firstRowOf(to.book) : openNotePlace;
   }
+  // Asked for again, the open note takes the focus back.
+  if (to.panel.openings != from.panel.openings) {
+    return note == null ? null : openNotePlace;
+  }
   if (to.panel.prompt == from.panel.prompt) {
     return null;
   }

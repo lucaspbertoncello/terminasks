@@ -29,7 +29,12 @@ final Day _today = Day(2026, 12, 24);
 /// Shows the board of today's app, with cards behind what opens over it.
 Future<void> _pumpToday(WidgetTester tester) async {
   final scene = todayScene();
-  await pumpDay(tester, tasks: scene.tasks, categories: scene.categories);
+  await pumpDay(
+    tester,
+    tasks: scene.tasks,
+    categories: scene.categories,
+    book: scene.book,
+  );
 }
 
 /// Presses [arrow] twice: the first one could only reach the end of what is

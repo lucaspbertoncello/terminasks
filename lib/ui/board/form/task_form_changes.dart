@@ -55,6 +55,12 @@ abstract interface class TaskFormChanges {
   /// Puts the task in [category], or in none.
   void setCategory(Category? category);
 
+  /// Points the task at the note [id], or at none.
+  void chooseNote(String? id);
+
+  /// Asks for a note to be created along with the task, named after it.
+  void createNote();
+
   /// Repeats as [kind] says. The chosen days start with the weekday of the day
   /// in the form.
   void chooseRepetition(RepetitionKind kind);

@@ -9,6 +9,7 @@ NotesPanelState _state({
   bool isNoteChosen = false,
   String folded = 'f1',
   NotesPrompt? prompt,
+  int openings = 1,
 }) {
   return NotesPanelState(
     isOpen: isOpen,
@@ -16,6 +17,7 @@ NotesPanelState _state({
     isNoteChosen: isNoteChosen,
     foldedFolders: {folded},
     prompt: prompt ?? AskingAboutNote(folded),
+    openings: openings,
   );
 }
 
@@ -32,6 +34,7 @@ void main() {
       _state(isNoteChosen: true),
       _state(folded: 'f2', prompt: const AskingAboutNote('f1')),
       _state(prompt: const AskingAboutNote('n2')),
+      _state(openings: 2),
     ]) {
       expect(other, isNot(_state()));
     }

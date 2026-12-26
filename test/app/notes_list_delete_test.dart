@@ -131,12 +131,9 @@ void main() {
   ) async {
     final container = await pumpNotes(
       tester,
-      tasks: tasksInARow(TaskStatus.todo, 1),
-    );
-    await onDatabase(
-      tester,
-      (database) =>
-          database.customStatement("UPDATE tasks SET note_id = 'gifts'"),
+      tasks: [
+        tasksInARow(TaskStatus.todo, 1).single.copyWith(noteId: () => 'gifts'),
+      ],
     );
 
     await _deleteByMouse(

@@ -2,10 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/choice_list/choice_create_line.dart';
 import 'package:terminasks/ui/shared/choice_list/choice_list_room.dart';
 import 'package:terminasks/ui/shared/choice_list/choice_row.dart';
+import 'package:terminasks/ui/shared/choice_list/create_row.dart';
 import 'package:terminasks/ui/shared/focus/walk_focus.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/popover/list_divider.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -23,11 +26,16 @@ class ChoiceList extends StatefulWidget {
     required this.onChoose,
     required this.onClose,
     required this.maxWidth,
+    this.create,
     super.key,
   });
 
   /// What can be chosen, in order. The value null is a choice like any other.
-  final List<({String? value, String label})> choices;
+  /// The folder of one is written before its label.
+  final List<({String? value, String? folder, String label})> choices;
+
+  /// The last line, under a divider, which creates instead of choosing.
+  final ({String label, bool isChosen, VoidCallback onPressed})? create;
 
   /// The value of the one that is chosen.
   final String? chosen;
@@ -53,6 +61,9 @@ class _ChoiceListState extends State<ChoiceList> {
 
   // Of each line, by its value.
   final Map<String?, FocusNode> _focusNodes = {};
+  final FocusNode _createFocus = FocusNode();
+
+  bool get _isCreateChosen => widget.create?.isChosen ?? false;
 
   ScrollController? _scroll;
 
@@ -60,7 +71,7 @@ class _ChoiceListState extends State<ChoiceList> {
   void initState() {
     super.initState();
     // The focus arrives when the line is on the screen.
-    _focusOf(widget.chosen).requestFocus();
+    (_isCreateChosen ? _createFocus : _focusOf(widget.chosen)).requestFocus();
   }
 
   @override
@@ -74,6 +85,7 @@ class _ChoiceListState extends State<ChoiceList> {
     for (final node in _focusNodes.values) {
       node.dispose();
     }
+    _createFocus.dispose();
     _scroll?.dispose();
     super.dispose();
   }
@@ -91,9 +103,13 @@ class _ChoiceListState extends State<ChoiceList> {
   double _offsetOfChosen() {
     final metrics = TerminalTheme.of(context).metrics;
     final index = widget.choices.indexWhere((it) => it.value == widget.chosen);
-    final end =
-        (index + 1) * ChoiceRow.heightIn(metrics) + 2 * metrics.snap(_padding);
-    return max(0, end - _room);
+    final row = ChoiceRow.heightIn(metrics);
+    final below = _isCreateChosen
+        ? widget.choices.length * row +
+              ListDivider.heightIn(metrics) +
+              CreateRow.heightIn(metrics)
+        : (index + 1) * row;
+    return max(0, below + 2 * metrics.snap(_padding) - _room);
   }
 
   @override
@@ -109,26 +125,47 @@ class _ChoiceListState extends State<ChoiceList> {
           padding: EdgeInsets.all(metrics.snap(_padding)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, (:value, :label)) in widget.choices.indexed)
-                ChoiceRow(
-                  key: ValueKey('option:$index'),
-                  label: label,
-                  isChosen: value == widget.chosen,
-                  focusNode: _focusOf(value),
-                  onPressed: () => widget.onChoose(value),
-                ),
-            ],
+            children: _lines(),
           ),
         ),
       ),
     );
   }
 
+  List<Widget> _lines() {
+    return [
+      for (final (index, (:value, :folder, :label)) in widget.choices.indexed)
+        ChoiceRow(
+          key: ValueKey('option:$index'),
+          folder: folder,
+          folderRoom: widget.maxWidth / 2,
+          label: label,
+          isChosen: value == widget.chosen,
+          focusNode: _focusOf(value),
+          onPressed: () => widget.onChoose(value),
+        ),
+      if (widget.create case (
+        :final label,
+        :final isChosen,
+        :final onPressed,
+      )) ...[
+        const ListDivider(),
+        ChoiceCreateLine(
+          key: const ValueKey('create'),
+          label: label,
+          isChosen: isChosen,
+          focusNode: _createFocus,
+          onPressed: onPressed,
+        ),
+      ],
+    ];
+  }
+
   KeyEventResult _hear(KeyEvent event) {
     if (event.logicalKey != LogicalKeyboardKey.tab || event is KeyUpEvent) {
       return walkFocus([
-        for (final (:value, label: _) in widget.choices) _focusOf(value),
+        for (final choice in widget.choices) _focusOf(choice.value),
+        if (widget.create != null) _createFocus,
       ], event);
     }
     // A held key is used and does nothing.

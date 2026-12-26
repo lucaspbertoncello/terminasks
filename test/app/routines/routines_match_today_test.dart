@@ -43,6 +43,7 @@ void main() {
           tone: tone,
           covers: (path) => path != 'cursor' && isFormPartOfToday(state, path),
           shiftOf: (path) => formShiftFromToday(state, path),
+          lettersDownOf: (path) => formLettersDown(state, path),
         );
 
         expect(differences, isEmpty);

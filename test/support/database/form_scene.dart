@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
@@ -24,7 +25,9 @@ final class FormScene {
   /// Opens the form of [target], a new task when it is not given, over a board
   /// with [tasks], some of them [removed] from their day, and the routines
   /// that have [parts]. The [categories] take the place of the five of a new
-  /// database, and [openDay] the place of today.
+  /// database, and [openDay] the place of today. The notes of [book] are saved
+  /// ahead of the tasks, and [beforeOpening] is done on the board, which has
+  /// loaded unless [awaitsBoard] is false.
   static Future<FormScene> of(
     List<Task> tasks, {
     TaskFormTarget target = const NewTaskTarget(),
@@ -32,6 +35,9 @@ final class FormScene {
     Set<String> removed = const {},
     List<Category>? categories,
     Day? openDay,
+    NoteBook? book,
+    bool awaitsBoard = true,
+    Future<void> Function(ProviderContainer board)? beforeOpening,
     List<Override> overrides = const [],
   }) async {
     final board = await ActionsScene.of(
@@ -39,13 +45,17 @@ final class FormScene {
       parts: parts,
       removed: removed,
       categories: categories,
+      book: book,
       overrides: overrides,
     );
     final container = board.container;
     if (openDay != null) {
       container.read(openDayProvider.notifier).open(openDay);
     }
-    await boardLoaded(container);
+    if (awaitsBoard) {
+      await boardLoaded(container);
+    }
+    await beforeOpening?.call(container);
     final screen = container.listen(taskFormProvider(target), (_, _) {});
     return FormScene._(board, target, screen);
   }

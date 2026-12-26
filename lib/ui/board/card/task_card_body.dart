@@ -1,18 +1,19 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/card/card_columns.dart';
 import 'package:terminasks/ui/board/card/move_button.dart';
+import 'package:terminasks/ui/board/card/note_link.dart';
 import 'package:terminasks/ui/board/card/task_box.dart';
 import 'package:terminasks/ui/board/card/task_facts.dart';
 import 'package:terminasks/ui/board/card/task_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// What is on a card, in three columns: the box, the text and the button. The
-/// title and the description go over the button too, which stands beside the
-/// facts.
+/// What is on a card: the box and, beside it, the text, the facts, the link to
+/// the note and the button, as `CardColumns` puts them.
 ///
-/// The screen reader hears only the box and the button: whoever uses it says
-/// the label of the card.
+/// The screen reader hears only the box, the link and the button: whoever uses
+/// it says the label of the card.
 class TaskCardBody extends StatelessWidget {
   /// Creates what is on the card of [task] at [now].
   const TaskCardBody({
@@ -23,13 +24,14 @@ class TaskCardBody extends StatelessWidget {
     required this.boxPops,
     required this.onToggle,
     required this.onMoveOn,
+    required this.onOpenNote,
     required this.onReach,
     required this.onPressButton,
+    required this.onPressLink,
     super.key,
   });
 
   static const double _gap = 10;
-  static const double _factsTop = 8;
 
   /// The task on the card.
   final Task task;
@@ -52,23 +54,26 @@ class TaskCardBody extends StatelessWidget {
   /// What the button does; null when there is no next column.
   final VoidCallback? onMoveOn;
 
-  /// The focus came to the box or to the button.
+  /// What the link to the note does.
+  final VoidCallback onOpenNote;
+
+  /// The focus came to the box, to the link or to the button.
   final VoidCallback onReach;
 
   /// The box or the button was pressed. It is told before the card hears it.
   final PointerDownEventListener onPressButton;
 
+  /// The link was pressed. It is told before the card hears it.
+  final PointerDownEventListener onPressLink;
+
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    final gap = SizedBox(width: metrics.snap(_gap));
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _CardButton(
-          onArrive: onReach,
-          onPress: onPressButton,
-          child: TaskBox(
+        _reached(
+          TaskBox(
             key: const ValueKey('box'),
             task: task,
             now: now,
@@ -76,49 +81,52 @@ class TaskCardBody extends StatelessWidget {
             onPressed: onToggle,
           ),
         ),
-        gap,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TaskText(task: task, now: now),
-              SizedBox(height: metrics.snap(_factsTop)),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: TaskFacts(
-                        task: task,
-                        category: category,
-                        now: now,
-                        isNarrow: isNarrow,
-                      ),
-                    ),
-                  ),
-                  if ((task.status.next, onMoveOn) case (
-                    final next?,
-                    final onMoveOn?,
-                  )) ...[
-                    gap,
-                    _CardButton(
-                      onArrive: onReach,
-                      onPress: onPressButton,
-                      child: MoveButton(
-                        key: const ValueKey('move'),
-                        to: next,
-                        isNarrow: isNarrow,
-                        onPressed: onMoveOn,
-                      ),
-                    ),
-                  ],
-                ],
+        SizedBox(width: metrics.snap(_gap)),
+        Expanded(child: _columns()),
+      ],
+    );
+  }
+
+  Widget _columns() {
+    return CardColumns(
+      text: TaskText(task: task, now: now),
+      facts: ExcludeSemantics(
+        child: TaskFacts(
+          task: task,
+          category: category,
+          now: now,
+          isNarrow: isNarrow,
+        ),
+      ),
+      note: task.noteId == null
+          ? null
+          : _reached(
+              NoteLink(
+                key: const ValueKey('note'),
+                isNarrow: isNarrow,
+                onPressed: onOpenNote,
               ),
-            ],
+              onPress: onPressLink,
+            ),
+      button: switch ((task.status.next, onMoveOn)) {
+        (final next?, final onMoveOn?) => _reached(
+          MoveButton(
+            key: const ValueKey('move'),
+            to: next,
+            isNarrow: isNarrow,
+            onPressed: onMoveOn,
           ),
         ),
-      ],
+        _ => null,
+      },
+    );
+  }
+
+  Widget _reached(Widget child, {PointerDownEventListener? onPress}) {
+    return _CardButton(
+      onArrive: onReach,
+      onPress: onPress ?? onPressButton,
+      child: child,
     );
   }
 }

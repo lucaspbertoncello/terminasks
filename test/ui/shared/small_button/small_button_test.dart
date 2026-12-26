@@ -5,6 +5,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
+import 'package:terminasks/ui/theme/terminal_tints.dart';
 
 import '../../../support/fonts/letters_row.dart';
 import '../../../support/input/add_mouse.dart';
@@ -29,6 +30,7 @@ _Look _atRest(SmallButtonKind kind, TerminalColors colors) => switch (kind) {
   SmallButtonKind.delete => (colors.bg1, colors.line2, colors.fg2),
   SmallButtonKind.confirm => (colors.red, colors.red, colors.onAccent),
   SmallButtonKind.head => (null, colors.line2, colors.fg),
+  SmallButtonKind.field => (colors.bg, colors.line2, colors.fg2),
 };
 
 _Look _hovered(SmallButtonKind kind, TerminalColors colors) => switch (kind) {
@@ -36,6 +38,7 @@ _Look _hovered(SmallButtonKind kind, TerminalColors colors) => switch (kind) {
   SmallButtonKind.delete => (colors.bg2, colors.red, colors.red),
   SmallButtonKind.confirm => (colors.red, colors.red, colors.onAccent),
   SmallButtonKind.head => (colors.bg3, colors.fg3, colors.fg),
+  SmallButtonKind.field => (colors.bg, colors.fg3, colors.fg),
 };
 
 /// No part that changes under the mouse has arrived yet.
@@ -102,6 +105,7 @@ void main() {
     (SmallButtonKind.delete, 24.0, 8.0),
     (SmallButtonKind.confirm, 24.0, 8.0),
     (SmallButtonKind.head, 28.0, 10.0),
+    (SmallButtonKind.field, 26.0, 8.0),
   ]) {
     testWidgets('${kind.name} is $height px high, $side at its sides', (
       tester,
@@ -121,6 +125,26 @@ void main() {
       );
       expect(styleOf(tester, 'excluir')?.fontSize, 13);
       expect(styleOf(tester, 'excluir')?.fontWeight, FontWeight.w400);
+    });
+  }
+
+  for (final isHovered in [false, true]) {
+    testWidgets('a chosen field keeps its border and the letters of the '
+        'text${isHovered ? ' under the mouse' : ''}', (tester) async {
+      final colors = clayPalette(Tone.dark);
+      await pumpSmallButton(
+        tester,
+        kind: SmallButtonKind.field,
+        isChosen: true,
+      );
+      if (isHovered) {
+        final mouse = await addMouse(tester);
+        await mouse.moveTo(tester.getCenter(_chip));
+        await tester.pumpAndSettle();
+      }
+
+      final border = TerminalTints(colors, Tone.dark).activeFilterBorder;
+      expect(_lookOf(tester), (colors.bg, border, colors.fg));
     });
   }
 

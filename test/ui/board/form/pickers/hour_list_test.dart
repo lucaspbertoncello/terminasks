@@ -87,7 +87,7 @@ void main() {
     final colors = clayPalette(Tone.dark);
     await pumpTaskForm(tester, form: essayForm());
     // By the keyboard: the mouse is another one.
-    for (var press = 0; press < 3; press++) {
+    for (var press = 0; press < 4; press++) {
       await pressTab(tester);
     }
     await tester.pumpAndSettle();

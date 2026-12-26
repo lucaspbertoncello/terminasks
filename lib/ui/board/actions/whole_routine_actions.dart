@@ -13,6 +13,7 @@ import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
+import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -50,10 +51,10 @@ class WholeRoutineActions {
   ) {
     return _change(
       routineId,
-      (whole) {
+      (whole) async {
         final (:open, :parts, :today, shown: _) = whole;
         // The day may have turned since the form opened.
-        final asked = draft.onDay(open.day);
+        final asked = await withNoteThatIsThere(_ref, draft.onDay(open.day));
         return _saver.change(open, asked, weekdays, parts: parts, today: today);
       },
       sounds: (whole) => [

@@ -29,10 +29,12 @@ import 'pump_layers.dart';
 const Duration _stillness = Duration(seconds: 1);
 
 /// Shows the whole app as today's app was when the [state] of `board_look.json`
-/// was measured, with its window and its tasks, and with no notes. Who asks for
+/// was measured, with its window, its tasks and its notes. Who asks for
 /// a [font] other than Geist Mono loads it first, with `loadAppFonts`. The
 /// sounds go to [playSound] while the sound is on, as [isSoundOn] says that it
-/// starts. Gives the providers of the app.
+/// starts. Without [isNoted] there are no notes, and no task points at one, as
+/// in what was measured before the cards had their link. Gives the providers of
+/// the app.
 Future<ProviderContainer> pumpBoard(
   WidgetTester tester,
   String state, {
@@ -41,12 +43,18 @@ Future<ProviderContainer> pumpBoard(
   double pixelRatio = 1,
   SoundPlayer playSound = playNothing,
   bool isSoundOn = true,
+  bool isNoted = true,
 }) async {
   final scene = todayScene();
+  final tasks = [...scene.tasks, if (state == 'boardFull') ...scene.crowd];
   final container = await pumpDay(
     tester,
-    tasks: [...scene.tasks, if (state == 'boardFull') ...scene.crowd],
+    tasks: isNoted
+        ? tasks
+        : [for (final task in tasks) task.copyWith(noteId: () => null)],
     categories: scene.categories,
+    book: isNoted ? scene.book : null,
+    bodies: isNoted ? scene.bodies : const {},
     readNow: () => scene.now,
     filter: state == 'filters' ? _measuredFilter : BoardFilter.empty,
     tone: tone,

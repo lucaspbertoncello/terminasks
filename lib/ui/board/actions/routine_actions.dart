@@ -14,6 +14,7 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
+import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
 import 'package:terminasks/ui/board/actions/whole_routine_actions.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -38,15 +39,16 @@ class RoutineActions {
 
   /// Creates the routine that [draft] asks for on [weekdays].
   Future<WriteFailure?> create(TaskDraft draft, Weekdays weekdays) {
-    return _saver.saveAndTell(() {
+    return _saver.saveAndTell(() async {
+      final asked = await withNoteThatIsThere(_ref, draft);
       final created = createRoutine(
-        draft,
+        asked,
         weekdays,
         routineId: _newId(),
         partId: _newId(),
         today: _ref.read(todayProvider),
       );
-      return _saver.apply(created);
+      return _saver.apply(created, note: asked.newNote);
     });
   }
 
@@ -57,16 +59,17 @@ class RoutineActions {
     TaskDraft draft,
     Weekdays weekdays,
   ) {
-    return _changeTask(taskId, (task, today) {
+    return _changeTask(taskId, (task, today) async {
+      final asked = await withNoteThatIsThere(_ref, draft);
       final repeated = repeatTask(
         task,
-        draft,
+        asked,
         weekdays,
         routineId: _newId(),
         partId: _newId(),
         today: today,
       );
-      return _saver.apply(repeated);
+      return _saver.apply(repeated, note: asked.newNote);
     });
   }
 
@@ -84,7 +87,8 @@ class RoutineActions {
       if (!routineGoesOn(parts, cut: routineCut(open.day, today: today))) {
         return _saveDay(open, draft, today);
       }
-      return _saver.change(open, draft, weekdays, parts: parts, today: today);
+      final asked = await withNoteThatIsThere(_ref, draft);
+      return _saver.change(open, asked, weekdays, parts: parts, today: today);
     });
   }
 
@@ -135,12 +139,14 @@ class RoutineActions {
   }
 
   Future<RoutineNews> _saveDay(Task open, TaskDraft draft, Day today) async {
-    final edited = editTask(open, draft, today: today);
+    final asked = await withNoteThatIsThere(_ref, draft);
+    final edited = editTask(open, asked, today: today);
     if (edited == null) {
       // The form does not let it get here.
       throw ArgumentError('A routine needs a title.');
     }
-    await _ref.read(tasksRepositoryProvider).save(edited);
+    final tasks = _ref.read(tasksRepositoryProvider);
+    await tasks.save(edited, note: asked.newNote);
     return (notice: savedOnlyThisDayText, barTime: _oneDayTime, created: null);
   }
 

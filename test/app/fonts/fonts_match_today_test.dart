@@ -52,6 +52,8 @@ void main() {
           tester,
           exceptions.isSmallest ? 'boardSmallest' : 'board',
           font: exceptions.font,
+          // Its cards were measured before they had the link of their note.
+          isNoted: false,
         );
 
         final differences = await lookDifferences(

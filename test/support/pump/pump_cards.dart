@@ -32,6 +32,7 @@ TaskCard testCard(
   VoidCallback onSelect = _ignore,
   VoidCallback onTap = _ignore,
   VoidCallback onEdit = _ignore,
+  VoidCallback onOpenNote = _ignore,
   void Function(PointerDownEvent press)? onGrab,
   FocusNode? focusNode,
   Key? key,
@@ -49,6 +50,7 @@ TaskCard testCard(
     onSelect: onSelect,
     onTap: onTap,
     onEdit: onEdit,
+    onOpenNote: onOpenNote,
     onGrab: onGrab,
     focusNode: focusNode,
     key: key,
@@ -56,7 +58,7 @@ TaskCard testCard(
 }
 
 /// A card of the task `t1` that writes down in [done] what it asks for:
-/// `toggle`, `move`, `select` or `edit`.
+/// `toggle`, `move`, `select`, `edit` or `note`.
 TaskCard recordingCard(List<String> done, {FocusNode? focus}) {
   return testCard(
     sampleTask(),
@@ -64,13 +66,14 @@ TaskCard recordingCard(List<String> done, {FocusNode? focus}) {
     onMoveOn: () => done.add('move'),
     onSelect: () => done.add('select'),
     onEdit: () => done.add('edit'),
+    onOpenNote: () => done.add('note'),
     focusNode: focus,
   );
 }
 
 /// The card of the task [id] of [todayScene], with its category.
 TaskCard measuredCard(String id, {bool isNarrow = false}) {
-  final (now: _, :categories, :tasks, :crowd) = todayScene();
+  final TodayScene(:categories, :tasks, :crowd) = todayScene();
   return _cardAmong([...tasks, ...crowd], categories, id, isNarrow: isNarrow);
 }
 

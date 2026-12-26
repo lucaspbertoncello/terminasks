@@ -14,7 +14,7 @@ final class TaskDraft {
     required this.times,
     required this.priority,
     required this.categoryId,
-    this.note,
+    required this.note,
   }) : title = title.trim(),
        description = description.trim();
 
@@ -47,6 +47,19 @@ final class TaskDraft {
       return null;
     }
     return NewNote.ofTask(id: note.id, title: title, description: description);
+  }
+
+  /// This draft with [note] in the place of its note.
+  TaskDraft withNote(ChosenNote? note) {
+    return TaskDraft(
+      title: title,
+      description: description,
+      day: day,
+      times: times,
+      priority: priority,
+      categoryId: categoryId,
+      note: note,
+    );
   }
 
   /// This draft with its deadline on [day].

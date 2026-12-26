@@ -18,6 +18,7 @@ import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../../support/database/board_container.dart';
+import '../../../support/database/today_board.dart';
 import '../../../support/fakes/fake_settings_repository.dart';
 import '../../../support/look/today_scene.dart';
 
@@ -30,11 +31,7 @@ BoardFilter _choosing(List<String> categoryIds) {
 
 Future<ProviderContainer> _sceneWith(BoardFilter filter) {
   final scene = todayScene();
-  return boardContainer(
-    categories: scene.categories,
-    tasks: scene.tasks,
-    filter: filter,
-  );
+  return todayBoard(scene, filter: filter);
 }
 
 Future<String?> _savedIn(ProviderContainer container) {

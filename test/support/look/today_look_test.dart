@@ -60,12 +60,12 @@ void main() {
   });
 
   test('a point may have been measured in one tone only', () {
-    final probes = _part('boardNotebook', 'card:playlist').probes;
+    final probes = _part('dragging', 'card:bill').probes;
 
-    expect(probes.first.dark, const Color(0xFF2B2A27));
+    expect(probes.first.dark, const Color(0xFF2A2926));
     expect(probes.first.light, isNull);
     expect(probes.last.dark, isNull);
-    expect(probes.last.light, const Color(0xFFFFFFFF));
+    expect(probes.last.light, const Color(0xFFFEFEFE));
   });
 
   test('a color may let the ground be seen', () {

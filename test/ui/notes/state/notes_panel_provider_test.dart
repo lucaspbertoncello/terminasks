@@ -89,6 +89,24 @@ void main() {
     expect(state().prompt, isNull);
   });
 
+  test('each time a note is asked for counts, also for the one that is open, '
+      'and nothing else does', () {
+    expect(state().openings, 0);
+
+    panel
+      ..openNote('n1')
+      ..openNote('n1');
+    expect(state().openings, 2);
+
+    panel
+      ..toggleFolder('f1')
+      ..ask(_prompt)
+      ..back()
+      ..close()
+      ..open();
+    expect(state().openings, 2);
+  });
+
   test('back goes from the note to the list, and stays open', () {
     panel
       ..openNote('n1')

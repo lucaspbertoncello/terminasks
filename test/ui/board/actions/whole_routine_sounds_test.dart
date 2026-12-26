@@ -18,6 +18,7 @@ final TaskDraft _extreme = TaskDraft(
   times: TaskTimes.anyTime,
   priority: TaskPriority.extreme,
   categoryId: null,
+  note: null,
 );
 
 Future<(ActionsScene, RecordedSounds)> _scene({

@@ -72,7 +72,12 @@ void main() {
       pixelRatio: 1,
       isMotionReduced: false,
     );
-    await pumpDay(tester, categories: scene.categories, tasks: scene.tasks);
+    await pumpDay(
+      tester,
+      categories: scene.categories,
+      tasks: scene.tasks,
+      book: scene.book,
+    );
     expect(groundOf(tester, _dot), theme.tints.lateDotOnAccent);
 
     for (final id in ['books', 'filter']) {

@@ -3,6 +3,7 @@ import 'package:terminasks/data/routines/routines_repository_provider.dart';
 import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/routines/change/edit_routine.dart';
 import 'package:terminasks/domain/routines/change/end_repetition.dart';
 import 'package:terminasks/domain/routines/change/routine_change.dart';
@@ -49,16 +50,22 @@ class RoutineSaver {
     return failure;
   }
 
-  /// Does [save] to the database, and gives what there is to tell of it.
+  /// Does [save] to the database, and gives what there is to tell of it. The
+  /// new [note] is born with it, when something in it points at that one.
   ///
   /// Throws an [ArgumentError] when it is null: the draft had no title, and the
   /// form does not let that get here.
-  Future<RoutineNews> apply(RoutineSave? save, {Duration? barTime}) async {
+  Future<RoutineNews> apply(
+    RoutineSave? save, {
+    Duration? barTime,
+    NewNote? note,
+  }) async {
     if (save == null) {
       throw ArgumentError('A routine needs a title.');
     }
     final (:change, :notice) = save;
-    await _ref.read(routinesRepositoryProvider).apply(change);
+    final routines = _ref.read(routinesRepositoryProvider);
+    await routines.apply(change, note: note);
     return (notice: notice, barTime: barTime, created: change.created);
   }
 
@@ -82,7 +89,7 @@ class RoutineSaver {
         newTaskId: newId(),
         today: today,
       );
-      return apply(ended);
+      return apply(ended, note: draft.newNote);
     }
     final edited = editRoutine(
       open,
@@ -92,7 +99,7 @@ class RoutineSaver {
       newPartId: newId(),
       today: today,
     );
-    return apply(edited, barTime: wholeRoutineNotice);
+    return apply(edited, barTime: wholeRoutineNotice, note: draft.newNote);
   }
 
   void _tell(RoutineNews news, Day? openDay) {

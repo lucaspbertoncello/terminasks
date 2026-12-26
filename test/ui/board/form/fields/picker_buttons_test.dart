@@ -45,10 +45,12 @@ void main() {
       form: TaskFormState.blank(day: formToday, category: null),
     );
 
-    expect(
-      tester.widget<Text>(find.text('nenhuma')).style?.color,
-      clayPalette(Tone.dark).fg3,
+    // The line of the note says it too.
+    final none = find.descendant(
+      of: formPart('categoryField'),
+      matching: find.text('nenhuma'),
     );
+    expect(tester.widget<Text>(none).style?.color, clayPalette(Tone.dark).fg3);
     final swatch = tester.widget<Container>(
       find.descendant(of: formPart('swatch'), matching: find.byType(Container)),
     );
@@ -113,8 +115,10 @@ void main() {
 
     shown.titleFocus.requestFocus();
     await tester.pump();
-    await pressTab(tester);
-    await pressTab(tester);
+    // Past the description and the note.
+    for (var press = 0; press < 3; press++) {
+      await pressTab(tester);
+    }
     await tester.pumpAndSettle();
 
     expect(_hasRing(tester, 'dayField'), isTrue);

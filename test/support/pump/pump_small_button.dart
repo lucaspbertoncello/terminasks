@@ -17,6 +17,7 @@ Future<void> pumpSmallButton(
   FocusNode? focusNode,
   bool opensList = false,
   bool? isExpanded,
+  bool isChosen = false,
   double? maxWidth,
   double pixelRatio = 1,
 }) {
@@ -33,6 +34,7 @@ Future<void> pumpSmallButton(
           focusNode: focusNode,
           opensList: opensList,
           isExpanded: isExpanded,
+          isChosen: isChosen,
           onPressed: onPressed ?? () {},
         ),
       ),

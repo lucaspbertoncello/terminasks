@@ -30,10 +30,11 @@ void main() {
     }, variant: onWindows);
   }
 
-  // In the photo of today's app, 8 px under the middle of the box.
+  // In the photo of today's app with notes, 8 px under the middle of the box:
+  // between two cards.
   for (final (tone, color) in const [
-    (Tone.dark, 0xFF22211E),
-    (Tone.light, 0xFFEFEEEC),
+    (Tone.dark, 0xFF181716),
+    (Tone.light, 0xFFEAE8E2),
   ]) {
     testWidgets('it casts the shadow of a list, in ${tone.code}', (
       tester,

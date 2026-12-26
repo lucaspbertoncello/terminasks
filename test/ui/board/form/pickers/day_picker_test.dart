@@ -13,8 +13,10 @@ final Finder _calendar = formPart('calendar');
 
 /// Goes from the title to the button of the day.
 Future<void> _tabToDay(WidgetTester tester) async {
-  await pressTab(tester);
-  await pressTab(tester);
+  // Past the description and the note.
+  for (var press = 0; press < 3; press++) {
+    await pressTab(tester);
+  }
 }
 
 void main() {

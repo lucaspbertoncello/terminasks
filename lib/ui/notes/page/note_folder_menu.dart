@@ -68,9 +68,9 @@ class _NoteFolderMenuState extends State<NoteFolderMenu> {
         panelKey: const ValueKey('folders'),
         builder: (_) => ChoiceList(
           choices: [
-            (value: null, label: _root),
+            (value: null, folder: null, label: _root),
             for (final NoteFolder(:id, :name) in widget.folders)
-              (value: id, label: '$name/'),
+              (value: id, folder: null, label: '$name/'),
           ],
           chosen: folder?.id,
           onChoose: (id) => _choose(id, focus),

@@ -27,8 +27,20 @@ class _NotePageViewState extends ConsumerState<NotePageView> {
   // text is not made again for it.
   late final Widget _textView = NoteTextView(key: _text, noteId: widget.id);
 
+  /// An empty note that is asked for again, as it is read, is to be written.
+  void _writeWhenAskedAgain() {
+    ref.listen(notesPanelProvider.select((it) => it.openings), (_, _) {
+      final text = _text.currentState;
+      final isAsked = ref.read(notesPanelProvider).noteId == widget.id;
+      if (isAsked && text != null && text.isBlank) {
+        text.write();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _writeWhenAskedAgain();
     final id = widget.id;
     final book = ref.watch(lastBookProvider);
     final note = book?.find(id);
