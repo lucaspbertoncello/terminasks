@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/database/database_cause.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 /// Enough of a stack to go from the library that failed to the code of the app.
@@ -29,9 +30,14 @@ Object _causeOf(Object error) => switch (databaseCause(error)) {
   final cause => cause,
 };
 
-/// The code that SQLite or the system gave, when there is one.
-int? _codeOf(Object error) => switch (error) {
+/// The code that SQLite or the system gave, when there is one. The vault also
+/// has a name for what stopped it.
+Object? _codeOf(Object error) => switch (error) {
   SqliteException(:final extendedResultCode) => extendedResultCode,
   FileSystemException(:final osError) => osError?.errorCode,
+  SecretStoreFailure(:final problem, :final code) => [
+    problem.name,
+    ?code,
+  ].join(' '),
   _ => null,
 };

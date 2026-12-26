@@ -10,15 +10,16 @@ final class CountingAllocator implements Allocator {
   /// How many pieces were taken, given back or not.
   int taken = 0;
 
+  /// What was written in each piece at the moment it was given back, in order.
+  final List<Uint8List> givenBack = [];
+
   /// The size in bytes of each piece that was not given back, from the least.
   List<int> get held => _held.values.toList()..sort();
 
   /// What is written in each piece that was not given back, from the oldest.
   List<Uint8List> get contents => [
     for (final MapEntry(key: address, value: length) in _held.entries)
-      Uint8List.fromList(
-        Pointer<Uint8>.fromAddress(address).asTypedList(length),
-      ),
+      _copyOf(address, length),
   ];
 
   @override
@@ -31,9 +32,11 @@ final class CountingAllocator implements Allocator {
 
   @override
   void free(Pointer pointer) {
-    if (_held.remove(pointer.address) == null) {
+    final length = _held.remove(pointer.address);
+    if (length == null) {
       throw StateError('This piece was not taken, or was given back twice');
     }
+    givenBack.add(_copyOf(pointer.address, length));
     calloc.free(pointer);
   }
 
@@ -42,5 +45,11 @@ final class CountingAllocator implements Allocator {
     for (final address in _held.keys.toList()) {
       free(Pointer<Void>.fromAddress(address));
     }
+  }
+
+  Uint8List _copyOf(int address, int length) {
+    return Uint8List.fromList(
+      Pointer<Uint8>.fromAddress(address).asTypedList(length),
+    );
   }
 }

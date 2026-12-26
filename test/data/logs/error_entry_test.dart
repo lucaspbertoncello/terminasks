@@ -7,6 +7,7 @@ import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/error_entry.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
 import '../../support/database/refused_writes.dart';
@@ -66,6 +67,16 @@ void main() {
       'a write that failed around what drift wrapped',
       WriteFailure(isDiskFull: false, cause: _rollback(_refusal)),
       'SqliteException 1811',
+    ),
+    (
+      'a refusal of the vault',
+      const SecretStoreFailure(SecretStoreProblem.refused, code: 1312),
+      'SecretStoreFailure refused 1312',
+    ),
+    (
+      'a failure of the vault with no code',
+      const SecretStoreFailure(SecretStoreProblem.missingProgram),
+      'SecretStoreFailure missingProgram',
     ),
   ]) {
     test('$name is told by its kind and code, and nothing else', () {
