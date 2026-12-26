@@ -9,9 +9,9 @@ void main() {
   final hints = oracleHints();
   final completions = oracleCompletions();
 
-  test('there are 56 lines and 18 completions of today app', () {
-    expect(hints, hasLength(56));
-    expect(completions, hasLength(18));
+  test('there are 59 lines and 20 completions that were measured', () {
+    expect(hints, hasLength(59));
+    expect(completions, hasLength(20));
   });
 
   for (final (index, hint) in hints.indexed) {

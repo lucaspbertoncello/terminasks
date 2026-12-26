@@ -91,6 +91,12 @@ final class ToneRequest extends CommandRequest {
   final Tone? tone;
 }
 
+/// Asks for the panel of the copies of the data.
+final class BackupsRequest extends CommandRequest {
+  /// Asks for it.
+  const BackupsRequest();
+}
+
 /// Asks for the help.
 final class HelpRequest extends CommandRequest {
   /// Asks for it.

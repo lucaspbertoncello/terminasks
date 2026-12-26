@@ -12,6 +12,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../backup/fake_backups.dart';
 import '../database/fill_board.dart';
 import '../database/screen_connection.dart';
 import '../oracle/measured_moment.dart';
@@ -27,8 +28,9 @@ const int _manyTurns = 20;
 ///
 /// The [categories] take the place of the five that a new database has, and
 /// [fill] puts in it what else there is. The sounds go to [playSound] while the
-/// sound is on, as [isSoundOn] says that it starts. A [home] takes the place of
-/// the shell. Gives the providers of the app.
+/// sound is on, as [isSoundOn] says that it starts. The copies of the data are
+/// the ones of [backups], by default with none due and no key. A [home] takes
+/// the place of the shell. Gives the providers of the app.
 Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
@@ -44,6 +46,7 @@ Future<ProviderContainer> pumpDay(
   double pixelRatio = 1,
   SoundPlayer playSound = playNothing,
   bool isSoundOn = true,
+  FakeBackups? backups,
   Widget home = const AppShell(),
   List<Override> overrides = const [],
 }) async {
@@ -72,6 +75,7 @@ Future<ProviderContainer> pumpDay(
     filter: filter,
     playSound: playSound,
     isSoundOn: isSoundOn,
+    backups: backups,
     home: home,
     overrides: overrides,
   );

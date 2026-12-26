@@ -9,13 +9,21 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 /// no.
 class BackupsStatus extends StatelessWidget {
   /// Creates the [lines].
-  const BackupsStatus({required this.lines, required this.onChange, super.key});
+  const BackupsStatus({
+    required this.lines,
+    required this.changeFocus,
+    required this.onChange,
+    super.key,
+  });
 
   static const double _lineGap = 6;
   static const double _underS3 = 2;
 
   /// What is written.
   final StatusLines lines;
+
+  /// The focus of `trocar a chave`.
+  final FocusNode changeFocus;
 
   /// Hears `trocar a chave`, which only shows with it.
   final VoidCallback? onChange;
@@ -44,6 +52,7 @@ class BackupsStatus extends StatelessWidget {
             final change => SmallButton(
               key: const ValueKey('change'),
               label: 'trocar a chave',
+              focusNode: changeFocus,
               onPressed: change,
             ),
           },

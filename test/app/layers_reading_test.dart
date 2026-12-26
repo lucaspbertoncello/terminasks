@@ -25,6 +25,7 @@ void main() {
     (const HelpLayer(), 'Atalhos'),
     (const CategoriesLayer(), 'Categorias'),
     (const RoutineListLayer(), 'Tarefas fixas'),
+    (const BackupsLayer(), 'Cópias de segurança'),
   ]) {
     testWidgets('with $name open, the screen reader finds nothing behind it', (
       tester,

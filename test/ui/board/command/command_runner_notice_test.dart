@@ -22,6 +22,7 @@ const Set<String> _onlyAsked = {
   'showView',
   'openCategories',
   'openRoutines',
+  'openBackups',
   'openHelp',
   'toggleNotes',
 };

@@ -37,6 +37,13 @@ final class RoutineListLayer extends BoardLayer {
   const RoutineListLayer();
 }
 
+/// The panel of the copies of the data, each to restore from, and the key of
+/// the bucket where they go.
+final class BackupsLayer extends BoardLayer {
+  /// Creates the panel.
+  const BackupsLayer();
+}
+
 /// The line at the foot of the window where a command is written, with what it
 /// suggests above it. The board stays alive behind them.
 final class CommandLineLayer extends BoardLayer {

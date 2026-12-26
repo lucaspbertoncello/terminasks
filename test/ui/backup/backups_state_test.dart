@@ -16,6 +16,7 @@ void main() {
     expect(state.isFolderUnreadable, isFalse);
     expect(state.isChecking, isFalse);
     expect(state.keyProblem, isNull);
+    expect(state.isRestoring, isFalse);
     expect(state.fetching, isNull);
     expect(state.copyProblem, isNull);
   });
@@ -27,6 +28,7 @@ void main() {
     isFolderUnreadable: true,
     isChecking: true,
     keyProblem: (text: 'falta o bucket', field: BucketKeyField.bucket),
+    isRestoring: true,
     fetching: copyOfToday,
     copyProblem: (copy: copyOfYesterday, text: 'esta cópia está estragada'),
   );
@@ -55,6 +57,7 @@ void main() {
       ),
     ),
     ('having a problem of the key', create().copyWith(keyProblem: () => null)),
+    ('the restore', create().copyWith(isRestoring: false)),
     ('the copy on its way', create().copyWith(fetching: () => copyOfYesterday)),
     ('having one on its way', create().copyWith(fetching: () => null)),
     (

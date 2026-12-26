@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_day_text.dart';
 import 'package:terminasks/domain/backup/listed_backup.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -18,7 +17,7 @@ class BackupRow extends StatelessWidget {
     required this.line,
     required this.today,
     required this.focus,
-    required this.fetching,
+    required this.isComing,
     required this.problem,
     required this.isAsked,
     required this.isLast,
@@ -46,8 +45,8 @@ class BackupRow extends StatelessWidget {
   /// Where the focus of the line goes.
   final BackupRowFocus focus;
 
-  /// The copy that is coming from the bucket; null when none is.
-  final BackupCopy? fetching;
+  /// Whether the copy is coming from the bucket.
+  final bool isComing;
 
   /// Why this copy was not restored; null when nothing stopped it.
   final String? problem;
@@ -58,8 +57,8 @@ class BackupRow extends StatelessWidget {
   /// Whether no line comes after it.
   final bool isLast;
 
-  /// Hears `restaurar`.
-  final VoidCallback onAsk;
+  /// Hears `restaurar`; null while it does not answer.
+  final VoidCallback? onAsk;
 
   /// Hears `manter`.
   final VoidCallback onKeep;
@@ -73,7 +72,6 @@ class BackupRow extends StatelessWidget {
     final gap = metrics.snap(panelColumnGap * metrics.bodyCharacter);
     final day = backupDayText(line.copy.day, today: today);
     final time = line.copy.time.code;
-    final isComing = fetching == line.copy;
     return Focus(
       focusNode: focus.line,
       canRequestFocus: false,
@@ -111,8 +109,7 @@ class BackupRow extends StatelessWidget {
                   restoreLabel: 'restaurar a cópia de $day, $time',
                   focus: focus,
                   isAsked: isAsked,
-                  // While one comes, no other is asked for.
-                  onAsk: fetching == null ? onAsk : null,
+                  onAsk: onAsk,
                   onKeep: onKeep,
                   onRestore: onRestore,
                 ),

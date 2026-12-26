@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/backup/panel/backups_panel_view.dart';
 import 'package:terminasks/ui/board/categories/panel/categories_panel_view.dart';
 import 'package:terminasks/ui/board/command/command_hints_view.dart';
 import 'package:terminasks/ui/board/command/command_line.dart';
@@ -92,6 +93,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
       CategoriesLayer() => CategoriesPanelView(onClose: () => _close(shown)),
       RoutineListLayer() => RoutineListView(onClose: () => _close(shown)),
+      BackupsLayer() => BackupsPanelView(onClose: () => _close(shown)),
       // The line itself is in the status bar.
       CommandLineLayer() => const CommandHintsView(),
       MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
@@ -161,6 +163,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       case HelpLayer():
       case CategoriesLayer():
       case RoutineListLayer():
+      case BackupsLayer():
       case CommandLineLayer():
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));

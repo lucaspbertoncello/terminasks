@@ -19,7 +19,8 @@ final Provider<AppMode> appModeProvider = Provider((ref) {
   return switch (ref.watch(openLayerProvider)) {
     TaskFormLayer() ||
     CategoriesLayer() ||
-    RoutineListLayer() => AppMode.insert,
+    RoutineListLayer() ||
+    BackupsLayer() => AppMode.insert,
     HelpLayer() => AppMode.help,
     CommandLineLayer() => AppMode.command,
     MonthCalendarLayer() || DeleteQuestionLayer() || null =>

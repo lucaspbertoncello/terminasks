@@ -33,7 +33,7 @@ void main() {
       findsOne,
       reason: 'only the prompt is written',
     );
-    expect(hintNames(tester), hasLength(12));
+    expect(hintNames(tester), hasLength(13));
     expect(find.semantics.byLabel('Comando'), findsOne);
   }, variant: onWindows);
 
@@ -117,7 +117,7 @@ void main() {
     await openCommandLine(tester);
 
     expect(commandText(tester).text, isEmpty);
-    expect(hintNames(tester), hasLength(12));
+    expect(hintNames(tester), hasLength(13));
     expect(hasFocus(tester, commandLine), isTrue);
   }, variant: onWindows);
 

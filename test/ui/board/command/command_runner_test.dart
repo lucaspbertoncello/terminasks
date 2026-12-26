@@ -67,6 +67,7 @@ void main() {
   for (final (text, layer) in <(String, Matcher)>[
     ('categorias', isA<CategoriesLayer>()),
     ('fixas', isA<RoutineListLayer>()),
+    ('copia', isA<BackupsLayer>()),
     ('ajuda', isA<HelpLayer>()),
   ]) {
     test('"$text" opens its layer', () async {

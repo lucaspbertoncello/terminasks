@@ -1,23 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/backup/bucket_key.dart';
-import 'package:terminasks/ui/board/layer/panel_focus.dart';
 
-/// What is typed in the field of each text of the key, and the focus of the
-/// field.
+/// What is typed in the field of each text of the key.
 final class BucketKeyTexts {
   final List<TextEditingController> _texts = [
     for (final _ in BucketKeyField.values) _UntoldController(),
   ];
-  final List<FocusNode> _focus = [
-    for (final _ in BucketKeyField.values) FocusNode(),
-  ];
 
   /// What is typed in [field].
   TextEditingController textOf(BucketKeyField field) => _texts[field.index];
-
-  /// The focus of [field].
-  FocusNode focusOf(BucketKeyField field) => _focus[field.index];
 
   /// The first field with nothing typed, or null when all have something.
   BucketKeyField? get firstEmpty {
@@ -34,9 +26,6 @@ final class BucketKeyTexts {
     }
   }
 
-  /// Gives the focus to [field] and brings it into sight.
-  void goTo(BucketKeyField field) => giveFocusInSight(focusOf(field));
-
   /// Drops all that is typed.
   void clear() {
     for (final text in _texts) {
@@ -48,9 +37,6 @@ final class BucketKeyTexts {
   void dispose() {
     for (final text in _texts) {
       text.dispose();
-    }
-    for (final node in _focus) {
-      node.dispose();
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:terminasks/data/backup/backup_folder.dart';
@@ -32,6 +33,9 @@ class FakeBackupFolder implements BackupFolder {
 
   /// What the next copies to be prepared throw, one each, in order.
   final List<Object> prepareFailures = [];
+
+  /// What a copy that is prepared waits for, when it is asked with this here.
+  Completer<void>? heldPrepare;
 
   /// What putting the prepared copy in the place throws, when there is
   /// something.
@@ -98,6 +102,9 @@ class FakeBackupFolder implements BackupFolder {
 
   @override
   Future<void> prepare(BackupCopy copy) async {
+    if (heldPrepare case final held?) {
+      await held.future;
+    }
     if (prepareFailures.isNotEmpty) {
       throw prepareFailures.removeAt(0);
     }
