@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
 
-/// What was measured of a title: where each letter starts with everything on
-/// one line, how wide the ellipsis is, how high a line is and how far the font
-/// goes above the row on which its letters stand.
+/// What was measured of a title: how large its letters are, where each one
+/// starts with everything on one line, how wide the ellipsis is, how high a
+/// line is and how far the font goes above the row on which its letters stand.
 typedef TitleMeasures = ({
+  double size,
   List<double> edges,
   double ellipsis,
   double line,
@@ -37,6 +38,7 @@ TitleMeasures measureTitle(
     const TextSelection(baseOffset: 0, extentOffset: titleEllipsis.length),
   );
   final measures = (
+    size: scaler.scale(style.fontSize ?? kDefaultFontSize),
     edges: edges,
     ellipsis: painter.width,
     line: painter.preferredLineHeight,

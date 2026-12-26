@@ -92,12 +92,12 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     }
   }
 
-  /// The measures of the screen, which keep the line across it on whole pixels.
+  /// The measures of the screen, by which the title is broken and struck.
   set metrics(TerminalMetrics value) {
-    if (value != _metrics) {
-      _metrics = value;
-      markNeedsPaint();
+    if (value.pixelRatio != _metrics.pixelRatio) {
+      markNeedsLayout();
     }
+    _metrics = value;
   }
 
   @override
@@ -171,12 +171,13 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   }
 
   List<String> _linesIn(double width) {
-    final measures = _known;
     return titleLines(
       _shownText,
-      edges: measures.edges,
+      edges: _known.edges,
       width: width,
-      ellipsis: measures.ellipsis,
+      ellipsis: _known.ellipsis,
+      letterSize: _known.size,
+      pixelRatio: _metrics.pixelRatio,
       splitsWords: _splitsWords,
       maxLines: _maxLines,
       fillsLine: _fillsLine,

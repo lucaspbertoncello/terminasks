@@ -67,6 +67,28 @@ void main() {
     expect(await capturePng(tester), expected);
   });
 
+  testWidgets('of two ways as good, the scale of the screen takes one', (
+    tester,
+  ) async {
+    const broken = [
+      (scale: 1.0, lines: 'mesa que\na conserto\npor com'),
+      (scale: 1.25, lines: 'mesa que a\nconserto\npor com'),
+    ];
+    final expected = <Object>[];
+    for (final (:scale, :lines) in broken) {
+      final written = Text(lines, style: blackTitle);
+      await pumpTitle(tester, written, width: 144, pixelRatio: scale);
+      expected.add(await capturePng(tester));
+    }
+
+    // The title stays on the screen while its scale changes.
+    final title = TitleText('mesa que a conserto por com', style: blackTitle);
+    for (final (index, (:scale, lines: _)) in broken.indexed) {
+      await pumpTitle(tester, title, width: 144, pixelRatio: scale);
+      expect(await capturePng(tester), expected[index], reason: 'at $scale');
+    }
+  });
+
   testWidgets('a word that does not fit is cut at the edge', (tester) async {
     final word = TitleText('a' * 30, style: blackTitle, splitsWords: false);
     await pumpTitle(tester, word, width: 100);
