@@ -7,8 +7,10 @@
 // linux/CMakeLists.txt defines TEST_BUILD in a build for tests.
 #ifdef TEST_BUILD
 static constexpr char kWindowTitle[] = "terminasks (teste)";
+static constexpr char kDataFolder[] = "terminasks-teste";
 #else
 static constexpr char kWindowTitle[] = "terminasks";
+static constexpr char kDataFolder[] = "terminasks";
 #endif
 
 // What the app needs to draw itself, as in
@@ -24,6 +26,21 @@ struct _MyApplication {
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// Makes the folder of the data, in the place that
+// lib/data/database/app_database_file.dart says, before Dart writes in it. Only
+// its owner may open it: Dart would leave it as any other folder, and in some
+// computers the others may read those. One that is already there stays as it
+// is, and what goes wrong here goes wrong in Dart too, which tells the person.
+static void make_data_folder() {
+  const gchar* chosen = g_getenv("XDG_DATA_HOME");
+  g_autofree gchar* folder =
+      chosen != nullptr && g_path_is_absolute(chosen)
+          ? g_build_filename(chosen, kDataFolder, nullptr)
+          : g_build_filename(g_get_home_dir(), ".local", "share", kDataFolder,
+                             nullptr);
+  g_mkdir_with_parents(folder, 0700);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -106,9 +123,7 @@ static gboolean my_application_local_command_line(GApplication* application,
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
+  make_data_folder();
 
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }

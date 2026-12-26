@@ -91,6 +91,8 @@ if ! wait_until "$MANAGER_SECONDS" has_window_manager; then
 fi
 
 test_whole_life "$1" "$2" "$photos"
+# The data outlive the package.
+confirm_equal "permissions of $DATA_FOLDER" 700 "$(stat -c %a "$DATA_FOLDER")"
 if [ $# -gt 3 ]; then
   test_side_by_side "$1" "$2" "$4" "$5"
 fi

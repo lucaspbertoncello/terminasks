@@ -15,7 +15,9 @@ bool ShowRunningInstance() {
   // The handle is left open on purpose: Windows closes it when the process
   // ends, and until then no other process may open the app.
   ::CreateMutexW(nullptr, FALSE, kInstanceName);
-  if (::GetLastError() != ERROR_ALREADY_EXISTS) {
+  const DWORD error = ::GetLastError();
+  // An app that is open as administrator denies the access to this one.
+  if (error != ERROR_ALREADY_EXISTS && error != ERROR_ACCESS_DENIED) {
     return false;
   }
 
