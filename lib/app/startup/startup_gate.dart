@@ -11,7 +11,11 @@ import 'package:terminasks/data/backup/backup_folder_provider.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
+import 'package:terminasks/data/secrets/secret_store.dart';
+import 'package:terminasks/data/secrets/secret_store_provider.dart';
+import 'package:terminasks/data/version/app_build_provider.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
@@ -39,6 +43,8 @@ class StartupGate extends StatefulWidget {
     required this.window,
     required this.report,
     required this.playSound,
+    required this.vault,
+    required this.appBuild,
     super.key,
   });
 
@@ -62,6 +68,12 @@ class StartupGate extends StatefulWidget {
 
   /// Plays the sounds of the app in this computer.
   final SoundPlayer playSound;
+
+  /// The vault of passwords of the system.
+  final SecretStore vault;
+
+  /// Which app this is.
+  final AppBuild appBuild;
 
   @override
   State<StartupGate> createState() => _StartupGateState();
@@ -93,6 +105,8 @@ class _StartupGateState extends State<StartupGate> {
         reportErrorProvider.overrideWithValue(widget.report),
         asksForLessMotionProvider.overrideWithValue(widget.asksForLessMotion),
         soundPlayerProvider.overrideWithValue(widget.playSound),
+        secretStoreProvider.overrideWithValue(widget.vault),
+        appBuildProvider.overrideWithValue(widget.appBuild),
         initialToneProvider.overrideWithValue(switch (result) {
           StartupReady(:final tone) => tone,
           StartupFailed() => Tone.dark,

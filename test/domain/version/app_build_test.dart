@@ -15,6 +15,7 @@ void main() {
       expect(build.version, version);
       expect(build.isTest, isFalse);
       expect(build.dataName, 'terminasks');
+      expect(build.bucketFolder, 'terminasks/');
     });
   }
 
@@ -25,6 +26,7 @@ void main() {
       expect(build.version, isNull);
       expect(build.isTest, isTrue);
       expect(build.dataName, 'terminasks-teste');
+      expect(build.bucketFolder, 'terminasks/teste/');
     });
   }
 

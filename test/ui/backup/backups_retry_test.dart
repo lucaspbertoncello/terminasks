@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/backup/backups_provider.dart';
-import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../support/backup/backup_scene.dart';
 import '../../support/backup/day_copies.dart';
+import '../../support/backup/expect_copies.dart';
 import '../../support/backup/sample_failures.dart';
 
 const Duration _instant = Duration(milliseconds: 1);
@@ -23,10 +22,7 @@ void main() {
     await scene.pass(tester, _instant);
 
     expect(scene.folder.written, [copyMadeNow]);
-    expect(
-      scene.container.read(backupsProvider),
-      BackupsState(onDisk: [copyMadeNow, copyOfYesterday]),
-    );
+    expectCopies(scene.container, [copyMadeNow, copyOfYesterday]);
     // Not disposed: a timer that was left would fail the test.
   });
 

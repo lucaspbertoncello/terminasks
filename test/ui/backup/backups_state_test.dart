@@ -1,46 +1,60 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/backup/bucket_key.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
+import 'package:terminasks/ui/backup/bucket_status.dart';
 
 import '../../support/backup/day_copies.dart';
 
 void main() {
-  test('knows of no copy and no problem at the start', () {
+  test('knows of no copy, no problem and no bucket at the start', () {
     final state = BackupsState();
 
     expect(state.onDisk, isEmpty);
     expect(state.problem, isNull);
+    expect(state.bucket, const BucketLooking());
+    expect(state.isFolderUnreadable, isFalse);
+    expect(state.isChecking, isFalse);
+    expect(state.keyProblem, isNull);
   });
 
-  test('two with the same copies and problem are equal', () {
-    BackupsState create() => BackupsState(
-      onDisk: [copyOfToday, copyOfYesterday],
-      problem: BackupProblem.diskFull,
-    );
+  BackupsState create() => BackupsState(
+    onDisk: [copyOfToday, copyOfYesterday],
+    problem: BackupProblem.diskFull,
+    bucket: const BucketSilent(bucket: 'examplebucket'),
+    isFolderUnreadable: true,
+    isChecking: true,
+    keyProblem: (text: 'falta o bucket', field: BucketKeyField.bucket),
+  );
 
+  test('two with the same of everything are equal', () {
     expect(create(), create());
     expect(create().hashCode, create().hashCode);
+    expect(create().copyWith(), create());
   });
 
   for (final (what, other) in [
-    ('the copies', BackupsState(onDisk: [copyOfToday])),
+    ('the copies', create().copyWith(onDisk: [copyOfToday])),
     (
       'the order of the copies',
-      BackupsState(onDisk: [copyOfYesterday, copyOfToday]),
+      create().copyWith(onDisk: [copyOfYesterday, copyOfToday]),
     ),
+    ('the problem', create().copyWith(problem: () => BackupProblem.folder)),
+    ('having a problem', create().copyWith(problem: () => null)),
+    ('the bucket', create().copyWith(bucket: const BucketWithoutKey())),
+    ('the folder', create().copyWith(isFolderUnreadable: false)),
+    ('the check', create().copyWith(isChecking: false)),
     (
-      'the problem',
-      BackupsState(
-        onDisk: [copyOfToday, copyOfYesterday],
-        problem: BackupProblem.folder,
+      'the problem of the key',
+      create().copyWith(
+        keyProblem: () => (text: 'falta o bucket', field: null),
       ),
     ),
+    ('having a problem of the key', create().copyWith(keyProblem: () => null)),
   ]) {
     test('two that differ in $what are not equal', () {
-      expect(
-        BackupsState(onDisk: [copyOfToday, copyOfYesterday]),
-        isNot(other),
-      );
+      expect(create(), isNot(other));
+      expect(other, isNot(create()));
     });
   }
 
