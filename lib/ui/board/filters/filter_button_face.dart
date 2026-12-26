@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/board/filters/filter_button_place.dart';
 import 'package:terminasks/ui/board/filters/filter_words.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
@@ -16,11 +17,10 @@ class FilterButtonFace extends StatelessWidget {
     required this.hasChoice,
     required this.isOpen,
     required this.isHovered,
+    this.place = FilterButtonPlace.board,
     super.key,
   });
 
-  static const double _left = 12;
-  static const double _right = 10;
   static const double _gap = 8;
   static const double _valueWidth = 260;
 
@@ -39,6 +39,9 @@ class FilterButtonFace extends StatelessWidget {
   /// Whether the mouse is on the button.
   final bool isHovered;
 
+  /// Where the button is, which gives it its size.
+  final FilterButtonPlace place;
+
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :tints, :metrics, :motion) =
@@ -46,6 +49,8 @@ class FilterButtonFace extends StatelessWidget {
     final isLit = isOpen || isHovered;
     final gap = SizedBox(width: metrics.snap(_gap));
     return FilterBox(
+      boxHeight: place.height,
+      corner: place.corner,
       // A choice shows over the light of the mouse.
       border: hasChoice
           ? tints.activeFilterBorder
@@ -54,9 +59,9 @@ class FilterButtonFace extends StatelessWidget {
           ? tints.activeFilterGround
           : (isLit ? colors.bg1 : null),
       padding: EdgeInsets.fromLTRB(
-        metrics.snap(_left),
-        FilterBox.insetOf(metrics),
-        metrics.snap(_right),
+        metrics.snap(place.left),
+        FilterBox.insetOf(metrics, boxHeight: place.height),
+        metrics.snap(place.right),
         0,
       ),
       child: Row(

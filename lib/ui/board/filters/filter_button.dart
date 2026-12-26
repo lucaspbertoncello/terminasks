@@ -5,6 +5,7 @@ import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/board/filter_options.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_button_face.dart';
+import 'package:terminasks/ui/board/filters/filter_button_place.dart';
 import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/release_list_focus.dart';
@@ -13,7 +14,6 @@ import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
-import 'package:terminasks/ui/theme/terminal_corners.dart';
 
 /// The button of a facet, with the list of its options that hangs from it.
 class FilterButton extends StatelessWidget {
@@ -29,6 +29,7 @@ class FilterButton extends StatelessWidget {
     required this.onOpenFacet,
     required this.onToggle,
     required this.onClear,
+    this.place = FilterButtonPlace.board,
     super.key,
   });
 
@@ -65,6 +66,9 @@ class FilterButton extends StatelessWidget {
   /// Asks to leave nothing chosen in [facet].
   final VoidCallback onClear;
 
+  /// Where the button is.
+  final FilterButtonPlace place;
+
   bool get _isOpen => openFacet?.facet == facet;
 
   @override
@@ -84,12 +88,13 @@ class FilterButton extends StatelessWidget {
           chosen: filter.chosen(facet),
           counts: counts,
           firstFocusNode: listFocusNode,
-          takesFocus: openFacet?.isByKeyboard ?? false,
+          takesFocus:
+              place.givesFocusToList || (openFacet?.isByKeyboard ?? false),
           onToggle: onToggle,
           onClear: onClear,
         ),
         child: KeyedSubtree(
-          key: ValueKey('filter:${facet.code}'),
+          key: place.keyOf(facet),
           child: HearKeys(
             onKey: _enterList,
             child: Pressable(
@@ -97,13 +102,19 @@ class FilterButton extends StatelessWidget {
               semanticLabel: 'filtrar por ${facet.label}: ${_spokenChoices()}',
               isExpanded: isOpen,
               focusNode: focusNode,
-              cornerRadius: TerminalCorners.panel,
+              cornerRadius: place.corner,
               builder: (_, states) => FilterButtonFace(
+                // Where today's app draws the button again for another choice,
+                // a new one shows it at once.
+                key: place.animatesChoice
+                    ? null
+                    : ValueKey(filter.chosen(facet).isNotEmpty),
                 name: facet.label,
                 value: filterSummary(facet, filter, categories),
                 hasChoice: filter.chosen(facet).isNotEmpty,
-                isOpen: isOpen,
+                isOpen: isOpen && place.showsOpenList,
                 isHovered: states.contains(WidgetState.hovered),
+                place: place,
               ),
             ),
           ),
@@ -124,9 +135,11 @@ class FilterButton extends StatelessWidget {
     onOpenFacet(_isOpen ? null : (facet: facet, isByKeyboard: false));
   }
 
-  /// Arrow down goes into the list, which it opens when needed.
+  /// Arrow down goes into the list, which it opens when needed, where the key
+  /// is the button's.
   KeyEventResult _enterList(KeyEvent event) {
-    if (event is KeyUpEvent ||
+    if (!place.entersListByArrow ||
+        event is KeyUpEvent ||
         event.logicalKey != LogicalKeyboardKey.arrowDown) {
       return KeyEventResult.ignored;
     }

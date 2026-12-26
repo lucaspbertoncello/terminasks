@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/shared/bar_text/bar_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Words of the line of the filters that do not change with the mouse: its
 /// name, the one of each button and the count.
@@ -17,15 +16,7 @@ class FilterWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :typography) = TerminalTheme.of(context);
-    return WholeWidth(
-      child: Text(
-        text,
-        softWrap: false,
-        style: typography.small.copyWith(
-          color: isFaint ? colors.fg3 : colors.fg2,
-        ),
-      ),
-    );
+    final colors = TerminalTheme.of(context).colors;
+    return BarText(text, color: isFaint ? colors.fg3 : colors.fg2);
   }
 }
