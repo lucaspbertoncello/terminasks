@@ -39,7 +39,7 @@ PhysicalCell physicalCellOf(
   Day day, {
   double pixelRatio = 1,
 }) {
-  final cell = shownCells(tester).geometry.cellOf(day);
+  final cell = cellInWindow(tester, day);
   return (
     left: (cell.left * pixelRatio).round(),
     top: (cell.top * pixelRatio).round(),

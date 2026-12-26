@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -56,14 +57,17 @@ final List<Task> lastTasks = [
 
 /// Shows the whole app at [lastMinute], or at the [start], with [tasks], which
 /// are [lastTasks] when they are not given, and the clock that the test moves.
-/// It is on [view]. The sounds go to [playSound].
+/// Some of the tasks were [removed] from their day. It is on [view], and the
+/// heatmap shows [heatChoice]. The sounds go to [playSound].
 Future<(ProviderContainer, MovedClock)> pumpLastMinute(
   WidgetTester tester, {
   List<Task>? tasks,
   List<RoutinePart> parts = const [],
+  Set<String> removed = const {},
   List<Category>? categories,
   DateTime? start,
   AppView view = AppView.board,
+  HeatChoice heatChoice = const HeatChoice(),
   SoundPlayer playSound = playNothing,
   List<Override> overrides = const [],
 }) async {
@@ -72,8 +76,10 @@ Future<(ProviderContainer, MovedClock)> pumpLastMinute(
     tester,
     tasks: tasks ?? lastTasks,
     parts: parts,
+    removed: removed,
     categories: categories,
     readNow: clock.read,
+    heatChoice: heatChoice,
     playSound: playSound,
     overrides: [initialViewProvider.overrideWithValue(view), ...overrides],
   );

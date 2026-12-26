@@ -118,6 +118,20 @@ void main() {
     ]);
   });
 
+  testWidgets('a group that would end in the 12 px at the right side goes to '
+      'the line below', (tester) async {
+    // The category would end at 898, inside the bar.
+    await _pump(tester, width: 905);
+
+    expect(_places(tester), const [
+      Offset(12, 8),
+      Offset(148, 9),
+      Offset(433, 9),
+      Offset(12, 46),
+      Offset(717, 50),
+    ]);
+  });
+
   testWidgets('each line is as high as what it has, and each group is in the '
       'middle of it', (tester) async {
     await _pump(tester, width: 600);

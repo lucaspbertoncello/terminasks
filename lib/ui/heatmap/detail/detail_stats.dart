@@ -107,6 +107,9 @@ class _Stat extends StatelessWidget {
             name,
             key: const ValueKey('name'),
             softWrap: false,
+            // In a wide font it goes on a little into the gap. Today it takes
+            // a second line.
+            overflow: TextOverflow.visible,
             style: typography.small.copyWith(color: colors.fg2),
           ),
           // The last one has beside it what comes after the whole section, and

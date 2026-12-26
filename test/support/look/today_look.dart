@@ -55,6 +55,23 @@ final class TodayLook {
     );
   }
 
+  /// The same look with the part [name], and what is in it, called by the name
+  /// of its [owner] too, for a screen that has something else of that name.
+  TodayLook within(String owner, String name) {
+    bool isOfIt(String path) => path == name || path.startsWith('$name/');
+    return TodayLook._(
+      window: window,
+      parts: {
+        for (final MapEntry(key: path, value: part) in parts.entries)
+          isOfIt(path) ? '$owner/$path' : path: part,
+      },
+      lines: lines,
+      inks: inks,
+      areas: areas,
+      scroll: scroll,
+    );
+  }
+
   /// The size of the window that was measured.
   final Size window;
 
