@@ -22,7 +22,7 @@ void main() {
     for (final (file, state, isOpen, hasNotes) in [
       ('notes_look.json', 'list', true, true),
       ('notes_look.json', 'listEmpty', true, false),
-      ('board_look_notes.json', 'board', false, true),
+      ('board_look.json', 'board', false, true),
     ]) {
       testWidgets('is as today in $state, in ${tone.code}', (tester) async {
         final differences = await pumpAndCompare(

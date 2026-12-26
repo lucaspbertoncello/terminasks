@@ -92,7 +92,7 @@ void main() {
 
       final differences = await _differences(
         tester,
-        TodayLook.read('board', file: 'board_look_notes.json'),
+        TodayLook.read('board'),
         tone: tone,
         covers: (path) =>
             path == 'mode' || path == 'clock' || path.startsWith('notesButton'),
