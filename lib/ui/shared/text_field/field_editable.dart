@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
+import 'package:terminasks/ui/shared/text_field/text_cursor.dart';
 import 'package:terminasks/ui/shared/text_field/text_length_limit.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -66,19 +68,23 @@ class FieldEditable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :tints) = TerminalTheme.of(
-      context,
-    );
+    final theme = TerminalTheme.of(context);
+    final TerminalThemeData(:colors, :metrics, :tints) = theme;
+    final cursor = textCursor(style, theme);
     return EditableText(
       key: editableKey,
       controller: controller,
       focusNode: focusNode,
       scrollController: scrollController,
+      // Flutter follows the middle of the cursor, which may be on half a pixel.
+      scrollPhysics: isMultiline ? WholePixelPhysics(metrics) : null,
       style: style,
       strutStyle: strut,
       mouseCursor: mouseCursor,
       cursorColor: colors.accent,
       cursorWidth: metrics.hairline,
+      cursorHeight: cursor.height,
+      cursorOffset: cursor.offset,
       // Only the phones of Apple use it.
       backgroundCursorColor: colors.fg3,
       selectionColor: focusNode.hasFocus ? tints.selection : null,

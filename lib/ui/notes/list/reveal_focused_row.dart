@@ -21,6 +21,9 @@ class RevealFocusedRow extends StatefulWidget {
 class _RevealFocusedRowState extends State<RevealFocusedRow> {
   late final NotesFocusState? _panel = NotesFocus.maybeOf(context);
 
+  // Who had the focus last, here or not.
+  FocusNode? _last;
+
   @override
   void initState() {
     super.initState();
@@ -37,8 +40,15 @@ class _RevealFocusedRowState extends State<RevealFocusedRow> {
   Widget build(BuildContext context) => widget.child;
 
   void _showFocused() {
-    final isByKey =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final FocusManager(:primaryFocus, :rootScope, :highlightMode) =
+        FocusManager.instance;
+    // The root has it while the window does not, and then gives it back: the
+    // list stays where the person left it.
+    if (primaryFocus == rootScope || primaryFocus == _last) {
+      return;
+    }
+    _last = primaryFocus;
+    final isByKey = highlightMode == FocusHighlightMode.traditional;
     final isGiven = _panel?.isGiven ?? false;
     if ((_panel?.isQuiet ?? false) || (!isByKey && !isGiven)) {
       // The mouse is already on it.

@@ -146,27 +146,22 @@ class _RoutineListPanelState extends State<RoutineListPanel> {
   Widget build(BuildContext context) {
     return HearKeys(
       onKey: _hearKey,
-      // Holds the focus that a click on a blank of the box lets go of: above
-      // this listener, the Esc of a question would close the whole list.
-      child: FocusScope(
-        includeSemantics: false,
-        child: PanelBox(
-          boxKey: const ValueKey('routines'),
-          title: 'tarefas fixas',
-          width: _width,
-          focusNode: _focus.box,
-          child: RoutineListBody(
-            routines: widget.routines,
-            categories: widget.categories,
-            today: widget.today,
-            focus: _focus,
-            asked: _question,
-            onEdit: widget.onEdit,
-            onAsk: _ask,
-            onStop: _stop,
-            onKeep: _keep,
-            onNew: widget.onNew,
-          ),
+      child: PanelBox(
+        boxKey: const ValueKey('routines'),
+        title: 'tarefas fixas',
+        width: _width,
+        focusNode: _focus.box,
+        child: RoutineListBody(
+          routines: widget.routines,
+          categories: widget.categories,
+          today: widget.today,
+          focus: _focus,
+          asked: _question,
+          onEdit: widget.onEdit,
+          onAsk: _ask,
+          onStop: _stop,
+          onKeep: _keep,
+          onNew: widget.onNew,
         ),
       ),
     );

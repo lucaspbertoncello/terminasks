@@ -14,6 +14,7 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/is_on_button.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 import 'package:terminasks/ui/shell/dragging_provider.dart';
@@ -130,8 +131,8 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   }
 
   /// Whether [event] is kept from everybody because the screen is busy. What the
-  /// board does not take, Flutter does: an arrow or Tab would take the focus,
-  /// and the selection with it, to another card.
+  /// board does not take, Flutter does: Tab would take the focus, and the
+  /// selection with it, to another card.
   bool _isOfNobody(KeyEvent event) {
     if (!_isBusy() || isWriting()) {
       return false;
@@ -159,11 +160,8 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
 
   /// Whether [event] presses the button that has the focus.
   bool _isOfButton(KeyEvent event) {
-    final focused = FocusManager.instance.primaryFocus?.context;
     final isPress =
         isEnter(event) || event.logicalKey == LogicalKeyboardKey.space;
-    return isPress &&
-        focused != null &&
-        Actions.maybeFind<ActivateIntent>(focused) != null;
+    return isPress && isOnButton();
   }
 }

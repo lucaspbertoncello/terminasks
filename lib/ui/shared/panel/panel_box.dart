@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/dialog_box.dart';
 import 'package:terminasks/ui/shared/floating/dialog_place.dart';
+import 'package:terminasks/ui/shared/scroll/key_scrolling.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -9,6 +10,9 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 /// What opens in the middle of the window, over the dark ground: its name,
 /// `esc fecha` and [child], all of it scrolling when the box would pass 86% of
 /// the height of the window. Read aloud as a dialog.
+///
+/// The keys scroll it while the focus is in it. It holds the focus that nothing
+/// in it has: when it opens, and after a click on a blank of it.
 class PanelBox extends StatelessWidget {
   /// Creates the box of [title].
   const PanelBox({
@@ -44,12 +48,23 @@ class PanelBox extends StatelessWidget {
       name: '${title[0].toUpperCase()}${title.substring(1)}',
       width: width,
       mostOfHeight: _mostOfHeight,
-      child: Focus(
-        focusNode: focusNode,
-        canRequestFocus: focusNode != null,
-        skipTraversal: true,
-        includeSemantics: false,
-        child: _Box(key: boxKey, title: title, child: child),
+      child: KeyScrolling(
+        builder: (controller) => FocusScope(
+          autofocus: true,
+          includeSemantics: false,
+          child: Focus(
+            focusNode: focusNode,
+            canRequestFocus: focusNode != null,
+            skipTraversal: true,
+            includeSemantics: false,
+            child: _Box(
+              key: boxKey,
+              title: title,
+              controller: controller,
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -57,7 +72,12 @@ class PanelBox extends StatelessWidget {
 
 /// The box with its border and shadow, and what scrolls in it.
 class _Box extends StatelessWidget {
-  const _Box({required this.title, required this.child, super.key});
+  const _Box({
+    required this.title,
+    required this.controller,
+    required this.child,
+    super.key,
+  });
 
   static const double _top = 16;
   static const double _bottom = 18;
@@ -69,6 +89,7 @@ class _Box extends StatelessWidget {
   static const double _titleGap = 14;
 
   final String title;
+  final ScrollController controller;
   final Widget child;
 
   @override
@@ -79,6 +100,7 @@ class _Box extends StatelessWidget {
     return Container(
       decoration: dialogBox(theme),
       child: TerminalScrollArea(
+        controller: controller,
         padding: EdgeInsets.fromLTRB(
           metrics.snap(side),
           metrics.snap(_top),

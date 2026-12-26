@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/notes/keys/is_scroll_key.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shared/scroll/is_scroll_key.dart';
 import 'package:terminasks/ui/shared/scroll/scroll_keys.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 

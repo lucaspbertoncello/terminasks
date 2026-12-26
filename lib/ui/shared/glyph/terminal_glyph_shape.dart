@@ -4,6 +4,9 @@ enum TerminalGlyphShape {
   /// A triangle that points down: there is a list below.
   expand,
 
+  /// The same, as high as the text of the app: the one of a field of a form.
+  expandBody,
+
   /// A check mark.
   check,
 

@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/ui/notes/keys/is_scroll_key.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shared/scroll/is_scroll_key.dart';
 
 /// Hears the keys of the panel of the notes while the focus is in it. Escape
 /// closes what is open in it, one thing at a time, and then the panel.
@@ -33,7 +33,7 @@ class NotesPanelKeys extends ConsumerWidget {
       }
       return KeyEventResult.handled;
     }
-    // Otherwise an arrow, where nothing scrolls, would take the focus away.
+    // They are of the panel also where nothing scrolls.
     return isScrollKey(event) ? KeyEventResult.handled : KeyEventResult.ignored;
   }
 

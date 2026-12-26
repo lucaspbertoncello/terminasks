@@ -5,6 +5,8 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/shared/field_box/field_box.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../../support/input/press_tab.dart';
@@ -56,6 +58,28 @@ void main() {
     expect(border.top.width, 1.5);
     expect(tester.getSize(formPart('swatch')), const Size(10, 10));
   }, variant: onWindows);
+
+  for (final field in ['dayField', 'categoryField']) {
+    testWidgets('the ▾ of $field is the one of its letters, of 15 px', (
+      tester,
+    ) async {
+      await pumpTaskForm(tester);
+      final arrow = find.descendant(
+        of: formPart(field),
+        matching: find.byType(TerminalGlyph),
+      );
+
+      expect(
+        tester.widget<TerminalGlyph>(arrow).shape,
+        TerminalGlyphShape.expandBody,
+      );
+      // Inside the border and the side of 10, in the middle of the 38 px.
+      final box = tester.getRect(formPart(field));
+      final at = tester.getRect(arrow);
+      expect(box.right - at.right, 11);
+      expect(at.top - box.top, 7);
+    }, variant: onWindows);
+  }
 
   for (final (field, open) in [
     ('dayField', 'calendar'),
