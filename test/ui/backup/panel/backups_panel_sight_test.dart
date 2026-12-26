@@ -61,8 +61,7 @@ void main() {
       state,
       physicalSize: smallestWindow,
     );
-    await clickPart(tester, copyPart(0, 'restore'));
-    await clickPart(tester, copyPart(0, 'confirm'));
+    await swapCopy(tester, 0);
     await _scrollToEnd(tester);
 
     shown.state.value = state.copyWith(

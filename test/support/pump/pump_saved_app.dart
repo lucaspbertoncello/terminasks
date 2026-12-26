@@ -68,6 +68,7 @@ StartupReady _withCopyOfToday(StartupReady ready) {
     today: ready.today,
     movedCount: ready.movedCount,
     rolloverFailure: ready.rolloverFailure,
+    hasLostData: ready.hasLostData,
   );
 }
 

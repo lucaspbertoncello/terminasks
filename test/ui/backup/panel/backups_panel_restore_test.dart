@@ -10,8 +10,7 @@ import '../../../support/pump/pump_categories_panel.dart';
 /// is only in the bucket.
 Future<ShownBackups> _swap(WidgetTester tester) async {
   final shown = await pumpBackupsPanel(tester, drawnBackups('backups'));
-  await clickPart(tester, copyPart(4, 'restore'));
-  await clickPart(tester, copyPart(4, 'confirm'));
+  await swapCopy(tester, 4);
   return shown;
 }
 
@@ -51,8 +50,7 @@ void main() {
     await _fail(tester, shown);
     expect(hasFocus(tester, copyPart(4, 'restore')), isTrue);
 
-    await clickPart(tester, copyPart(4, 'restore'));
-    await clickPart(tester, copyPart(4, 'confirm'));
+    await swapCopy(tester, 4);
     expect(_isOnBox(tester), isTrue);
     // The same thing wrong, in the same frame: the state only seems not to
     // have changed.
@@ -73,15 +71,14 @@ void main() {
     expect(hasFocus(tester, backupsPart('keyIdField')), isTrue);
   });
 
-  testWidgets('it stays on the box when the copy that was not restored left '
-      'the list', (tester) async {
+  testWidgets('it goes there also when the copy is in no place any more: its '
+      'line stays', (tester) async {
     final shown = await _swap(tester);
 
     shown.state.value = drawnBackups('backupsNotRestored')
         .copyWith(bucket: listed(drawnOnDisk));
     await tester.pumpAndSettle();
 
-    expect(copyPart(4, 'restore'), findsNothing);
-    expect(_isOnBox(tester), isTrue);
+    expect(hasFocus(tester, copyPart(4, 'restore')), isTrue);
   });
 }

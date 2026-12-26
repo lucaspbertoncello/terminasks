@@ -186,5 +186,11 @@ final class _BrokenFile extends Fake implements File {
   String get path => 'nowhere';
 
   @override
+  Directory get parent => Directory(path);
+
+  @override
+  Future<bool> exists() async => false;
+
+  @override
   File get absolute => throw StateError('no disk');
 }

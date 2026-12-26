@@ -89,6 +89,7 @@ StartupReady readyStartup({
   bool isSoundOn = true,
   int movedCount = 0,
   WriteFailure? rolloverFailure,
+  bool hasLostData = false,
   bool hasEndedSwap = false,
 }) {
   return StartupReady(
@@ -106,6 +107,7 @@ StartupReady readyStartup({
     isSoundOn: isSoundOn,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,
+    hasLostData: hasLostData,
     hasEndedSwap: hasEndedSwap,
   );
 }

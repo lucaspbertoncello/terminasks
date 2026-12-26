@@ -6,6 +6,7 @@ import 'package:terminasks/app/backup/backup_watch.dart';
 import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
 import 'package:terminasks/app/startup/startup_failure_view.dart';
+import 'package:terminasks/app/startup/startup_news.dart';
 import 'package:terminasks/app/startup/startup_overrides.dart';
 import 'package:terminasks/app/startup/startup_restore.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -125,7 +126,7 @@ class _StartupGateState extends State<StartupGate> {
               unknownFont: result.unknownFont,
               movedCount: result.movedCount,
               rolloverFailure: result.rolloverFailure,
-              news: _restored?.news(today: result.today),
+              news: startupNews(result, restored: _restored),
             ),
           ),
           StartupSwapping() => const WindowFrame(body: SizedBox.expand()),

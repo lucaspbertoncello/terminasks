@@ -23,12 +23,14 @@ final Finder _close = failureButton('fechar');
 StartupFailureScreen _screen({
   String? location = _location,
   String reason = _reason,
+  bool isLoading = false,
   VoidCallback onRetry = _ignore,
   VoidCallback onClose = _ignore,
 }) {
   return StartupFailureScreen(
     location: location,
     reason: reason,
+    isLoading: isLoading,
     onRetry: onRetry,
     onRestore: null,
     onClose: onClose,

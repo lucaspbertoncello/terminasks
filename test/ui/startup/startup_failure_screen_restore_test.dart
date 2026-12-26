@@ -27,6 +27,7 @@ Future<List<String>> _pump(
     StartupFailureScreen(
       location: '/home/someone/terminasks/terminasks.sqlite',
       reason: reason,
+      isLoading: false,
       onRetry: () => pressed.add(_labels[0]),
       onRestore: () => pressed.add(_labels[1]),
       onClose: () => pressed.add(_labels[2]),

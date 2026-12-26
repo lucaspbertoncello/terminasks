@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:terminasks/ui/shared/pressable/double_click_time.dart';
+
 /// Tells when a click is the second of two on the same place, as a browser
 /// counts them.
 final class DoubleClick {
-  // From one press to the other: the time, and how far on each axis.
-  static const Duration _longest = Duration(milliseconds: 500);
+  // From one press to the other, on each axis.
   static const double _farthest = 2;
 
   // Runs from the first press for as long as a second one counts.
@@ -21,7 +22,7 @@ final class DoubleClick {
     _isSecond = first != null && _isClose(place - first);
     if (!_isSecond) {
       _forget();
-      _wait = Timer(_longest, () => _first = null);
+      _wait = Timer(doubleClickTime, () => _first = null);
     }
   }
 

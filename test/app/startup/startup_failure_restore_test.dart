@@ -7,10 +7,8 @@ import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import '../../support/backup/day_copies.dart';
 import '../../support/backup/restore_texts.dart';
 import '../../support/fakes/fake_backup_folder.dart';
-import '../../support/input/click_on.dart';
 import '../../support/platform/on_windows.dart';
 import '../../support/pump/pump_backups_panel.dart';
-import '../../support/pump/pump_categories_panel.dart';
 import '../../support/pump/pump_failure_copies.dart';
 import '../../support/pump/pump_gate.dart';
 import '../../support/pump/pump_layers.dart';
@@ -44,8 +42,7 @@ void main() {
       playSound: sounds.play,
     );
     await openFailureCopies(tester);
-    await clickPart(tester, copyPart(1, 'restore'));
-    await clickOn(tester, copyPart(1, 'confirm'));
+    await swapCopy(tester, 1);
     await settleLayer(tester);
   }
 
@@ -77,6 +74,10 @@ void main() {
     expect(find.text(brokenDataText), findsOne);
     expect(await folder.list(), hasLength(2));
     expect(sounds.asked, isEmpty);
+    // Nothing is heard on this screen: only the screen reader is told.
+    expect(tester.takeAnnouncements().map((said) => said.message), [
+      'esta cópia está estragada',
+    ]);
   }, variant: onWindows);
 
   testWidgets('a swap that fails comes back to the screen, which says why and '

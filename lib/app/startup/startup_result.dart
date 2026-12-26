@@ -41,6 +41,7 @@ final class StartupReady extends StartupResult {
     required this.today,
     required this.movedCount,
     required this.rolloverFailure,
+    required this.hasLostData,
     super.hasEndedSwap,
   });
 
@@ -86,6 +87,10 @@ final class StartupReady extends StartupResult {
 
   /// Why those tasks are still where they were, or null when none had to stay.
   final WriteFailure? rolloverFailure;
+
+  /// Whether the database began empty in the place of data that were gone, with
+  /// copies of them on this computer.
+  final bool hasLostData;
 }
 
 /// A copy is taking the place of the data, and nothing is open.

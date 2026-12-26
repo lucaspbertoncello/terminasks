@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:terminasks/app/startup/failure_reason.dart';
+import 'package:terminasks/app/startup/lost_data.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/backup/backup_swap.dart';
@@ -42,6 +43,7 @@ Future<StartupResult> loadStartup({
     final copies = backups = BackupFolder(database: file);
     // Before the database: in an empty place, it would begin an empty one.
     hasEndedSwap = await finishSwap(file);
+    final isLost = await hasLostData(copies, report: report);
     final database = opened = openAppDatabase(file, now: now);
     // The first query is the one that opens the file.
     final saved = await _readSaved(SettingsRepository(database, now: now));
@@ -59,6 +61,7 @@ Future<StartupResult> loadStartup({
       backups: copies,
       today: today,
       rollover: rollover,
+      hasLostData: isLost,
       hasEndedSwap: hasEndedSwap,
     );
   } on Object catch (error, stackTrace) {
@@ -104,6 +107,7 @@ StartupReady _readyWith(
   required BackupFolder backups,
   required Day today,
   required _Rollover rollover,
+  required bool hasLostData,
   required bool hasEndedSwap,
 }) {
   return StartupReady(
@@ -121,6 +125,7 @@ StartupReady _readyWith(
     today: today,
     movedCount: rollover.movedCount,
     rolloverFailure: rollover.failure,
+    hasLostData: hasLostData,
     hasEndedSwap: hasEndedSwap,
   );
 }

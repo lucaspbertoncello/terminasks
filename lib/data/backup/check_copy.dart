@@ -13,26 +13,31 @@ const int _firstVersion = 1;
 const String _whole = 'ok';
 
 /// What keeps [file] from being a database of this app, or null when nothing
-/// does.
+/// does. When it is not the file itself, the refusal of SQLite is behind it.
 ///
 /// It opens the file to write in it: a copy may have a journal to undo, and
 /// that is done here. It runs in another isolate, because reading a whole file
 /// would freeze the screen.
-Future<RestoreProblem?> checkCopy(File file) {
+Future<RestoreFailure?> checkCopy(File file) {
   final path = file.path;
-  return Isolate.run(() => _problemAt(path));
+  return Isolate.run(() => _failureAt(path));
 }
 
-RestoreProblem? _problemAt(String path) {
+RestoreFailure? _failureAt(String path) {
   try {
     final database = sqlite3.open(path, mode: OpenMode.readWrite);
     try {
-      return _problemOf(database);
+      final problem = _problemOf(database);
+      return problem == null ? null : RestoreFailure(problem);
     } finally {
       database.close();
     }
   } on SqliteException catch (error) {
-    return restoreProblemOf(error);
+    final problem = restoreProblemOf(error);
+    return RestoreFailure(
+      problem,
+      cause: problem == RestoreProblem.damaged ? null : error,
+    );
   }
 }
 

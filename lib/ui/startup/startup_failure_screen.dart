@@ -11,9 +11,11 @@ class StartupFailureScreen extends StatelessWidget {
   const StartupFailureScreen({
     required this.location,
     required this.reason,
+    required this.isLoading,
     required this.onRetry,
     required this.onRestore,
     required this.onClose,
+    this.retryFocus,
     this.restoreFocus,
     super.key,
   });
@@ -29,7 +31,11 @@ class StartupFailureScreen extends StatelessWidget {
   /// Why the data did not open.
   final String reason;
 
-  /// Loads the data again.
+  /// Whether the data are loading again, which the button of [onRetry] says.
+  final bool isLoading;
+
+  /// Loads the data again. While they load, it is still called and has nothing
+  /// to do: the button cannot be disabled without losing the focus.
   final VoidCallback onRetry;
 
   /// Shows the copies of the data. Null when nobody knows where they are: then
@@ -38,6 +44,9 @@ class StartupFailureScreen extends StatelessWidget {
 
   /// Closes the window.
   final VoidCallback onClose;
+
+  /// The focus of the button of [onRetry], when who uses it needs to give it.
+  final FocusNode? retryFocus;
 
   /// The focus of the button of [onRestore], when who uses it needs to give it.
   final FocusNode? restoreFocus;
@@ -79,8 +88,9 @@ class StartupFailureScreen extends StatelessWidget {
             spacing: metrics.snap(metrics.bodyCharacter),
             children: [
               TerminalButton(
-                label: 'tentar de novo',
+                label: isLoading ? 'tentando abrir…' : 'tentar de novo',
                 onPressed: onRetry,
+                focusNode: retryFocus,
                 hasInitialFocus: true,
               ),
               if (onRestore case final onRestore?)

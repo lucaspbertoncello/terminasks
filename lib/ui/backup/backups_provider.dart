@@ -41,6 +41,7 @@ class BackupsNotifier extends Notifier<BackupsState> {
   late final BackupsRestoring _restoring = BackupsRestoring(
     ref,
     sending: _sending,
+    key: _key,
     read: _read,
     publish: _publish,
   );

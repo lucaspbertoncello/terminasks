@@ -9,6 +9,10 @@ import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 /// Said when the copy of the day was made and there is no key of the bucket.
 const String noBucketKeyText = 'sem cópia de segurança no S3 · :copia';
 
+/// Said when the data were not in their place, and there are copies of them.
+const String lostDataText =
+    'não achei os seus dados e comecei do zero · as cópias estão em :copia';
+
 /// Said when S3 took a new key, and the vault has it.
 const String keySavedText = 'chave do S3 guardada';
 

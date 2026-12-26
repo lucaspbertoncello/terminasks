@@ -6,10 +6,12 @@ import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/backup/bucket_failure.dart';
 import 'package:terminasks/domain/backup/restore_failure.dart';
+import 'package:terminasks/ui/backup/backups_key.dart';
 import 'package:terminasks/ui/backup/backups_sending.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/backup/bucket_status.dart';
 import 'package:terminasks/ui/backup/restore_backup_provider.dart';
+import 'package:terminasks/ui/backup/restore_reason.dart';
 import 'package:terminasks/ui/font/font_provider.dart';
 import 'package:terminasks/ui/shell/finish_writes.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
@@ -21,16 +23,19 @@ typedef _GoesOn = bool Function();
 /// Until then nothing of them changes.
 final class BackupsRestoring {
   /// Creates who restores the copies of the state that `read` gives, and hands
-  /// to `publish` how it goes. The key of the bucket is the one of `sending`.
+  /// to `publish` how it goes. The key of the bucket is the one of `sending`,
+  /// and `key` is who changes it.
   BackupsRestoring(
     this._ref, {
     required this._sending,
+    required this._key,
     required this._read,
     required this._publish,
   });
 
   final Ref _ref;
   final BackupsSending _sending;
+  final BackupsKey _key;
   final BackupsState Function() _read;
   final void Function(BackupsState state) _publish;
 
@@ -51,7 +56,7 @@ final class BackupsRestoring {
     try {
       await _restore(copy, goesOn, report);
     } on Exception catch (failure, stackTrace) {
-      final text = _reasonOf(failure);
+      final text = restoreReasonOf(failure);
       if (text == null) {
         rethrow;
       }
@@ -73,7 +78,7 @@ final class BackupsRestoring {
   ) async {
     final folder = _ref.read(backupFolderProvider);
     if (await _prepare(copy, goesOn, report)) {
-      await finishWrites(_ref.container);
+      await _finishAsked(goesOn);
       if (goesOn()) {
         // Every provider leaves in the middle of it, this one too.
         return _ref.read(restoreBackupProvider)(
@@ -84,6 +89,18 @@ final class BackupsRestoring {
       }
     }
     await folder.discard();
+  }
+
+  /// Waits for what would be lost with the providers: a key that is being
+  /// checked, and what was asked to be saved.
+  Future<void> _finishAsked(_GoesOn goesOn) async {
+    do {
+      await _key.waitForCheck();
+      if (goesOn()) {
+        await finishWrites(_ref.container);
+      }
+      // `guardar` answers all this time.
+    } while (goesOn() && _read().isChecking);
   }
 
   /// Leaves [copy] ready to take the place of the data. False when it was given
@@ -131,7 +148,7 @@ final class BackupsRestoring {
       await _ref.read(backupFolderProvider).prepare(copy);
       return true;
     } on Exception catch (failure, stackTrace) {
-      if (_reasonOf(failure) == null) {
+      if (restoreReasonOf(failure) == null) {
         rethrow;
       }
       // What the person is told is what was wrong with the first one.
@@ -172,16 +189,6 @@ final class BackupsRestoring {
     _ => false,
   };
 }
-
-/// Why a copy was not restored, for its line, or null when nobody foresaw it.
-String? _reasonOf(Exception failure) => switch (failure) {
-  RestoreFailure(:final problem) ||
-  CopyNotFetched(:final problem) => problem.text,
-  BackupFailure(:final problem) => problem.whenRestoring.text,
-  BucketRefused(:final refusal) => refusal.text,
-  BucketUnreachable() => RestoreProblem.unreachable.text,
-  _ => null,
-};
 
 /// Tells [report] of a [failure] of the disk. What is wrong with a copy, and
 /// what S3 says, are not errors of the app.

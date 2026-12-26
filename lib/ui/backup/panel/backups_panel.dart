@@ -8,6 +8,7 @@ import 'package:terminasks/ui/backup/panel/backup_list.dart';
 import 'package:terminasks/ui/backup/panel/backups_focus.dart';
 import 'package:terminasks/ui/backup/panel/backups_key_section.dart';
 import 'package:terminasks/ui/backup/panel/panel_bucket.dart';
+import 'package:terminasks/ui/backup/panel/swap_question.dart';
 import 'package:terminasks/ui/board/layer/panel_focus.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
@@ -66,6 +67,7 @@ class _BackupsPanelState extends State<BackupsPanel> {
   static const double _width = 700;
 
   final BackupsFocus _focus = BackupsFocus();
+  final SwapQuestion _question = SwapQuestion();
 
   // Tab shows what it reaches with the ring around it.
   final FocusTraversalPolicy _traversal = ReadingOrderTraversalPolicy(
@@ -78,10 +80,7 @@ class _BackupsPanelState extends State<BackupsPanel> {
     }) => giveFocusInSight(node),
   );
 
-  late List<ListedBackup> _copies = _listedIn(widget.state);
-
-  // The only question that may be open, by the file name of its copy.
-  String? _question;
+  late List<ListedBackup> _copies = linesOf(widget.state);
 
   @override
   void initState() {
@@ -94,53 +93,57 @@ class _BackupsPanelState extends State<BackupsPanel> {
   void didUpdateWidget(BackupsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     final before = [for (final line in _copies) line.copy.fileName];
-    _copies = _listedIn(widget.state);
+    _copies = linesOf(widget.state);
     final left = [for (final line in _copies) line.copy.fileName];
-    _question = _focus.followLines(
-      before: before,
-      left: left,
-      asked: _question,
-    );
-    _focus.followRestore(
-      failed: widget.state.copyProblem?.copy.fileName,
-      lines: left,
-    );
+    final asked = _question.copy;
+    if (_focus.followLines(before: before, left: left, asked: asked) == null) {
+      _question.close();
+    }
+    _focus.followRestore(failed: widget.state.copyProblem?.copy.fileName);
   }
 
   @override
   void dispose() {
+    _question.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  List<ListedBackup> _listedIn(BackupsState state) {
-    return listedBackups(
-      onDisk: state.onDisk,
-      inBucket: copiesInBucket(state.bucket),
-    );
-  }
-
   void _ask(String id) {
-    setState(() => _question = id);
+    setState(() => _question.open(id));
     widget.onAsk();
     giveFocusInSight(_focus.of(id).keep);
   }
 
   void _keep(String id) {
     widget.onKeep();
-    setState(() => _question = null);
-    giveFocusInSight(_focus.of(id).restore);
+    setState(_question.close);
+    // `restaurar` takes no focus while a key is checked, and on its own it would
+    // go to who had it before, which may be `esquecer`.
+    giveFocusInSight(
+      widget.state.isChecking ? _focus.box : _focus.of(id).restore,
+    );
   }
 
-  void _restore(BackupCopy copy) {
-    setState(() => _question = null);
+  void _hearKeep(String id) {
+    if (_question.takesAnswers) {
+      _keep(id);
+    }
+  }
+
+  void _hearSwap(BackupCopy copy) {
+    // The question may have been open when a key began to be checked.
+    if (!_question.takesAnswers || widget.state.isChecking) {
+      return;
+    }
+    setState(_question.close);
     _focus.waitForRestore();
     widget.onRestore(copy);
   }
 
   /// Takes the Esc of an open question, which cancels it and closes nothing.
   KeyEventResult _hearKey(KeyEvent event) {
-    final asked = _question;
+    final asked = _question.copy;
     if (asked == null || event.logicalKey != LogicalKeyboardKey.escape) {
       return KeyEventResult.ignored;
     }
@@ -178,10 +181,10 @@ class _BackupsPanelState extends State<BackupsPanel> {
                 state: widget.state,
                 today: widget.today,
                 focus: _focus,
-                asked: _question,
+                asked: _question.copy,
                 onAsk: _ask,
-                onKeep: _keep,
-                onRestore: _restore,
+                onKeep: _hearKeep,
+                onRestore: _hearSwap,
               ),
             ],
           ),

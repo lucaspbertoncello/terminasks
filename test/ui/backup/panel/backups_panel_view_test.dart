@@ -57,8 +57,7 @@ void main() {
   testWidgets('it hands to the startup the copy that comes', (tester) async {
     final scene = await BackupsViewScene.pumpWithKey(tester);
 
-    await clickPart(tester, copyPart(1, 'restore'));
-    await clickPart(tester, copyPart(1, 'confirm'));
+    await swapCopy(tester, 1);
 
     expect(scene.backups.handed.single.copy, copyOfYesterday);
   });

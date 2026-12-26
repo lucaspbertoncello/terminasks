@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/domain/backup/restore_failure.dart';
 
@@ -38,6 +39,25 @@ void main() {
     return expectLater(
       place.folder.prepare(copyOfToday),
       throwsA(isRestoreFailure(RestoreProblem.damaged, cause: isNull)),
+    );
+  });
+
+  test('a copy that SQLite could not open to check has the refusal of '
+      'it', () async {
+    final copy = place.folder.fileOf(copyOfToday);
+    place.copies.createSync();
+    await saveData(copy);
+    sqlite3.open(copy.path)
+      ..execute('PRAGMA journal_mode = WAL')
+      ..close();
+    // Where SQLite would write, there is a folder.
+    Directory('${place.database.path}.conferindo-wal').createSync();
+
+    await expectLater(
+      place.folder.prepare(copyOfToday),
+      throwsA(
+        isRestoreFailure(RestoreProblem.folder, cause: isA<SqliteException>()),
+      ),
     );
   });
 

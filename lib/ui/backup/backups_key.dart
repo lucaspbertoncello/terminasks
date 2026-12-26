@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/backup/backup_bucket_provider.dart';
 import 'package:terminasks/data/backup/bucket_key_store_provider.dart';
@@ -31,6 +33,13 @@ final class BackupsKey {
   /// The number of the last thing that was asked. A check that is not the last
   /// one was given up.
   int _last = 0;
+
+  /// The end of the last check, which is also over when it is given up.
+  Completer<void>? _end;
+
+  /// Waits for the end of the check that is under way, if there is one. It never
+  /// throws: how it went is in the state.
+  Future<void> waitForCheck() async => _end?.future;
 
   /// Saves the key of these texts, and gives whether it was saved.
   ///
@@ -72,6 +81,7 @@ final class BackupsKey {
   Future<bool> forget() async {
     final asked = ++_last;
     _publish(_read().copyWith(isChecking: false, keyProblem: () => null));
+    _finish(_end);
     try {
       await _takeOut();
     } on SecretStoreFailure {
@@ -86,6 +96,7 @@ final class BackupsKey {
 
   Future<bool> _check(BucketKey key) async {
     final asked = ++_last;
+    final end = _end = Completer<void>();
     _publish(_read().copyWith(isChecking: true, keyProblem: () => null));
     KeyProblem? problem;
     try {
@@ -107,6 +118,7 @@ final class BackupsKey {
           _read().copyWith(isChecking: false, keyProblem: () => problem),
         );
       }
+      _finish(end);
     }
     return false;
   }
@@ -146,6 +158,12 @@ final class BackupsKey {
 
   /// Whether what was asked is still wanted. Asked after every wait.
   bool _isCurrent(int asked) => _ref.mounted && asked == _last;
+
+  void _finish(Completer<void>? end) {
+    if (end != null && !end.isCompleted) {
+      end.complete();
+    }
+  }
 
   void _tellProblem(KeyProblem problem) {
     _publish(_read().copyWith(keyProblem: () => problem));
