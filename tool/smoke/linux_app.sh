@@ -92,6 +92,12 @@ confirm_window() {
   confirm_has "$1, name for the menu" "= \"$APPLICATION_ID\"," "$found"
 }
 
+window_place() {
+  limited xwininfo -id "$APP_WINDOW" 2>&1 | awk '
+    /Absolute upper-left [XY]:|^ *(Width|Height):/ { place = place "," $NF }
+    END { print substr(place, 2) }'
+}
+
 confirm_photo() {
   local bitmap=$WORK/photo.bmp colors
   run "photo of $1" limited import -window "$APP_WINDOW" "png24:$2"
