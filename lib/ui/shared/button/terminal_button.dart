@@ -33,6 +33,7 @@ class TerminalButton extends StatelessWidget {
     this.semanticLabel,
     this.hasInitialFocus = false,
     this.focusNode,
+    this.height = ButtonContent.defaultHeight,
     super.key,
   });
 
@@ -65,6 +66,9 @@ class TerminalButton extends StatelessWidget {
   /// The focus of the button, when who uses it needs to give it.
   final FocusNode? focusNode;
 
+  /// How high the button is, with its border.
+  final double height;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
@@ -83,7 +87,7 @@ class TerminalButton extends StatelessWidget {
           child: AnimatedContainer(
             duration: theme.motion.button,
             curve: theme.motion.soft,
-            height: metrics.snap(ButtonContent.height),
+            height: metrics.snap(height),
             // The container adds the border to this.
             padding: EdgeInsets.symmetric(
               horizontal: metrics.snap(_padding * character),
@@ -103,6 +107,7 @@ class TerminalButton extends StatelessWidget {
                 ink: color ?? ink,
                 isSmall: isSmall,
                 isOnAccent: kind == TerminalButtonKind.primary,
+                height: height,
               ),
             ),
           ),
