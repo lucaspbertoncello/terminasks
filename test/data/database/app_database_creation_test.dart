@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:drift/drift.dart' show MigrationStrategy;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/categories/categories_repository.dart';
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/database/newer_database_exception.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/starting_categories.dart';
 
@@ -96,4 +98,22 @@ void main() {
 
     expect(await reopen(), startsWithTheFive);
   });
+
+  for (final (name, version, refusal) in [
+    ('greater', AppDatabase.version + 1, isA<NewerDatabaseException>()),
+    ('unknown', -1, isStateError),
+  ]) {
+    test('a file with a $name version is refused, and stays as it '
+        'was', () async {
+      await reopen();
+      sqlite3.open(file.path)
+        ..userVersion = version
+        ..close();
+      final bytes = file.readAsBytesSync();
+
+      await expectLater(reopen(), throwsA(refusal));
+
+      expect(file.readAsBytesSync(), bytes);
+    });
+  }
 }

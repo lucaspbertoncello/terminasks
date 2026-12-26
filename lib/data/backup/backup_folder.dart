@@ -1,23 +1,23 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:terminasks/data/backup/backup_swap.dart';
+import 'package:terminasks/data/backup/copies_folder.dart';
+import 'package:terminasks/data/backup/delete_if_free.dart';
 import 'package:terminasks/data/backup/guard_backup.dart';
 import 'package:terminasks/data/backup/rename_when_free.dart';
+import 'package:terminasks/data/backup/sqlite_journal.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_schedule.dart';
-
-const String _folderName = 'copias';
 
 /// What goes after the name of a file that is still being written.
 const String _partial = '.parcial';
 
-/// What SQLite puts after the name of a file, for what it may have to undo.
-const String _journal = '-journal';
-
 /// The copies on this computer, in the folder `copias`, beside the database.
 /// The tests put another in its place.
 ///
-/// What the disk or SQLite refuses is a `BackupFailure`.
+/// What the disk or SQLite refuses is a `BackupFailure` or, when a copy goes to
+/// the place of the database, a `RestoreFailure`.
 class BackupFolder {
   /// The copies of [database]. Nothing touches the disk until it is asked.
   BackupFolder({required this.database});
@@ -27,16 +27,10 @@ class BackupFolder {
 
   final Set<BackupCopy> _beingWritten = {};
 
-  Directory get _folder {
-    return Directory(p.join(database.parent.path, _folderName));
-  }
+  Directory get _folder => copiesFolderOf(database);
 
   /// The copies that are there, the newest first. Without the folder, none.
-  Future<List<BackupCopy>> list() async {
-    return [
-      for (final name in await _fileNames()) ?BackupCopy.fromFileName(name),
-    ]..sort();
-  }
+  Future<List<BackupCopy>> list() => guardBackup(() => copiesIn(_folder));
 
   /// Where [copy] is, or would be.
   File fileOf(BackupCopy copy) => _fileNamed(copy.fileName);
@@ -75,8 +69,8 @@ class BackupFolder {
         await renameWhenFree(target, fileOf(copy).path);
       } finally {
         // With its new name there is nothing left to delete.
-        await _deleteIfFree(target);
-        await _deleteIfFree(File('${target.path}$_journal'));
+        await deleteIfFree(target);
+        await deleteIfFree(journalOf(target));
         _beingWritten.remove(copy);
       }
     });
@@ -87,35 +81,45 @@ class BackupFolder {
   /// What does not let itself be deleted stays for the next time.
   Future<void> tidy() async {
     for (final copy in expiredBackups(await list())) {
-      await _deleteIfFree(fileOf(copy));
+      await deleteIfFree(fileOf(copy));
     }
     // After the copies: without its journal, one that stayed could be broken.
-    for (final name in await _fileNames()) {
+    final names = await guardBackup(() => fileNamesIn(_folder));
+    for (final name in names) {
       if (await _isLeftover(name)) {
-        await _deleteIfFree(_fileNamed(name));
+        await deleteIfFree(_fileNamed(name));
       }
     }
   }
 
-  Future<List<String>> _fileNames() => guardBackup(() async {
-    if (!await _folder.exists()) {
-      return [];
-    }
-    return [
-      await for (final entry in _folder.list())
-        if (entry is File) p.basename(entry.path),
-    ];
-  });
+  /// Leaves [copy] beside the database, checked and ready for [swap]. When it
+  /// is refused, everything stays as it was.
+  Future<void> prepare(BackupCopy copy) => _swap.prepare(fileOf(copy));
+
+  /// Gives up the copy that was prepared. Never throws.
+  Future<void> discard() => _swap.discard();
+
+  /// Puts the prepared copy in the place of the database, which has to be
+  /// closed, and the one of now among the copies, as made at [moment]. When it
+  /// is refused, everything goes back to where it was. If that is refused too,
+  /// the place stays empty: after a failure, [finishSwap] runs before the
+  /// database opens, or an empty one would begin there.
+  Future<void> swap(DateTime moment) async {
+    final aside = await newCopy(moment, isBeforeRestore: true);
+    await _swap.replaceDatabase(aside: fileOf(aside));
+  }
+
+  BackupSwap get _swap => BackupSwap(database);
 
   Future<bool> _isLeftover(String name) async {
-    if (name.endsWith(_partial) || name.endsWith('$_partial$_journal')) {
+    if (name.endsWith(_partial) || name.endsWith('$_partial$journalEnding')) {
       return !_beingWritten.any((copy) => name.startsWith(copy.fileName));
     }
-    if (!name.endsWith(_journal)) {
+    if (!name.endsWith(journalEnding)) {
       return false;
     }
     final copy = BackupCopy.fromFileName(
-      name.substring(0, name.length - _journal.length),
+      name.substring(0, name.length - journalEnding.length),
     );
     return copy != null && !await fileOf(copy).exists();
   }
@@ -131,14 +135,5 @@ Future<void> _flush(File file) async {
     await opened.flush();
   } finally {
     await opened.close();
-  }
-}
-
-/// Deletes [file], if it is there and nobody holds it.
-Future<void> _deleteIfFree(File file) async {
-  try {
-    await file.delete();
-  } on FileSystemException {
-    // It is only in the way: the next tidy tries again.
   }
 }

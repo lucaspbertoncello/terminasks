@@ -32,7 +32,8 @@ void main() {
     await SchemaVerifier(GeneratedHelper())
         .migrateAndValidate(database, database.schemaVersion);
 
-    expect(database.schemaVersion, 1);
+    expect(AppDatabase.version, 1);
+    expect(database.schemaVersion, AppDatabase.version);
   });
 
   test('every table is strict', () async {

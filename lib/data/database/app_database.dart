@@ -4,6 +4,7 @@ import 'package:terminasks/data/categories/category_rows.dart';
 import 'package:terminasks/data/database/converters/clock_time_converter.dart';
 import 'package:terminasks/data/database/converters/day_converter.dart';
 import 'package:terminasks/data/database/converters/instant_converter.dart';
+import 'package:terminasks/data/database/newer_database_exception.dart';
 import 'package:terminasks/data/notes/note_folders_table.dart';
 import 'package:terminasks/data/notes/notes_table.dart';
 import 'package:terminasks/data/routines/routine_version_weekdays_table.dart';
@@ -40,8 +41,12 @@ class AppDatabase extends _$AppDatabase {
 
   final DateTime Function() _now;
 
+  /// The version of the format of the data, which each file has written in it.
+  // Of the class: drift_dev does not read a loose constant.
+  static const int version = 1;
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +57,11 @@ class AppDatabase extends _$AppDatabase {
       // the next time would try to create the same tables, and never open.
       await customStatement('PRAGMA user_version = $schemaVersion');
     }),
+    // It also runs when the file is of a version after this one, and before
+    // anything is written in it.
+    onUpgrade: (_, from, to) async => throw from > to
+        ? const NewerDatabaseException()
+        : StateError('Nothing takes the data from version $from to $to.'),
     // SQLite only checks the foreign keys of a connection that asks for it.
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
