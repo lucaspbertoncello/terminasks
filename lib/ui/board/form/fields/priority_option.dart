@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/shared/radio/radio_option.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -27,25 +28,11 @@ class PriorityOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A browser gives the focus to the radio button that is clicked, also to
-    // the chosen one; after the press, when a field has let the focus go.
-    return Listener(
-      onPointerUp: (_) => focusNode.requestFocus(),
-      child: MergeSemantics(
-        child: Semantics(
-          label: priority.label,
-          child: RawRadio<TaskPriority>(
-            value: priority,
-            mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.click),
-            toggleable: false,
-            focusNode: focusNode,
-            autofocus: false,
-            groupRegistry: RadioGroup.maybeOf<TaskPriority>(context),
-            enabled: true,
-            builder: (_, radio) => _Face(priority, states: radio.states),
-          ),
-        ),
-      ),
+    return RadioOption<TaskPriority>(
+      value: priority,
+      label: priority.label,
+      focusNode: focusNode,
+      builder: (states) => _Face(priority, states: states),
     );
   }
 }
