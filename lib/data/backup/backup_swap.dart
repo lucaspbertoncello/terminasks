@@ -171,7 +171,10 @@ Future<void> _guard(
   try {
     await act();
   } on FileSystemException catch (error, stackTrace) {
-    Error.throwWithStackTrace(RestoreFailure(problemOf(error)), stackTrace);
+    Error.throwWithStackTrace(
+      RestoreFailure(problemOf(error), cause: error),
+      stackTrace,
+    );
   }
 }
 

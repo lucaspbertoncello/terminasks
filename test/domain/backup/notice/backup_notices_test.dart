@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/backup/backup_refusal.dart';
 import 'package:terminasks/domain/backup/notice/backup_notices.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
+
+import '../../../support/backup/copy_named.dart';
 
 void main() {
   test('a copy that failed is told with its reason', () {
@@ -34,6 +38,28 @@ void main() {
       'não consegui guardar no cofre do sistema',
       'falta instalar o libsecret-tools para guardar a chave',
     ]);
+  });
+
+  for (final (what, name, moment) in [
+    ('of this year', '2026-12-24-081259.sqlite', '24/12, 08:12'),
+    ('of another year', '2025-12-22-083100.sqlite', '22/12/2025, 08:31'),
+    ('of a day with one digit', '2026-01-02-000500.sqlite', '02/01, 00:05'),
+  ]) {
+    test('a copy $what that was restored is told with when it was made', () {
+      expect(
+        restoredText(copyNamed(name), today: Day(2026, 12, 24)),
+        'restaurei a cópia de $moment · a de agora ficou guardada',
+      );
+    });
+  }
+
+  test('data that did not give their place to a copy are told with the '
+      'reason', () {
+    expect(
+      notSwappedText(RestoreProblem.inUse),
+      'não consegui trocar: outro programa está usando o arquivo · '
+      'os seus dados continuam como estavam',
+    );
   });
 
   test('the rest is always said in the same way', () {

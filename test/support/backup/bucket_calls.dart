@@ -10,3 +10,6 @@ final String sendTodayCall = 'send ${exampleKey.bucket} $copyOfToday';
 
 /// Sending there the [copyOfYesterday].
 final String sendYesterdayCall = 'send ${exampleKey.bucket} $copyOfYesterday';
+
+/// Fetching from there the [copyOfYesterday].
+final String fetchYesterdayCall = 'fetch ${exampleKey.bucket} $copyOfYesterday';

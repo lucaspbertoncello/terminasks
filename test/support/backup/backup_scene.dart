@@ -2,9 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/bucket_key.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
+import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/backup/backups_provider.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
+import 'package:terminasks/ui/backup/restore_backup_provider.dart';
+import 'package:terminasks/ui/font/initial_font_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 
 import '../fakes/fake_backup_bucket.dart';
 import '../fakes/fake_backup_folder.dart';
@@ -22,7 +27,11 @@ const Duration backupPause = Duration(minutes: 15);
 /// How long the bar says that a key was saved, or forgotten.
 const Duration keyNotice = Duration(milliseconds: 2600);
 
-/// The app with one task, its copies and its bucket.
+/// What the startup was given to restore.
+typedef HandedCopy = ({BackupCopy copy, Tone tone, AppFont font});
+
+/// The app with one task, its copies and its bucket, in the light tone and in
+/// IBM Plex Mono.
 final class BackupScene {
   BackupScene._(
     this.folder,
@@ -30,6 +39,7 @@ final class BackupScene {
     this.bucket,
     this.errors,
     this.container,
+    this.handed,
   );
 
   /// Opens the app. It leaves with the test, or when [container] is disposed.
@@ -44,13 +54,32 @@ final class BackupScene {
     final folder = FakeBackupFolder(copies: copies ?? [copyOfYesterday]);
     final vault = hasKey ? await vaultWith(exampleKey) : FakeSecretStore();
     final bucket = FakeBackupBucket();
+    final handed = <HandedCopy>[];
     final container = await backupContainer(
       folder,
       errors: errors,
       vault: vault,
       bucket: bucket,
+      overrides: [
+        initialToneProvider.overrideWithValue(Tone.light),
+        initialFontProvider.overrideWithValue(AppFont.plex),
+        restoreBackupProvider.overrideWithValue((
+          copy, {
+          required tone,
+          required font,
+        }) async {
+          handed.add((copy: copy, tone: tone, font: font));
+        }),
+      ],
     );
-    final scene = BackupScene._(folder, vault, bucket, errors, container);
+    final scene = BackupScene._(
+      folder,
+      vault,
+      bucket,
+      errors,
+      container,
+      handed,
+    );
     container.listen(statusMessageProvider, (_, message) {
       if (message != null) {
         scene.told.add(message.text);
@@ -62,6 +91,16 @@ final class BackupScene {
   /// Opens the app with the copy of today and no key, and looks at the copies.
   static Future<BackupScene> openWithNoKey(WidgetTester tester) async {
     final scene = await open(copies: [copyOfToday], hasKey: false);
+    await scene.look(tester);
+    return scene;
+  }
+
+  /// Opens the app with the copy of today on this computer and the one of the
+  /// day before only in the bucket, and looks at the copies.
+  static Future<BackupScene> openWithOneInBucket(WidgetTester tester) async {
+    final scene = await open(copies: [copyOfToday]);
+    scene.folder.asksForFiles = true;
+    scene.answers.copies.add(copyOfYesterday);
     await scene.look(tester);
     return scene;
   }
@@ -81,6 +120,9 @@ final class BackupScene {
   /// The providers of the app.
   final ProviderContainer container;
 
+  /// What the startup was given to restore, in order.
+  final List<HandedCopy> handed;
+
   /// What the status bar said, in order.
   final List<String> told = [];
 
@@ -98,6 +140,14 @@ final class BackupScene {
 
   /// Looks at the copies, as the panel does, and waits for the end of it.
   Future<void> look(WidgetTester tester) => pumpUntilDone(tester, backups.look);
+
+  /// Restores [copy], as who does not give it up, and waits for the end of it.
+  Future<void> restore(WidgetTester tester, BackupCopy copy) {
+    return pumpUntilDone(
+      tester,
+      () => backups.restore(copy, isWanted: () => true),
+    );
+  }
 
   /// Saves the texts of [key], as who typed them.
   Future<bool> save(BucketKey key) {

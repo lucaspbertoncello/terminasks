@@ -37,6 +37,7 @@ class AppShell extends ConsumerStatefulWidget {
     this.unknownFont,
     this.movedCount = 0,
     this.rolloverFailure,
+    this.news,
     super.key,
   });
 
@@ -52,9 +53,15 @@ class AppShell extends ConsumerStatefulWidget {
   /// Why the turn of the day moved no task, when it had some to move.
   final WriteFailure? rolloverFailure;
 
+  /// What else happened before the app opened, when there is something to tell.
+  final StatusMessage? news;
+
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
+
+/// How long the news stay when they are not a failure.
+const Duration _newsNotice = Duration(seconds: 6);
 
 class _AppShellState extends ConsumerState<AppShell> {
   // The failures that were heard. One that another cut short comes back to the
@@ -136,6 +143,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
     if (widget.movedCount > 0) {
       ref.read(toastProvider.notifier).show(rolloverNotice(widget.movedCount));
+    }
+    if (widget.news case StatusMessage(:final text, :final kind)) {
+      // After what the opening has to tell, and not in its place.
+      messages.showWhenFree(
+        text,
+        kind: kind,
+        duration: kind == StatusMessageKind.failure
+            ? failureNotice
+            : _newsNotice,
+      );
     }
   }
 }

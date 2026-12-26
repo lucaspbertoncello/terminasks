@@ -12,7 +12,11 @@ import 'package:terminasks/domain/views/app_view.dart';
 /// What came out of loading the data of the app.
 sealed class StartupResult {
   /// Creates a result.
-  const StartupResult();
+  const StartupResult({this.hasEndedSwap = false});
+
+  /// Whether the data are the ones of a copy whose swap was cut in the middle,
+  /// and that this load ended.
+  final bool hasEndedSwap;
 
   /// The copies of the data, or null when not even the place of the data was
   /// found.
@@ -37,6 +41,7 @@ final class StartupReady extends StartupResult {
     required this.today,
     required this.movedCount,
     required this.rolloverFailure,
+    super.hasEndedSwap,
   });
 
   /// The open database. Whoever receives it closes it.
@@ -83,10 +88,31 @@ final class StartupReady extends StartupResult {
   final WriteFailure? rolloverFailure;
 }
 
+/// A copy is taking the place of the data, and nothing is open.
+final class StartupSwapping extends StartupResult {
+  /// Creates what is shown meanwhile, in the [tone] and in the [font] that the
+  /// app was in.
+  const StartupSwapping({required this.tone, required this.font});
+
+  /// The tone of the window.
+  final Tone tone;
+
+  /// The font of the window.
+  final AppFont font;
+
+  /// Nobody touches the copies meanwhile.
+  @override
+  BackupFolder? get backups => null;
+}
+
 /// The data did not open, and nothing was left open.
 final class StartupFailed extends StartupResult {
   /// Creates the result of a failure.
-  const StartupFailed({required this.backups, required this.reason});
+  const StartupFailed({
+    required this.backups,
+    required this.reason,
+    super.hasEndedSwap,
+  });
 
   @override
   final BackupFolder? backups;

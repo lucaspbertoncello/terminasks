@@ -17,6 +17,10 @@ final class BucketAnswers {
   /// What sending or fetching each copy throws.
   final Map<BackupCopy, Object> copyFailsWith = {};
 
+  /// What there is in the file of each copy. Fetching one that is not here
+  /// writes nothing.
+  final Map<BackupCopy, List<int>> contents = {};
+
   /// What a list waits for, when it is asked with this here.
   Completer<void>? heldList;
 
@@ -60,13 +64,16 @@ final class FakeBackupBucket implements BackupBucket {
     answers.copies.add(copy);
   }
 
-  /// Never writes in [target].
+  /// Writes in [target] what the answers have for [copy].
   @override
   Future<void> fetch(BucketKey key, BackupCopy copy, File target) async {
     calls.add('fetch ${key.bucket} ${copy.fileName}');
     final answers = answersTo(key);
     await _wait(answers.heldCopies[copy]);
     _failWith(answers.copyFailsWith[copy]);
+    if (answers.contents[copy] case final bytes?) {
+      await target.writeAsBytes(bytes);
+    }
   }
 
   /// As the real one: what is held ends with no answer, and so does what comes

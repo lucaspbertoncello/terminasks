@@ -22,6 +22,15 @@ void main() {
     const failure = RestoreFailure(RestoreProblem.newer);
 
     expect(failure.problem, RestoreProblem.newer);
+    expect(failure.cause, isNull);
     expect('$failure', 'RestoreFailure(newer)');
+  });
+
+  test('one that the disk stopped also tells its cause', () {
+    const cause = FormatException('the first error');
+    const failure = RestoreFailure(RestoreProblem.folder, cause: cause);
+
+    expect(failure.cause, same(cause));
+    expect('$failure', allOf(contains('folder'), contains('the first error')));
   });
 }

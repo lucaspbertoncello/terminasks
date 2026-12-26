@@ -20,8 +20,22 @@ class FakeBackupFolder implements BackupFolder {
 
   final List<BackupCopy> _copies;
 
-  /// The copy that waits for the place of the database, or null when none does.
   BackupCopy? _prepared;
+
+  /// The copy that waits for the place of the database, or null when none does.
+  BackupCopy? get prepared => _prepared;
+
+  /// Whether a copy that is put here asks for its file, as one that comes from
+  /// the bucket. SQLite, which makes the one of the day, would look for the
+  /// folder on the disk.
+  bool asksForFiles = false;
+
+  /// What the next copies to be prepared throw, one each, in order.
+  final List<Object> prepareFailures = [];
+
+  /// What putting the prepared copy in the place throws, when there is
+  /// something.
+  Object? swapFailsWith;
 
   /// What a copy that is put here throws, when there is something.
   Object? failsWith;
@@ -64,7 +78,7 @@ class FakeBackupFolder implements BackupFolder {
     return BackupCopy.madeAt(moment, isBeforeRestore: isBeforeRestore);
   }
 
-  /// Keeps [copy], and never asks for its file.
+  /// Keeps [copy]. Only with [asksForFiles] it asks for its file.
   @override
   Future<void> put(
     BackupCopy copy,
@@ -73,12 +87,22 @@ class FakeBackupFolder implements BackupFolder {
     if (failsWith case final failure?) {
       throw failure;
     }
-    _copies.add(copy);
+    if (asksForFiles) {
+      await write(fileOf(copy));
+    }
+    _copies
+      ..remove(copy)
+      ..add(copy);
     written.add(copy);
   }
 
   @override
-  Future<void> prepare(BackupCopy copy) async => _prepared = copy;
+  Future<void> prepare(BackupCopy copy) async {
+    if (prepareFailures.isNotEmpty) {
+      throw prepareFailures.removeAt(0);
+    }
+    _prepared = copy;
+  }
 
   @override
   Future<void> discard() async => _prepared = null;
@@ -87,6 +111,9 @@ class FakeBackupFolder implements BackupFolder {
   /// something has to be prepared.
   @override
   Future<void> swap(DateTime moment) async {
+    if (swapFailsWith case final failure?) {
+      throw failure;
+    }
     if (_prepared == null) {
       throw const RestoreFailure(RestoreProblem.gone);
     }

@@ -8,6 +8,10 @@ const int _keptOfEachKind = 14;
 /// every day.
 const int _daysInBucket = 30;
 
+/// How long to wait after a copy that was not made, or was not sent, before
+/// trying again.
+const Duration nextTryPause = Duration(minutes: 15);
+
 /// Whether the copy of [today] is still to be made. The ones made before a
 /// restore do not count.
 bool isBackupDue(List<BackupCopy> copies, {required Day today}) {

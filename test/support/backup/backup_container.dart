@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:terminasks/data/backup/backup_bucket_provider.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/backup/backup_folder_provider.dart';
@@ -20,12 +21,14 @@ import 'vault_with.dart';
 /// The clock stands at the measured moment. What the app reports goes to
 /// [errors], when they are given. Without a [vault], there is one with the
 /// [exampleKey]; without a [bucket], there is an empty one, which takes all.
+/// The [overrides] are what else is not as in the app.
 Future<ProviderContainer> backupContainer(
   BackupFolder folder, {
   List<Task>? tasks,
   RecordedErrors? errors,
   FakeSecretStore? vault,
   FakeBackupBucket? bucket,
+  List<Override> overrides = const [],
 }) async {
   final secrets = vault ?? await vaultWith(exampleKey);
   final copies = bucket ?? FakeBackupBucket();
@@ -41,6 +44,7 @@ Future<ProviderContainer> backupContainer(
         ref.onDispose(copies.close);
         return copies;
       }),
+      ...overrides,
     ],
   );
 }

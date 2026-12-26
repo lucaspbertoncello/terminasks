@@ -1,5 +1,9 @@
+import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/backup/backup_refusal.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 
 /// Said when the copy of the day was made and there is no key of the bucket.
@@ -36,3 +40,22 @@ String keyNotSavedText(SecretStoreProblem problem) => switch (problem) {
   SecretStoreProblem.missingProgram =>
     'falta instalar o libsecret-tools para guardar a chave',
 };
+
+/// Says that [copy] took the place of the data, as `restaurei a cópia de 24/12,
+/// 08:12 · a de agora ficou guardada`. One that is not of the year of [today]
+/// has its year too.
+String restoredText(BackupCopy copy, {required Day today}) {
+  final Day(:year) = copy.day;
+  final day = dayMonthDigits(copy.day);
+  final date = year == today.year ? day : '$day/$year';
+  return 'restaurei a cópia de $date, ${copy.time.code} · '
+      'a de agora ficou guardada';
+}
+
+/// Says that no copy took the place of the data because of [problem], as `não
+/// consegui trocar: não há espaço no disco · os seus dados continuam como
+/// estavam`.
+String notSwappedText(RestoreProblem problem) {
+  return 'não consegui trocar: ${problem.text} · '
+      'os seus dados continuam como estavam';
+}
