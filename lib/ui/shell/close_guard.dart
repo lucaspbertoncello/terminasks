@@ -1,14 +1,12 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
-import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
+import 'package:terminasks/ui/shell/finish_writes.dart';
 
 /// Holds the end of the app until what was asked to be saved is saved, and what
 /// was written in the notes too, 2 s at most.
-class CloseGuard extends ConsumerStatefulWidget {
+class CloseGuard extends StatefulWidget {
   /// Creates the guard around [child], which it does not change.
   const CloseGuard({required this.child, super.key});
 
@@ -16,12 +14,10 @@ class CloseGuard extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<CloseGuard> createState() => _CloseGuardState();
+  State<CloseGuard> createState() => _CloseGuardState();
 }
 
-class _CloseGuardState extends ConsumerState<CloseGuard> {
-  static const Duration _longestWait = Duration(seconds: 2);
-
+class _CloseGuardState extends State<CloseGuard> {
   late final AppLifecycleListener _lifecycle;
   Future<AppExitResponse>? _answer;
 
@@ -46,10 +42,7 @@ class _CloseGuardState extends ConsumerState<CloseGuard> {
 
   // An error in here goes to Flutter, which tells it and ends the app.
   Future<AppExitResponse> _endWhenSaved() async {
-    final writes = ref.read(writeQueueProvider);
-    // It enters the queue before the queue is asked when it ends.
-    unawaited(ref.read(noteWritesProvider.notifier).flush());
-    await writes.settled.timeout(_longestWait, onTimeout: () {});
+    await finishWrites(ProviderScope.containerOf(context, listen: false));
     return AppExitResponse.exit;
   }
 }

@@ -35,9 +35,6 @@ final class BackupsSending {
     _ref.onDispose(() => _nextTry?.cancel());
   }
 
-  /// How long to wait after a copy that was not made, or was not sent.
-  static const Duration pause = Duration(minutes: 15);
-
   final Ref _ref;
   final BackupsMessages _messages;
   final BackupsState Function() _read;
@@ -51,6 +48,9 @@ final class BackupsSending {
 
   /// Whether a copy was made, and nobody looked for the key since then.
   bool _hasNewCopy = false;
+
+  /// The key that opens the bucket, or null when none was found yet.
+  BucketKey? get key => _key;
 
   BucketStatus get _status => _read().bucket;
 
@@ -185,7 +185,7 @@ final class BackupsSending {
   }
 
   /// Leaves the rest for later: for when somebody asks, after a refusal, or for
-  /// the end of a [pause], when nobody answered.
+  /// the end of a [nextTryPause], when nobody answered.
   void _stopAt(BucketFailure failure, String bucket) {
     switch (failure) {
       case BucketRefused(:final refusal):
@@ -193,7 +193,7 @@ final class BackupsSending {
         _messages.tellFailure(copiesRefusedText(refusal));
       case BucketUnreachable() || CopyNotFetched():
         _status = _status.withoutAnswer(bucket);
-        _nextTry = Timer(pause, send);
+        _nextTry = Timer(nextTryPause, send);
     }
   }
 }

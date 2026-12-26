@@ -5,29 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/app/backup/backup_watch.dart';
 import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
+import 'package:terminasks/app/startup/startup_overrides.dart';
+import 'package:terminasks/app/startup/startup_restore.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
-import 'package:terminasks/data/backup/backup_folder_provider.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
-import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/data/secrets/secret_store_provider.dart';
 import 'package:terminasks/data/version/app_build_provider.dart';
+import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/version/app_build.dart';
-import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
-import 'package:terminasks/ui/board/day/initial_today_provider.dart';
-import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
-import 'package:terminasks/ui/font/initial_font_provider.dart';
+import 'package:terminasks/ui/backup/restore_backup_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
-import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
-import 'package:terminasks/ui/tone/initial_tone_provider.dart';
-import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
@@ -86,6 +81,9 @@ class _StartupGateState extends State<StartupGate> {
   int _loads = 1;
   bool _isLoading = false;
 
+  /// The last copy that was asked to take the place of the data.
+  StartupRestore? _restored;
+
   @override
   void dispose() {
     unawaited(_release(_result));
@@ -109,24 +107,8 @@ class _StartupGateState extends State<StartupGate> {
         soundPlayerProvider.overrideWithValue(widget.playSound),
         secretStoreProvider.overrideWithValue(widget.vault),
         appBuildProvider.overrideWithValue(widget.appBuild),
-        initialToneProvider.overrideWithValue(switch (result) {
-          StartupReady(:final tone) => tone,
-          StartupFailed() => Tone.dark,
-        }),
-        initialFontProvider.overrideWithValue(switch (result) {
-          StartupReady(:final font) => font,
-          StartupFailed() => AppFont.geist,
-        }),
-        if (result.backups case final backups?)
-          backupFolderProvider.overrideWithValue(backups),
-        if (result is StartupReady) ...[
-          appDatabaseProvider.overrideWithValue(result.database),
-          initialTodayProvider.overrideWithValue(result.today),
-          initialFilterProvider.overrideWithValue(result.filter),
-          initialViewProvider.overrideWithValue(result.view),
-          initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
-          initialSoundOnProvider.overrideWithValue(result.isSoundOn),
-        ],
+        restoreBackupProvider.overrideWithValue(_restore),
+        ...startupOverrides(result),
       ],
       child: TerminasksApp(
         home: switch (result) {
@@ -136,8 +118,10 @@ class _StartupGateState extends State<StartupGate> {
               unknownFont: result.unknownFont,
               movedCount: result.movedCount,
               rolloverFailure: result.rolloverFailure,
+              news: _restored?.news(today: result.today),
             ),
           ),
+          StartupSwapping() => const WindowFrame(body: SizedBox.expand()),
           // The scope keeps the keyboard here after a click outside a button.
           StartupFailed(:final location, :final reason) => FocusScope(
             child: WindowFrame(
@@ -161,12 +145,44 @@ class _StartupGateState extends State<StartupGate> {
       return;
     }
     _isLoading = true;
-    final result = await widget.load();
-    _isLoading = false;
-    if (!mounted) {
-      await _release(result);
+    await _loadAgain();
+  }
+
+  Future<void> _restore(
+    BackupCopy copy, {
+    required Tone tone,
+    required AppFont font,
+  }) async {
+    final before = _result;
+    final backups = before.backups;
+    if (_isLoading || backups == null) {
       return;
     }
+    _isLoading = true;
+    final restore = _restored = StartupRestore(copy);
+    _show(StartupSwapping(tone: tone, font: font));
+    // Every provider leaves with this frame. Until then the database is theirs.
+    await WidgetsBinding.instance.endOfFrame;
+    await restore.swap(
+      backups,
+      close: () => _release(before),
+      moment: widget.now(),
+      report: widget.report,
+    );
+    await _loadAgain();
+  }
+
+  Future<void> _loadAgain() async {
+    final loaded = await widget.load();
+    _isLoading = false;
+    if (!mounted) {
+      await _release(loaded);
+      return;
+    }
+    _show(_restored?.shownOf(loaded) ?? loaded);
+  }
+
+  void _show(StartupResult result) {
     setState(() {
       _result = result;
       _loads++;

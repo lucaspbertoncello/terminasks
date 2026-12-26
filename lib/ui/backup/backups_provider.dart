@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/backup/backup_folder_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
+import 'package:terminasks/domain/backup/backup_schedule.dart';
 import 'package:terminasks/domain/backup/notice/backup_notices.dart';
 import 'package:terminasks/ui/backup/backups_copying.dart';
 import 'package:terminasks/ui/backup/backups_key.dart';
 import 'package:terminasks/ui/backup/backups_messages.dart';
+import 'package:terminasks/ui/backup/backups_restoring.dart';
 import 'package:terminasks/ui/backup/backups_sending.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
 
@@ -31,6 +33,12 @@ class BackupsNotifier extends Notifier<BackupsState> {
     publish: _publish,
   );
   late final BackupsKey _key = BackupsKey(
+    ref,
+    sending: _sending,
+    read: _read,
+    publish: _publish,
+  );
+  late final BackupsRestoring _restoring = BackupsRestoring(
     ref,
     sending: _sending,
     read: _read,
@@ -60,8 +68,11 @@ class BackupsNotifier extends Notifier<BackupsState> {
   }
 
   /// Reads the folder of the copies and sends what is missing in the bucket,
-  /// for who opened the panel. It never needs the database.
+  /// for who opened the panel. It never needs the database. What was wrong with
+  /// the last copy to restore was of another visit, and leaves at once: no
+  /// `build` nor `initState` may call this, as they may not change a provider.
   Future<void> look() async {
+    state = state.copyWith(copyProblem: () => null);
     final report = ref.read(reportErrorProvider);
     List<BackupCopy>? copies;
     try {
@@ -94,6 +105,14 @@ class BackupsNotifier extends Notifier<BackupsState> {
 
   /// Takes the key out of the vault, and gives whether it left.
   Future<bool> forgetKey() => _key.forget();
+
+  /// Brings [copy], checks it and hands it to the startup, which puts it in the
+  /// place of the data and opens the app again. Why it did not is in the state.
+  ///
+  /// Once [isWanted] says no, before that, nothing changes, and nothing is told.
+  /// Asked while another is under way, it does nothing.
+  Future<void> restore(BackupCopy copy, {required bool Function() isWanted}) =>
+      _restoring.restore(copy, isWanted: isWanted);
 
   /// Makes only the copy, once the wait for it is over. When it goes well, the
   /// copies go to the bucket, unless S3 already refused this key: also with none
@@ -135,7 +154,7 @@ class BackupsNotifier extends Notifier<BackupsState> {
     }
     state = state.copyWith(onDisk: copy.onDisk, problem: () => copy.problem);
     if (copy.problem case final problem?) {
-      _nextTry = Timer(BackupsSending.pause, _tryAgain);
+      _nextTry = Timer(nextTryPause, _tryAgain);
       _messages.tellFailure(copyFailedText(problem));
     }
     return copy.isNew;

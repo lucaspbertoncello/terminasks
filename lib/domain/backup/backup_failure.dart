@@ -1,3 +1,5 @@
+import 'package:terminasks/domain/backup/restore_failure.dart';
+
 /// What keeps a copy of the data from being made.
 enum BackupProblem {
   /// There is no room on the disk.
@@ -16,6 +18,13 @@ enum BackupProblem {
 
   /// How the app tells it to the person.
   final String text;
+
+  /// What it is for a copy on its way to the place of the data, which only the
+  /// disk can stop.
+  RestoreProblem get whenRestoring => switch (this) {
+    diskFull => RestoreProblem.diskFull,
+    folder || damaged || other => RestoreProblem.folder,
+  };
 }
 
 /// A copy that was not made.

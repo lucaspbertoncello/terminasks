@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/data/database/database_cause.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
@@ -26,12 +27,14 @@ String errorEntry(Object error, StackTrace? stack, {String? library}) {
 
 /// The error of the database, inside everything that was put around it.
 Object _causeOf(Object error) => switch (databaseCause(error)) {
-  WriteFailure(:final cause) || BackupFailure(:final cause) => _causeOf(cause),
+  WriteFailure(:final cause) ||
+  BackupFailure(:final cause) ||
+  RestoreFailure(:final cause?) => _causeOf(cause),
   final cause => cause,
 };
 
-/// The code that SQLite or the system gave, when there is one. The vault also
-/// has a name for what stopped it.
+/// The code that SQLite or the system gave, when there is one. The vault, and a
+/// restore with no error behind it, have a name for what stopped them.
 Object? _codeOf(Object error) => switch (error) {
   SqliteException(:final extendedResultCode) => extendedResultCode,
   FileSystemException(:final osError) => osError?.errorCode,
@@ -39,5 +42,6 @@ Object? _codeOf(Object error) => switch (error) {
     problem.name,
     ?code,
   ].join(' '),
+  RestoreFailure(:final problem) => problem.name,
   _ => null,
 };

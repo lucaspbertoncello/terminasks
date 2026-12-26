@@ -35,11 +35,12 @@ Future<StartupResult> loadStartup({
 }) async {
   BackupFolder? backups;
   AppDatabase? opened;
+  var hasEndedSwap = false;
   try {
     final file = databaseFile();
     final copies = backups = BackupFolder(database: file);
     // Before the database: in an empty place, it would begin an empty one.
-    await finishSwap(file);
+    hasEndedSwap = await finishSwap(file);
     final database = opened = openAppDatabase(file, now: now);
     // The first query is the one that opens the file.
     final saved = await _readSaved(SettingsRepository(database, now: now));
@@ -57,12 +58,26 @@ Future<StartupResult> loadStartup({
       backups: copies,
       today: today,
       rollover: rollover,
+      hasEndedSwap: hasEndedSwap,
     );
   } on Object catch (error, stackTrace) {
     report(error, stackTrace);
     await _release(opened);
-    return StartupFailed(backups: backups, reason: failureReason(error));
+    return _failedBy(error, backups, hasEndedSwap: hasEndedSwap);
   }
+}
+
+/// What there is to show of data that did not open because of [error].
+StartupFailed _failedBy(
+  Object error,
+  BackupFolder? backups, {
+  required bool hasEndedSwap,
+}) {
+  return StartupFailed(
+    backups: backups,
+    reason: failureReason(error),
+    hasEndedSwap: hasEndedSwap,
+  );
 }
 
 /// How the app looked when it was last used.
@@ -87,6 +102,7 @@ StartupReady _readyWith(
   required BackupFolder backups,
   required Day today,
   required _Rollover rollover,
+  required bool hasEndedSwap,
 }) {
   return StartupReady(
     database: database,
@@ -102,6 +118,7 @@ StartupReady _readyWith(
     today: today,
     movedCount: rollover.movedCount,
     rolloverFailure: rollover.failure,
+    hasEndedSwap: hasEndedSwap,
   );
 }
 

@@ -7,6 +7,7 @@ import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/error_entry.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 
@@ -61,6 +62,19 @@ void main() {
       'a copy that failed around what drift wrapped',
       BackupFailure(BackupProblem.other, cause: _rollback(_refusal)),
       'SqliteException 1811',
+    ),
+    (
+      'a restore that the system stopped',
+      const RestoreFailure(
+        RestoreProblem.inUse,
+        cause: FileSystemException(_secret, _secret, OSError(_secret, 32)),
+      ),
+      'FileSystemException 32',
+    ),
+    (
+      'a restore with no error behind it',
+      const RestoreFailure(RestoreProblem.gone),
+      'RestoreFailure gone',
     ),
     ('what drift wrapped', _rollback(_refusal), 'SqliteException 1811'),
     (

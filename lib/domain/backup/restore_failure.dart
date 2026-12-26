@@ -32,12 +32,20 @@ enum RestoreProblem {
 
 /// A copy that was not restored.
 final class RestoreFailure implements Exception {
-  /// Creates the failure of a restore that [problem] stopped.
-  const RestoreFailure(this.problem);
+  /// Creates the failure of a restore that [problem] stopped, with the [cause]
+  /// behind it, when there is one.
+  const RestoreFailure(this.problem, {this.cause});
 
   /// Why it was not restored, for the person.
   final RestoreProblem problem;
 
+  /// The error behind it, for the log. Null when there is none: something is
+  /// wrong with the copy itself.
+  final Object? cause;
+
   @override
-  String toString() => 'RestoreFailure(${problem.name})';
+  String toString() {
+    final reason = cause == null ? '' : ', cause: $cause';
+    return 'RestoreFailure(${problem.name}$reason)';
+  }
 }

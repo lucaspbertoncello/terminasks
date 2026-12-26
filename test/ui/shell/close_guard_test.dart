@@ -100,6 +100,11 @@ void main() {
         child: _guard,
       ),
     );
+    // Somebody already asked for the queue: with none, nothing is waited for.
+    expect(
+      () => tester.container().read(writeQueueProvider),
+      throwsA(anything),
+    );
 
     final answers = askToClose(tester);
     await tester.pump();

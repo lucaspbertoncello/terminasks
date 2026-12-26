@@ -83,6 +83,7 @@ StartupReady readyStartup({
   bool isSoundOn = true,
   int movedCount = 0,
   WriteFailure? rolloverFailure,
+  bool hasEndedSwap = false,
 }) {
   return StartupReady(
     database: database ?? WatchedDatabase(),
@@ -98,6 +99,7 @@ StartupReady readyStartup({
     isSoundOn: isSoundOn,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,
+    hasEndedSwap: hasEndedSwap,
   );
 }
 
