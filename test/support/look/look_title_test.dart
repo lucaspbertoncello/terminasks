@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -69,7 +70,7 @@ void main() {
 }
 
 TextStyle _styleIn(Tone tone) {
-  return const TerminalTypography().title.copyWith(
+  return TerminalTypography(font: AppFont.geist).title.copyWith(
     color: clayPalette(tone).fg3,
     decoration: TextDecoration.lineThrough,
   );

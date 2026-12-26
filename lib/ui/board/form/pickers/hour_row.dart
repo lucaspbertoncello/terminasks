@@ -58,10 +58,8 @@ class _Face extends StatelessWidget {
   static const double _side = 10;
   static const double _gap = 8;
 
-  // From the top of the line to that of each text, whose letters stand on the
-  // same row.
+  // From the top of the line to that of the hour.
   static const double _timeTop = 1;
-  static const double _lengthTop = 4;
 
   final HourRow row;
   final bool isHovered;
@@ -76,6 +74,11 @@ class _Face extends StatelessWidget {
         ? (colors.bg3, colors.fg, colors.fg3)
         : (null, colors.fg2, colors.fg3);
     final weight = row.isChosen ? FontWeight.w600 : null;
+    // The length comes down to stand on the row of the hour.
+    final lengthTop =
+        _timeTop +
+        typography.rowOf(typography.body) -
+        typography.rowOf(typography.small);
     return Container(
       height: HourRow.heightIn(metrics),
       padding: EdgeInsets.symmetric(horizontal: metrics.snap(_side)),
@@ -99,7 +102,7 @@ class _Face extends StatelessWidget {
           if (row.length case final length?)
             Padding(
               key: const ValueKey('length'),
-              padding: EdgeInsets.only(top: metrics.snap(_lengthTop)),
+              padding: EdgeInsets.only(top: metrics.snap(lengthTop)),
               child: WholeWidth(
                 child: Text(
                   length,

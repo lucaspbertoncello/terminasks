@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
@@ -67,6 +68,7 @@ void main() {
     final scene = todayScene();
     final theme = TerminalThemeData(
       tone: Tone.dark,
+      font: AppFont.geist,
       pixelRatio: 1,
       isMotionReduced: false,
     );

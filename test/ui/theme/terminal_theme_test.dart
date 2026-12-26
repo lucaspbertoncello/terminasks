@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -37,9 +38,8 @@ void main() {
   testWidgets('a text in two styles stands as high as one in a single style', (
     tester,
   ) async {
-    final style = const TerminalTypography().small.copyWith(
-      color: const Color(0xFFFFFFFF),
-    );
+    final style = TerminalTypography(font: AppFont.geist).small
+        .copyWith(color: const Color(0xFFFFFFFF));
     await pumpThemed(
       tester,
       RepaintBoundary(

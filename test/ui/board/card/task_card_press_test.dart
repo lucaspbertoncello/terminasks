@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../../support/input/add_mouse.dart';
@@ -41,7 +42,7 @@ void main() {
       EditableText(
         controller: controller,
         focusNode: field,
-        style: const TerminalTypography().body,
+        style: TerminalTypography(font: AppFont.geist).body,
         cursorColor: const Color(0xFFFFFFFF),
         backgroundCursorColor: const Color(0xFFFFFFFF),
       ),

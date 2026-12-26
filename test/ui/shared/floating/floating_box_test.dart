@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -10,7 +11,12 @@ void main() {
     test('it is of bg1 with a hairline of line2: ${tone.code}', () {
       final colors = clayPalette(tone);
       final box = floatingBox(
-        TerminalThemeData(tone: tone, pixelRatio: 2, isMotionReduced: false),
+        TerminalThemeData(
+          tone: tone,
+          font: AppFont.geist,
+          pixelRatio: 2,
+          isMotionReduced: false,
+        ),
         radius: 5,
       );
 
@@ -25,6 +31,7 @@ void main() {
     final box = floatingBox(
       TerminalThemeData(
         tone: Tone.dark,
+        font: AppFont.geist,
         pixelRatio: 1.5,
         isMotionReduced: false,
       ),
@@ -37,7 +44,12 @@ void main() {
   test('it casts the shadow that it is given', () {
     const shadow = BoxShadow(blurRadius: 4);
     final box = floatingBox(
-      TerminalThemeData(tone: Tone.dark, pixelRatio: 1, isMotionReduced: false),
+      TerminalThemeData(
+        tone: Tone.dark,
+        font: AppFont.geist,
+        pixelRatio: 1,
+        isMotionReduced: false,
+      ),
       radius: 5,
       shadow: shadow,
     );

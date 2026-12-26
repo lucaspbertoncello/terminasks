@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -36,7 +37,7 @@ Future<ShownField> pumpField(
         controller: field.text,
         focusNode: field.focus,
         semanticLabel: 'título',
-        style: const TerminalTypography().body,
+        style: TerminalTypography(font: AppFont.geist).body,
         hint: hint,
         maxLength: maxLength,
         isMultiline: isMultiline,

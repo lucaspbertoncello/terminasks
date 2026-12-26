@@ -1,5 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_tints.dart';
@@ -25,7 +26,7 @@ int _baselineIn(String path) {
 }
 
 void main() {
-  const typography = TerminalTypography();
+  final typography = TerminalTypography(font: AppFont.geist);
 
   for (final tone in Tone.values) {
     test('the five levels are the ones of today in the ${tone.name} tone', () {

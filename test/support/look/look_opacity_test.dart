@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -130,10 +131,8 @@ void main() {
     });
 
     testWidgets('has the opacity of each piece of its text', (tester) async {
-      final style = const TerminalTypography().title.copyWith(
-        color: colors.fg3,
-        decoration: TextDecoration.lineThrough,
-      );
+      final style = TerminalTypography(font: AppFont.geist).title
+          .copyWith(color: colors.fg3, decoration: TextDecoration.lineThrough);
       final differences = await differencesOf(
         tester,
         _keyedTitle(

@@ -8,18 +8,18 @@ import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// The box of a text field of one line.
 class LineFieldBox extends StatelessWidget {
-  /// Creates the box around [child], the field of [focusNode], in the form.
+  /// Creates the box around [child], the field of [focusNode], in the form. It
+  /// is written in [TerminalTypography.field].
   const LineFieldBox({required this.focusNode, required this.child, super.key})
-    : _height = _formHeight,
-      _isLettersLowered = true;
+    : _height = _formHeight;
 
-  /// Creates the box of a panel: lower, with its letters in the middle.
+  /// Creates the box of a panel, lower. It is written in
+  /// [TerminalTypography.body], with the letters in the middle.
   const LineFieldBox.panel({
     required this.focusNode,
     required this.child,
     super.key,
-  }) : _height = panelHeight,
-       _isLettersLowered = false;
+  }) : _height = panelHeight;
 
   /// How high the box of a panel is.
   static const double panelHeight = 34;
@@ -34,15 +34,10 @@ class LineFieldBox extends StatelessWidget {
 
   final double _height;
 
-  // A browser has the letters of the input of the form one pixel below the
-  // middle.
-  final bool _isLettersLowered;
-
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final inset = metrics.insetIn(_height, size: TerminalTypography.bodyLine);
-    final lower = _isLettersLowered ? metrics.hairline : 0;
     return FieldTapArea(
       focusNode: focusNode,
       child: ListenableBuilder(
@@ -56,7 +51,7 @@ class LineFieldBox extends StatelessWidget {
             horizontal: metrics.snap(metrics.bodyCharacter),
           ),
           child: Padding(
-            padding: EdgeInsets.only(top: inset + lower, bottom: inset - lower),
+            padding: EdgeInsets.symmetric(vertical: inset),
             child: child,
           ),
         ),

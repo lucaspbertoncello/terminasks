@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -89,6 +90,7 @@ void main() {
       final colors = clayPalette(tone);
       final ring = TerminalThemeData(
         tone: tone,
+        font: AppFont.geist,
         pixelRatio: 1,
         isMotionReduced: false,
       ).tints.focusRing;

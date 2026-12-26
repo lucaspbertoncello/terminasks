@@ -32,6 +32,10 @@ class FormHead extends StatelessWidget {
     );
     final vertical = metrics.snap(_vertical);
     final character = metrics.bodyCharacter;
+    final style = typography.body.copyWith(
+      color: colors.fg,
+      fontWeight: FontWeight.w600,
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         metrics.snap(2 * character),
@@ -66,9 +70,12 @@ class FormHead extends StatelessWidget {
                   ],
                 ),
                 softWrap: false,
-                style: typography.body.copyWith(
-                  color: colors.fg,
-                  fontWeight: FontWeight.w600,
+                style: style,
+                // The dash may come from another font, which would make the
+                // line higher.
+                strutStyle: StrutStyle.fromTextStyle(
+                  style,
+                  forceStrutHeight: true,
                 ),
               ),
             ),

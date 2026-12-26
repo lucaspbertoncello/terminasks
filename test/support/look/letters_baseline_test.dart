@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -10,7 +11,7 @@ import '../pump/pump_themed.dart';
 import 'letters_baseline.dart';
 import 'written_text.dart';
 
-const TerminalTypography _typography = TerminalTypography();
+final TerminalTypography _typography = TerminalTypography(font: AppFont.geist);
 
 void main() {
   testWidgets('is the row under the letters, wherever their text is', (

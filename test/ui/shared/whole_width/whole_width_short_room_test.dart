@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -65,7 +66,7 @@ Future<void> _pumpInRoom(WidgetTester tester, double room, double pixelRatio) {
                 'um nome comprido demais',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TerminalTypography().small,
+                style: TerminalTypography(font: AppFont.geist).small,
               ),
             ),
           ),

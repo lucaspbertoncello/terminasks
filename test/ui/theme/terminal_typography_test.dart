@@ -1,13 +1,15 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
+import '../../support/fonts/load_app_fonts.dart';
 import '../../support/pixels/ink.dart';
 import '../../support/pixels/text_baselines.dart';
 
 void main() {
-  const typography = TerminalTypography();
+  final typography = TerminalTypography(font: AppFont.geist);
   test('the lines are of 24 and 20 px', () {
     expect(TerminalTypography.bodyLine, 24);
     expect(TerminalTypography.smallLine, 20);
@@ -47,7 +49,7 @@ void main() {
     'notice': (
       typography.notice,
       size: 13.0,
-      line: 17,
+      line: 18,
       baseline: 13,
       FontWeight.w400,
     ),
@@ -115,17 +117,26 @@ void main() {
     expect(bold / regular, inInclusiveRange(1.08, 1.75));
   });
 
-  test('ships the license of the font', () async {
-    final license = await rootBundle.loadString(
-      'assets/fonts/geist_mono/OFL.txt',
-    );
+  for (final font in AppFont.values) {
+    test('ships ${font.name}, with its license', () async {
+      final file = (await declaredFiles(font)).first;
+      final folder = file.substring(0, file.lastIndexOf('/'));
+      final isUbuntu = font == AppFont.ubuntu;
+      final license = await rootBundle.loadString(
+        '$folder/${isUbuntu ? 'UFL' : 'OFL'}.txt',
+      );
 
-    expect(license, contains('SIL OPEN FONT LICENSE'));
-  });
+      expect(
+        license.toUpperCase(),
+        contains(isUbuntu ? 'UBUNTU FONT LICENCE' : 'SIL OPEN FONT LICENSE'),
+      );
+    });
+  }
 }
 
 Future<int> _inkAt(FontWeight weight) {
-  return inkOf(const TerminalTypography().body.copyWith(fontWeight: weight));
+  final body = TerminalTypography(font: AppFont.geist).body;
+  return inkOf(body.copyWith(fontWeight: weight));
 }
 
 T _layout<T>(

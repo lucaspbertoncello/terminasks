@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/board/columns/column_widths.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -69,7 +70,7 @@ List<({double left, double right})> _places(
     count: count,
     metrics: TerminalMetrics(
       pixelRatio: pixelRatio,
-      typography: const TerminalTypography(),
+      typography: TerminalTypography(font: AppFont.geist),
     ),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
@@ -83,6 +84,7 @@ Widget _app(Widget child) {
     builder: (_, _) => TerminalTheme(
       data: TerminalThemeData(
         tone: Tone.dark,
+        font: AppFont.geist,
         pixelRatio: 1,
         isMotionReduced: false,
       ),

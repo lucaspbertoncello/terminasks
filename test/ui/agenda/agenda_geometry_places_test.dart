@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/build_agenda_week.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -16,7 +17,7 @@ void main() {
 
   final metrics = TerminalMetrics(
     pixelRatio: 1,
-    typography: const TerminalTypography(),
+    typography: TerminalTypography(font: AppFont.geist),
   );
 
   test('the hours start below the header and the strips', () {

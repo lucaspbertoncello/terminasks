@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
@@ -56,6 +57,7 @@ Future<void> openDayTab(WidgetTester tester, Day day) async {
 /// The measures of a screen with one physical pixel in each logical one.
 final TerminalMetrics plainMetrics = TerminalThemeData(
   tone: Tone.dark,
+  font: AppFont.geist,
   pixelRatio: 1,
   isMotionReduced: false,
 ).metrics;

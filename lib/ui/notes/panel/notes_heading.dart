@@ -15,6 +15,10 @@ class NotesHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
+    final style = theme.typography.body.copyWith(
+      fontWeight: FontWeight.w600,
+      color: theme.colors.fg,
+    );
     return Semantics(
       container: true,
       header: true,
@@ -35,10 +39,10 @@ class NotesHeading extends StatelessWidget {
             ],
           ),
           softWrap: false,
-          style: theme.typography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colors.fg,
-          ),
+          style: style,
+          // The dash may come from another font, which would make the line
+          // higher.
+          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
         ),
       ),
     );

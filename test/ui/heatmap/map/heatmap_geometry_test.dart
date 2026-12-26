@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/heatmap/heat_year.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_geometry.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -21,7 +22,7 @@ HeatmapGeometry _geometry(
     width: width,
     metrics: TerminalMetrics(
       pixelRatio: pixelRatio,
-      typography: const TerminalTypography(),
+      typography: TerminalTypography(font: AppFont.geist),
     ),
   );
 }

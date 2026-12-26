@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/app/motion/system_motion_provider.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -29,6 +30,7 @@ class TerminasksApp extends ConsumerWidget {
         child: TerminalTheme(
           data: TerminalThemeData(
             tone: tone,
+            font: AppFont.geist,
             pixelRatio: MediaQuery.devicePixelRatioOf(context),
             // Flutter does not tell what Windows asks.
             isMotionReduced:

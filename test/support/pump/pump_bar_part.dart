@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/settings/settings_repository.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -42,6 +43,7 @@ Future<ProviderContainer> pumpBarPart(
         builder: (_, ref, _) => TerminalTheme(
           data: TerminalThemeData(
             tone: ref.watch(toneProvider),
+            font: AppFont.geist,
             pixelRatio: pixelRatio,
             isMotionReduced: isMotionReduced,
           ),

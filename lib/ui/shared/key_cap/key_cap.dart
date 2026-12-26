@@ -64,10 +64,7 @@ class KeyCap extends StatelessWidget {
             name,
             softWrap: false,
             overflow: TextOverflow.visible,
-            // The usual line is higher than the room between the borders.
-            style: typography.small.copyWith(
-              height: 1,
-              fontWeight: FontWeight.w500,
+            style: typography.keyName.copyWith(
               color: isOnAccent ? colors.onAccent : colors.fg2,
             ),
           ),
