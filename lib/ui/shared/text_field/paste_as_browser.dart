@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/text_field/read_clipboard.dart';
 
 /// Pastes into a field what a browser would let into it: in a field of one
 /// line, each break of a line is a space, and the last ones are left out.
@@ -21,7 +21,7 @@ class PasteAsBrowser extends Action<PasteTextIntent> {
   void invoke(PasteTextIntent intent) => unawaited(_paste(intent.cause));
 
   Future<void> _paste(SelectionChangedCause cause) async {
-    final pasted = await _readClipboard();
+    final pasted = await readClipboard();
     // The field may have left the screen in the meantime.
     final field = _field.currentState;
     if (pasted == null || field == null) {
@@ -43,22 +43,5 @@ class PasteAsBrowser extends Action<PasteTextIntent> {
       ),
       cause,
     );
-  }
-
-  Future<String?> _readClipboard() async {
-    try {
-      return (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-    } on PlatformException catch (error, stack) {
-      // Another program may be holding the clipboard.
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stack,
-          library: 'terminasks',
-          context: ErrorDescription('while pasting into a field'),
-        ),
-      );
-      return null;
-    }
   }
 }

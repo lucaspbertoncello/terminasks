@@ -31,12 +31,23 @@ List<Rect> unitsAt(RenderTextWithAreas text, int start, int end) {
 
 /// The lines in which [text] is broken. An empty one is a line too, without
 /// width.
-List<ShownLine> shownLines(RenderTextWithAreas text) {
-  final written = text.text.toPlainText();
+List<ShownLine> shownLines(RenderTextWithAreas text) => brokenLines(
+  text.text.toPlainText(),
+  (start, end) => unitsAt(text, start, end),
+  empty: text.localToGlobal(text.start),
+);
+
+/// The lines in which [written] is broken, as [placesOf] says where the units
+/// from one to another are. Without a letter, it is one line at [empty].
+List<ShownLine> brokenLines(
+  String written,
+  List<Rect> Function(int start, int end) placesOf, {
+  required Offset empty,
+}) {
   final lines = <ShownLine>[];
   var at = 0;
   for (final letter in written.characters) {
-    final place = unitsAt(text, at, at + letter.length).firstOrNull;
+    final place = placesOf(at, at + letter.length).firstOrNull;
     at += letter.length;
     final last = lines.lastOrNull;
     if (last == null || (place != null && place.top != last.place.top)) {
@@ -49,7 +60,5 @@ List<ShownLine> shownLines(RenderTextWithAreas text) {
       );
     }
   }
-  return lines.isEmpty
-      ? [(text: '', place: text.localToGlobal(text.start) & Size.zero)]
-      : lines;
+  return lines.isEmpty ? [(text: '', place: empty & Size.zero)] : lines;
 }

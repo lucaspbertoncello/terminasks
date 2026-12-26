@@ -18,6 +18,7 @@ import '../support/platform/on_windows.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_notes.dart';
 import '../support/pump/pump_notes_list.dart';
+import '../support/pump/pump_writing.dart';
 
 final Finder _state = find.byKey(const ValueKey('state'));
 
@@ -153,7 +154,7 @@ void main() {
     final container = await _pumpRenamed(tester);
     container.read(notesPanelProvider.notifier).openNote('wine');
     await waitForWrite(tester);
-    expect(placeInFocus(tester), textPlace);
+    expect(isInField(tester), isTrue);
 
     await onDatabase(
       tester,

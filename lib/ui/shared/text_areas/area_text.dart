@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/painting.dart';
 import 'package:terminasks/ui/shared/text_areas/letter_measures.dart';
+import 'package:terminasks/ui/shared/text_areas/line_stretches.dart';
+import 'package:terminasks/ui/shared/text_areas/paint_struck.dart';
 import 'package:terminasks/ui/shared/text_areas/struck_stretches.dart';
 import 'package:terminasks/ui/shared/text_areas/text_area.dart';
-import 'package:terminasks/ui/shared/title/title_strikes.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// A text broken into lines: how large it is, where each stretch of it is, and
@@ -90,23 +89,14 @@ final class AreaText {
     required TerminalMetrics metrics,
   }) {
     laidIn(width).paint(canvas, offset);
-    // One line goes across all of it, whatever the size of a stretch.
-    final size = _text.style?.fontSize ?? kDefaultFontSize;
-    for (final (:start, :end, :color) in struckStretches(_text)) {
-      if (color == null) {
-        continue;
-      }
-      final (:line, :foot, :ascent, descent: _) = _known;
-      for (final (:row, :left, :right) in _linesOf(start, end, width)) {
-        final strike = strikeAcross(
-          (left: left, width: right - left, foot: row * line + foot),
-          size: size,
-          ascent: ascent,
-          metrics: metrics,
-        );
-        canvas.drawRect(strike.shift(offset), Paint()..color = color);
-      }
-    }
+    paintStruck(
+      canvas,
+      offset,
+      _text,
+      letters: _known,
+      metrics: metrics,
+      stretchesOf: (start, end) => _linesOf(start, end, width),
+    );
   }
 
   /// Lets the engine have the letters back.
@@ -114,29 +104,11 @@ final class AreaText {
 
   /// The lines in which the units from [start] up to [end] are, in a room of
   /// [width], and from where to where in each one.
-  Iterable<({int row, double left, double right})> _linesOf(
-    int start,
-    int end,
-    double width,
-  ) {
+  Iterable<LineStretch> _linesOf(int start, int end, double width) {
     final boxes = laidIn(
       width,
     ).getBoxesForSelection(TextSelection(baseOffset: start, extentOffset: end));
-    final sides = <int, ({double left, double right})>{};
-    for (final box in boxes) {
-      final row = (box.top + box.bottom) ~/ 2 ~/ _known.line;
-      final before = sides[row];
-      // The spaces where a line breaks may go beyond the room.
-      final right = math.min(box.right, width);
-      sides[row] = (
-        left: math.min(before?.left ?? box.left, box.left),
-        right: math.max(before?.right ?? right, right),
-      );
-    }
-    return [
-      for (final MapEntry(key: row, value: (:left, :right)) in sides.entries)
-        if (right > left) (row: row, left: left, right: right),
-    ];
+    return lineStretches(boxes, line: _known.line, width: width);
   }
 
   static Rect _onPixels(Rect rect, TerminalMetrics metrics) {

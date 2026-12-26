@@ -12,9 +12,11 @@ class ScrollKeys {
   /// Creates the keys of what [controller] scrolls.
   ScrollKeys(this.controller);
 
-  // What an arrow walks, and what a page is of what is seen.
+  /// What a page is of what is seen.
+  static const double page = 0.875;
+
+  // What an arrow walks.
   static const double _line = 40;
-  static const double _page = 0.875;
 
   /// Who scrolls the content.
   final ScrollController controller;
@@ -55,7 +57,7 @@ class ScrollKeys {
   }) {
     final position = controller.position;
     final from = _target ?? position.pixels;
-    final page = position.viewportDimension * _page;
+    final page = position.viewportDimension * ScrollKeys.page;
     return switch (key) {
       LogicalKeyboardKey.space when takesSpace =>
         isShift ? from - page : from + page,

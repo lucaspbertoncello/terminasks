@@ -52,7 +52,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     if (!state.isOpen) {
       _makeRoom();
     }
-    _show(noteId: id);
+    _show(noteId: id, isNoteChosen: true);
   }
 
   /// Goes from the note back to the list.
@@ -73,6 +73,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     state = NotesPanelState(
       isOpen: state.isOpen,
       noteId: state.noteId,
+      isNoteChosen: state.isNoteChosen,
       foldedFolders: state.foldedFolders,
       prompt: prompt,
     );
@@ -104,13 +105,14 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
 
   /// Another screen has nothing waiting for a name or an answer. What was
   /// written in the one that is left is saved at once.
-  void _show({bool isOpen = true, String? noteId}) {
+  void _show({bool isOpen = true, String? noteId, bool isNoteChosen = false}) {
     if (state.isOpen && (!isOpen || noteId != state.noteId)) {
       unawaited(ref.read(noteWritesProvider.notifier).flush());
     }
     state = NotesPanelState(
       isOpen: isOpen,
       noteId: noteId,
+      isNoteChosen: isNoteChosen,
       foldedFolders: state.foldedFolders,
     );
   }
@@ -119,6 +121,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     state = NotesPanelState(
       isOpen: state.isOpen,
       noteId: state.noteId,
+      isNoteChosen: state.isNoteChosen,
       foldedFolders: folders,
       prompt: state.prompt,
     );

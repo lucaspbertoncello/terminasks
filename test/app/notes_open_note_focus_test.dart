@@ -112,7 +112,7 @@ void main() {
     expect(placeInFocus(tester), addNotePlace);
 
     final notes = container.read(notesRepositoryProvider);
-    unawaited(notes.add(NewNote(id: 'late')));
+    unawaited(notes.add(NewNote(id: 'late', body: 'um')));
     await waitForDatabase(tester);
     await tester.pump();
     expect(placeInFocus(tester), textPlace);
