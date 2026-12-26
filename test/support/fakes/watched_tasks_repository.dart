@@ -4,6 +4,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 /// The tasks in the database of the app, writing down who follows them and what
@@ -35,9 +36,9 @@ final class WatchedTasksRepository extends TasksRepository {
   }
 
   @override
-  Future<void> save(Task task) {
+  Future<void> save(Task task, {NewNote? note}) {
     saved.add(task);
-    return super.save(task);
+    return super.save(task, note: note);
   }
 
   Stream<List<Task>> _follow(Day first, Stream<List<Task>> tasks) async* {

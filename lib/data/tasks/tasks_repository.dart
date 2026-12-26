@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/guard_write.dart';
+import 'package:terminasks/data/notes/note_rows.dart';
 import 'package:terminasks/data/tasks/read_tasks.dart';
 import 'package:terminasks/data/tasks/task_rows.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/tasks/rollover.dart';
 import 'package:terminasks/domain/tasks/task.dart';
@@ -58,15 +60,28 @@ class TasksRepository {
     return tasks.where((task) => task.id == id).firstOrNull;
   }
 
-  /// Saves the new [task].
-  Future<void> add(Task task) {
-    final row = newTaskRow(task, createdAt: _now());
-    return guardWrite(() => _database.into(_database.tasksTable).insert(row));
+  /// Saves the new [task] and, before it, the new [note] that it points at.
+  ///
+  /// Both are saved, or none.
+  Future<void> add(Task task, {NewNote? note}) {
+    return guardWrite(
+      () => _database.transaction(() async {
+        final at = _now();
+        await _addNote(note, at);
+        final row = newTaskRow(task, createdAt: at);
+        await _database.into(_database.tasksTable).insert(row);
+      }),
+    );
   }
 
-  /// Saves what changed in [task]. When it is gone, nothing is written.
-  Future<void> save(Task task) {
-    return _changeWhenThere(task.id, (_) => _put(task, at: _now()));
+  /// Saves what changed in [task] and, before it, the new [note] that it points
+  /// at. When the task is gone, nothing is written.
+  Future<void> save(Task task, {NewNote? note}) {
+    return _changeWhenThere(task.id, (_) async {
+      final at = _now();
+      await _addNote(note, at);
+      await _put(task, at: at);
+    });
   }
 
   /// Deletes the task with this [id], when there is one. The one of a routine
@@ -139,6 +154,14 @@ class TasksRepository {
         }
       }),
     );
+  }
+
+  /// Gives [note], when there is one, its row at the root of the book.
+  Future<void> _addNote(NewNote? note, DateTime at) async {
+    if (note != null) {
+      final row = newNoteRow(note, folderId: null, at: at);
+      await _database.into(_database.notesTable).insert(row);
+    }
   }
 
   /// Writes [task] over its row, or gives it one.

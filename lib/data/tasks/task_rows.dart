@@ -21,6 +21,7 @@ Task taskFromRow(TaskRow row) {
     priority: TaskPriority.ofLevel(row.priority),
     position: row.position,
     categoryId: row.categoryId,
+    noteId: row.noteId,
     lateFromDay: row.lateFromDay,
     doneOnDay: row.doneOnDay,
     routineId: row.routineId,
@@ -29,7 +30,8 @@ Task taskFromRow(TaskRow row) {
 
 /// The columns that [task] knows, and when it changed.
 ///
-/// The others, as the note, are left out: an update does not touch them.
+/// The others, as when it was created, are left out: an update does not touch
+/// them.
 TasksTableCompanion changedTaskRow(Task task, {required DateTime updatedAt}) {
   return TasksTableCompanion(
     id: Value(task.id),
@@ -44,6 +46,7 @@ TasksTableCompanion changedTaskRow(Task task, {required DateTime updatedAt}) {
     priority: Value(task.priority.level),
     position: Value(task.position),
     categoryId: Value(task.categoryId),
+    noteId: Value(task.noteId),
     lateFromDay: Value(task.lateFromDay),
     doneOnDay: Value(task.doneOnDay),
     routineId: Value(task.routineId),
@@ -51,7 +54,7 @@ TasksTableCompanion changedTaskRow(Task task, {required DateTime updatedAt}) {
   );
 }
 
-/// The whole row of a new [task], with no note.
+/// The whole row of a new [task].
 TasksTableCompanion newTaskRow(Task task, {required DateTime createdAt}) {
   return changedTaskRow(
     task,

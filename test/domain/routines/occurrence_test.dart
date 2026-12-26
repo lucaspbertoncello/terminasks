@@ -29,11 +29,16 @@ void main() {
         priority: TaskPriority.high,
         position: 0,
         categoryId: 'c1',
+        noteId: null,
         lateFromDay: null,
         doneOnDay: null,
         routineId: 'r1',
       ),
     );
+  });
+
+  test('points at the note of the part', () {
+    expect(occurrenceOf(samplePart(noteId: 'n1'), day).noteId, 'n1');
   });
 
   for (final routineId in ['r1', '0b9c-41d2-a7', 'a@b']) {

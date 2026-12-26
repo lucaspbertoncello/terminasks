@@ -4,6 +4,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/routines/routines_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/routines/change/routine_change.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
@@ -57,25 +58,22 @@ void main() {
   });
 
   test('a rewritten task keeps when it was created and its note', () async {
-    await insertRow(database, 'tasks', {...taskRow, 'category_id': null});
-    final task = await tasks.find('task-1');
+    final task = sampleTask().copyWith(noteId: () => 'note-1');
+    await tasks.add(task);
+    final before = await rowOf(database, 'tasks', 't1');
+    expect(before['note_id'], 'note-1');
     now = laterMoment;
 
     await routines.apply(
       RoutineChange(
         routineId: 'r1',
         parts: [samplePart()],
-        updated: [?task?.copyWith(title: 'buy pots')],
+        updated: [task.copyWith(title: 'Podar')],
       ),
     );
 
     expect(await rowsOf(database, 'tasks'), [
-      {
-        ...taskRow,
-        'category_id': null,
-        'title': 'buy pots',
-        'updated_at': savedLater,
-      },
+      {...before, 'title': 'Podar', 'updated_at': savedLater},
     ]);
   });
 
@@ -92,8 +90,9 @@ void main() {
         routineId: 'r1',
         parts: [samplePart()],
         updated: [sampleTask()],
-        created: sampleTask(id: 't2'),
+        created: sampleTask(id: 't2').copyWith(noteId: () => 'n1'),
       ),
+      note: NewNote(id: 'n1'),
     );
 
     for (final (table, id) in [
@@ -101,6 +100,7 @@ void main() {
       ('routine_versions', 'p1'),
       ('tasks', 't1'),
       ('tasks', 't2'),
+      ('notes', 'n1'),
     ]) {
       expect(
         (await rowOf(database, table, id))['updated_at'],

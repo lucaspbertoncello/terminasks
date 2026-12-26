@@ -18,6 +18,7 @@ RoutinePart oraclePart(Object? json) {
       title: fields['title'] as String,
       description: fields['description'] as String,
       categoryId: fields['categoryId'] as String?,
+      noteId: null,
       priority: oraclePriority(fields['priority']),
       startTime: _time(fields, 'startTime'),
       endTime: _time(fields, 'endTime'),

@@ -4,6 +4,7 @@ import 'package:terminasks/domain/tasks/task_times.dart';
 
 import '../../support/oracle/oracle_file.dart';
 import '../../support/oracle/oracle_tasks.dart';
+import '../../support/tasks/sample_task.dart';
 
 void main() {
   final rules = readOracleFile('task_rules.json') as Map<String, Object?>;
@@ -29,6 +30,19 @@ void main() {
         rescheduleTask(task, day: day, times: times, today: today),
         oracleTask(entry['result']),
       );
+    });
+  }
+
+  for (final (name, days) in [('to come', 1), ('that is gone', -1)]) {
+    test('keeps the note on a day $name', () {
+      final rescheduled = rescheduleTask(
+        sampleTask().copyWith(noteId: () => 'n1'),
+        day: today.addDays(days),
+        times: TaskTimes.anyTime,
+        today: today,
+      );
+
+      expect(rescheduled.noteId, 'n1');
     });
   }
 }

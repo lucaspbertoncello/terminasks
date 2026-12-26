@@ -39,6 +39,23 @@ void main() {
     expect(change?.updated.single.routineId, 'r1');
   });
 
+  for (final (name, weekdays) in [
+    ('falls', Weekdays.everyDay),
+    // The task is on a Thursday.
+    ('does not fall', Weekdays([1])),
+  ]) {
+    test('gives the note of the draft to the part and to the task when the '
+        'routine $name on its day', () {
+      final task = sampleTask().copyWith(noteId: () => 'n1');
+      final draft = sampleDraft(note: (id: 'n2', isNew: false));
+
+      final change = _repeat(task, draft, weekdays: weekdays)?.change;
+
+      expect(change?.parts.single.content.noteId, 'n2');
+      expect(change?.updated.single.noteId, 'n2');
+    });
+  }
+
   test('starts on the day of the task, whatever day the draft has', () {
     final draft = sampleDraft(day: Day(2026, 12, 26));
 

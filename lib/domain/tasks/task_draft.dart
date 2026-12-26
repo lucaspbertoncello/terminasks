@@ -1,4 +1,6 @@
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
+import 'package:terminasks/domain/tasks/chosen_note.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
@@ -12,6 +14,7 @@ final class TaskDraft {
     required this.times,
     required this.priority,
     required this.categoryId,
+    this.note,
   }) : title = title.trim(),
        description = description.trim();
 
@@ -33,6 +36,19 @@ final class TaskDraft {
   /// The category, or null.
   final String? categoryId;
 
+  /// The note, or null.
+  final ChosenNote? note;
+
+  /// The note to create along with the task, named after it, or null when there
+  /// is none to create.
+  NewNote? get newNote {
+    final note = this.note;
+    if (note == null || !note.isNew) {
+      return null;
+    }
+    return NewNote.ofTask(id: note.id, title: title, description: description);
+  }
+
   /// This draft with its deadline on [day].
   TaskDraft onDay(Day day) {
     return TaskDraft(
@@ -42,6 +58,7 @@ final class TaskDraft {
       times: times,
       priority: priority,
       categoryId: categoryId,
+      note: note,
     );
   }
 }

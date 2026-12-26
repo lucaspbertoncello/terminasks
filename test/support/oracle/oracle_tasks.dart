@@ -26,6 +26,7 @@ Task oracleTask(Object? json) {
     priority: oraclePriority(fields['priority']),
     position: (fields['position'] as num).toDouble(),
     categoryId: fields['categoryId'] as String?,
+    noteId: null,
     lateFromDay: oracleDayOrNull(fields['lateFromDay']),
     doneOnDay: oracleDayOrNull(fields['doneOnDay']),
     routineId: fields['routineId'] as String?,

@@ -90,12 +90,9 @@ void main() {
   });
 
   test('a part that changes in place keeps its note', () async {
-    await save([samplePart()]);
-    await database.customStatement(
-      "UPDATE routine_versions SET note_id = 'note-1'",
-    );
+    await save([samplePart(noteId: 'note-1')]);
 
-    await save([samplePart(weekdays: Weekdays.workdays)]);
+    await save([samplePart(weekdays: Weekdays.workdays, noteId: 'note-1')]);
 
     expect(
       (await rowOf(database, 'routine_versions', 'p1'))['note_id'],

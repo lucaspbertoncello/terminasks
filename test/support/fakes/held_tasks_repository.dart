@@ -5,6 +5,7 @@ import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
+import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 
 /// The tasks in the database of the app, which saves none before [answer], nor
@@ -22,9 +23,9 @@ final class HeldTasksRepository extends TasksRepository {
   void hold() => _answered = Completer<void>();
 
   @override
-  Future<void> save(Task task) async {
+  Future<void> save(Task task, {NewNote? note}) async {
     await _answered.future;
-    await super.save(task);
+    await super.save(task, note: note);
   }
 }
 

@@ -22,6 +22,7 @@ Task _fullTask() {
     priority: TaskPriority.high,
     position: 1.5,
     categoryId: 'c1',
+    noteId: 'n1',
     lateFromDay: Day(2026, 12, 22),
     doneOnDay: Day(2026, 12, 21),
     routineId: 'r1',
@@ -84,6 +85,7 @@ void main() {
           (t) => t.categoryId,
           'x',
         ),
+        ('noteId', (t) => t.copyWith(noteId: () => 'x'), (t) => t.noteId, 'x'),
         (
           'lateFromDay',
           (t) => t.copyWith(lateFromDay: () => day),
@@ -116,6 +118,7 @@ void main() {
 
     expect(task.copyWith(startTime: () => null).startTime, isNull);
     expect(task.copyWith(categoryId: () => null).categoryId, isNull);
+    expect(task.copyWith(noteId: () => null).noteId, isNull);
     expect(task.copyWith(lateFromDay: () => null).lateFromDay, isNull);
     expect(task.copyWith(doneOnDay: () => null).doneOnDay, isNull);
     expect(task.copyWith(routineId: () => null).routineId, isNull);
@@ -132,8 +135,8 @@ void main() {
       'Task(id: t1, title: Regar as plantas, description: As da varanda., '
           'day: 2026-12-24, dueDay: 2026-12-23, startTime: 09:00, '
           'endTime: 10:00, hasNoTime: false, status: done, priority: high, '
-          'position: 1.5, categoryId: c1, lateFromDay: 2026-12-22, '
-          'doneOnDay: 2026-12-21, routineId: r1)',
+          'position: 1.5, categoryId: c1, noteId: n1, '
+          'lateFromDay: 2026-12-22, doneOnDay: 2026-12-21, routineId: r1)',
     );
   });
 

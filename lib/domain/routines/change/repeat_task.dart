@@ -5,6 +5,7 @@ import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/routines/routine_content.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
+import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -35,12 +36,7 @@ RoutineSave? repeatTask(
     content: RoutineContent.of(draft, weekdays),
   );
   final isFirst = part.fallsOn(task.day);
-  final edited = task.copyWith(
-    title: draft.title,
-    description: draft.description,
-    priority: draft.priority,
-    categoryId: () => draft.categoryId,
-  );
+  final edited = withDetailsOf(draft, task);
   return (
     change: RoutineChange(
       routineId: routineId,

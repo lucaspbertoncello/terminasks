@@ -7,6 +7,7 @@ import 'package:terminasks/domain/tasks/task_times.dart';
 
 import '../../support/oracle/oracle_file.dart';
 import '../../support/oracle/oracle_tasks.dart';
+import '../../support/tasks/sample_draft.dart';
 
 void main() {
   final rules = readOracleFile('task_rules.json') as Map<String, Object?>;
@@ -37,6 +38,14 @@ void main() {
       );
 
       expect(task, oracleTask(entry['result']));
+    });
+  }
+
+  for (final isNew in [false, true]) {
+    test('points at the note of the draft, ${isNew ? 'new' : 'saved'}', () {
+      final draft = sampleDraft(note: (id: 'n1', isNew: isNew));
+
+      expect(createTask(draft, id: 'novo', today: today)?.noteId, 'n1');
     });
   }
 

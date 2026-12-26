@@ -29,8 +29,8 @@ Stream<List<RoutinePart>> watchEveryPart(AppDatabase database) {
 
 /// The columns that [part] knows, and when it changed.
 ///
-/// The others, as the note, are left out: an update does not touch them. The
-/// weekdays are in [weekdayRows].
+/// The others, as when it was created, are left out: an update does not touch
+/// them. The weekdays are in [weekdayRows].
 RoutineVersionsTableCompanion changedPartRow(
   RoutinePart part, {
   required DateTime updatedAt,
@@ -44,6 +44,7 @@ RoutineVersionsTableCompanion changedPartRow(
     title: Value(content.title),
     description: Value(content.description),
     categoryId: Value(content.categoryId),
+    noteId: Value(content.noteId),
     priority: Value(content.priority.level),
     noTime: Value(content.hasNoTime),
     startTime: Value(content.startTime),
@@ -52,7 +53,7 @@ RoutineVersionsTableCompanion changedPartRow(
   );
 }
 
-/// The whole row of a new [part], with no note.
+/// The whole row of a new [part].
 RoutineVersionsTableCompanion newPartRow(
   RoutinePart part, {
   required DateTime createdAt,
@@ -133,6 +134,7 @@ RoutinePart _partFromRow(RoutineVersionRow row, Weekdays weekdays) {
       title: row.title,
       description: row.description,
       categoryId: row.categoryId,
+      noteId: row.noteId,
       priority: TaskPriority.ofLevel(row.priority),
       startTime: row.startTime,
       endTime: row.endTime,

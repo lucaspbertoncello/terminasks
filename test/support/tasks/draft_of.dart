@@ -11,6 +11,7 @@ TaskDraft draftOf(
   Day? day,
   TaskTimes? times,
 }) {
+  final noteId = task.noteId;
   return TaskDraft(
     title: title ?? task.title,
     description: description ?? task.description,
@@ -18,5 +19,6 @@ TaskDraft draftOf(
     times: times ?? TaskTimes(task.startTime, task.endTime),
     priority: task.priority,
     categoryId: task.categoryId,
+    note: noteId == null ? null : (id: noteId, isNew: false),
   );
 }

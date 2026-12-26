@@ -20,6 +20,7 @@ Task sampleTask({String id = 't1'}) {
     priority: TaskPriority.medium,
     position: 0,
     categoryId: null,
+    noteId: null,
     lateFromDay: null,
     doneOnDay: null,
     routineId: null,

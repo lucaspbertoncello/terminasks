@@ -1,5 +1,6 @@
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/tasks/chosen_note.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
@@ -11,6 +12,7 @@ TaskDraft sampleDraft({
   Day? day,
   TaskTimes? times,
   String categoryId = 'c2',
+  ChosenNote? note,
 }) {
   return TaskDraft(
     title: title,
@@ -19,5 +21,6 @@ TaskDraft sampleDraft({
     times: times ?? TaskTimes(ClockTime(11, 0), ClockTime(11, 30)),
     priority: TaskPriority.high,
     categoryId: categoryId,
+    note: note,
   );
 }

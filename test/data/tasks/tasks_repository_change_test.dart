@@ -38,18 +38,16 @@ void main() {
   }
 
   test('saves only what the task knows, and the moment', () async {
-    await insertRow(database, 'tasks', taskRow);
-    final task = await taskOf('task-1');
+    final task = sampleTask().copyWith(noteId: () => 'note-1');
+    await tasks.add(task);
+    final before = await rowOf(database, 'tasks', 't1');
+    expect(before['note_id'], 'note-1');
     now = DateTime.utc(2026, 12, 24, 17, 40);
 
-    await tasks.save(task.copyWith(title: 'buy pots'));
+    await tasks.save(task.copyWith(title: 'Podar'));
 
     expect(await rowsOf(database, 'tasks'), [
-      {
-        ...taskRow,
-        'title': 'buy pots',
-        'updated_at': '2026-12-24T17:40:00.000Z',
-      },
+      {...before, 'title': 'Podar', 'updated_at': '2026-12-24T17:40:00.000Z'},
     ]);
   });
 
@@ -58,6 +56,7 @@ void main() {
     final emptied = (await taskOf('task-1')).copyWith(
       startTime: () => null,
       categoryId: () => null,
+      noteId: () => null,
       lateFromDay: () => null,
     );
 
