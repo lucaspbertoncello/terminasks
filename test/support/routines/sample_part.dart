@@ -17,6 +17,7 @@ RoutinePart samplePart({
   ClockTime? startTime,
   ClockTime? endTime,
   bool hasNoTime = false,
+  String? noteId,
 }) {
   return RoutinePart(
     id: id,
@@ -27,6 +28,7 @@ RoutinePart samplePart({
       title: title,
       description: 'As da varanda.',
       categoryId: 'c1',
+      noteId: noteId,
       priority: TaskPriority.high,
       startTime: startTime ?? ClockTime(9, 0),
       endTime: endTime ?? ClockTime(10, 0),

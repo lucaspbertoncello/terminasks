@@ -35,4 +35,48 @@ void main() {
     expect(change.parts.clear, throwsUnsupportedError);
     expect(change.updated.clear, throwsUnsupportedError);
   });
+
+  group('points at a note', () {
+    final task = sampleTask().copyWith(noteId: () => 'n1');
+
+    for (final (name, change, pointsAt) in [
+      (
+        'when a part does',
+        RoutineChange(
+          routineId: 'r1',
+          parts: [
+            samplePart(),
+            samplePart(id: 'p2', noteId: 'n1'),
+          ],
+        ),
+        true,
+      ),
+      (
+        'when a rewritten task does',
+        RoutineChange(
+          routineId: 'r1',
+          parts: const [],
+          updated: [sampleTask(), task],
+        ),
+        true,
+      ),
+      (
+        'when the task that is born does',
+        RoutineChange(routineId: 'r1', parts: const [], created: task),
+        true,
+      ),
+      (
+        'and not when nothing in it does',
+        RoutineChange(
+          routineId: 'r1',
+          parts: [samplePart(noteId: 'n2')],
+          updated: [sampleTask()],
+          created: sampleTask(),
+        ),
+        false,
+      ),
+    ]) {
+      test(name, () => expect(change.pointsAt('n1'), pointsAt));
+    }
+  });
 }

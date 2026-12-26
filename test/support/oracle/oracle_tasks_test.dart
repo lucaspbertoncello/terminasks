@@ -42,6 +42,7 @@ void main() {
         priority: TaskPriority.extreme,
         position: 1.5,
         categoryId: 'c1',
+        noteId: null,
         lateFromDay: Day(2026, 12, 22),
         doneOnDay: Day(2026, 12, 21),
         routineId: 'r1',

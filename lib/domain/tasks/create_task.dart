@@ -25,6 +25,7 @@ Task? createTask(TaskDraft draft, {required String id, required Day today}) {
     priority: draft.priority,
     position: 0,
     categoryId: draft.categoryId,
+    noteId: draft.note?.id,
     lateFromDay: null,
     doneOnDay: null,
     routineId: null,

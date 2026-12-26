@@ -52,4 +52,11 @@ final class RoutineChange {
   /// The day from which on the tasks of the routine that were not done go away,
   /// the removed ones too; null when they all stay.
   final Day? dropsOpenSince;
+
+  /// Whether something that this change saves points at the note [noteId].
+  bool pointsAt(String noteId) {
+    return parts.any((part) => part.content.noteId == noteId) ||
+        updated.any((task) => task.noteId == noteId) ||
+        created?.noteId == noteId;
+  }
 }

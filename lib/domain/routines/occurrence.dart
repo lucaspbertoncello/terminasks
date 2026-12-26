@@ -40,6 +40,7 @@ Task occurrenceOf(RoutinePart part, Day day) {
     priority: content.priority,
     position: 0,
     categoryId: content.categoryId,
+    noteId: content.noteId,
     lateFromDay: null,
     doneOnDay: null,
     routineId: part.routineId,

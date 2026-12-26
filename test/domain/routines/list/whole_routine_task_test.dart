@@ -29,6 +29,15 @@ void main() {
     expect(_taskOf(parts), occurrenceOf(current, _today));
   });
 
+  test('points at the note of the part in force', () {
+    final parts = [
+      samplePart(untilDay: _yesterday, noteId: 'n1'),
+      samplePart(id: 'p2', sinceDay: _today, noteId: 'n2'),
+    ];
+
+    expect(_taskOf(parts)?.noteId, 'n2');
+  });
+
   test('is still the one of today when the routine does not fall on it', () {
     final mondays = samplePart(weekdays: Weekdays([1]));
 

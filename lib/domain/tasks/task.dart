@@ -26,6 +26,7 @@ final class Task {
     required this.priority,
     required this.position,
     required this.categoryId,
+    required this.noteId,
     required this.lateFromDay,
     required this.doneOnDay,
     required this.routineId,
@@ -67,6 +68,9 @@ final class Task {
   /// The category, or null.
   final String? categoryId;
 
+  /// The note it points at, or null.
+  final String? noteId;
+
   /// The day the delay started, or null when there is none.
   final Day? lateFromDay;
 
@@ -95,6 +99,7 @@ final class Task {
     TaskPriority? priority,
     double? position,
     String? Function()? categoryId,
+    String? Function()? noteId,
     Day? Function()? lateFromDay,
     Day? Function()? doneOnDay,
     String? Function()? routineId,
@@ -112,6 +117,7 @@ final class Task {
       priority: priority ?? this.priority,
       position: position ?? this.position,
       categoryId: categoryId == null ? this.categoryId : categoryId(),
+      noteId: noteId == null ? this.noteId : noteId(),
       lateFromDay: lateFromDay == null ? this.lateFromDay : lateFromDay(),
       doneOnDay: doneOnDay == null ? this.doneOnDay : doneOnDay(),
       routineId: routineId == null ? this.routineId : routineId(),
@@ -133,6 +139,7 @@ final class Task {
       other.priority == priority &&
       other.position == position &&
       other.categoryId == categoryId &&
+      other.noteId == noteId &&
       other.lateFromDay == lateFromDay &&
       other.doneOnDay == doneOnDay &&
       other.routineId == routineId;
@@ -151,6 +158,7 @@ final class Task {
     priority,
     position,
     categoryId,
+    noteId,
     lateFromDay,
     doneOnDay,
     routineId,
@@ -162,6 +170,7 @@ final class Task {
       'dueDay: $dueDay, startTime: $startTime, endTime: $endTime, '
       'hasNoTime: $hasNoTime, status: ${status.code}, '
       'priority: ${priority.name}, position: $position, '
-      'categoryId: $categoryId, lateFromDay: $lateFromDay, '
-      'doneOnDay: $doneOnDay, routineId: $routineId)';
+      'categoryId: $categoryId, noteId: $noteId, '
+      'lateFromDay: $lateFromDay, doneOnDay: $doneOnDay, '
+      'routineId: $routineId)';
 }

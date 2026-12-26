@@ -18,6 +18,7 @@ final class RoutineContent {
     required this.title,
     required this.description,
     required this.categoryId,
+    required this.noteId,
     required this.priority,
     required this.startTime,
     required this.endTime,
@@ -44,6 +45,7 @@ final class RoutineContent {
       title: draft.title,
       description: draft.description,
       categoryId: draft.categoryId,
+      noteId: draft.note?.id,
       priority: draft.priority,
       startTime: start,
       endTime: end,
@@ -64,6 +66,9 @@ final class RoutineContent {
 
   /// The category, or null.
   final String? categoryId;
+
+  /// The note it points at, or null.
+  final String? noteId;
 
   /// How much it matters.
   final TaskPriority priority;
@@ -86,6 +91,7 @@ final class RoutineContent {
       other.title == title &&
       other.description == description &&
       other.categoryId == categoryId &&
+      other.noteId == noteId &&
       other.priority == priority &&
       other.startTime == startTime &&
       other.endTime == endTime &&
@@ -97,6 +103,7 @@ final class RoutineContent {
     title,
     description,
     categoryId,
+    noteId,
     priority,
     startTime,
     endTime,
@@ -107,7 +114,7 @@ final class RoutineContent {
   @override
   String toString() =>
       'RoutineContent(title: $title, description: $description, '
-      'categoryId: $categoryId, priority: ${priority.name}, '
+      'categoryId: $categoryId, noteId: $noteId, priority: ${priority.name}, '
       'startTime: $startTime, endTime: $endTime, hasNoTime: $hasNoTime, '
       'weekdays: ${weekdays.inOrder})';
 }

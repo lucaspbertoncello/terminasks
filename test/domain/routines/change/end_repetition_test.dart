@@ -42,6 +42,12 @@ void main() {
     expect(created?.position, 2);
   });
 
+  test('gives the new task the note of the draft', () {
+    final draft = sampleDraft(note: (id: 'n1', isNew: false));
+
+    expect(_end(draft)?.change.created?.noteId, 'n1');
+  });
+
   test('puts the new task above the one of another routine', () {
     final other = occurrenceOf(samplePart(routineId: 'r2'), _today);
 

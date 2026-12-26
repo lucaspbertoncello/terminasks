@@ -46,6 +46,18 @@ void main() {
     ]);
   });
 
+  test('keeps the note', () {
+    final task = sampleTask().copyWith(
+      day: yesterday,
+      dueDay: yesterday,
+      noteId: () => 'n1',
+    );
+
+    final moved = rollOver([task], today: today, startPosition: 0);
+
+    expect(moved.single.noteId, 'n1');
+  });
+
   test('leaves a task of a routine on its day', () {
     final task = sampleTask().copyWith(
       day: yesterday,

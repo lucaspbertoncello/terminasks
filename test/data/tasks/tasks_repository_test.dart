@@ -25,6 +25,7 @@ Task _fullTask({required Day day}) {
     priority: TaskPriority.extreme,
     position: -1.25,
     categoryId: () => 'category-1',
+    noteId: () => 'note-1',
     lateFromDay: () => Day(2026, 12, 21),
     doneOnDay: () => day,
     routineId: () => 'routine-1',
@@ -58,7 +59,7 @@ void main() {
   group('add', () {
     final samples = {
       'every field filled': _fullTask(day: day),
-      'the five optional fields empty': sampleTask().copyWith(
+      'the six optional fields empty': sampleTask().copyWith(
         startTime: () => null,
       ),
       for (final status in TaskStatus.values)
@@ -87,7 +88,6 @@ void main() {
 
       final row = await rowOf('t1');
       expect(row['removed'], 0);
-      expect(row['note_id'], isNull);
       expect(row['created_at'], _later);
       expect(row['updated_at'], _later);
     });

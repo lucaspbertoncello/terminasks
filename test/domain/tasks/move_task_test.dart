@@ -58,6 +58,15 @@ void main() {
     expect(toggleTask(task, today: today).position, 4);
   });
 
+  test('keeps the note, whatever the move', () {
+    final task = sampleTask().copyWith(noteId: () => 'n1');
+    final done = toggleTask(task, today: today);
+
+    expect(done.noteId, 'n1');
+    expect(toggleTask(done, today: today).noteId, 'n1');
+    expect(moveTask(task, TaskStatus.doing, today: today)?.noteId, 'n1');
+  });
+
   for (final status in TaskStatus.values) {
     test('a ${status.code} task moved to its own column stays the same', () {
       final yesterday = Day(2026, 12, 23);

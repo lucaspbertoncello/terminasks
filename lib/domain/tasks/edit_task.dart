@@ -11,12 +11,7 @@ Task? editTask(Task task, TaskDraft draft, {required Day today}) {
   if (draft.title.isEmpty) {
     return null;
   }
-  final edited = task.copyWith(
-    title: draft.title,
-    description: draft.description,
-    priority: draft.priority,
-    categoryId: () => draft.categoryId,
-  );
+  final edited = withDetailsOf(draft, task);
   return _hasSameDeadline(task, draft)
       ? edited
       : rescheduleTask(
@@ -25,6 +20,17 @@ Task? editTask(Task task, TaskDraft draft, {required Day today}) {
           times: draft.times,
           today: today,
         );
+}
+
+/// [task] with all that [draft] says but its deadline.
+Task withDetailsOf(TaskDraft draft, Task task) {
+  return task.copyWith(
+    title: draft.title,
+    description: draft.description,
+    priority: draft.priority,
+    categoryId: () => draft.categoryId,
+    noteId: () => draft.note?.id,
+  );
 }
 
 // The day of the draft is the one of the deadline: the board of a late task is

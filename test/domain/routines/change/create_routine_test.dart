@@ -32,4 +32,10 @@ void main() {
     expect(change?.created, isNull);
     expect(change?.dropsOpenSince, isNull);
   });
+
+  test('gives the part the note of the draft', () {
+    final draft = sampleDraft(note: (id: 'n1', isNew: true));
+
+    expect(_create(draft)?.change.parts.single.content.noteId, 'n1');
+  });
 }

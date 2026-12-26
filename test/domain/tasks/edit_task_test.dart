@@ -8,6 +8,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
 import '../../support/tasks/draft_of.dart';
+import '../../support/tasks/sample_draft.dart';
 import '../../support/tasks/sample_task.dart';
 
 final Day _yesterday = Day(2026, 12, 23);
@@ -51,6 +52,20 @@ void main() {
       underWay.copyWith(priority: TaskPriority.extreme),
     );
   });
+
+  for (final (name, before, note, after) in [
+    ('gives a note to the task', null, (id: 'n1', isNew: true), 'n1'),
+    ('changes the note', 'n1', (id: 'n2', isNew: false), 'n2'),
+    ('takes the note off', 'n1', null, null),
+  ]) {
+    test(name, () {
+      final task = underWay.copyWith(noteId: () => before);
+
+      final edited = editTask(task, sampleDraft(note: note), today: _today);
+
+      expect(edited?.noteId, after);
+    });
+  }
 
   for (final title in ['', '   ']) {
     test('refuses the title "$title"', () {

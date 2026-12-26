@@ -90,6 +90,7 @@ Task routineTaskOn(
     priority: task.priority,
     position: task.position,
     categoryId: task.categoryId,
+    noteId: task.noteId,
     lateFromDay: null,
     doneOnDay: isDone ? day : null,
     routineId: task.routineId,

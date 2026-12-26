@@ -17,6 +17,7 @@ TaskDraft _draft({String? start, String? end}) {
     times: TaskTimes(oracleTime(start), oracleTime(end)),
     priority: TaskPriority.high,
     categoryId: 'c1',
+    note: (id: 'n1', isNew: true),
   );
 }
 
@@ -57,6 +58,7 @@ void main() {
     expect(content.title, 'Regar as plantas');
     expect(content.description, 'As da varanda.');
     expect(content.categoryId, 'c1');
+    expect(content.noteId, 'n1');
     expect(content.priority, TaskPriority.high);
     expect(content.weekdays, Weekdays([1, 3]));
   });
@@ -73,6 +75,7 @@ void main() {
       String title = 'Regar',
       String description = '',
       String? categoryId = 'c1',
+      String? noteId = 'n1',
       TaskPriority priority = TaskPriority.medium,
       int start = 9,
       int end = 10,
@@ -83,6 +86,7 @@ void main() {
         title: title,
         description: description,
         categoryId: categoryId,
+        noteId: noteId,
         priority: priority,
         startTime: ClockTime(start, 0),
         endTime: ClockTime(end, 0),
@@ -93,10 +97,12 @@ void main() {
 
     expect(content(), content());
     expect(content().hashCode, content().hashCode);
+    expect('${content()}', contains('noteId: n1'));
     for (final other in [
       content(title: 'Podar'),
       content(description: 'As da sala.'),
       content(categoryId: null),
+      content(noteId: null),
       content(priority: TaskPriority.low),
       content(start: 8),
       content(end: 11),
