@@ -1,14 +1,16 @@
 <#
-The names of the app that windows.ps1 and the other files of this folder need. A
-build for tests, whose version is 0.0.0, has names of its own. They repeat what
-is in windows/runner/app_names.h and in lib/domain/version/app_build.dart.
+The names of the app that the scripts of this folder need. A build for tests,
+whose version is 0.0.0, has names of its own. They repeat what is in
+windows/runner/app_names.h, in lib/domain/version/app_build.dart and in
+tool/release/windows/terminasks.iss.
 
 Usage: . "$PSScriptRoot/app_names.ps1"
 #>
 
 # Returns the names of the app of $Version: the folder of its data, the file of
 # its database, the key of the registry with the place of its window, the title
-# of its window and what keeps it from opening twice. It touches none of them.
+# of its window, what keeps it from opening twice, the folder where it is installed
+# and its shortcut in the Start menu. It touches none of them.
 function Get-AppNames([Parameter(Mandatory = $true)][string]$Version) {
   # Something may come after the three numbers, as in 0.0.0+7.
   if ($Version -match '^0\.0\.0(\D|$)') {
@@ -30,5 +32,7 @@ function Get-AppNames([Parameter(Mandatory = $true)][string]$Version) {
     PlacementKey = "HKCU:\Software\$dataName"
     WindowTitle = $title
     Instance = $instance
+    ProgramFolder = Join-Path $env:LOCALAPPDATA "Programs\$dataName"
+    Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) "$title.lnk"
   }
 }

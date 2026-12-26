@@ -87,6 +87,25 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# The libraries of Visual C++ go beside the app: a Windows may not have them. The
+# Debug build uses others, which only come with Visual Studio.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+include(InstallRequiredSystemLibraries)
+install(PROGRAMS ${CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS}
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  CONFIGURATIONS Profile;Release
+  COMPONENT Runtime)
+install(CODE "
+  if(NOT CMAKE_INSTALL_CONFIG_NAME STREQUAL \"Debug\")
+    foreach(library msvcp140.dll vcruntime140.dll vcruntime140_1.dll)
+      if(NOT EXISTS \"${INSTALL_BUNDLE_LIB_DIR}/\${library}\")
+        message(FATAL_ERROR
+          \"expected \${library} beside the app, found none in ${INSTALL_BUNDLE_LIB_DIR}\")
+      endif()
+    endforeach()
+  endif()
+  " COMPONENT Runtime)
+
 # Copy the native assets provided by the hook/build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

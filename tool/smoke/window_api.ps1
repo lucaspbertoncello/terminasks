@@ -1,6 +1,6 @@
 <#
-What windows.ps1 uses to open, measure and close the app: the calls to Windows
-and the functions around them. It checks nothing: when the app cannot be opened
+What the scripts of this folder use to open, measure and close the app: the calls
+to Windows and the functions around them. It checks nothing: when the app cannot be opened
 or closed, or Windows refuses a call, it throws.
 
 Usage: . "$PSScriptRoot/window_api.ps1"

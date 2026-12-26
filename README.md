@@ -4,6 +4,14 @@ Day-by-day kanban dressed as a terminal session. Native desktop app for Windows,
 
 Status: the board, the agenda and the list of the notes. The app shows the tasks of the open day in their columns, or the ones of the whole week by the hour, with the filters and the search. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen.
 
+## Install
+
+### Windows
+
+Open the installer, `terminasks-<version>-windows-x64-setup.exe`. It is not signed, so the first time Windows covers it with a blue screen: click `Mais informações` and then `Executar assim mesmo`. Where Smart App Control is on, Windows 11 blocks an app that is not signed, with no exception for a single app.
+
+There is no published version yet. Each run of the checks keeps the installer of the build for tests, as `terminasks-installer-windows`, at the foot of its page on GitHub, for whoever is signed in.
+
 ## Requirements
 
 - Flutter 3.50.4 (stable channel), exactly: `pubspec.yaml` pins it, and the checks install the same one
@@ -28,7 +36,7 @@ dart run drift_dev schema generate drift_schemas/ test/data/database/generated/
 dart format .
 ```
 
-On Windows, this opens and closes the built app several times, checks its window and saves three photos of it (`opened.png`, `reopened.png` and `written.png`). It forgets where the window was left, and expects the app in the dark. The last time, it presses the keys of the computer to write a task named `smoke` and random characters, which stays on the open day, in the data of the builds for tests. The app built like this is one of them, so all of it stays away from [the real data](#data-and-secrets). Do not type meanwhile:
+On Windows, this opens and closes the built app several times, checks its window and saves three photos of it (`opened.png`, `reopened.png` and `written.png`). It forgets where the window was left, and expects the app in the dark. The last time, it presses the keys of the computer to write a task named `smoke` and random characters, which stays on the open day, in the data of the builds for tests. The app built like this is one of them, so all of it stays away from [the real data](#data-and-secrets). Outside GitHub, it refuses a build with the number of a version. Do not type meanwhile:
 
 ```
 flutter build windows --release

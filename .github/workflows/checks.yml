@@ -21,7 +21,7 @@ jobs:
   checks:
     name: checks (${{ matrix.system }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -107,10 +107,13 @@ jobs:
             echo | gnome-keyring-daemon --unlock >/dev/null &&
               flutter test --run-skipped --tags vault \
                 test/app/secrets/real_vault_test.dart'
+
+      - name: Tell which version this is
+        run: bash tool/ci/report.sh "version" bash tool/ci/version.sh
       - name: Build
         run: >-
           bash tool/ci/report.sh "build (${{ matrix.system }})"
-          flutter build ${{ matrix.system }} --release
+          flutter build ${{ matrix.system }} --release $BUILD_NAME
 
       # In the sandbox of Apple the data would go to a folder that only this app
       # sees, and a new version could lose the right to read it.
@@ -138,6 +141,7 @@ jobs:
 
       - name: Open the app
         if: matrix.system == 'windows'
+        timeout-minutes: 10
         run: >-
           bash tool/ci/report.sh "smoke"
           powershell -NoProfile -ExecutionPolicy Bypass
@@ -151,6 +155,77 @@ jobs:
           name: terminasks-windows
           path: build/windows/x64/runner/Release
           if-no-files-found: error
+
+      - name: Build the installer
+        if: matrix.system == 'windows'
+        run: >-
+          bash tool/ci/report.sh "installer"
+          iscc tool/release/windows/terminasks.iss
+      - name: Install the app, install over it and uninstall it
+        if: matrix.system == 'windows'
+        timeout-minutes: 10
+        run: >-
+          bash tool/ci/report.sh "installing"
+          powershell -NoProfile -ExecutionPolicy Bypass
+          -File tool/smoke/installer.ps1
+          -Setup "dist/$FILE_NAME-windows-x64-setup.exe"
+          -Version "$APP_VERSION"
+      - name: Keep the installer
+        if: matrix.system == 'windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: terminasks-installer-windows
+          path: dist/${{ env.FILE_NAME }}-windows-x64-setup.exe
+          if-no-files-found: error
+
+      # What a tag will do, with a number that is never published: the names of
+      # the published version would otherwise run for the first time on that day.
+      # From here on, the build and the version are the ones of 9.9.9.
+      - name: Take the number of a published version
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "TEST_SETUP=dist/$FILE_NAME-windows-x64-setup.exe" >> "$GITHUB_ENV"
+          GITHUB_REF=refs/tags/v9.9.9 \
+            bash tool/ci/report.sh "version 9.9.9" bash tool/ci/version.sh
+      - name: Build the published version
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        run: >-
+          bash tool/ci/report.sh "build 9.9.9"
+          flutter build windows --release $BUILD_NAME
+      - name: Open the published version
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        timeout-minutes: 10
+        run: >-
+          bash tool/ci/report.sh "smoke 9.9.9"
+          powershell -NoProfile -ExecutionPolicy Bypass
+          -File tool/smoke/windows.ps1
+          -Exe build/windows/x64/runner/Release/terminasks.exe
+          -Shots build/shots/published
+      - name: Build the installer of the published version
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        run: >-
+          bash tool/ci/report.sh "installer 9.9.9"
+          iscc tool/release/windows/terminasks.iss
+      - name: Install the published version, install over it and uninstall it
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        timeout-minutes: 10
+        run: >-
+          bash tool/ci/report.sh "installing 9.9.9"
+          powershell -NoProfile -ExecutionPolicy Bypass
+          -File tool/smoke/installer.ps1
+          -Setup "dist/$FILE_NAME-windows-x64-setup.exe"
+          -Version "$APP_VERSION"
+      - name: Install the two versions side by side
+        if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
+        timeout-minutes: 10
+        run: >-
+          bash tool/ci/report.sh "side by side"
+          powershell -NoProfile -ExecutionPolicy Bypass
+          -File tool/smoke/side_by_side.ps1
+          -Real "dist/$FILE_NAME-windows-x64-setup.exe"
+          -RealVersion "$APP_VERSION"
+          -Test "$TEST_SETUP"
+
       - name: Keep the photos
         if: ${{ !cancelled() && matrix.system == 'windows' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

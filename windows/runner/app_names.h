@@ -3,7 +3,8 @@
 
 // The names by which Windows knows the app. A build for tests, whose version is
 // 0.0.0, has names of its own: it opens beside the published app and touches
-// nothing of it. tool/smoke/app_names.ps1 repeats them.
+// nothing of it. tool/smoke/app_names.ps1 repeats them, and
+// tool/release/windows/terminasks.iss the title and kInstanceName.
 //
 // The folder of the data has its own rule, in Dart
 // (lib/domain/version/app_build.dart). The two agree on a version of three

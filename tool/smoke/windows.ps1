@@ -6,10 +6,11 @@ Usage: powershell -File tool/smoke/windows.ps1 -Exe <app> -Shots <folder>
 
 It starts by forgetting where the window was left, and expects the app in the
 dark. The last time, it writes a task in the database. In a build for tests, whose
-version is 0.0.0, nothing of this touches the real data; in one with the number of
-a version, it does. The photos go to opened.png, reopened.png and written.png, in
-<folder>. What the script saw is written as a notice of the checks, and each thing
-that is not as expected as an error.
+version is 0.0.0, nothing of this touches the real data. One with the number of a
+version would use it: outside GitHub, the script refuses it. The photos go to
+opened.png, reopened.png and written.png, in <folder>. What the script saw is
+written as a notice of the checks, and each thing that is not as expected as an
+error.
 Exit code: 0 when everything is as expected, 1 otherwise.
 #>
 param(
@@ -25,9 +26,6 @@ $ReactLimitMs = 3000
 $LeastWidth = 980
 $LeastHeight = 640
 $LeastSlack = 10
-$PlacementValue = 'WindowPlacement'
-# Where rcNormalPosition starts inside WINDOWPLACEMENT.
-$NormalPositionOffset = 28
 
 $script:Failures = 0
 $script:Seen = @()
@@ -116,18 +114,6 @@ function Move-ToOwnPlace($App) {
   return Get-WindowArea $App.Window
 }
 
-# Moves the saved place to where there is no monitor.
-function Set-MissingMonitor {
-  $key = $script:Names.PlacementKey
-  $saved = (Get-ItemProperty -Path $key -Name $PlacementValue).$PlacementValue
-  $offset = $NormalPositionOffset
-  foreach ($side in 9000, 9000, 10000, 9700) {
-    [BitConverter]::GetBytes($side).CopyTo($saved, $offset)
-    $offset += 4
-  }
-  Set-ItemProperty -Path $key -Name $PlacementValue -Value $saved
-}
-
 function Test-Window {
   if (Test-Path $script:Names.PlacementKey) {
     Remove-Item -Path $script:Names.PlacementKey -Recurse
@@ -159,13 +145,6 @@ function Test-Window {
     Confirm-Photo $App $script:Folder 'reopened.png'
     Set-Minimized $App
   }
-  Set-MissingMonitor
-  Invoke-Opening 'missing monitor' {
-    param($App)
-    # It was also closed minimized, this time from its normal size.
-    Confirm-State 'missing monitor' $App 'normal'
-    Confirm-Reachable $App
-  }
 }
 
 try {
@@ -175,25 +154,23 @@ try {
   . "$PSScriptRoot/window_api.ps1"
   . "$PSScriptRoot/app_photo.ps1"
   . "$PSScriptRoot/keyboard.ps1"
+  . "$PSScriptRoot/missing_monitor.ps1"
   . "$PSScriptRoot/other_version.ps1"
   . "$PSScriptRoot/saved_close.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.
   [void][Smoke.Native]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
-  $script:Folder = (New-Item -ItemType Directory -Force -Path $Shots).FullName
   $version = (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion
   $script:Names = Get-AppNames -Version $version
+  if (-not $script:Names.IsTest -and -not $env:GITHUB_ACTIONS) {
+    throw "version ${version}: expected a build for tests, 0.0.0, since this one uses the data and the window of who runs it"
+  }
+  $script:Folder = (New-Item -ItemType Directory -Force -Path $Shots).FullName
   $script:Seen += "version ${version}: data in $($script:Names.DataFolder)"
   Test-Window
+  Test-MissingMonitor
   Test-BesideOtherVersion
   Test-SavedClose
 } catch {
-  $script:Failures++
-  Write-Annotation 'error' "$($_.Exception.Message)`n$($_.ScriptStackTrace)"
+  Write-Stop $_
 }
-if ($script:Seen) {
-  Write-Annotation 'notice' ($script:Seen -join "`n")
-}
-if ($script:Failures -gt 0) {
-  exit 1
-}
-exit 0
+exit (Write-Outcome)
