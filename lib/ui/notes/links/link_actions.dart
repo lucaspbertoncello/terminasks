@@ -45,6 +45,12 @@ class LinkActions {
     }
   }
 
+  /// Tells that a link of a text got another address, which is heard.
+  void tellChanged() {
+    _tell('link trocado', StatusMessageKind.success, briefNotice);
+    _ref.read(playSoundProvider)(AppSound.save);
+  }
+
   void _tell(String text, StatusMessageKind kind, Duration duration) {
     // The system may answer after the app closed.
     if (_ref.mounted) {

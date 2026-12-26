@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notes/links/link_actions_provider.dart';
 import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_field.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
@@ -38,6 +39,9 @@ final class WrittenNote {
 
   /// How many times the person left.
   int leaves = 0;
+
+  /// How many boxes were turned.
+  int boxes = 0;
 }
 
 /// The field of [note], in an area that scrolls as the one of the page.
@@ -47,14 +51,18 @@ Widget writingOf(WrittenNote note, {bool isWriting = true}) {
     keepsBarRoom: true,
     child: ConstrainedBox(
       constraints: BoxConstraints(minHeight: readingRoom.height),
-      child: NoteField(
-        controller: note.text,
-        focusNode: note.focus,
-        isWriting: isWriting,
-        onChanged: () => note.told.add(note.text.body),
-        onLeave: () => note.leaves++,
-        onLinkMenu: note.menus.add,
-        onOpenLink: note.opened.add,
+      child: Consumer(
+        builder: (_, ref, _) => NoteField(
+          controller: note.text,
+          focusNode: note.focus,
+          isWriting: isWriting,
+          onChanged: () => note.told.add(note.text.body),
+          onLeave: () => note.leaves++,
+          onLinkMenu: note.menus.add,
+          onOpenLink: note.opened.add,
+          onLinkChanged: () => ref.read(linkActionsProvider).tellChanged(),
+          onBoxTurned: () => note.boxes++,
+        ),
       ),
     ),
   );

@@ -14,8 +14,8 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/ui/board/actions/change_sounds.dart';
-import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
+import 'package:terminasks/ui/board/actions/savable_draft.dart';
 import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/whole_routine_actions.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
@@ -41,15 +41,19 @@ class RoutineActions {
   /// Creates the routine that [draft] asks for on [weekdays].
   Future<WriteFailure?> create(TaskDraft draft, Weekdays weekdays) {
     return _saver.saveAndTell(() async {
-      final asked = await withNoteThatIsThere(_ref, draft);
+      // All of it before the wait: the app may go while the draft is checked.
+      final saver = _saver;
+      final newId = _ref.read(newIdProvider);
+      final today = _ref.read(todayProvider);
+      final asked = await savableDraft(_ref, draft);
       final created = createRoutine(
         asked,
         weekdays,
-        routineId: _newId(),
-        partId: _newId(),
-        today: _ref.read(todayProvider),
+        routineId: newId(),
+        partId: newId(),
+        today: today,
       );
-      return _saver.apply(
+      return saver.apply(
         created,
         sounds: savedSounds(before: null, after: draft.priority),
         note: asked.newNote,
@@ -65,7 +69,7 @@ class RoutineActions {
     Weekdays weekdays,
   ) {
     return _changeTask(taskId, (task, today) async {
-      final asked = await withNoteThatIsThere(_ref, draft);
+      final asked = await savableDraft(_ref, draft);
       final repeated = repeatTask(
         task,
         asked,
@@ -96,7 +100,7 @@ class RoutineActions {
       if (!routineGoesOn(parts, cut: routineCut(open.day, today: today))) {
         return _saveDay(open, draft, today);
       }
-      final asked = await withNoteThatIsThere(_ref, draft);
+      final asked = await savableDraft(_ref, draft);
       return _saver.change(
         open,
         asked,

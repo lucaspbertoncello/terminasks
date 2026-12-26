@@ -5,9 +5,14 @@ import 'package:terminasks/ui/notes/links/link_actions_provider.dart';
 import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
+import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../../support/fakes/fake_clipboard.dart';
+import '../../../support/platform/on_windows.dart';
+import '../../../support/pump/pump_note_links.dart';
 import '../../../support/sound/recorded_sounds.dart';
+import '../../../support/sound/steps/note_steps.dart';
+import '../../../support/sound/test_moments.dart';
 
 const String _address = 'https://www.example.com';
 
@@ -43,6 +48,29 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
   }
+
+  testWidgets('a link whose address is changed in the open note is told and '
+      'heard', (tester) async {
+    sounds = RecordedSounds();
+    await openToday(tester, sounds);
+    await followNoteLink(tester, 'dinner');
+    await selectInNote('elevador')(tester);
+    sounds.clear();
+
+    await pasteInNote('https://casa.example.com/novo')(tester);
+
+    final message = tester.container().read(statusMessageProvider);
+    expect(message?.text, 'link trocado');
+    expect(sounds.asked, [AppSound.save]);
+    await tester.pump(const Duration(seconds: 2));
+  }, variant: onWindows);
+
+  testWidgets('a link is heard as its change is told', (tester) async {
+    actions().tellChanged();
+
+    expect(sounds.asked, [AppSound.save]);
+    await tester.pump(const Duration(seconds: 2));
+  });
 
   testWidgets('a link is heard as it is copied, and not when another program '
       'holds the clipboard', (tester) async {

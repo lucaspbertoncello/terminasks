@@ -41,6 +41,15 @@ class NotesRepository {
     return query.map((row) => row.read(notes.body)).getSingleOrNull();
   }
 
+  /// Whether the note [id] is there, without reading its text.
+  Future<bool> exists(String id) async {
+    final notes = _database.notesTable;
+    final query = _database.selectOnly(notes)
+      ..addColumns([notes.id])
+      ..where(notes.id.equals(id));
+    return await query.getSingleOrNull() != null;
+  }
+
   /// Saves the new [note] in [folderId], or at the root when that folder is
   /// gone.
   Future<void> add(NewNote note, {String? folderId}) {

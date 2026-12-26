@@ -27,6 +27,7 @@ class Popover extends StatefulWidget {
     this.padding = const EdgeInsets.all(4),
     this.entrance,
     this.panelKey,
+    this.keepsFocus = false,
     super.key,
   });
 
@@ -74,6 +75,9 @@ class Popover extends StatefulWidget {
 
   /// The key of the box with the border.
   final Key? panelKey;
+
+  /// See [PopoverPanel.keepsFocus].
+  final bool keepsFocus;
 
   @override
   State<Popover> createState() => _PopoverState();
@@ -179,6 +183,7 @@ class _HangingList extends StatelessWidget {
           boxKey: asked.panelKey,
           padding: asked.padding,
           entrance: asked.entrance,
+          keepsFocus: asked.keepsFocus,
           child: Builder(builder: asked.builder),
         ),
       ),

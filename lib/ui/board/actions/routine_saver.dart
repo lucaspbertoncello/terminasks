@@ -38,9 +38,13 @@ typedef RoutineNews = ({
 /// Saves what changes in a routine, and tells what came of it.
 class RoutineSaver {
   /// Creates it over the providers of the app.
-  const RoutineSaver(this._ref);
+  RoutineSaver(this._ref)
+    : _write = _ref.read(routinesRepositoryProvider).apply;
 
   final Ref _ref;
+
+  // Held from the start: a save may outlive the app.
+  final Future<void> Function(RoutineChange change, {NewNote? note}) _write;
 
   /// Runs [save] in the queue, and then tells what it gives; nothing when it
   /// gives null. Gives why nothing was saved, or null.
@@ -76,8 +80,7 @@ class RoutineSaver {
       throw ArgumentError('A routine needs a title.');
     }
     final (:change, :notice) = save;
-    final routines = _ref.read(routinesRepositoryProvider);
-    await routines.apply(change, note: note);
+    await _write(change, note: note);
     return (
       notice: notice,
       barTime: barTime,

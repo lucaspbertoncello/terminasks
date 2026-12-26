@@ -96,6 +96,21 @@ void main() {
     }, variant: onWindows);
   }
 
+  testWidgets('a box that the keyboard turns is told, and a line with nothing '
+      'to turn is not', (tester) async {
+    final note = await pumpNoteField(tester, '[ ] caixa\ntexto');
+
+    await pressWithControl(tester, LogicalKeyboardKey.enter);
+    expect(note.boxes, 1);
+
+    note.text.selection = TextSelection.collapsed(
+      offset: note.text.text.length,
+    );
+    await pressWithControl(tester, LogicalKeyboardKey.enter);
+    expect(note.boxes, 1);
+    await tester.pump(const Duration(seconds: 1));
+  }, variant: onWindows);
+
   testWidgets('Ctrl+Shift+Z does again too', (tester) async {
     final note = await pumpNoteField(tester, 'um');
     await waitInNote(tester);

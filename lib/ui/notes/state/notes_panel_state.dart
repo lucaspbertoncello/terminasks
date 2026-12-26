@@ -35,6 +35,30 @@ final class NotesPanelState {
   /// each time takes the focus to it.
   final int openings;
 
+  /// This state with [prompt] in the place of its own; null leaves none.
+  NotesPanelState withPrompt(NotesPrompt? prompt) {
+    return _with(foldedFolders: foldedFolders, prompt: prompt);
+  }
+
+  /// This state with [folders] as the folded ones.
+  NotesPanelState withFolded(Set<String> folders) {
+    return _with(foldedFolders: folders, prompt: prompt);
+  }
+
+  NotesPanelState _with({
+    required Set<String> foldedFolders,
+    required NotesPrompt? prompt,
+  }) {
+    return NotesPanelState(
+      isOpen: isOpen,
+      noteId: noteId,
+      isNoteChosen: isNoteChosen,
+      foldedFolders: foldedFolders,
+      prompt: prompt,
+      openings: openings,
+    );
+  }
+
   @override
   bool operator ==(Object other) {
     return other is NotesPanelState &&

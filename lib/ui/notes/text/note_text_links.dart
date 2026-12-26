@@ -39,6 +39,9 @@ final class NoteTextLinks {
   /// Hears that the menu closed and the focus went somewhere else.
   void leaveMenu() => fieldKey.currentState?.endLoan();
 
+  /// Tells that a link of the field got another address.
+  void tellChanged() => _ref.read(linkActionsProvider).tellChanged();
+
   /// Selects the address of the link number [link], from 0, in the field.
   void edit(int link) => fieldKey.currentState?.editLink(link);
 }

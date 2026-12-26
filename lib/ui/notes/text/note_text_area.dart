@@ -24,6 +24,8 @@ class NoteTextArea extends StatelessWidget {
     required this.onOpenLink,
     required this.onLinkMenu,
     required this.onEdit,
+    required this.onLinkChanged,
+    required this.onBoxTurned,
     super.key,
   });
 
@@ -60,6 +62,12 @@ class NoteTextArea extends StatelessWidget {
   /// See [NoteReading.onEdit].
   final void Function(int? line) onEdit;
 
+  /// See [NoteField.onLinkChanged].
+  final VoidCallback onLinkChanged;
+
+  /// See [NoteField.onBoxTurned].
+  final VoidCallback onBoxTurned;
+
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
@@ -85,6 +93,8 @@ class NoteTextArea extends StatelessWidget {
                     onLeave: onLeave,
                     onLinkMenu: onLinkMenu,
                     onOpenLink: onOpenLink,
+                    onLinkChanged: onLinkChanged,
+                    onBoxTurned: onBoxTurned,
                   ),
                   if (!isWriting)
                     NoteReading(

@@ -19,6 +19,20 @@ void main() {
     expect(moved.note, (id: 'n1', isNew: true));
   });
 
+  test('withoutCategory takes the category and nothing else', () {
+    final draft = sampleDraft(note: (id: 'n1', isNew: true));
+
+    final left = draft.withoutCategory();
+
+    expect(left.categoryId, isNull);
+    expect(left.title, draft.title);
+    expect(left.description, draft.description);
+    expect(left.day, draft.day);
+    expect(left.times, draft.times);
+    expect(left.priority, draft.priority);
+    expect(left.note, (id: 'n1', isNew: true));
+  });
+
   test('asks for a new note with its title and its description', () {
     final draft = sampleDraft(
       title: ' Regar tudo ',

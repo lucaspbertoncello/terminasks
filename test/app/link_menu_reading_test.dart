@@ -92,24 +92,25 @@ void main() {
     variant: onWindows,
   );
 
-  testWidgets('opened with the mouse, it gives the focus back to the text', (
-    tester,
-  ) async {
+  testWidgets('opened with the mouse, it gives the focus back to the link '
+      'that was clicked', (tester) async {
     await pumpNoteText(tester, '[casa]($exampleAddress)');
-    final before = FocusManager.instance.primaryFocus;
 
     await openLinkMenu(tester, letterPlace(0, 1));
-    expect(FocusManager.instance.primaryFocus, isNot(before));
+    expect(focusedLinkItem(), 'open');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
 
     expect(linkMenu, findsNothing);
-    expect(FocusManager.instance.primaryFocus, before);
+    expect(hasFocus(tester, linkCalled('casa')), isTrue);
   }, variant: onWindows);
 
-  for (final (name, line) in [('another link', 7), ('the same link', 0)]) {
-    testWidgets('the right button again, on $name, gives the focus back to the '
-        'link that had it', (tester) async {
+  for (final (name, line, word) in [
+    ('another link', 7, 'rua'),
+    ('the same link', 0, 'casa'),
+  ]) {
+    testWidgets('the right button again, on $name, gives the focus to the '
+        'link that was clicked last', (tester) async {
       await pumpNoteText(
         tester,
         '[casa](https://a.b)\n\n\n\n\n\n\n[rua](https://c.d)',
@@ -122,7 +123,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(linkMenu, findsNothing);
-      expect(hasFocus(tester, linkCalled('casa')), isTrue);
+      expect(hasFocus(tester, linkCalled(word)), isTrue);
 
       // The next key is of the note.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

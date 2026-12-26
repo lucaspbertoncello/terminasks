@@ -13,8 +13,11 @@ class FolderActions extends StatelessWidget {
   /// Creates the buttons of [folder].
   const FolderActions({required this.folder, required this.actions, super.key});
 
-  static const String _newNote = '+ nota';
-  static const String _rename = 'renomear';
+  /// What the button of a new note says.
+  static const String newNoteWord = '+ nota';
+
+  /// What the button of the name says.
+  static const String renameWord = 'renomear';
 
   static const String _newNoteLabel = 'Nova nota em';
   static const String _renameLabel = 'Renomear a pasta';
@@ -35,7 +38,7 @@ class FolderActions extends StatelessWidget {
           place: (spot: NotesSpot.addNoteIn, id: id),
           builder: (_, focus) => SmallButton(
             key: const ValueKey('action:newNote'),
-            label: _newNote,
+            label: newNoteWord,
             semanticLabel: '$_newNoteLabel $name',
             focusNode: focus,
             onPressed: () => actions.addNote(folderId: id),
@@ -45,7 +48,7 @@ class FolderActions extends StatelessWidget {
           place: (spot: NotesSpot.renameFolder, id: id),
           builder: (_, focus) => SmallButton(
             key: const ValueKey('action:rename'),
-            label: _rename,
+            label: renameWord,
             semanticLabel: '$_renameLabel $name',
             focusNode: focus,
             onPressed: () => actions.ask(NamingFolder(id: id)),

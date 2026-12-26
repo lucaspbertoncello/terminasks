@@ -127,10 +127,12 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
             isWriting: _isWriting,
             onChanged: () => _saver.save(text.body),
             onLeave: _leave,
-            onToggle: _toggle,
+            onToggle: (line) => _toggle(text, line),
             onOpenLink: (link) => _links.open(text, link),
             onLinkMenu: _links.openMenu,
             onEdit: (line) => write(line: line),
+            onLinkChanged: _links.tellChanged,
+            onBoxTurned: () => hearBoxTurned(ref),
           ),
           null when isUnread => const NoteUnread(),
           null => const SizedBox.expand(),
@@ -190,9 +192,8 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
     }
   }
 
-  void _toggle(int line) {
-    final text = _text;
-    if (text != null && turnNoteBox(ref, text, _saver, line)) {
+  void _toggle(NoteTextController text, int line) {
+    if (turnNoteBox(ref, text, _saver, line)) {
       setState(() {});
     }
   }

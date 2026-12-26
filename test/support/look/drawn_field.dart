@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/notes/lines/note_part.dart';
+import 'package:terminasks/domain/notes/lines/writing_lines.dart';
 import 'package:terminasks/ui/shared/text_areas/line_stretches.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -69,7 +70,8 @@ List<NoteLetter> _lettersOf(WidgetTester tester, RenderEditable field) {
 List<LookArea> _areasOf(WidgetTester tester, RenderEditable field) {
   final areas = <LookArea>[];
   var at = 0;
-  for (final line in noteFieldText(tester).lines) {
+  final note = noteFieldText(tester);
+  for (final line in writingLines(note.text, note.marks)) {
     for (final NotePart(:kind, :text) in line.parts) {
       final start = at;
       at += text.length;

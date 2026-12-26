@@ -13,8 +13,8 @@ import 'package:terminasks/domain/shared/write_failure/write_failure_text.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
-import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
+import 'package:terminasks/ui/board/actions/savable_draft.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
@@ -53,7 +53,7 @@ class WholeRoutineActions {
     return _change(routineId, (whole) async {
       final (:open, :parts, :today, :shown) = whole;
       // The day may have turned since the form opened.
-      final asked = await withNoteThatIsThere(_ref, draft.onDay(open.day));
+      final asked = await savableDraft(_ref, draft.onDay(open.day));
       return _saver.change(
         open,
         asked,

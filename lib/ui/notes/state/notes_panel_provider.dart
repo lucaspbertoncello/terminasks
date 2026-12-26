@@ -75,16 +75,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
 
   /// Opens the field or the question [prompt], in place of the one that is open;
   /// null leaves none.
-  void ask(NotesPrompt? prompt) {
-    state = NotesPanelState(
-      isOpen: state.isOpen,
-      noteId: state.noteId,
-      isNoteChosen: state.isNoteChosen,
-      foldedFolders: state.foldedFolders,
-      prompt: prompt,
-      openings: state.openings,
-    );
-  }
+  void ask(NotesPrompt? prompt) => state = state.withPrompt(prompt);
 
   /// Lets the open note go when it leaves the book, also with the panel closed.
   /// One that was not in it yet is still to come.
@@ -134,14 +125,5 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     }
   }
 
-  void _fold(Set<String> folders) {
-    state = NotesPanelState(
-      isOpen: state.isOpen,
-      noteId: state.noteId,
-      isNoteChosen: state.isNoteChosen,
-      foldedFolders: folders,
-      prompt: state.prompt,
-      openings: state.openings,
-    );
-  }
+  void _fold(Set<String> folders) => state = state.withFolded(folders);
 }

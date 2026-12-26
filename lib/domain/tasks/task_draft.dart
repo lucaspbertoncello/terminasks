@@ -62,6 +62,19 @@ final class TaskDraft {
     );
   }
 
+  /// This draft with no category.
+  TaskDraft withoutCategory() {
+    return TaskDraft(
+      title: title,
+      description: description,
+      day: day,
+      times: times,
+      priority: priority,
+      categoryId: null,
+      note: note,
+    );
+  }
+
   /// This draft with its deadline on [day].
   TaskDraft onDay(Day day) {
     return TaskDraft(
