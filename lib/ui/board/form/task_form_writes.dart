@@ -7,7 +7,10 @@ import 'package:terminasks/ui/board/actions/routine_actions_provider.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_requests.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// Does what [request] asks of the database for [form], and tells it. Gives null
 /// when it was done, and otherwise why not.
@@ -36,6 +39,17 @@ Future<WriteFailure?> writeTaskForm(
       routines.stop(id),
     _ => throw StateError('This form has nothing to ${request.name}.'),
   };
+}
+
+/// Makes heard that the title is missing, which only the form shows: no message
+/// of the status bar plays it.
+void tellMissingTitle(Ref ref) => ref.read(playSoundProvider)(AppSound.error);
+
+/// Tells [why] the database refused what the form asked, when the form itself
+/// shows it. On the status bar, the message would be heard by itself.
+void tellRefusal(Ref ref, String why) {
+  ref.read(playSoundProvider)(AppSound.error);
+  ref.read(announceProvider)(why);
 }
 
 /// Does what [request] asks for the whole of the routine [routineId].

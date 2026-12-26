@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
@@ -15,11 +16,13 @@ const String todayRoutineId = 'r1@2026-12-24';
 Future<FormScene> routineFormScene({
   TaskFormTarget target = const TaskTarget(todayRoutineId),
   List<RoutinePart>? parts,
+  List<Override> overrides = const [],
 }) {
   return FormScene.of(
     [sampleTask()],
     target: target,
     parts: parts ?? [samplePart()],
     categories: [waterCategory],
+    overrides: overrides,
   );
 }

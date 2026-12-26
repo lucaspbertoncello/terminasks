@@ -10,6 +10,7 @@ import '../../../support/fonts/field_row.dart';
 import '../../../support/fonts/letters_row.dart';
 import '../../../support/fonts/load_app_fonts.dart';
 import '../../../support/pump/pump_themed.dart';
+import '../../../support/sound/play_nothing.dart';
 
 final Finder _editable = find.byType(EditableText);
 
@@ -67,6 +68,7 @@ void main() {
           isOpen: false,
           onShow: ({required isOpen}) {},
           onTime: (_) {},
+          onSound: playNothing,
         ),
         font,
       );

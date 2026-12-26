@@ -15,7 +15,6 @@ import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/board/form/task_form_writes.dart';
 import 'package:terminasks/ui/board/form/tell_missing_days.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
-import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -164,6 +163,7 @@ class TaskFormNotifier extends Notifier<TaskFormState>
   TaskFormOutcome? _tellMissing(TaskFormRequest request) {
     if (state.draft.title.isEmpty) {
       state = state.copyWith(isTitleMissing: true);
+      tellMissingTitle(ref);
       return TaskFormOutcome.titleMissing;
     }
     if (request == TaskFormRequest.save && state.repetition.isMissingDays) {
@@ -190,7 +190,7 @@ class TaskFormNotifier extends Notifier<TaskFormState>
     if (isSameOpening && ref.mounted && _isOnScreen) {
       state = state.copyWith(failure: () => why);
       // Here and not where it is drawn: the same refusal twice is told twice.
-      ref.read(announceProvider)(why);
+      tellRefusal(ref, why);
     } else {
       messages.showFailure(why);
     }

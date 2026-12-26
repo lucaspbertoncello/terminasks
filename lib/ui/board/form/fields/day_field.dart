@@ -8,6 +8,8 @@ import 'package:terminasks/ui/board/form/pickers/day_picker.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/tooltip/locked_tooltip.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 /// The day of the task, as a button that shows it and opens a calendar. The
 /// arrows change the day from the button, which keeps the focus. Locked, as the
@@ -20,6 +22,7 @@ class DayField extends StatefulWidget {
     required this.isOpen,
     required this.onShow,
     required this.onDay,
+    required this.onSound,
     this.isLocked = false,
     super.key,
   });
@@ -38,6 +41,9 @@ class DayField extends StatefulWidget {
 
   /// Hears the day that is chosen.
   final ValueChanged<Day> onDay;
+
+  /// Plays the day that is chosen, and the month that is turned.
+  final SoundPlayer onSound;
 
   /// Whether the day does not change: it is out of Tab, and says why.
   final bool isLocked;
@@ -96,6 +102,7 @@ class _DayFieldState extends State<DayField> {
         today: today,
         ownerFocus: _focus,
         onChoose: _choose,
+        onSound: widget.onSound,
       ),
       child: HearKeys(
         onKey: _walk,
@@ -112,6 +119,7 @@ class _DayFieldState extends State<DayField> {
 
   void _choose(Day day) {
     widget.onDay(day);
+    widget.onSound(AppSound.tick);
     widget.onShow(isOpen: false);
   }
 
@@ -128,6 +136,7 @@ class _DayFieldState extends State<DayField> {
       return KeyEventResult.ignored;
     }
     widget.onDay(widget.day.addDays(days));
+    widget.onSound(AppSound.tick);
     return KeyEventResult.handled;
   }
 

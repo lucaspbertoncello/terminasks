@@ -13,6 +13,7 @@ import 'package:terminasks/ui/board/form/fields/repeat_field.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The fields of the form, one under the other.
@@ -27,6 +28,7 @@ class FormBody extends StatelessWidget {
     required this.picker,
     required this.onShow,
     required this.onSubmit,
+    required this.onSound,
     super.key,
   });
 
@@ -56,6 +58,9 @@ class FormBody extends StatelessWidget {
   /// What Enter does in the fields that save.
   final VoidCallback onSubmit;
 
+  /// Plays what only the day and the hours know of.
+  final SoundPlayer onSound;
+
   @override
   Widget build(BuildContext context) {
     final gap = SizedBox(height: TerminalTheme.of(context).metrics.snap(_gap));
@@ -77,6 +82,7 @@ class FormBody extends StatelessWidget {
           picker: picker,
           onShow: onShow,
           onSubmit: onSubmit,
+          onSound: onSound,
         ),
         gap,
         RepeatField(

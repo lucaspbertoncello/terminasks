@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/shared/whole_columns/whole_columns.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// When the task is: the day, the start and the end in a line, and the
@@ -24,6 +25,7 @@ class WhenFields extends StatelessWidget {
     required this.picker,
     required this.onShow,
     required this.onSubmit,
+    required this.onSound,
     super.key,
   });
 
@@ -51,6 +53,9 @@ class WhenFields extends StatelessWidget {
   /// What Enter does in the hours.
   final VoidCallback onSubmit;
 
+  /// Plays what only the fields know of.
+  final SoundPlayer onSound;
+
   @override
   Widget build(BuildContext context) {
     final start = form.start;
@@ -62,18 +67,13 @@ class WhenFields extends StatelessWidget {
           shares: _shares,
           gap: _gap,
           children: [
-            FormLabel(
-              'dia:',
-              labelKey: const ValueKey('label:2'),
-              child: DayField(
-                key: const ValueKey('dayField'),
-                day: form.day,
-                today: today,
-                isLocked: form.isRoutine,
-                isOpen: picker == FormPicker.day,
-                onShow: _showOf(FormPicker.day),
-                onDay: changes.setDay,
-              ),
+            _DayColumn(
+              form: form,
+              today: today,
+              isOpen: picker == FormPicker.day,
+              onShow: _showOf(FormPicker.day),
+              onDay: changes.setDay,
+              onSound: onSound,
             ),
             _HourColumn(
               'início:',
@@ -88,6 +88,7 @@ class WhenFields extends StatelessWidget {
                 onShow: _showOf(FormPicker.start),
                 onFocus: changes.holdBlock,
                 onTime: changes.setStart,
+                onSound: onSound,
               ),
             ),
             _HourColumn(
@@ -103,6 +104,7 @@ class WhenFields extends StatelessWidget {
                 isOpen: picker == FormPicker.end,
                 onShow: _showOf(FormPicker.end),
                 onTime: changes.setEnd,
+                onSound: onSound,
               ),
             ),
           ],
@@ -123,6 +125,43 @@ class WhenFields extends StatelessWidget {
       onShow(open, isOpen: false);
     }
     changes.choosePreset(preset);
+  }
+}
+
+/// The day under its name.
+class _DayColumn extends StatelessWidget {
+  const _DayColumn({
+    required this.form,
+    required this.today,
+    required this.isOpen,
+    required this.onShow,
+    required this.onDay,
+    required this.onSound,
+  });
+
+  final TaskFormState form;
+  final Day today;
+  final bool isOpen;
+  final void Function({required bool isOpen}) onShow;
+  final ValueChanged<Day> onDay;
+  final SoundPlayer onSound;
+
+  @override
+  Widget build(BuildContext context) {
+    return FormLabel(
+      'dia:',
+      labelKey: const ValueKey('label:2'),
+      child: DayField(
+        key: const ValueKey('dayField'),
+        day: form.day,
+        today: today,
+        isLocked: form.isRoutine,
+        isOpen: isOpen,
+        onShow: onShow,
+        onDay: onDay,
+        onSound: onSound,
+      ),
+    );
   }
 }
 
