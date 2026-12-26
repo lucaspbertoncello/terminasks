@@ -1,13 +1,16 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
+import 'package:terminasks/ui/board/form/dialog/category_column.dart';
 import 'package:terminasks/ui/board/form/dialog/failure_line.dart';
 import 'package:terminasks/ui/board/form/dialog/form_label.dart';
 import 'package:terminasks/ui/board/form/dialog/submit_on_enter.dart';
 import 'package:terminasks/ui/board/form/dialog/when_fields.dart';
 import 'package:terminasks/ui/board/form/dialog/word_fields.dart';
-import 'package:terminasks/ui/board/form/fields/category_field.dart';
+import 'package:terminasks/ui/board/form/fields/note_field_row.dart';
 import 'package:terminasks/ui/board/form/fields/priority_choice.dart';
 import 'package:terminasks/ui/board/form/fields/repeat_field.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
@@ -23,16 +26,21 @@ class FormBody extends StatelessWidget {
     required this.form,
     required this.changes,
     required this.categories,
+    required this.book,
     required this.today,
     required this.titleFocus,
     required this.picker,
     required this.onShow,
     required this.onSubmit,
     required this.onSound,
+    required this.onOpenNote,
     super.key,
   });
 
   static const double _gap = 16;
+
+  // Between the description and the line of the note.
+  static const double _noteGap = 9;
 
   /// What the fields show.
   final TaskFormState form;
@@ -42,6 +50,9 @@ class FormBody extends StatelessWidget {
 
   /// Every category.
   final List<Category> categories;
+
+  /// The folders and the notes, as far as they were read.
+  final AsyncValue<NoteBook> book;
 
   /// The day in which the app is.
   final Day today;
@@ -61,9 +72,13 @@ class FormBody extends StatelessWidget {
   /// Plays what only the day and the hours know of.
   final SoundPlayer onSound;
 
+  /// What `abrir a nota` does.
+  final VoidCallback onOpenNote;
+
   @override
   Widget build(BuildContext context) {
-    final gap = SizedBox(height: TerminalTheme.of(context).metrics.snap(_gap));
+    final metrics = TerminalTheme.of(context).metrics;
+    final gap = SizedBox(height: metrics.snap(_gap));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,6 +88,17 @@ class FormBody extends StatelessWidget {
           changes: changes,
           titleFocus: titleFocus,
           onSubmit: onSubmit,
+        ),
+        SizedBox(height: metrics.snap(_noteGap)),
+        NoteFieldRow(
+          note: form.note,
+          book: book,
+          isOpen: picker == FormPicker.note,
+          onShow: ({required isOpen}) =>
+              onShow(FormPicker.note, isOpen: isOpen),
+          onChoose: changes.chooseNote,
+          onCreate: changes.createNote,
+          onOpenNote: onOpenNote,
         ),
         gap,
         WhenFields(
@@ -97,8 +123,13 @@ class FormBody extends StatelessWidget {
           onSubmit: onSubmit,
         ),
         gap,
-        _CategoryColumn(
-          category: form.category,
+        CategoryColumn(
+          // The one that the form keeps may be read by now.
+          category:
+              form.category ??
+              categories
+                  .where((category) => category.id == form.categoryId)
+                  .firstOrNull,
           categories: categories,
           changes: changes,
           isOpen: picker == FormPicker.category,
@@ -136,41 +167,6 @@ class _PriorityField extends StatelessWidget {
           onSubmit: onSubmit,
           child: PriorityChoice(value: value, onChanged: onChanged),
         ),
-      ),
-    );
-  }
-}
-
-/// The category under its name.
-class _CategoryColumn extends StatelessWidget {
-  const _CategoryColumn({
-    required this.category,
-    required this.categories,
-    required this.changes,
-    required this.isOpen,
-    required this.onShow,
-  });
-
-  final Category? category;
-  final List<Category> categories;
-  final TaskFormChanges changes;
-  final bool isOpen;
-  final ShowFormPicker onShow;
-
-  @override
-  Widget build(BuildContext context) {
-    return FormLabel(
-      'categoria:',
-      labelKey: const ValueKey('label:7'),
-      child: CategoryField(
-        key: const ValueKey('categoryField'),
-        category: category,
-        categories: categories,
-        isOpen: isOpen,
-        onShow: ({required isOpen}) =>
-            onShow(FormPicker.category, isOpen: isOpen),
-        onCategory: changes.setCategory,
-        onCreate: changes.createCategory,
       ),
     );
   }

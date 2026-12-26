@@ -39,7 +39,7 @@ void main() {
 
     expect(
       state(),
-      const NotesPanelState(isOpen: true, foldedFolders: {'trip'}),
+      const NotesPanelState(isOpen: true, foldedFolders: {'trip'}, openings: 1),
     );
   });
 
@@ -51,7 +51,7 @@ void main() {
     books.add(sceneWithout('gifts'));
     await pumpEventQueue();
 
-    expect(state(), const NotesPanelState());
+    expect(state(), const NotesPanelState(openings: 1));
   });
 
   test('another note that leaves changes nothing', () async {

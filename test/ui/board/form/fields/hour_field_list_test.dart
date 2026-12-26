@@ -14,7 +14,7 @@ void main() {
   testWidgets('it opens when Tab brings the focus and closes when Tab takes it '
       'away', (tester) async {
     final shown = await pumpTaskForm(tester, form: essayForm());
-    for (var press = 0; press < 3; press++) {
+    for (var press = 0; press < 4; press++) {
       await pressTab(tester);
     }
     await tester.pumpAndSettle();

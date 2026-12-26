@@ -6,16 +6,19 @@ import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
+import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 
 /// Saves the new task that [draft] asks for, on top of its column, and gives it.
+/// The new note that it asks for is born with it.
 ///
 /// It runs inside the queue of writes.
 Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
   final tasks = ref.read(tasksRepositoryProvider);
+  final asked = await withNoteThatIsThere(ref, draft);
   final created = createTask(
-    draft,
+    asked,
     id: ref.read(newIdProvider)(),
     today: ref.read(todayProvider),
   );
@@ -23,7 +26,7 @@ Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
     throw _untitled();
   }
   final task = placeOnTop(created, await tasks.ofDay(created.day));
-  await tasks.add(task);
+  await tasks.add(task, note: asked.newNote);
   return task;
 }
 
@@ -38,11 +41,12 @@ Future<TaskChange?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
   if (before == null) {
     return null;
   }
-  final after = editTask(before, draft, today: today);
+  final asked = await withNoteThatIsThere(ref, draft);
+  final after = editTask(before, asked, today: today);
   if (after == null) {
     throw _untitled();
   }
-  await tasks.save(after);
+  await tasks.save(after, note: asked.newNote);
   return (before: before, after: after);
 }
 

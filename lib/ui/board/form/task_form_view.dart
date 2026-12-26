@@ -9,6 +9,8 @@ import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
+import 'package:terminasks/ui/notes/state/note_book_provider.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
@@ -93,6 +95,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       form: ref.watch(form),
       changes: ref.watch(form.notifier),
       categories: ref.watch(categoriesProvider).value ?? const [],
+      book: ref.watch(noteBookProvider),
       today: ref.watch(todayProvider),
       titleFocus: _title,
       onSave: _save,
@@ -101,7 +104,18 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       onSaveOnlyThisDay: _saveOnlyThisDay,
       onStop: _stop,
       onSound: (sound) => ref.read(playSoundProvider)(sound),
+      onOpenNote: _openNote,
     );
+  }
+
+  /// Gives up what was written and shows the note, which takes the focus after
+  /// the form let it go.
+  void _openNote() {
+    if (ref.read(taskFormProvider(widget.target)).note?.id case final id?) {
+      final panel = ref.read(notesPanelProvider.notifier);
+      widget.onDone();
+      panel.openNote(id);
+    }
   }
 
   Future<TaskFormOutcome> _save() => _closeWhenSaved((form) => form.save());

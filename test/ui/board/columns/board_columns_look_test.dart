@@ -19,7 +19,7 @@ const double _boardTop = 213;
 const double _statusBar = 34;
 
 void main() {
-  final (now: _, categories: _, :tasks, :crowd) = todayScene();
+  final TodayScene(:tasks, :crowd) = todayScene();
   final states = <String, ({List<BoardColumn> columns, bool isFiltered})>{
     for (final state in ['board', 'boardNotebook', 'boardSmallest'])
       state: (columns: testColumns(), isFiltered: false),

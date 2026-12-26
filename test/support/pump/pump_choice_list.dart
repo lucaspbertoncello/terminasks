@@ -42,7 +42,7 @@ ChoiceList choiceList(
   return ChoiceList(
     choices: [
       for (final (index, name) in names.indexed)
-        (value: values[index], label: name),
+        (value: values[index], folder: null, label: name),
     ],
     chosen: values[chosen],
     maxWidth: maxWidth,

@@ -30,6 +30,14 @@ const double _windowButtons = 138;
 /// from another font, and what comes after them starts earlier.
 const double _arrows = 1.3;
 
+/// In the light, the name of the tone beside the notes button is one letter
+/// shorter than in the dark, where the button was measured.
+const double _shorterTone = 7.86;
+
+/// The mark of the notes button, whose point of the light was measured where it
+/// stands there: moved as its box, it would be looked for beside it.
+const String _markOfNotes = 'notesButton/mark';
+
 /// What has the arrows in it: the hint and their cap.
 const List<String> _withArrows = ['hint:2', 'hint:2/key:1'];
 
@@ -47,8 +55,10 @@ void main() {
           tester,
           TodayLook.read(state),
           tone: tone,
-          covers: (path) => _isHere(path, state),
-          shiftOf: _shiftOf,
+          covers: (path) =>
+              _isHere(path, state) &&
+              !(tone == Tone.light && path == _markOfNotes),
+          shiftOf: (path) => _shiftOf(path, tone),
         );
 
         expect(differences, isEmpty);
@@ -83,7 +93,10 @@ bool _isHere(String path, String state) {
       !(state == 'boardSmallest' && isLeftOutWhenSmall);
 }
 
-Offset _shiftOf(String path) {
+Offset _shiftOf(String path, Tone tone) {
+  if (tone == Tone.light && path.startsWith('notesButton')) {
+    return const Offset(_shorterTone, 0);
+  }
   if (_buttons.any(path.startsWith)) {
     return const Offset(-_windowButtons, 0);
   }

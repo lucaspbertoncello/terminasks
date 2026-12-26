@@ -45,6 +45,7 @@ Future<List<String>> _differences(
     tone: tone,
     covers: (path) => _isOfForm(path) && isFormPartOfToday(state, path),
     shiftOf: (path) => formShiftFromToday(state, path),
+    lettersDownOf: (path) => formLettersDown(state, path),
   );
 }
 

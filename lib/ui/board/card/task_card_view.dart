@@ -17,6 +17,7 @@ import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/clock/second_provider.dart';
+import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
@@ -72,6 +73,11 @@ class TaskCardView extends ConsumerWidget {
       onEdit: () => ref
           .read(openLayerProvider.notifier)
           .open(TaskFormLayer(TaskTarget(task.id))),
+      onOpenNote: () {
+        if (task.noteId case final id?) {
+          ref.read(notesPanelProvider.notifier).openNote(id);
+        }
+      },
       onGrab: _isCopy
           ? null
           : (press) =>

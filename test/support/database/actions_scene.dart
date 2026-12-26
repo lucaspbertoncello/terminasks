@@ -5,6 +5,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/actions/routine_actions.dart';
@@ -27,12 +28,13 @@ final class ActionsScene {
   /// Creates the scene, with the board not loaded yet. The [categories] take
   /// the place of the five of a new database, the routines are the ones that
   /// have [parts], and the [removed], ids among [tasks], were deleted from
-  /// their day.
+  /// their day. The notes of [book] are saved ahead of the tasks.
   static Future<ActionsScene> of(
     List<Task> tasks, {
     List<RoutinePart> parts = const [],
     Set<String> removed = const {},
     List<Category>? categories,
+    NoteBook? book,
     BoardFilter filter = BoardFilter.empty,
     List<Override> overrides = const [],
   }) async {
@@ -42,6 +44,7 @@ final class ActionsScene {
       parts: parts,
       removed: removed,
       categories: categories,
+      book: book,
       filter: filter,
       overrides: [
         watchedTasksRepository(),

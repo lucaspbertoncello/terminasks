@@ -69,6 +69,7 @@ QuickAdd readQuickAdd(
       times: reading.times,
       priority: reading.priority,
       categoryId: reading.categoryId,
+      note: null,
     ),
   );
 }

@@ -71,6 +71,9 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
     super.dispose();
   }
 
+  /// Whether the text came and has nothing written in it.
+  bool get isBlank => _text?.body.trim().isEmpty ?? false;
+
   /// Goes to the reading, with the focus.
   void read() {
     _stopWriting();

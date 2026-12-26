@@ -1,26 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/small_button/small_button_kind.dart';
 import 'package:terminasks/ui/shared/small_button/words_and_arrow.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-/// What a small button does, which is how it looks.
-enum SmallButtonKind {
-  /// An action like any other.
-  plain,
-
-  /// An action that destroys: red under the mouse.
-  delete,
-
-  /// The answer that destroys for good, filled with red.
-  confirm,
-
-  /// The buttons at the head of the panel, taller and with no ground.
-  head,
-}
+export 'package:terminasks/ui/shared/small_button/small_button_kind.dart'
+    show SmallButtonKind;
 
 /// A small button of a panel: of the notes, or of the list of the routines.
 class SmallButton extends StatelessWidget {
@@ -33,14 +21,18 @@ class SmallButton extends StatelessWidget {
     this.focusNode,
     this.opensList = false,
     this.isExpanded,
+    this.isChosen = false,
     super.key,
   });
 
   /// The height of a button of the kind [SmallButtonKind.head].
   static const double headHeight = 28;
 
-  /// The height of a button of the other kinds.
+  /// The height of a button of the other kinds, but for the fields.
   static const double height = 24;
+
+  /// The height of a button of the kind [SmallButtonKind.field].
+  static const double fieldHeight = 26;
 
   static const double _side = 8;
   static const double _headSide = 10;
@@ -68,13 +60,21 @@ class SmallButton extends StatelessWidget {
   /// Whether the list that it opens is open; null when it opens none.
   final bool? isExpanded;
 
+  /// Whether a [SmallButtonKind.field] has something chosen in it, which its
+  /// border and its letters show.
+  final bool isChosen;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
     final motion = theme.motion;
     final isHead = kind == SmallButtonKind.head;
-    final tall = isHead ? headHeight : height;
+    final tall = switch (kind) {
+      SmallButtonKind.head => headHeight,
+      SmallButtonKind.field => fieldHeight,
+      _ => height,
+    };
     final time = isHead ? motion.button : motion.option;
     final typography = theme.typography;
     final style = isHead ? typography.small : typography.spacedSmall;
@@ -91,7 +91,11 @@ class SmallButton extends StatelessWidget {
       cornerRadius: TerminalCorners.control,
       builder: (_, states) {
         final isHovered = states.contains(WidgetState.hovered);
-        final (:ground, :border, :ink) = _colorsIn(theme, isHovered);
+        final (:ground, :border, :ink) = kind.colorsIn(
+          theme,
+          isHovered: isHovered,
+          isChosen: isChosen,
+        );
         return AnimatedContainer(
           duration: time,
           curve: motion.soft,
@@ -124,44 +128,5 @@ class SmallButton extends StatelessWidget {
         );
       },
     );
-  }
-
-  ({Color? ground, Color border, Color ink}) _colorsIn(
-    TerminalThemeData theme,
-    bool isHovered,
-  ) {
-    final colors = theme.colors;
-    return switch ((kind, isHovered)) {
-      (SmallButtonKind.plain, false) || (SmallButtonKind.delete, false) => (
-        ground: colors.bg1,
-        border: colors.line2,
-        ink: colors.fg2,
-      ),
-      (SmallButtonKind.plain, true) => (
-        ground: colors.bg2,
-        border: colors.fg3,
-        ink: colors.fg,
-      ),
-      (SmallButtonKind.delete, true) => (
-        ground: colors.bg2,
-        border: colors.red,
-        ink: colors.red,
-      ),
-      (SmallButtonKind.confirm, _) => (
-        ground: colors.red,
-        border: colors.red,
-        ink: colors.onAccent,
-      ),
-      (SmallButtonKind.head, false) => (
-        ground: null,
-        border: colors.line2,
-        ink: colors.fg,
-      ),
-      (SmallButtonKind.head, true) => (
-        ground: colors.bg3,
-        border: colors.fg3,
-        ink: colors.fg,
-      ),
-    };
   }
 }

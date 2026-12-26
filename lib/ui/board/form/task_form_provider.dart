@@ -1,14 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/categories/category.dart';
-import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
-import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/categories/category_actions_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
+import 'package:terminasks/ui/board/form/task_form_choices.dart';
 import 'package:terminasks/ui/board/form/task_form_opening.dart';
 import 'package:terminasks/ui/board/form/task_form_requests.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
@@ -27,8 +25,7 @@ final taskFormProvider = NotifierProvider.autoDispose
     );
 
 /// Keeps what is written in the form, and saves, deletes and stops what it is of.
-class TaskFormNotifier extends Notifier<TaskFormState>
-    implements TaskFormChanges {
+class TaskFormNotifier extends Notifier<TaskFormState> with TaskFormChoices {
   /// Creates the one of the form of [_target].
   TaskFormNotifier(this._target);
 
@@ -58,57 +55,30 @@ class TaskFormNotifier extends Notifier<TaskFormState>
 
   @override
   void setTitle(String text) {
-    _change(state.copyWith(title: text, isTitleMissing: false));
+    change(state.copyWith(title: text, isTitleMissing: false));
   }
 
   @override
-  void setDescription(String text) =>
-      _change(state.copyWith(description: text));
+  void setDescription(String text) => change(state.copyWith(description: text));
 
   @override
-  void setDay(Day day) => _change(state.copyWith(day: day));
+  void setDay(Day day) => change(state.copyWith(day: day));
 
   @override
   void setStart(ClockTime time) {
     final end = carriedEnd(time, minutes: _heldMinutes);
-    _change(state.copyWith(start: () => time, end: end));
+    change(state.copyWith(start: () => time, end: end));
   }
 
   @override
-  void setEnd(ClockTime time) => _change(state.copyWith(end: time));
+  void setEnd(ClockTime time) => change(state.copyWith(end: time));
 
   @override
   void holdBlock() => _heldMinutes = blockMinutes(state.start, state.end);
 
   @override
   void choosePreset(DayPreset preset) {
-    _change(state.copyWith(start: () => preset.start, end: preset.end));
-  }
-
-  @override
-  void setPriority(TaskPriority priority) {
-    _change(state.copyWith(priority: priority));
-  }
-
-  @override
-  void setCategory(Category? category) {
-    _change(state.copyWith(category: () => category));
-  }
-
-  @override
-  void chooseRepetition(RepetitionKind kind) {
-    final TaskFormState(:repetition, :day) = state;
-    final chosen = repetition.choosing(kind, weekday: day.weekday);
-    _change(state.copyWith(repetition: chosen));
-  }
-
-  @override
-  void toggleWeekday(int weekday) {
-    _change(state.copyWith(repetition: state.repetition.toggled(weekday)));
-  }
-
-  void _change(TaskFormState changed) {
-    state = changed.copyWith(failure: () => null);
+    change(state.copyWith(start: () => preset.start, end: preset.end));
   }
 
   @override

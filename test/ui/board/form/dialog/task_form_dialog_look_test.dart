@@ -17,6 +17,8 @@ void main() {
       ('formEdit', essayForm, false),
       ('formDelete', essayForm, false),
       ('formMissingTitle', newForm, true),
+      ('formNote', notedForm, false),
+      ('pickNoteNew', creatingForm, false),
     ]) {
       testWidgets('$state is the one of today, in ${tone.code}', (
         tester,
@@ -28,8 +30,15 @@ void main() {
           tester,
           form: shown,
           tone: tone,
-          hasTitleFocus: state != 'formDelete',
+          // Neither was measured with the focus in the title.
+          hasTitleFocus: state != 'formDelete' && state != 'pickNoteNew',
         );
+        // Today's app was measured with the mouse resting here.
+        if (state == 'formNote') {
+          final mouse = await addMouse(tester);
+          await mouse.moveTo(tester.getCenter(formPart('preset:0')));
+          await tester.pumpAndSettle();
+        }
         if (state == 'formDelete') {
           await tester.tap(formPart('delete'), kind: PointerDeviceKind.mouse);
           await tester.pumpAndSettle();

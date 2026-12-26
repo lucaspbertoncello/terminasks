@@ -31,3 +31,14 @@ Offset formShiftFromToday(String state, String path) {
     _ => Offset.zero,
   };
 }
+
+/// How many rows lower than today's this app writes [path], a part of the form
+/// in the [state] of `routine_look.json`.
+int formLettersDown(String state, String path) {
+  return switch ((state, path)) {
+    // The smallest window leaves the line of the note on half a pixel, which
+    // each engine rounds its way.
+    ('formPickSmallest', 'form/noteLabel' || 'form/noteHint') => 1,
+    _ => 0,
+  };
+}

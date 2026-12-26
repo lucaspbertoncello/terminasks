@@ -1,7 +1,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/ui/board/form/dialog/dialog_frame.dart';
 import 'package:terminasks/ui/board/form/dialog/form_body.dart';
 import 'package:terminasks/ui/board/form/dialog/form_foot.dart';
@@ -22,6 +24,7 @@ class TaskFormDialog extends StatefulWidget {
     required this.form,
     required this.changes,
     required this.categories,
+    required this.book,
     required this.today,
     required this.titleFocus,
     required this.onSave,
@@ -30,6 +33,7 @@ class TaskFormDialog extends StatefulWidget {
     required this.onSaveOnlyThisDay,
     required this.onStop,
     required this.onSound,
+    required this.onOpenNote,
     super.key,
   });
 
@@ -41,6 +45,9 @@ class TaskFormDialog extends StatefulWidget {
 
   /// Every category, for the picker of the category.
   final List<Category> categories;
+
+  /// The folders and the notes, for the line of the note.
+  final AsyncValue<NoteBook> book;
 
   /// The day in which the app is.
   final Day today;
@@ -68,6 +75,10 @@ class TaskFormDialog extends StatefulWidget {
   /// Plays what only a field knows of: an hour or a day that is chosen, another
   /// month, and an hour that is not one.
   final SoundPlayer onSound;
+
+  /// Closes without saving and shows the note of the form, from `abrir a
+  /// nota`.
+  final VoidCallback onOpenNote;
 
   @override
   State<TaskFormDialog> createState() => _TaskFormDialogState();
@@ -129,12 +140,14 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
               form: form,
               changes: widget.changes,
               categories: widget.categories,
+              book: widget.book,
               today: widget.today,
               titleFocus: widget.titleFocus,
               picker: _picker,
               onShow: _show,
               onSubmit: _save,
               onSound: widget.onSound,
+              onOpenNote: widget.onOpenNote,
             ),
             foot: FormFoot(
               form: form,

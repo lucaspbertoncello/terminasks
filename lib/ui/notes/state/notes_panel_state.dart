@@ -12,6 +12,7 @@ final class NotesPanelState {
     this.isNoteChosen = false,
     this.foldedFolders = const {},
     this.prompt,
+    this.openings = 0,
   });
 
   /// Whether the panel is on the screen.
@@ -30,6 +31,10 @@ final class NotesPanelState {
   /// What waits for a name or an answer.
   final NotesPrompt? prompt;
 
+  /// How many times a note was asked for, also the one that was already open:
+  /// each time takes the focus to it.
+  final int openings;
+
   @override
   bool operator ==(Object other) {
     return other is NotesPanelState &&
@@ -37,7 +42,8 @@ final class NotesPanelState {
         other.noteId == noteId &&
         other.isNoteChosen == isNoteChosen &&
         setEquals(other.foldedFolders, foldedFolders) &&
-        other.prompt == prompt;
+        other.prompt == prompt &&
+        other.openings == openings;
   }
 
   @override
@@ -47,5 +53,6 @@ final class NotesPanelState {
     isNoteChosen,
     Object.hashAllUnordered(foldedFolders),
     prompt,
+    openings,
   );
 }

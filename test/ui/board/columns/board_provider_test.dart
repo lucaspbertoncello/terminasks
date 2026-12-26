@@ -18,6 +18,7 @@ import 'package:terminasks/ui/board/tasks/day_progress_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 
 import '../../../support/database/board_container.dart';
+import '../../../support/database/today_board.dart';
 import '../../../support/look/today_scene.dart';
 import '../../../support/tasks/sample_task.dart';
 
@@ -99,10 +100,7 @@ void main() {
 
   test('another week goes through loading and arrives', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
-    );
+    final container = await todayBoard(scene);
     await boardLoaded(container);
 
     container.read(openDayProvider.notifier).open(Day(2026, 12, 30));
@@ -117,9 +115,8 @@ void main() {
     final scene = todayScene();
     final categories = StreamController<List<Category>>();
     addTearDown(categories.close);
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
+    final container = await todayBoard(
+      scene,
       filter: BoardFilter.empty.toggled(FilterFacet.category, 'sau'),
       overrides: [categoriesProvider.overrideWith((ref) => categories.stream)],
     );
@@ -135,10 +132,7 @@ void main() {
 
   test('shows what the filter keeps and counts the whole day', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
-    );
+    final container = await todayBoard(scene);
     await boardLoaded(container);
     final whole = container.read(boardProvider).value;
     expect(whole?.isFiltered, isFalse);
@@ -162,10 +156,7 @@ void main() {
 
   test('is filtered by the words of the search alone', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
-    );
+    final container = await todayBoard(scene);
     await boardLoaded(container);
 
     container.read(boardFilterProvider.notifier).search('ceia');

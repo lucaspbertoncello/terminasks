@@ -9,6 +9,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
@@ -24,7 +25,8 @@ import 'screen_connection.dart';
 ///
 /// The [categories] take the place of the five that a new database has. The
 /// routines are the ones that have [parts], and [removed] are the ids, among
-/// [tasks], of the ones that were then deleted from their day.
+/// [tasks], of the ones that were then deleted from their day. The notes of
+/// [book] are saved before the tasks that point at them.
 ///
 /// The board is watched until the test ends, as the screen does: with nobody
 /// watching, Riverpod would hold what the database tells. It is still loading:
@@ -34,6 +36,7 @@ Future<ProviderContainer> boardContainer({
   List<RoutinePart> parts = const [],
   Set<String> removed = const {},
   List<Category>? categories,
+  NoteBook? book,
   DateTime? now,
   BoardFilter filter = BoardFilter.empty,
   List<Override> overrides = const [],
@@ -48,6 +51,7 @@ Future<ProviderContainer> boardContainer({
     parts: parts,
     removed: removed,
     categories: categories,
+    book: book,
     now: readNow,
   );
   final container = ProviderContainer.test(

@@ -28,6 +28,7 @@ Future<ProviderContainer> _pumpScene(
     tester,
     tasks: scene.tasks,
     categories: scene.categories,
+    book: scene.book,
     filter: filter,
   );
 }

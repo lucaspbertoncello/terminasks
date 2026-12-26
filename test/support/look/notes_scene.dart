@@ -25,20 +25,24 @@ NotesScene notesScene() {
   final many = file['many'] as Map<String, Object?>;
   return (
     now: DateTime.parse(file['now'] as String),
-    book: _book(book),
-    many: _book(many),
-    bodies: {
-      for (final note in [
-        ...oracleEntries(book['notes']),
-        ...oracleEntries(many['notes']),
-      ])
-        note['id'] as String: note['body'] as String,
-    },
+    book: sceneBook(book),
+    many: sceneBook(many),
+    bodies: {...sceneBodies(book), ...sceneBodies(many)},
     long: file['long'] as String,
   );
 }
 
-NoteBook _book(Map<String, Object?> json) {
+/// The text of each note of the book written in [json], by its id.
+Map<String, String> sceneBodies(Map<String, Object?> json) {
+  return {
+    for (final note in oracleEntries(json['notes']))
+      note['id'] as String: note['body'] as String,
+  };
+}
+
+/// The book written in [json], an object with `folders` and `notes`, as the
+/// ones of the scenes.
+NoteBook sceneBook(Map<String, Object?> json) {
   return NoteBook(
     folders: [
       for (final folder in oracleEntries(json['folders']))

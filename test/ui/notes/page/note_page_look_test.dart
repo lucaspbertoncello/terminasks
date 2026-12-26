@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../../../support/input/add_mouse.dart';
+import '../../../support/look/foot_of_mark.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/notes_scene.dart';
 import '../../../support/pixels/capture_pixels.dart';
@@ -14,14 +15,6 @@ const Set<String> _head = {'notes', 'heading', 'back', 'close'};
 // The bar is against the border from inside here, and over it today:
 // `choice_list_size_test.dart` looks at it.
 const String _bar = 'folders/scrollbar';
-
-// The foot of a lone `( )` fades over two rows, so no row is clearly the one of
-// its letters. Its place is compared, and `choice_list_look_test.dart` looks at
-// the row on which it stands.
-bool _isFootOfMark(String difference) {
-  return RegExp(r'^folders/option:\d/box: letters stand on row none, not \d+$')
-      .hasMatch(difference);
-}
 
 bool _isOfPage(String path) {
   return [
@@ -151,7 +144,7 @@ void main() {
           covers: (path) => path.startsWith('folders') && path != _bar,
         );
 
-        expect(differences.where((it) => !_isFootOfMark(it)), isEmpty);
+        expect(differences.where((it) => !isFootOfMark(it)), isEmpty);
       });
     }
 
@@ -175,7 +168,7 @@ void main() {
         covers: (path) => path.startsWith('folders'),
       );
 
-      expect(differences.where((it) => !_isFootOfMark(it)), isEmpty);
+      expect(differences.where((it) => !isFootOfMark(it)), isEmpty);
     });
   }
 }

@@ -39,7 +39,6 @@ void main() {
           look,
           tone: tone,
           covers: (path) => isWholeFormPartOfToday(state, path),
-          shiftOf: wholeFormShift,
         );
 
         expect(differences, isEmpty);

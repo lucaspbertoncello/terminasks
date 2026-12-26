@@ -45,6 +45,7 @@ void main() {
       times: TaskTimes(underWay.startTime, underWay.endTime),
       priority: TaskPriority.extreme,
       categoryId: null,
+      note: null,
     );
 
     expect(

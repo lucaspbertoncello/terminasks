@@ -8,7 +8,6 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 
-import '../database/fill_notes.dart';
 import '../look/notes_scene.dart';
 import 'pump_day.dart';
 import 'pump_layers.dart';
@@ -42,8 +41,8 @@ Future<ProviderContainer> pumpNotes(
   final container = await pumpDay(
     tester,
     tasks: tasks,
-    fill: (database) =>
-        fillNotes(database, book ?? scene.book, bodies: scene.bodies),
+    book: book ?? scene.book,
+    bodies: scene.bodies,
     readNow: () => scene.now,
     tone: tone,
     font: font,

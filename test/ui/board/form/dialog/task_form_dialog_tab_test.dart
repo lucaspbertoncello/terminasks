@@ -13,6 +13,7 @@ const List<String> _order = [
   'close',
   'titleField',
   'descriptionField',
+  'noteField',
   'dayField',
   'startField',
   'endField',

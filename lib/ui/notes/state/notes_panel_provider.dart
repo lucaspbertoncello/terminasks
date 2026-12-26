@@ -47,12 +47,13 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
   /// Closes the panel when it is open, and opens it when it is closed.
   void toggle() => state.isOpen ? close() : open();
 
-  /// Shows the note [id], in the panel that opens if it is closed.
+  /// Shows the note [id], in the panel that opens if it is closed. The one
+  /// that is already open is asked for again.
   void openNote(String id) {
     if (!state.isOpen) {
       _makeRoom();
     }
-    _show(noteId: id, isNoteChosen: true);
+    _show(noteId: id, isNoteChosen: true, openings: state.openings + 1);
   }
 
   /// Goes from the note back to the list.
@@ -76,6 +77,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
       isNoteChosen: state.isNoteChosen,
       foldedFolders: state.foldedFolders,
       prompt: prompt,
+      openings: state.openings,
     );
   }
 
@@ -105,7 +107,12 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
 
   /// Another screen has nothing waiting for a name or an answer. What was
   /// written in the one that is left is saved at once.
-  void _show({bool isOpen = true, String? noteId, bool isNoteChosen = false}) {
+  void _show({
+    bool isOpen = true,
+    String? noteId,
+    bool isNoteChosen = false,
+    int? openings,
+  }) {
     if (state.isOpen && (!isOpen || noteId != state.noteId)) {
       unawaited(ref.read(noteWritesProvider.notifier).flush());
     }
@@ -114,6 +121,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
       noteId: noteId,
       isNoteChosen: isNoteChosen,
       foldedFolders: state.foldedFolders,
+      openings: openings ?? state.openings,
     );
   }
 
@@ -124,6 +132,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
       isNoteChosen: state.isNoteChosen,
       foldedFolders: folders,
       prompt: state.prompt,
+      openings: state.openings,
     );
   }
 }

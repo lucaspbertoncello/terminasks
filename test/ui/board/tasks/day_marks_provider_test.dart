@@ -4,15 +4,13 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
 
 import '../../../support/database/board_container.dart';
+import '../../../support/database/today_board.dart';
 import '../../../support/look/today_scene.dart';
 
 void main() {
   test('marks the days of the week on screen, empty while it loads', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
-    );
+    final container = await todayBoard(scene);
     expect(container.read(dayMarksProvider), isEmpty);
 
     await boardLoaded(container);
@@ -33,10 +31,7 @@ void main() {
 
   test('opening another day of the week tells no one', () async {
     final scene = todayScene();
-    final container = await boardContainer(
-      categories: scene.categories,
-      tasks: scene.tasks,
-    );
+    final container = await todayBoard(scene);
     await boardLoaded(container);
     var tellings = 0;
     container.listen(dayMarksProvider, (_, _) => tellings++);
