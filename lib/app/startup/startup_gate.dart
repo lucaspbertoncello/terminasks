@@ -2,20 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/app/backup/backup_watch.dart';
 import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
-import 'package:terminasks/app/startup/startup_failure_view.dart';
-import 'package:terminasks/app/startup/startup_news.dart';
+import 'package:terminasks/app/startup/startup_home.dart';
 import 'package:terminasks/app/startup/startup_overrides.dart';
 import 'package:terminasks/app/startup/startup_restore.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/terminasks_app.dart';
+import 'package:terminasks/app/version/version_of_opening.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
 import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/data/secrets/secret_store_provider.dart';
 import 'package:terminasks/data/version/app_build_provider.dart';
+import 'package:terminasks/data/version/read_latest_version_provider.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -23,8 +23,6 @@ import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/backup/restore_backup_provider.dart';
 import 'package:terminasks/ui/notes/links/link_opener.dart';
 import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
-import 'package:terminasks/ui/shell/app_shell.dart';
-import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
@@ -46,6 +44,7 @@ class StartupGate extends StatefulWidget {
     required this.openLink,
     required this.vault,
     required this.appBuild,
+    required this.readLatestVersion,
     super.key,
   });
 
@@ -79,6 +78,9 @@ class StartupGate extends StatefulWidget {
   /// Which app this is.
   final AppBuild appBuild;
 
+  /// Asks for the last version published. The gate calls it once at most.
+  final ReadLatestVersion readLatestVersion;
+
   @override
   State<StartupGate> createState() => _StartupGateState();
 }
@@ -87,6 +89,7 @@ class _StartupGateState extends State<StartupGate> {
   late StartupResult _result = widget.first;
   int _loads = 1;
   bool _isLoading = false;
+  late final _version = VersionOfOpening(widget.readLatestVersion);
 
   /// The last copy that was asked to take the place of the data.
   StartupRestore? _restored;
@@ -115,28 +118,19 @@ class _StartupGateState extends State<StartupGate> {
         linkOpenerProvider.overrideWithValue(widget.openLink),
         secretStoreProvider.overrideWithValue(widget.vault),
         appBuildProvider.overrideWithValue(widget.appBuild),
+        readLatestVersionProvider.overrideWithValue(_version.read),
         restoreBackupProvider.overrideWithValue(_restore),
         ...startupOverrides(result),
       ],
       child: TerminasksApp(
-        home: switch (result) {
-          StartupReady() => BackupWatch(
-            child: AppShell(
-              unknownTone: result.unknownTone,
-              unknownFont: result.unknownFont,
-              movedCount: result.movedCount,
-              rolloverFailure: result.rolloverFailure,
-              news: startupNews(result, restored: _restored),
-            ),
-          ),
-          StartupSwapping() => const WindowFrame(body: SizedBox.expand()),
-          StartupFailed() => StartupFailureView(
-            failure: result,
-            isLoading: _isLoading,
-            onRetry: _retry,
-            onClose: widget.window.close,
-          ),
-        },
+        home: StartupHome(
+          result: result,
+          restored: _restored,
+          isLoading: _isLoading,
+          onRetry: _retry,
+          onClose: widget.window.close,
+          onVersionTold: _version.onTold,
+        ),
       ),
     );
   }

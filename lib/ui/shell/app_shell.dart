@@ -4,6 +4,7 @@ import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/domain/version/new_version_text.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
@@ -29,6 +30,7 @@ import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/version/new_version_provider.dart';
 
 /// The app once its data opened: the board in the frame of the window, the
 /// status bar, the keys and the notices that float over everything. What fails
@@ -41,6 +43,7 @@ class AppShell extends ConsumerStatefulWidget {
     this.movedCount = 0,
     this.rolloverFailure,
     this.news,
+    this.onVersionTold,
     super.key,
   });
 
@@ -59,6 +62,10 @@ class AppShell extends ConsumerStatefulWidget {
   /// What else happened before the app opened, when there is something to tell.
   final StatusMessage? news;
 
+  /// What to call once the new version is on the status bar. Null when this
+  /// opening of the app already told it, or has nobody to keep that it did.
+  final VoidCallback? onVersionTold;
+
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
@@ -70,6 +77,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   // The failures that were heard. One that another cut short comes back to the
   // bar, and is not new.
   final Expando<bool> _heard = Expando();
+
+  // What the bar was asked to say of the new version.
+  String? _versionNews;
 
   @override
   void initState() {
@@ -125,9 +135,15 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _hear(StatusMessage? message) {
-    if (message == null ||
-        message.kind != StatusMessageKind.failure ||
-        _heard[message] != null) {
+    if (message == null) {
+      return;
+    }
+    // While it waits for its turn, data that load again take it away: it is
+    // only told once it is on the bar.
+    if (message.text == _versionNews) {
+      widget.onVersionTold?.call();
+    }
+    if (message.kind != StatusMessageKind.failure || _heard[message] != null) {
       return;
     }
     _heard[message] = true;
@@ -169,5 +185,22 @@ class _AppShellState extends ConsumerState<AppShell> {
             : _newsNotice,
       );
     }
+    _tellNewVersion();
+  }
+
+  /// Heard only after the news: the bar gives the turns in the order in which
+  /// they are asked for.
+  void _tellNewVersion() {
+    if (widget.onVersionTold == null) {
+      return;
+    }
+    ref.listenManual(newVersionProvider, fireImmediately: true, (_, asked) {
+      if (asked.value case final published?) {
+        final news = _versionNews = newVersionText(published);
+        ref
+            .read(statusMessageProvider.notifier)
+            .showWhenFree(news, duration: _newsNotice);
+      }
+    });
   }
 }

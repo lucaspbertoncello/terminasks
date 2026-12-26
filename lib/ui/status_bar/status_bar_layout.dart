@@ -21,6 +21,9 @@ enum StatusBarPart {
   /// of the clock, the message and the hints.
   line,
 
+  /// The button that downloads a new version, when there is one.
+  newVersion,
+
   /// The button of the notes, when there is one.
   notes,
 
@@ -28,8 +31,8 @@ enum StatusBarPart {
   tone,
 }
 
-/// Puts the parts of the status bar one after the other, and the button of the
-/// notes and the switch of the tone at the right side.
+/// Puts the parts of the status bar one after the other, and the buttons and
+/// the switch of the tone at the right side.
 ///
 /// The places are counted in exact pixels, as today's app lays them out, and
 /// only then moved to whole ones. The message keeps its gaps when it is empty.
@@ -54,7 +57,7 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
 
   // Between the parts, in characters.
   static const double _gap = 1.6;
-  static const double _beforeTone = 0.4;
+  static const double _betweenButtons = 0.4;
 
   @override
   void performLayout(Size size) {
@@ -63,16 +66,8 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
     final tone = layoutChild(StatusBarPart.tone, free);
     final toneLeft = metrics.snap(size.width - tone.width);
     _place(StatusBarPart.tone, toneLeft, size, tone);
-    var lastLeft = toneLeft;
-    if (hasChild(StatusBarPart.notes)) {
-      final notes = layoutChild(StatusBarPart.notes, free);
-      final notesEnd =
-          size.width - toneWidth - _beforeTone * metrics.smallCharacter;
-      lastLeft = notesEnd - notes.width;
-      _place(StatusBarPart.notes, lastLeft, size, notes);
-    }
     // What is left for the others.
-    final end = lastLeft - gap;
+    final end = _layOutButtons(size, toneLeft: toneLeft) - gap;
 
     final mode = layoutChild(StatusBarPart.mode, free);
     _place(StatusBarPart.mode, 0, size, mode);
@@ -82,6 +77,22 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
     } else {
       _layOutWords(size, start: start, end: end, height: mode.height);
     }
+  }
+
+  /// Puts the buttons that the bar has before the switch of the tone, from
+  /// right to left, and returns where the first one starts.
+  double _layOutButtons(Size size, {required double toneLeft}) {
+    var lastLeft = toneLeft;
+    var exactLeft = size.width - toneWidth;
+    for (final part in [StatusBarPart.notes, StatusBarPart.newVersion]) {
+      if (hasChild(part)) {
+        final button = layoutChild(part, BoxConstraints.loose(size));
+        exactLeft -= _betweenButtons * metrics.smallCharacter + button.width;
+        lastLeft = exactLeft;
+        _place(part, lastLeft, size, button);
+      }
+    }
+    return lastLeft;
   }
 
   /// Puts the line where a command is written in all that is between [start]

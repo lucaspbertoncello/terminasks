@@ -15,6 +15,7 @@ class BarButtonFace extends StatelessWidget {
     required this.isLit,
     this.before = const [],
     this.after = const [],
+    this.ink,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class BarButtonFace extends StatelessWidget {
 
   /// Whether it is under the mouse, or what it opens is open.
   final bool isLit;
+
+  /// The color of a name that keeps it, lit or not. Null for the usual ones.
+  final Color? ink;
 
   /// What is drawn before the name, each placed from the top of the button.
   final List<Widget> before;
@@ -79,7 +83,7 @@ class BarButtonFace extends StatelessWidget {
                 duration: motion.hover,
                 curve: motion.soft,
                 style: theme.typography.small.copyWith(
-                  color: isLit ? colors.fg : colors.fg2,
+                  color: ink ?? (isLit ? colors.fg : colors.fg2),
                 ),
                 child: Text(
                   name,

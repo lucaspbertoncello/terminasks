@@ -15,7 +15,9 @@ import 'package:terminasks/app/window/window_manager_app_window.dart';
 import 'package:terminasks/data/database/app_database_file.dart';
 import 'package:terminasks/data/logs/error_log.dart';
 import 'package:terminasks/data/secrets/secret_store.dart';
+import 'package:terminasks/data/version/read_latest_version.dart';
 import 'package:terminasks/domain/version/app_build.dart';
+import 'package:terminasks/domain/version/published_version.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
 /// The clock of the computer. Only the sounds of Windows read it on their own
@@ -70,6 +72,8 @@ Future<void> main() async {
       openLink: openWithSystem,
       vault: _vault,
       appBuild: _build,
+      readLatestVersion: () =>
+          readLatestVersion(Uri.parse(latestVersionAddress)),
     ),
   );
 }
