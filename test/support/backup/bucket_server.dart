@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../http/reply.dart';
 import 'bucket_replies.dart';
 import 'bucket_request.dart';
 
