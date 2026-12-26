@@ -77,12 +77,21 @@ jobs:
         if: matrix.system == 'linux'
         run: echo "TZ=America/New_York" >> "$GITHUB_ENV"
 
+      # Flutter compiles one program for each file of tests, one after the
+      # other, and most of the time goes there: here many files go in few
+      # programs. Linux runs them one by one, to prove that no file needs what
+      # another one left behind.
+      - name: Join the tests in few programs
+        if: matrix.system != 'linux'
+        run: >-
+          bash tool/ci/report.sh "join tests"
+          dart tool/ci/join_tests.dart "$GITHUB_ENV"
       - name: Test
         id: test
         run: >-
           bash tool/ci/report.sh "test (${{ matrix.system }})"
           flutter test --reporter failures-only
-          --file-reporter json:build/tests.json
+          --file-reporter json:build/tests.json $JOINED_TESTS
       - name: Tell every test that failed
         if: ${{ failure() && steps.test.outcome == 'failure' }}
         run: >-

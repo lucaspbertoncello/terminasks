@@ -52,7 +52,7 @@ List<String> failedTests(Iterable<String> lines) {
   for (final event in lines.map(_eventOf)) {
     switch (event) {
       case {'suite': {'id': final int id, 'path': final String path}}:
-        files[id] = path.replaceAll(r'\', '/').split('/test/').last;
+        files[id] = _fileIn(path);
       case {
         'type': 'testStart',
         'test': {
@@ -61,7 +61,7 @@ List<String> failedTests(Iterable<String> lines) {
           'suiteID': final int file,
         },
       }:
-        names[id] = '[${files[file]}] $name';
+        names[id] = '${files[file]}$name';
       case {'testID': final int id, 'message': final String text}:
       case {'testID': final int id, 'error': final String text}:
         told[id] = '${told[id] ?? ''}$text\n';
@@ -70,6 +70,13 @@ List<String> failedTests(Iterable<String> lines) {
     }
   }
   return failed;
+}
+
+/// The file of tests in [path], as it goes before their names. A program that
+/// joins many files has none: `join_tests.dart` puts them in the names.
+String _fileIn(String path) {
+  final [_, ...inTests] = path.replaceAll(r'\', '/').split('/test/');
+  return inTests.isEmpty ? '' : '[${inTests.last}] ';
 }
 
 /// The event in [line], or null when it has something else: Flutter writes
