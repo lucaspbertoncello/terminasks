@@ -23,16 +23,6 @@ void main() {
     expect(filterList, findsNothing);
   });
 
-  testWidgets('asks for the counts of the open list only', (tester) async {
-    final shown = await pumpFilterBar(tester);
-    expect(shown.counted, isEmpty);
-
-    shown.openFacet.value = (facet: FilterFacet.shift, isByKeyboard: false);
-    await tester.pumpAndSettle();
-
-    expect(shown.counted, {FilterFacet.shift});
-  });
-
   testWidgets('tells the screen reader the name of the line and of the list, '
       'apart from what they hold', (tester) async {
     final shown = await pumpFilterBar(tester);

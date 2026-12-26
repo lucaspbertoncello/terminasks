@@ -75,15 +75,17 @@ void main() {
     });
   }
 
-  for (final (day, isLater, isAnotherWeek) in [
-    (Day(2026, 12, 25), true, false),
-    (Day(2026, 12, 21), false, false),
-    (Day(2026, 12, 28), true, true),
-    (Day(2026, 12, 20), false, true),
+  for (final (day, isLater) in [
+    (Day(2026, 12, 25), true),
+    (Day(2026, 12, 21), false),
+    (Day(2026, 12, 28), true),
+    (Day(2026, 12, 20), false),
   ]) {
-    final another = isA<AnotherDay>()
-        .having((change) => change.isLater, 'isLater', isLater)
-        .having((change) => change.isAnotherWeek, 'week', isAnotherWeek);
+    final another = isA<AnotherDay>().having(
+      (change) => change.isLater,
+      'isLater',
+      isLater,
+    );
     test('from 2026-12-24 to $day it is another day, also with no columns', () {
       expect(boardChange(ab, _on(day, columns: ab.columns)), another);
       expect(boardChange(ab, _on(day)), another);

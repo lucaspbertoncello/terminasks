@@ -50,6 +50,31 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
+  testWidgets('a new place in its own column that is refused puts every card '
+      'back at once, with no slide', (tester) async {
+    final container = await pumpCursor(tester);
+    final database = container.read(appDatabaseProvider);
+    await tester.runAsync(() => refuseChanges(database, 'task0'));
+    final places = [
+      for (final id in ['task0', 'task1', 'task2']) slotOf(tester, id),
+    ];
+    final hand = await CardInHand.take(tester, 'task0');
+    await hand.bringOver(TaskStatus.doing, 'task1', above: 5);
+    await tester.pump(dragRoom);
+    expect(cardsIn(tester, TaskStatus.doing), ['task1', 'task0', 'task2']);
+
+    await hand.drop();
+    await tester.pump(wholeFall);
+
+    expect(isDragging(container), isFalse);
+    for (final (index, id) in ['task0', 'task1', 'task2'].indexed) {
+      expect(tester.getRect(cardPart(id)), places[index]);
+    }
+    await settleDrop(tester);
+    expectAllLanded(tester, container);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('the late ones do not take a done task whose deadline is still '
       'to come: it is back at once, and selected', (tester) async {
     final task = doneTask.copyWith(lateFromDay: () => Day(2026, 12, 22));

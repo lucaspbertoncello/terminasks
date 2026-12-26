@@ -1,50 +1,31 @@
-import 'dart:ui';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/drag/card_drag.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 
+import '../../../support/drag/start_drag.dart';
 import '../../../support/tasks/sample_task.dart';
-
-const Rect _from = Rect.fromLTWH(100, 200, 400, 100);
-const Offset _press = Offset(150, 230);
-
-/// A drag of `t1`, which was the third to do.
-({ProviderContainer container, CardDragNotifier drag}) _start() {
-  final container = ProviderContainer.test();
-  final drag = container.read(cardDragProvider.notifier)
-    ..start(
-      sampleTask(),
-      from: _from,
-      pointer: _press,
-      isNarrow: false,
-      place: 2,
-    );
-  return (container: container, drag: drag);
-}
 
 void main() {
   test('it begins in its place, held by the point that was pressed', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
 
     expect(container.read(cardDragProvider), (
       task: sampleTask(),
-      from: _from,
+      from: dragFrom,
       grab: const Offset(50, 30),
       isNarrow: false,
       over: TaskStatus.todo,
       place: 2,
       isFalling: false,
     ));
-    expect(drag.pointer.value, _press);
+    expect(drag.pointer.value, dragPress);
     expect(drag.isAtOrigin(), isTrue);
   });
 
   test('the mouse that moves changes nothing but where it is, and another '
       'place changes the drag once', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
     final changes = <CardDrag?>[];
     container.listen(cardDragProvider, (_, now) => changes.add(now));
 
@@ -62,56 +43,23 @@ void main() {
   });
 
   test('only one card is dragged at a time', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
 
     drag.start(
       sampleTask(id: 't2'),
-      from: _from,
+      from: dragFrom,
       pointer: Offset.zero,
       isNarrow: true,
       place: 0,
     );
 
     expect(container.read(cardDragProvider)?.task.id, 't1');
-    expect(drag.pointer.value, _press);
+    expect(drag.pointer.value, dragPress);
   });
-
-  for (final (name, finish) in [
-    (
-      'landed and then answered',
-      (CardDragNotifier drag) => [
-        drag.end,
-        () => drag.answer(sampleTask(id: 'saved')),
-      ],
-    ),
-    (
-      'answered and then landed',
-      (CardDragNotifier drag) => [
-        () => drag.answer(sampleTask(id: 'saved')),
-        drag.end,
-      ],
-    ),
-  ]) {
-    test('a card that was dropped is back once it $name', () {
-      final (:container, :drag) = _start();
-      drag
-        ..aimAt(TaskStatus.done, 1)
-        ..drop();
-      expect(container.read(cardDragProvider)?.isFalling, isTrue);
-      final [first, second] = finish(drag);
-
-      first();
-      expect(container.read(cardDragProvider)?.over, TaskStatus.done);
-      second();
-
-      expect(container.read(cardDragProvider), isNull);
-      expect(drag.lastSaved()?.id, 'saved');
-    });
-  }
 
   test('one that is cancelled goes to its place, and is back once it lands '
       'there, with nothing saved', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
     drag
       ..aimAt(TaskStatus.done, 1)
       ..cancel();
@@ -123,10 +71,11 @@ void main() {
 
     expect(container.read(cardDragProvider), isNull);
     expect(drag.lastSaved(), isNull);
+    expect(drag.wasRefused(), isFalse);
   });
 
   test('once it falls, neither the mouse nor another end counts', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
     drag
       ..aimAt(TaskStatus.done, 1)
       ..drop();
@@ -138,7 +87,7 @@ void main() {
       ..cancel();
 
     expect(container.read(cardDragProvider), falling);
-    expect(drag.pointer.value, _press);
+    expect(drag.pointer.value, dragPress);
   });
 
   for (final (name, column, place, isFalling, over, origin) in [
@@ -149,7 +98,7 @@ void main() {
     ('above it, while it falls', TaskStatus.todo, 0, true, 0, null),
   ]) {
     test('a card $name that goes away takes along only what is below it', () {
-      final (:container, :drag) = _start();
+      final (:container, :drag) = startDrag();
       drag.aimAt(TaskStatus.todo, 1);
       if (isFalling) {
         drag.drop();
@@ -164,7 +113,7 @@ void main() {
   }
 
   test('a copy that says that it landed does not end a drag in the hand', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
 
     drag.end();
 
@@ -173,7 +122,7 @@ void main() {
 
   test('the board that leaves the screen takes the drag along, also after the '
       'app is gone', () {
-    final (:container, :drag) = _start();
+    final (:container, :drag) = startDrag();
 
     drag.forget();
     expect(container.read(cardDragProvider), isNull);

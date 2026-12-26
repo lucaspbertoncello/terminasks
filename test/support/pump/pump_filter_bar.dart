@@ -17,14 +17,14 @@ import '../look/today_scene.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
 
-/// A bar of filters on the screen: what it shows, which a test may change, what
-/// it asked for, in order, and the facets it wanted the counts of.
+/// A bar of filters on the screen: what it shows, which a test may change, and
+/// what it asked for, in order.
 typedef ShownFilterBar = ({
   ValueNotifier<BoardFilter> filter,
   ValueNotifier<OpenFacet?> openFacet,
   FocusNode search,
+  FocusNode categoryList,
   List<String> asks,
-  Set<FilterFacet> counted,
 });
 
 /// Where today's app has the bar, in a window of 1920.
@@ -54,12 +54,13 @@ ShownFilterBar newFilterBar({
     filter: ValueNotifier(filter),
     openFacet: ValueNotifier(openFacet),
     search: FocusNode(),
+    categoryList: FocusNode(),
     asks: <String>[],
-    counted: <FilterFacet>{},
   );
   addTearDown(shown.filter.dispose);
   addTearDown(shown.openFacet.dispose);
   addTearDown(shown.search.dispose);
+  addTearDown(shown.categoryList.dispose);
   return shown;
 }
 
@@ -83,7 +84,7 @@ FilterBar _filterBar(
   List<Category> categories,
   List<Task> tasks,
 ) {
-  final (:filter, :openFacet, :search, :asks, :counted) = shown;
+  final (:filter, :openFacet, :search, :categoryList, :asks) = shown;
   final ids = categoryIds(categories);
   void change(String ask, BoardFilter next) {
     asks.add(ask);
@@ -93,9 +94,14 @@ FilterBar _filterBar(
   return FilterBar(
     filter: filter.value,
     categories: categories,
-    countsOf: (facet) {
-      counted.add(facet);
-      return filterCounts(tasks, filter.value, facet, categoryIds: ids);
+    counts: switch (openFacet.value) {
+      null => const {},
+      (:final facet, isByKeyboard: _) => filterCounts(
+        tasks,
+        filter.value,
+        facet,
+        categoryIds: ids,
+      ),
     },
     count: filterCountText(
       shown: tasks
@@ -117,6 +123,7 @@ FilterBar _filterBar(
     onSearch: (text) => change('search $text', filter.value.withText(text)),
     onLeaveSearch: () => asks.add('leave search'),
     searchFocus: search,
+    categoryListFocus: categoryList,
   );
 }
 

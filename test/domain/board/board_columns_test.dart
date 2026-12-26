@@ -15,14 +15,12 @@ List<BoardColumn> _columns(
   Iterable<Task> tasks, {
   BoardFilter filter = BoardFilter.empty,
   Set<String> alwaysKept = const {},
-  bool showsEmptyLate = false,
 }) {
   return boardColumns(
     tasks,
     filter,
     categoryIds: const {},
     alwaysKept: alwaysKept,
-    showsEmptyLate: showsEmptyLate,
   );
 }
 
@@ -117,12 +115,6 @@ void main() {
     expect(columns.expand((column) => column.tasks), isEmpty);
   });
 
-  test('the empty late column comes back when asked for', () {
-    final columns = _columns(const [], showsEmptyLate: true);
-
-    expect(columns.map((column) => column.status), TaskStatus.values);
-  });
-
   test('a late column that the filter empties hides', () {
     final late = sampleTask().copyWith(status: TaskStatus.late);
 
@@ -137,12 +129,10 @@ void main() {
     ]);
   });
 
-  test('a status out of the filter has no column, even the empty late', () {
-    final columns = _columns(
-      [sampleTask()],
-      filter: BoardFilter.empty.toggled(FilterFacet.status, 'doing'),
-      showsEmptyLate: true,
-    );
+  test('a status out of the filter has no column', () {
+    final columns = _columns([
+      sampleTask(),
+    ], filter: BoardFilter.empty.toggled(FilterFacet.status, 'doing'));
 
     expect(columns.map((column) => column.status), [TaskStatus.doing]);
     expect(columns.single.tasks, isEmpty);

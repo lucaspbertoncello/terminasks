@@ -9,12 +9,14 @@ import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
+import 'package:terminasks/ui/board/filters/category_list_focus_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/close_filter_list.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
@@ -76,6 +78,8 @@ class BoardKeyActions {
         _ref
             .read(openFacetProvider.notifier)
             .open(FilterFacet.category, isByKeyboard: true);
+        // A list that was already open does not take the focus by itself.
+        giveFocus(_ref.read(categoryListFocusProvider));
       case ClearFilters():
         _clearFilters();
       case ToggleNotes():

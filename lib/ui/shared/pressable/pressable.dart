@@ -1,9 +1,7 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
-import 'package:terminasks/ui/shared/keys/is_enter.dart';
-import 'package:terminasks/ui/shared/keys/typed_character.dart';
+import 'package:terminasks/ui/shared/pressable/press_key.dart';
 import 'package:terminasks/ui/shared/pressable/pressable_semantics.dart';
 import 'package:terminasks/ui/shared/pressable/tap_inside.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
@@ -97,6 +95,16 @@ class _PressableState extends State<Pressable> {
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
 
   @override
+  void didUpdateWidget(Pressable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onPressed == null && oldWidget.onPressed != null) {
+      // As in a browser. On its own, Flutter would give the focus back to who
+      // had it before, as the search, and the next key would go there.
+      _focus.unfocus();
+    }
+  }
+
+  @override
   void dispose() {
     _ownFocus.dispose();
     super.dispose();
@@ -123,7 +131,11 @@ class _PressableState extends State<Pressable> {
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
-          onKeyEvent: _hear,
+          onKeyEvent: (_, event) => hearPressKey(
+            event,
+            isLink: widget.isLink,
+            onPressed: widget.onPressed,
+          ),
           child: FocusableActionDetector(
             focusNode: _focus,
             enabled: isEnabled && widget.isFocusable,
@@ -176,24 +188,4 @@ class _PressableState extends State<Pressable> {
     (_) => widget.onPressed?.call(),
     isInside: widget.isInside,
   );
-
-  /// Takes the repeats of a held key that presses. One that is only ignored goes
-  /// up to the shortcuts of the WidgetsApp, which press again. They would also
-  /// press a link with Space: its Enter is heard here.
-  KeyEventResult _hear(FocusNode node, KeyEvent event) {
-    final isSpace = event.logicalKey == LogicalKeyboardKey.space;
-    if (!isEnter(event) && (widget.isLink || !isSpace)) {
-      return KeyEventResult.ignored;
-    }
-    final presses =
-        widget.isLink &&
-        event is KeyDownEvent &&
-        !hasCommandKey(HardwareKeyboard.instance.logicalKeysPressed);
-    if (presses) {
-      widget.onPressed?.call();
-    }
-    return presses || event is KeyRepeatEvent
-        ? KeyEventResult.handled
-        : KeyEventResult.ignored;
-  }
 }
