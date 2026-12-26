@@ -3,6 +3,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_day_button.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_row.dart';
+import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -16,6 +17,7 @@ class AgendaHeader extends StatelessWidget {
     required this.today,
     required this.weights,
     required this.onOpenDay,
+    required this.gripBuilder,
     super.key,
   });
 
@@ -34,6 +36,10 @@ class AgendaHeader extends StatelessWidget {
   /// What a press on a day does.
   final ValueChanged<Day> onOpenDay;
 
+  /// Draws the border after each day but the last, which takes the mouse before
+  /// the days do.
+  final DayWidthGripBuilder gripBuilder;
+
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
@@ -46,6 +52,7 @@ class AgendaHeader extends StatelessWidget {
             height: metrics.snap(agendaHeaderHeight),
             child: AgendaRow(
               weights: weights,
+              gripBuilder: gripBuilder,
               corner: const SizedBox.expand(key: ValueKey('corner')),
               days: [
                 for (final day in days)

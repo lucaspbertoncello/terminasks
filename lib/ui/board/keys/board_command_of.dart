@@ -36,6 +36,11 @@ const Map<String, BoardCommand> _byCharacter = {
   'f': FilterByCategory(),
   'F': ClearFilters(),
   'b': ToggleNotes(),
+  '+': SizeHours(1),
+  '=': SizeHours(1),
+  '-': SizeHours(-1),
+  '_': SizeHours(-1),
+  '0': RestoreAgenda(),
   'v': SwitchView(isForward: true),
   'V': SwitchView(isForward: false),
   'c': SwitchTone(),
@@ -69,7 +74,11 @@ BoardCommand? boardCommandOf(
 }) {
   if (_byCharacter[typedCharacter(event, pressed: pressed)]
       case final command?) {
-    return command.isOfFilters && view == AppView.agenda ? null : command;
+    final isOfAnother = switch (view) {
+      AppView.board => command.isOfAgenda,
+      AppView.agenda => command.isOfFilters,
+    };
+    return isOfAnother ? null : command;
   }
   if (hasCommandKey(pressed)) {
     return null;

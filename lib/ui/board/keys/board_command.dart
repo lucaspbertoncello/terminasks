@@ -10,6 +10,9 @@ sealed class BoardCommand {
 
   /// Whether it is for the filters, which only the board has.
   bool get isOfFilters => false;
+
+  /// Whether it is for the size of the hours, which only the agenda has.
+  bool get isOfAgenda => false;
 }
 
 /// Goes from the selected card to another one.
@@ -127,6 +130,31 @@ final class SwitchView extends BoardCommand {
 
   /// Whether it goes to the next view.
   final bool isForward;
+}
+
+/// Makes the hours of the agenda taller or shorter.
+final class SizeHours extends BoardCommand {
+  /// Creates the command that makes them [steps] taller, or shorter when it is
+  /// negative.
+  const SizeHours(this.steps);
+
+  /// How many steps there are to the new height.
+  final int steps;
+
+  @override
+  bool get mayRepeat => true;
+
+  @override
+  bool get isOfAgenda => true;
+}
+
+/// Goes back to the standard size of the agenda.
+final class RestoreAgenda extends BoardCommand {
+  /// Creates the command.
+  const RestoreAgenda();
+
+  @override
+  bool get isOfAgenda => true;
 }
 
 /// Opens the panel of the notes, or closes it.

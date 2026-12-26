@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
+import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -14,6 +15,7 @@ class AgendaRow extends StatelessWidget {
     required this.weights,
     required this.corner,
     required this.days,
+    this.gripBuilder,
     super.key,
   });
 
@@ -25,6 +27,10 @@ class AgendaRow extends StatelessWidget {
 
   /// What goes in each day.
   final List<Widget> days;
+
+  /// Draws, over the days, the border after each one but the last. Without it
+  /// they are not dragged here.
+  final DayWidthGripBuilder? gripBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +60,16 @@ class AgendaRow extends StatelessWidget {
                 width: edges[index + 1] - edges[index],
                 child: FocusPlace(index, child: day),
               ),
+            if (gripBuilder case final gripBuilder?)
+              for (var border = 0; border < days.length - 1; border++)
+                Positioned(
+                  left:
+                      edges[border + 1] - metrics.snap(DayWidthGrip.beforeLine),
+                  top: 0,
+                  bottom: 0,
+                  width: metrics.snap(DayWidthGrip.width),
+                  child: gripBuilder(border, edges),
+                ),
           ],
         );
       },

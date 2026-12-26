@@ -27,9 +27,14 @@ base class MouseInHand {
 
   /// Takes the mouse to [place], with what it has.
   Future<void> bringMouseTo(Offset place) async {
-    _place = place;
-    await _mouse.moveTo(place);
+    await slipMouseTo(place);
     await tester.pump();
+  }
+
+  /// Takes the mouse to [place] before the next frame.
+  Future<void> slipMouseTo(Offset place) {
+    _place = place;
+    return _mouse.moveTo(place);
   }
 
   /// The system takes the mouse away.

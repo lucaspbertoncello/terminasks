@@ -4,6 +4,9 @@ import 'package:terminasks/ui/agenda/agenda_header.dart';
 import 'package:terminasks/ui/agenda/agenda_pane.dart';
 import 'package:terminasks/ui/agenda/agenda_strip.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
+import 'package:terminasks/ui/agenda/grid/agenda_hours.dart';
+import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
+import 'package:terminasks/ui/agenda/resize/hour_height_grip.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -32,12 +35,19 @@ class AgendaBody extends StatelessWidget {
         height: headerHeight(metrics),
         child: FocusPlace(
           0,
-          child: AgendaHeader(
-            days: days,
-            openDay: openDay,
-            today: pane.today,
-            weights: weights,
-            onOpenDay: pane.onOpenDay,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AgendaHeader(
+                days: days,
+                openDay: openDay,
+                today: pane.today,
+                weights: weights,
+                onOpenDay: pane.onOpenDay,
+                gripBuilder: _gripOf,
+              ),
+              if (pane.isSizing) const MouseRegion(),
+            ],
           ),
         ),
       ),
@@ -45,21 +55,38 @@ class AgendaBody extends StatelessWidget {
         fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
-          _Days(pane: pane, weights: weights),
+          _Days(pane: pane, weights: weights, gripBuilder: _gripOf),
           if (pane.overDays case final overDays?)
             Positioned.fill(child: overDays),
+          // It takes the mouse from what is below.
+          if (pane.isSizing) const Positioned.fill(child: MouseRegion()),
         ],
       ),
+    );
+  }
+
+  Widget _gripOf(int border, List<double> edges) {
+    return DayWidthGrip(
+      border: border,
+      edges: edges,
+      onDayWidths: pane.onDayWidths,
+      onStart: pane.onResizeStart,
+      onEnd: pane.onResizeEnd,
     );
   }
 }
 
 // The strips and, below them, the hours.
 class _Days extends StatelessWidget {
-  const _Days({required this.pane, required this.weights});
+  const _Days({
+    required this.pane,
+    required this.weights,
+    required this.gripBuilder,
+  });
 
   final AgendaPane pane;
   final List<double> weights;
+  final DayWidthGripBuilder gripBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +115,37 @@ class _Days extends StatelessWidget {
               now: pane.now,
               hourHeight: size.hourHeight,
               weights: weights,
+              hours: _Hours(pane: pane),
+              gripBuilder: gripBuilder,
               blockBuilder: pane.blockBuilder,
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+// The names of the hours, by which their height is dragged.
+class _Hours extends StatelessWidget {
+  const _Hours({required this.pane});
+
+  final AgendaPane pane;
+
+  @override
+  Widget build(BuildContext context) {
+    final AgendaPane(:week, :size) = pane;
+    return HourHeightGrip(
+      hourHeight: size.hourHeight,
+      onHourHeight: pane.onHourHeight,
+      onStart: pane.onResizeStart,
+      onEnd: pane.onResizeEnd,
+      builder: ({required isLit}) => AgendaHours(
+        key: const ValueKey('hours'),
+        firstHour: week.firstHour,
+        hourHeight: size.hourHeight,
+        isLit: isLit,
+      ),
     );
   }
 }

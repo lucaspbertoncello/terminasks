@@ -7,8 +7,6 @@ import 'package:terminasks/ui/board/keys/board_command_of.dart';
 import '../../../support/input/key_press.dart';
 import '../../../support/input/press_character.dart';
 
-final Set<LogicalKeyboardKey> _shift = {LogicalKeyboardKey.shiftLeft};
-
 /// What a [command] asks for, in words.
 String? _wordsOf(BoardCommand? command) {
   return switch (command) {
@@ -30,6 +28,7 @@ String? _wordsOf(BoardCommand? command) {
     SwitchSound() => 'sound',
     ShowHelp() => 'help',
     LetGo() => 'let go',
+    SizeHours() || RestoreAgenda() => 'size',
     SwitchView(:final isForward) => isForward ? 'view on' : 'view back',
   };
 }
@@ -116,7 +115,7 @@ void main() {
 
   test('Shift turns the arrows to the sides into moves of the task', () {
     String? withShift(LogicalKeyboardKey key) {
-      return _askedByKey(key, pressed: _shift);
+      return _askedByKey(key, pressed: {LogicalKeyboardKey.shiftLeft});
     }
 
     expect(withShift(LogicalKeyboardKey.arrowLeft), 'task back');

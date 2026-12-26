@@ -11,6 +11,7 @@ import '../support/clock/running_clock.dart';
 import '../support/input/click_on.dart';
 import '../support/input/turn_wheel.dart';
 import '../support/platform/on_windows.dart';
+import '../support/pump/agenda_middle.dart';
 import '../support/pump/pump_agenda_day.dart';
 import '../support/sound/play_nothing.dart';
 import '../support/sound/recorded_sounds.dart';
@@ -51,14 +52,14 @@ void main() {
     expect(sounds.asked, [AppSound.tick]);
   }, variant: onWindows);
 
-  testWidgets('the standard size leaves the scroll where it is, also a while '
-      'later', (tester) async {
+  testWidgets('the standard size leaves in the middle the hour that was there, '
+      'also a while later', (tester) async {
     await _pumpTall(tester);
-    final place = agendaScroll(tester).pixels;
-    expect(place, greaterThan(0));
+    final hour = 14 + (agendaMiddle(tester) - heightOfHour(tester, 14)) / 60;
 
     await _restore(tester);
-    expect(agendaScroll(tester).pixels, place);
+    expect(heightOfHour(tester, hour), closeTo(agendaMiddle(tester), 1));
+    final place = agendaScroll(tester).pixels;
 
     await tester.pump(const Duration(minutes: 15));
     expect(agendaScroll(tester).pixels, place);

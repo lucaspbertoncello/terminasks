@@ -8,12 +8,12 @@ import 'package:terminasks/ui/board/day/day_turn_motion.dart';
 import 'package:terminasks/ui/board/day/day_turn_notices.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
-import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
+import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 
 /// Whether the day is turning on the screen: the keys, the form and the drag
@@ -50,8 +50,8 @@ class DayTurnNotifier extends Notifier<bool> {
     }
     ref
       ..listen(nowProvider, (_, _) => _check())
-      ..listen(cardDragProvider, (_, drag) {
-        if (drag == null) {
+      ..listen(draggingProvider, (_, isDragging) {
+        if (!isDragging) {
           // The stage hears it too, and puts the card in its place before.
           scheduleMicrotask(_check);
         }
@@ -75,10 +75,11 @@ class DayTurnNotifier extends Notifier<bool> {
     }
   }
 
-  /// Turns the day if the clock is on another one, unless a card is in the
-  /// hand: then it does so once the card is back.
+  /// Turns the day if the clock is on another one, unless something is in the
+  /// hand: then it does so once that is back, or saved where it was left. The
+  /// other week that a sunday opens would end the drag of a block.
   void _check() {
-    if (!ref.mounted || _isAtWork || ref.read(cardDragProvider) != null) {
+    if (!ref.mounted || _isAtWork || ref.read(draggingProvider)) {
       return;
     }
     final day = Day.of(ref.read(nowProvider));
