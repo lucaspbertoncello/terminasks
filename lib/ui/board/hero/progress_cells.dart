@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/domain/calendar/spoken_day.dart';
+import 'package:terminasks/domain/board/board_labels.dart';
 import 'package:terminasks/domain/tasks/day_progress.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';

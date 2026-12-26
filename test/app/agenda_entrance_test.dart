@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/columns/board_columns_view.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/input/turn_wheel.dart';
 import '../support/pixels/opacity_around.dart';
@@ -23,7 +23,7 @@ const Curve _glide = Cubic(0.16, 1, 0.3, 1);
 }
 
 Future<void> _show(WidgetTester tester, AppView view) {
-  tester.container().read(viewProvider.notifier).show(view);
+  tester.container().read(viewActionsProvider).show(view);
   return tester.pump();
 }
 

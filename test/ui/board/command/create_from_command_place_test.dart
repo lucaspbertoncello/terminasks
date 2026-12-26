@@ -8,7 +8,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../../support/database/create_by_command_scene.dart';
 import '../../../support/sound/recorded_sounds.dart';
@@ -128,7 +128,7 @@ void main() {
         ),
         (
           'went to another view',
-          (it) => it.read(viewProvider.notifier).show(AppView.agenda),
+          (it) => it.read(viewActionsProvider).show(AppView.agenda),
           null,
         ),
         (

@@ -16,7 +16,7 @@ import 'package:terminasks/ui/heatmap/heatmap_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 /// The last map that was read, with the categories there were.
 typedef _ShownHeatmap = ({Heatmap heatmap, List<Category> categories});
@@ -83,7 +83,7 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
         onClearCategories: () => _choose((choice) => choice.clearCategories()),
         onChooseMonth: _chooseMonth,
         onOpenDay: _openDay,
-        onOpenBoard: () => ref.read(viewProvider.notifier).show(AppView.board),
+        onOpenBoard: () => ref.read(viewActionsProvider).show(AppView.board),
       ),
     );
   }

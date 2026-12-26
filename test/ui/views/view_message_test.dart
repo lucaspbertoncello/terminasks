@@ -4,6 +4,7 @@ import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/database/board_container.dart';
@@ -50,7 +51,7 @@ void main() {
       (AppView.heatmap, 'ver: heatmap'),
       (AppView.board, 'ver: status'),
     ]) {
-      container.read(viewProvider.notifier).show(view);
+      container.read(viewActionsProvider).show(view);
 
       await _expectSaid(
         tester,
@@ -69,7 +70,7 @@ void main() {
       FakeSettingsRepository(failure: Exception('disk full')),
     );
 
-    container.read(viewProvider.notifier).show(AppView.agenda);
+    container.read(viewActionsProvider).show(AppView.agenda);
     await tester.pump(Duration.zero);
 
     expect(container.read(viewProvider), AppView.agenda);
@@ -93,7 +94,7 @@ void main() {
         ),
       );
 
-      container.read(viewProvider.notifier)
+      container.read(viewActionsProvider)
         ..show(AppView.agenda)
         ..show(AppView.board);
       await tester.pump(Duration.zero);

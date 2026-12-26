@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/shell/app_mode_provider.dart';
 import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/database/board_container.dart';
@@ -49,7 +50,7 @@ void main() {
         isStretching: false,
       );
     expect(container.read(draggingProvider), isTrue);
-    final views = container.read(viewProvider.notifier)..show(AppView.agenda);
+    final views = container.read(viewActionsProvider)..show(AppView.agenda);
     expect(container.read(viewProvider), AppView.board);
 
     block.cancel();

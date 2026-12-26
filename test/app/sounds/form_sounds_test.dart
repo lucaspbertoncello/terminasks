@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
-import 'package:terminasks/ui/sound/sound_on_provider.dart';
+import 'package:terminasks/ui/sound/sound_actions_provider.dart';
 
 import '../../support/database/refused_writes.dart';
 import '../../support/input/has_focus.dart';
@@ -160,5 +160,5 @@ void main() {
 
 /// The key is of the board, and the form is open over it.
 Future<void> _turnSoundOff(WidgetTester tester) {
-  return tester.container().read(soundOnProvider.notifier).turn(isOn: false);
+  return tester.container().read(soundActionsProvider).turn(isOn: false);
 }

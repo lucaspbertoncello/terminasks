@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
@@ -46,7 +46,7 @@ void main() {
     final motion = FakeTurnMotion(
       onAsked: (_) => sounds.play(AppSound.lateArrival),
     );
-    scene.container.read(dayTurnProvider.notifier).attach(motion);
+    scene.container.read(dayTurningProvider.notifier).attach(motion);
 
     await scene.reach(_midnight);
 

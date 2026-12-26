@@ -1,9 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/agenda/agenda_dragging_provider.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/agenda/resize/agenda_resize_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
-import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
 
 /// What the hand of the person does with the size of the agenda: takes the
@@ -23,11 +24,13 @@ class AgendaResizeHand {
   final WindowCursorNotifier _cursor;
 
   /// Takes it, with [cursor] over the whole window from now on. Gives whether
-  /// it may be taken: nothing else is dragged, nor opened over the agenda since
-  /// the press.
+  /// it may be taken: nothing else of the agenda is dragged, nor opened over it
+  /// since the press, and the day does not turn.
   bool take(MouseCursor cursor) {
     final layer = _ref.read(openLayerProvider);
-    if (_ref.read(draggingProvider) || (layer != null && layer.coversWindow)) {
+    if (_ref.read(agendaDraggingProvider) ||
+        _ref.read(dayTurningProvider) ||
+        (layer != null && layer.coversWindow)) {
       return false;
     }
     _cursor.hold(cursor);

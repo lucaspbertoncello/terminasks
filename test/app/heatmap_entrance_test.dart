@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/columns/board_columns_view.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_entrance.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/heatmap/coming_days.dart';
 import '../support/heatmap/shown_heatmap.dart';
@@ -21,7 +21,7 @@ const Curve _glide = Cubic(0.16, 1, 0.3, 1);
 const Rect _place = Rect.fromLTWH(16, 229, 1888, 801);
 
 Future<void> _show(WidgetTester tester, AppView view) async {
-  tester.container().read(viewProvider.notifier).show(view);
+  tester.container().read(viewActionsProvider).show(view);
   await waitForDatabase(tester);
 }
 

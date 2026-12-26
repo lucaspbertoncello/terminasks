@@ -6,7 +6,7 @@ import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -113,7 +113,7 @@ Future<void> letNoticesLeave(WidgetTester tester) {
 /// What the tests of the turn of the day ask of the app.
 extension TurnScene on ProviderContainer {
   /// Whether the day is turning on the screen.
-  bool get isTurning => read(dayTurnProvider);
+  bool get isTurning => read(dayTurningProvider);
 
   /// The code of the open day.
   String get openCode => read(openDayProvider).code;

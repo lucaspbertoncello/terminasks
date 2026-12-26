@@ -9,6 +9,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../support/heatmap/heatmap_keys.dart';
@@ -48,7 +49,7 @@ void main() {
     await pressInApp(tester, writes('d'));
     expect(container.read(openLayerProvider), isNotNull);
 
-    container.read(viewProvider.notifier).show(AppView.heatmap);
+    container.read(viewActionsProvider).show(AppView.heatmap);
     await settleLayer(tester);
     expect(container.read(openLayerProvider), isNull);
     await pressInApp(tester, writes('s'));
@@ -74,7 +75,7 @@ void main() {
     await settleLayer(tester);
     expect(container.read(openFacetProvider), isNotNull);
     expect(filterList, findsOneWidget);
-    container.read(viewProvider.notifier).show(AppView.board);
+    container.read(viewActionsProvider).show(AppView.board);
     await settleLayer(tester);
 
     expect(container.read(openFacetProvider), isNull);

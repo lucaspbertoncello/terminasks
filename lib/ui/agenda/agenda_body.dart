@@ -1,12 +1,16 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/agenda/agenda_block.dart';
+import 'package:terminasks/domain/agenda/agenda_day.dart';
+import 'package:terminasks/domain/agenda/agenda_size.dart';
+import 'package:terminasks/domain/agenda/agenda_week.dart';
+import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/ui/agenda/agenda_days.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_header.dart';
-import 'package:terminasks/ui/agenda/agenda_pane.dart';
-import 'package:terminasks/ui/agenda/agenda_strip.dart';
-import 'package:terminasks/ui/agenda/grid/agenda_grid.dart';
 import 'package:terminasks/ui/agenda/grid/agenda_hours.dart';
 import 'package:terminasks/ui/agenda/resize/day_width_grip.dart';
 import 'package:terminasks/ui/agenda/resize/hour_height_grip.dart';
+import 'package:terminasks/ui/agenda/resize/size_drag.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -17,20 +21,78 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// Each one has its height from the outside, so that the area can measure it
 /// before it is laid out; what depends on the width is inside.
 class AgendaBody extends StatelessWidget {
-  /// Creates what scrolls in [pane].
-  const AgendaBody({required this.pane, super.key});
+  /// Creates what scrolls of [week].
+  const AgendaBody({
+    required this.week,
+    required this.openDay,
+    required this.today,
+    required this.now,
+    required this.size,
+    required this.controller,
+    required this.onOpenDay,
+    required this.onHourHeight,
+    required this.onDayWidths,
+    required this.onResizeStart,
+    required this.onResizeEnd,
+    required this.blockBuilder,
+    required this.chipBuilder,
+    required this.isSizing,
+    required this.overDays,
+    super.key,
+  });
 
-  /// The pane that has it.
-  final AgendaPane pane;
+  /// What the agenda shows.
+  final AgendaWeek week;
+
+  /// The day that is marked as open.
+  final Day openDay;
+
+  /// The day of the star and of the line of now.
+  final Day today;
+
+  /// The moment of the line of now.
+  final DateTime now;
+
+  /// How big the hours and the days are.
+  final AgendaSize size;
+
+  /// Who scrolls it.
+  final ScrollController controller;
+
+  /// What a press on a day of the header does.
+  final ValueChanged<Day> onOpenDay;
+
+  /// What dragging the hours does, with the pixels that each one should have.
+  final ValueChanged<double> onHourHeight;
+
+  /// What dragging the border of a day does, with the pixels of the seven.
+  final ValueChanged<List<double>> onDayWidths;
+
+  /// What the start of either drag does.
+  final SizeDragStart onResizeStart;
+
+  /// What its end does.
+  final SizeDragEnd onResizeEnd;
+
+  /// Draws a block, which fills the frame that it gets.
+  final Widget Function(AgendaBlock block) blockBuilder;
+
+  /// Draws a chip of a strip, which fills the box that it gets.
+  final Widget Function(AgendaChip chip, {required bool isLate}) chipBuilder;
+
+  /// Whether either drag is under way: nothing under the mouse lights up.
+  final bool isSizing;
+
+  /// What goes over the strips and the hours, as large as both, or null.
+  final Widget? overDays;
 
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
-    final AgendaPane(:week, :openDay, :size) = pane;
     final weights = size.weightsFor(openDay);
     final days = [for (final day in week.days) day.day];
     return TerminalScrollArea(
-      controller: pane.controller,
+      controller: controller,
       header: SizedBox(
         height: headerHeight(metrics),
         child: FocusPlace(
@@ -41,12 +103,12 @@ class AgendaBody extends StatelessWidget {
               AgendaHeader(
                 days: days,
                 openDay: openDay,
-                today: pane.today,
+                today: today,
                 weights: weights,
-                onOpenDay: pane.onOpenDay,
+                onOpenDay: onOpenDay,
                 gripBuilder: _gripOf,
               ),
-              if (pane.isSizing) const MouseRegion(),
+              if (isSizing) const MouseRegion(),
             ],
           ),
         ),
@@ -55,11 +117,21 @@ class AgendaBody extends StatelessWidget {
         fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
-          _Days(pane: pane, weights: weights, gripBuilder: _gripOf),
-          if (pane.overDays case final overDays?)
-            Positioned.fill(child: overDays),
+          AgendaDays(
+            week: week,
+            openDay: openDay,
+            today: today,
+            now: now,
+            hourHeight: size.hourHeight,
+            weights: weights,
+            hours: _Hours(body: this),
+            gripBuilder: _gripOf,
+            blockBuilder: blockBuilder,
+            chipBuilder: chipBuilder,
+          ),
+          if (overDays case final overDays?) Positioned.fill(child: overDays),
           // It takes the mouse from what is below.
-          if (pane.isSizing) const Positioned.fill(child: MouseRegion()),
+          if (isSizing) const Positioned.fill(child: MouseRegion()),
         ],
       ),
     );
@@ -69,120 +141,32 @@ class AgendaBody extends StatelessWidget {
     return DayWidthGrip(
       border: border,
       edges: edges,
-      onDayWidths: pane.onDayWidths,
-      onStart: pane.onResizeStart,
-      onEnd: pane.onResizeEnd,
-    );
-  }
-}
-
-// The strips and, below them, the hours.
-class _Days extends StatelessWidget {
-  const _Days({
-    required this.pane,
-    required this.weights,
-    required this.gripBuilder,
-  });
-
-  final AgendaPane pane;
-  final List<double> weights;
-  final DayWidthGripBuilder gripBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    final AgendaPane(:week, :size) = pane;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Not a text: a part of the gabarito has no key around it.
-        if (week.hasAnyTime)
-          _Strip(key: const ValueKey(false), pane: pane, isLate: false),
-        if (week.hasLate)
-          _Strip(key: const ValueKey(true), pane: pane, isLate: true),
-        SizedBox(
-          height: hoursHeight((
-            firstHour: week.firstHour,
-            hourHeight: size.hourHeight,
-          ), metrics),
-          child: FocusPlace(
-            3,
-            child: AgendaGrid(
-              week: week,
-              openDay: pane.openDay,
-              today: pane.today,
-              now: pane.now,
-              hourHeight: size.hourHeight,
-              weights: weights,
-              hours: _Hours(pane: pane),
-              gripBuilder: gripBuilder,
-              blockBuilder: pane.blockBuilder,
-            ),
-          ),
-        ),
-      ],
+      onDayWidths: onDayWidths,
+      onStart: onResizeStart,
+      onEnd: onResizeEnd,
     );
   }
 }
 
 // The names of the hours, by which their height is dragged.
 class _Hours extends StatelessWidget {
-  const _Hours({required this.pane});
+  const _Hours({required this.body});
 
-  final AgendaPane pane;
+  final AgendaBody body;
 
   @override
   Widget build(BuildContext context) {
-    final AgendaPane(:week, :size) = pane;
+    final AgendaBody(:week, :size) = body;
     return HourHeightGrip(
       hourHeight: size.hourHeight,
-      onHourHeight: pane.onHourHeight,
-      onStart: pane.onResizeStart,
-      onEnd: pane.onResizeEnd,
+      onHourHeight: body.onHourHeight,
+      onStart: body.onResizeStart,
+      onEnd: body.onResizeEnd,
       builder: ({required isLit}) => AgendaHours(
         key: const ValueKey('hours'),
         firstHour: week.firstHour,
         hourHeight: size.hourHeight,
         isLit: isLit,
-      ),
-    );
-  }
-}
-
-// One of the two strips, as high as its fullest day.
-class _Strip extends StatelessWidget {
-  const _Strip({required this.pane, required this.isLate, super.key});
-
-  static const String _anyTimeLabel = 'qualquer hora';
-  static const String _lateLabel = 'atraso';
-
-  final AgendaPane pane;
-  final bool isLate;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
-    final AgendaPane(:week, :openDay, :size) = pane;
-    return SizedBox(
-      height: isLate ? lateHeight(week, metrics) : anyTimeHeight(week, metrics),
-      child: FocusPlace(
-        isLate ? 2 : 1,
-        child: AgendaStrip(
-          key: ValueKey(isLate ? 'late' : 'anyTime'),
-          label: isLate ? _lateLabel : _anyTimeLabel,
-          isLate: isLate,
-          chips: [
-            for (final day in week.days)
-              if (isLate)
-                [for (final task in day.late) (task: task, outcome: null)]
-              else
-                day.anyTime,
-          ],
-          openIndex: week.days.indexWhere((day) => day.day == openDay),
-          weights: size.weightsFor(openDay),
-          chipBuilder: pane.chipBuilder,
-        ),
       ),
     );
   }

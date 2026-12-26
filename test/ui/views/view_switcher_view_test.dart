@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 import 'package:terminasks/ui/views/view_switcher_view.dart';
 
@@ -51,7 +52,7 @@ void main() {
     final container = await _pump(tester);
 
     for (final view in AppView.values) {
-      container.read(viewProvider.notifier).show(view);
+      container.read(viewActionsProvider).show(view);
       await tester.pumpAndSettle();
 
       await clickOn(tester, viewOption(view));
@@ -67,7 +68,7 @@ void main() {
   ) async {
     final container = await _pump(tester);
 
-    container.read(viewProvider.notifier).show(AppView.agenda);
+    container.read(viewActionsProvider).show(AppView.agenda);
     await tester.pumpAndSettle();
 
     expect(_markerLeft(tester), _optionLeft(tester, AppView.agenda));

@@ -13,11 +13,11 @@ import 'package:terminasks/ui/font/font_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/sound/sound_on_provider.dart';
+import 'package:terminasks/ui/sound/sound_actions_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 /// Does what was typed in the command line. What a key also does is asked of the
 /// same provider.
@@ -61,7 +61,7 @@ class CommandRunner {
         final tones = _ref.read(toneProvider.notifier);
         await (tone == null ? tones.toggle() : tones.use(tone));
       case SoundRequest(:final isOn):
-        final sound = _ref.read(soundOnProvider.notifier);
+        final sound = _ref.read(soundActionsProvider);
         await (isOn == null ? sound.toggle() : sound.turn(isOn: isOn));
     }
   }
@@ -89,7 +89,7 @@ class CommandRunner {
   }
 
   void _show(AppView? view) {
-    final views = _ref.read(viewProvider.notifier);
+    final views = _ref.read(viewActionsProvider);
     view == null ? views.step(isForward: true) : views.show(view);
   }
 

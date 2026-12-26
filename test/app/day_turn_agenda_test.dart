@@ -1,42 +1,14 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/settings/setting_key.dart';
-import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 
-import '../support/clock/moved_clock.dart';
 import '../support/drag/block_in_hand.dart';
-import '../support/drag/size_in_hand.dart';
-import '../support/drag/size_of_agenda.dart';
 import '../support/fakes/watched_tasks_repository.dart';
+import '../support/motion/held_turn.dart';
 import '../support/motion/last_minute.dart';
 import '../support/platform/on_windows.dart';
-import '../support/tasks/agenda_tasks.dart';
-
-const String _turned = 'virou o dia: 1 tarefa foi para atrasado';
-
-/// Shows the agenda at the last minute of [day], with `noon` from 12:00 to
-/// 14:00 of it.
-Future<(ProviderContainer, MovedClock)> _pumpEndOf(
-  WidgetTester tester,
-  Day day,
-) {
-  return pumpLastMinute(
-    tester,
-    view: AppView.agenda,
-    start: DateTime(day.year, day.month, day.dayOfMonth, 23, 59),
-    tasks: [timedTask('noon', start: 12, end: 14, day: day)],
-    overrides: [watchedTasksRepository()],
-  );
-}
-
-/// Takes the clock to the midnight after [day], and lets the app read it.
-Future<void> _passMidnight(WidgetTester tester, MovedClock clock, Day day) {
-  final next = day.addDays(1);
-  return clock.pass(tester, DateTime(next.year, next.month, next.dayOfMonth));
-}
+import '../support/pump/pump_agenda_day.dart';
 
 void main() {
   for (final (name, day) in [
@@ -50,11 +22,11 @@ void main() {
         'it is dropped, and only then the day turns, all of it', (
       tester,
     ) async {
-      final (container, clock) = await _pumpEndOf(tester, day);
+      final (container, clock) = await pumpEndOf(tester, day);
       final hand = await BlockInHand.take(tester, 'noon');
       await hand.bringBy(const Offset(0, 4 * quarterHeight));
 
-      await _passMidnight(tester, clock, day);
+      await passMidnight(tester, clock, day);
       await tester.pump();
       expect(agendaTargetOf(tester), '${day.code} 13:00-15:00');
       expect(container.read(todayProvider), day);
@@ -71,33 +43,77 @@ void main() {
       expect((task?.day, task?.lateFromDay), (next, day));
       expect(container.read(todayProvider), next);
       expect(container.openCode, next.code);
-      expect(container.toasts, [_turned]);
+      expect(container.toasts, [oneTurnedText]);
       expect(agendaDragOf(tester), isNull);
       await letNoticesLeave(tester);
     }, variant: onWindows);
 
-    testWidgets('the hours in the hand at the midnight of $name keep the size '
-        'that they are left in, and only then the day turns', (tester) async {
-      final (container, clock) = await _pumpEndOf(tester, day);
-      final hand = await SizeInHand.press(tester, onTheHours(tester));
-      await hand.bringBy(const Offset(0, 30));
-
-      await _passMidnight(tester, clock, day);
-      await tester.pump();
-      expect(isSizing(tester), isTrue);
+    testWidgets('while the turn of $name is being saved no block is taken, and '
+        'after it one is', (tester) async {
+      final (container, clock) = await pumpEndOf(tester, day);
+      final gate = holdWrites(container);
+      await passMidnight(tester, clock, day);
       expect(container.read(todayProvider), day);
-      expect(container.openCode, day.code);
+      final place = tester.getRect(agendaBlock('noon'));
 
-      await hand.bringBy(const Offset(0, 60));
-      await hand.drop();
+      for (final take in [BlockInHand.take, BlockInHand.stretch]) {
+        final idle = await take(tester, 'noon');
+        await idle.bringBy(const Offset(0, 4 * quarterHeight));
+        expect(agendaDragOf(tester), isNull);
+        expect(tester.getRect(agendaBlock('noon')), place);
+        await idle.loseMouse();
+      }
+
+      gate.complete();
       await settleTurn(tester);
-
-      expect(savedSettings(tester), [(SettingKey.agendaRowHeight, '64')]);
-      expect(agendaSizeOf(tester).hourHeight, 64);
-      expect(container.read(todayProvider), next);
       expect(container.openCode, next.code);
-      expect(container.toasts, [_turned]);
+      final hand = await BlockInHand.take(tester, 'next');
+      await hand.bringBy(const Offset(0, 4 * quarterHeight));
+      expect(agendaTargetOf(tester), '${next.code} 13:00-15:00');
+      await hand.drop();
+      await letNoticesLeave(tester);
+    }, variant: onWindows);
+
+    testWidgets('a block pressed before the midnight of $name is not taken '
+        'while the turn is being saved', (tester) async {
+      final (container, clock) = await pumpEndOf(tester, day);
+      final gate = holdWrites(container);
+      final hand = await BlockInHand.press(
+        tester,
+        tester.getCenter(agendaBlock('noon', 'title')),
+      );
+
+      await passMidnight(tester, clock, day);
+      await hand.bringBy(const Offset(20, 0));
+
+      expect(agendaDragOf(tester), isNull);
+      await hand.loseMouse();
+      gate.complete();
+      await settleTurn(tester);
       await letNoticesLeave(tester);
     }, variant: onWindows);
   }
+
+  // In a week that stays open, or the block leaves the screen with it.
+  testWidgets('a block pressed while the turn is being saved is not taken '
+      'after it either', (tester) async {
+    final (container, clock) = await pumpEndOf(tester, Day(2026, 12, 24));
+    final gate = holdWrites(container);
+    await passMidnight(tester, clock, Day(2026, 12, 24));
+    final hand = await BlockInHand.press(
+      tester,
+      tester.getCenter(agendaBlock('next', 'title')),
+    );
+
+    gate.complete();
+    await settleTurn(tester);
+    expect(container.isTurning, isFalse);
+    final place = tester.getRect(agendaBlock('next'));
+    await hand.bringBy(const Offset(0, 4 * quarterHeight));
+
+    expect(agendaDragOf(tester), isNull);
+    expect(tester.getRect(agendaBlock('next')), place);
+    await hand.loseMouse();
+    await letNoticesLeave(tester);
+  }, variant: onWindows);
 }

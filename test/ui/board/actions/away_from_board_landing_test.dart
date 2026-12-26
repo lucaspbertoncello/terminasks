@@ -16,7 +16,7 @@ import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
 import '../../../support/database/board_container.dart';
@@ -171,11 +171,11 @@ void main() {
       final ahead = Completer<void>();
       unawaited(container.read(writeQueueProvider).run(() => ahead.future));
       container
-          .read(viewProvider.notifier)
+          .read(viewActionsProvider)
           .show(AppView.values.firstWhere((other) => other != view));
 
       final change = scene.actions.toggle('t1');
-      container.read(viewProvider.notifier).show(view);
+      container.read(viewActionsProvider).show(view);
       ahead.complete();
       await change;
 

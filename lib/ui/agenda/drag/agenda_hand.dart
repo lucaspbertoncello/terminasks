@@ -3,16 +3,17 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/agenda/agenda_block.dart';
+import 'package:terminasks/ui/agenda/agenda_dragging_provider.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_aim.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag_provider.dart';
 import 'package:terminasks/ui/agenda/drag/agenda_drag_scroll.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/drag/drag_breaker.dart';
-import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -57,14 +58,14 @@ class AgendaHand {
   bool _isHolding = false;
 
   /// The [block] was pressed at [press]. Gives whether it may be dragged: there
-  /// is one drag at a time.
+  /// is one drag at a time, and none while the day turns.
   bool touch(
     AgendaBlock block, {
     required Offset press,
     required bool isStretching,
   }) {
     final aim = _findAim();
-    if (aim == null || _ref.read(draggingProvider)) {
+    if (aim == null || _isBusy) {
       return false;
     }
     _touched = (
@@ -152,11 +153,17 @@ class AgendaHand {
     });
   }
 
+  /// Whether something of the agenda is dragged, or the day turns: the week that
+  /// it may open would take the block out of the hand.
+  bool get _isBusy {
+    return _ref.read(agendaDraggingProvider) || _ref.read(dayTurningProvider);
+  }
+
   /// Whether nothing is over the agenda, which has the week that is open.
   bool _mayTake() {
     final layer = _ref.read(openLayerProvider);
     final shown = readGround().week.days.first.day;
-    return !_ref.read(draggingProvider) &&
+    return !_isBusy &&
         (layer == null || !layer.coversWindow) &&
         _ref.read(openDayProvider).weekStart == shown;
   }

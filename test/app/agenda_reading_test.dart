@@ -9,7 +9,7 @@ import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/database/fill_board.dart';
 import '../support/database/recorded_reads.dart';
@@ -93,7 +93,7 @@ void main() {
     expect(repository.asked, [_monday, _lastMonday]);
     expect(repository.letGo, isEmpty);
 
-    container.read(viewProvider.notifier).show(AppView.board);
+    container.read(viewActionsProvider).show(AppView.board);
     await waitForDatabase(tester);
     // A stream of the database ends in real time.
     await tester.runAsync(pumpEventQueue);
@@ -116,7 +116,7 @@ void main() {
       greaterThan(const Size.square(13).width),
     );
 
-    container.read(viewProvider.notifier).show(AppView.board);
+    container.read(viewActionsProvider).show(AppView.board);
     await tester.pump();
 
     expect(agendaPane, findsNothing);

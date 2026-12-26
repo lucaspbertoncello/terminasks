@@ -82,7 +82,11 @@ class AgendaTaskBlock extends StatelessWidget {
             onPress: (event) => _press(event, places),
             builder: (_, {required isHovered, required isFocused}) {
               return AgendaBlockFace(
-                item: this,
+                block: block,
+                category: category,
+                now: now,
+                isPopping: isPopping,
+                onToggle: onToggle,
                 places: places,
                 isHovered: isHovered,
                 isRinged: isSelected || isFocused,
