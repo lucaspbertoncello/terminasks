@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/cursor/cursor_walk_provider.dart';
@@ -17,6 +18,7 @@ import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
+import 'package:terminasks/ui/heatmap/heatmap_walk_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
@@ -26,16 +28,22 @@ import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Does what the keys ask of the board. What acts on a task is only heard while
-/// no task on the screen is selected, and editing not even that.
+/// no task on the screen is selected, and editing not even that. On the heatmap,
+/// which has no task to select, what goes from card to card goes from day to
+/// day, and editing goes to the board.
 class BoardKeyActions {
   /// Creates the actions over the providers of the app.
   const BoardKeyActions(this._ref);
 
   final Ref _ref;
 
+  bool get _isOnHeatmap => _ref.read(viewProvider) == AppView.heatmap;
+
   /// Does [command].
   void run(BoardCommand command) {
     switch (command) {
+      case MoveCursor(:final move) when _isOnHeatmap:
+        _ref.read(heatmapWalkProvider).walk(move);
       case MoveCursor(:final move):
         _ref.read(cursorWalkProvider).walk(move);
       case GoDays(:final count):
@@ -45,6 +53,8 @@ class BoardKeyActions {
         _open(monday.addDays(weekday - DateTime.monday));
       case GoToToday():
         _open(_ref.read(todayProvider));
+      case EditTask() when _isOnHeatmap:
+        _ref.read(viewProvider.notifier).show(AppView.board);
       case TaskCommand():
         if (_ref.read(selectedCardProvider) case final task?) {
           _runOn(task, command);

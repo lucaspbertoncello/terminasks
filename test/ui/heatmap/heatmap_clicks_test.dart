@@ -62,8 +62,8 @@ void main() {
     expect(sounds.asked, [AppSound.navigate]);
   });
 
-  testWidgets('the name of the open month chooses it, and leaves the day '
-      'open', (tester) async {
+  testWidgets('the name of the open month chooses it, leaves the day open and '
+      'is heard', (tester) async {
     final container = await pumpHeatmap(
       tester,
       choice: const HeatChoice(unit: HeatUnit.day),
@@ -74,7 +74,7 @@ void main() {
 
     expect(container.read(openDayProvider), measuredToday);
     expect(heatmapOnScreen(tester)?.title, 'dezembro de 2026');
-    expect(sounds.asked, isEmpty);
+    expect(sounds.asked, [AppSound.tick]);
   });
 
   for (final (arrow, from, to) in [
@@ -84,17 +84,21 @@ void main() {
     ('previousYear', Day(1, 5, 13), Day(1, 5, 13)),
     ('nextYear', Day(9998, 5, 13), Day(9998, 5, 13)),
   ]) {
-    testWidgets('$arrow goes from $from to $to', (tester) async {
-      final container = await pumpHeatmap(tester);
+    testWidgets('$arrow goes from $from to $to, and is heard', (tester) async {
+      final container = await pumpHeatmap(tester, playSound: sounds.play);
       container.read(openDayProvider.notifier).open(from);
       await waitForDatabase(tester);
       expect(toolsOnScreen(tester).year, from.year);
+      sounds.clear();
 
       await clickInHeatmap(tester, toolsPart(arrow));
 
       expect(container.read(openDayProvider), to);
       expect(heatmapOnScreen(tester)?.openDay, to);
       expect(toolsOnScreen(tester).year, to.year);
+      expect(sounds.asked, [
+        if (from == to) AppSound.tick else AppSound.navigate,
+      ]);
     });
   }
 

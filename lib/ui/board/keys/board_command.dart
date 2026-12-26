@@ -15,7 +15,8 @@ sealed class BoardCommand {
   bool get isOfAgenda => false;
 }
 
-/// Goes from the selected card to another one.
+/// Goes from the selected card to another one, or, on the heatmap, from the
+/// open day to another one.
 final class MoveCursor extends BoardCommand {
   /// Creates the command that goes by [move].
   const MoveCursor(this.move);
@@ -77,7 +78,7 @@ final class ToggleTask extends TaskCommand {
   const ToggleTask();
 }
 
-/// Opens the form of the selected task.
+/// Opens the form of the selected task, or, on the heatmap, goes to the board.
 final class EditTask extends TaskCommand {
   /// Creates the command.
   const EditTask();

@@ -41,8 +41,7 @@ class CursorWalk {
   ///
   /// It is the only step of the person, and the only one that is heard: what the
   /// app does by itself goes by the others. In the agenda, also the step that
-  /// goes nowhere is heard, and so is every one in the heatmap, which has no
-  /// task to go to.
+  /// goes nowhere is heard.
   void walk(CursorMove move) {
     final selected = _ref.read(selectedTaskProvider);
     switch (_view) {
@@ -51,7 +50,8 @@ class CursorWalk {
       case AppView.agenda:
         _walkInAgenda(selected, move);
       case AppView.heatmap:
-        _tick();
+        // It has no card: its keys go from day to day, by the HeatmapWalk.
+        break;
     }
   }
 
