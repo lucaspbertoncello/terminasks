@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/tasks/is_same_task_list.dart';
 
 /// The tasks of a week, by its Monday, now and after each change.
 ///
@@ -23,17 +23,12 @@ class WeekTasksNotifier extends StreamNotifier<List<Task>> {
     return ref.watch(tasksRepositoryProvider).watchBetween(_monday, sunday);
   }
 
-  /// The database gives a new list after any write in the tasks: one with the
-  /// same tasks is no news, unless it comes after a failure.
   @override
   bool updateShouldNotify(
     AsyncValue<List<Task>> previous,
     AsyncValue<List<Task>> next,
   ) {
-    final hasSameTasks =
-        previous is AsyncData<List<Task>> &&
-        next is AsyncData<List<Task>> &&
-        listEquals(previous.value, next.value);
-    return !hasSameTasks && super.updateShouldNotify(previous, next);
+    return !isSameTaskList(previous, next) &&
+        super.updateShouldNotify(previous, next);
   }
 }

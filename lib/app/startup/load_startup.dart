@@ -13,6 +13,7 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/saved_sound.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
@@ -74,6 +75,7 @@ typedef _Saved = ({
   BoardFilter filter,
   AppView view,
   AgendaSize agendaSize,
+  HeatChoice heatChoice,
   bool isSoundOn,
 });
 
@@ -98,6 +100,7 @@ StartupReady _readyWith(
     filter: saved.filter,
     view: saved.view,
     agendaSize: saved.agendaSize,
+    heatChoice: saved.heatChoice,
     isSoundOn: saved.isSoundOn,
     today: today,
     movedCount: rollover.movedCount,
@@ -124,6 +127,11 @@ Future<_Saved> _readSaved(SettingsRepository settings) async {
     agendaSize: AgendaSize.fromSaved(
       hourHeight: await settings.read(SettingKey.agendaRowHeight),
       dayWidths: await settings.read(SettingKey.agendaDayWidth),
+    ),
+    heatChoice: HeatChoice.fromSaved(
+      measure: await settings.read(SettingKey.heatMeasure),
+      unit: await settings.read(SettingKey.heatUnit),
+      categories: await settings.read(SettingKey.heatCategories),
     ),
     isSoundOn: soundFromSaved(await settings.read(SettingKey.sound)),
   );

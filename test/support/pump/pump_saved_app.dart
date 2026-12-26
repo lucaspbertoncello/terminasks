@@ -61,6 +61,7 @@ StartupReady _withCopyOfToday(StartupReady ready) {
     filter: ready.filter,
     view: ready.view,
     agendaSize: ready.agendaSize,
+    heatChoice: ready.heatChoice,
     isSoundOn: ready.isSoundOn,
     today: ready.today,
     movedCount: ready.movedCount,
