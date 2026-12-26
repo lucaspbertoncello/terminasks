@@ -17,6 +17,10 @@ enum StatusBarPart {
   /// The keys most used, which a narrow bar does not have.
   hints,
 
+  /// The line where a command is written, when it is open. It is there in place
+  /// of the clock, the message and the hints.
+  line,
+
   /// The button of the notes, when there is one.
   notes,
 
@@ -72,11 +76,38 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
 
     final mode = layoutChild(StatusBarPart.mode, free);
     _place(StatusBarPart.mode, 0, size, mode);
-    final clockLeft = modeWidth + gap;
-    final clock = layoutChild(StatusBarPart.clock, free);
-    _place(StatusBarPart.clock, clockLeft, size, clock);
+    final start = modeWidth + gap;
+    if (hasChild(StatusBarPart.line)) {
+      _layOutLine(size, start: start, end: end);
+    } else {
+      _layOutWords(size, start: start, end: end, height: mode.height);
+    }
+  }
 
-    final messageLeft = clockLeft + clock.width + gap;
+  /// Puts the line where a command is written in all that is between [start]
+  /// and [end].
+  void _layOutLine(Size size, {required double start, required double end}) {
+    final width = max(0.0, metrics.snap(end) - metrics.snap(start));
+    final line = layoutChild(
+      StatusBarPart.line,
+      BoxConstraints(minWidth: width, maxWidth: width, maxHeight: size.height),
+    );
+    _place(StatusBarPart.line, start, size, line);
+  }
+
+  /// Puts the clock, the message and the hints, which are [height] high, one
+  /// after the other between [start] and [end].
+  void _layOutWords(
+    Size size, {
+    required double start,
+    required double end,
+    required double height,
+  }) {
+    final gap = _gap * metrics.smallCharacter;
+    final clock = layoutChild(StatusBarPart.clock, BoxConstraints.loose(size));
+    _place(StatusBarPart.clock, start, size, clock);
+
+    final messageLeft = start + clock.width + gap;
     final message = layoutChild(
       StatusBarPart.message,
       BoxConstraints(maxWidth: max(0, end - messageLeft)),
@@ -88,7 +119,7 @@ class StatusBarLayout extends MultiChildLayoutDelegate {
       final right = metrics.snap(end);
       final hints = layoutChild(
         StatusBarPart.hints,
-        BoxConstraints.tight(Size(max(0, right - hintsLeft), mode.height)),
+        BoxConstraints.tight(Size(max(0, right - hintsLeft), height)),
       );
       positionChild(
         StatusBarPart.hints,

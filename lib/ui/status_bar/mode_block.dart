@@ -47,6 +47,7 @@ class ModeBlock extends StatelessWidget {
       AppMode.insert => colors.green,
       AppMode.help => colors.yellow,
       AppMode.move => colors.orange,
+      AppMode.command => colors.violet,
     };
     return AnimatedContainer(
       key: const ValueKey('mode'),

@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/categories/panel/categories_panel_view.dart';
+import 'package:terminasks/ui/board/command/command_hints_view.dart';
+import 'package:terminasks/ui/board/command/command_line.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
@@ -18,7 +20,7 @@ import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The form, the help and the panels over the board, each over its dark
-/// ground.
+/// ground, and what the command line suggests, with none.
 ///
 /// It fills the window. The calendar is not here: it hangs from the date.
 class BoardLayers extends ConsumerStatefulWidget {
@@ -88,6 +90,8 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
       CategoriesLayer() => CategoriesPanelView(onClose: () => _close(shown)),
+      // The line itself is in the status bar.
+      CommandLineLayer() => const CommandHintsView(),
       MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
     };
   }
@@ -108,10 +112,9 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
 
   void _change(BoardLayer? from, BoardLayer? to) {
     _editedCard.stop();
-    // The calendar also closes with the focus away from it, as on a button that
-    // changed the day: there, nothing leaves the screen with the focus.
-    final isCalendarClosing = from is MonthCalendarLayer && to == null;
-    if (!isCalendarClosing || _isFocusInCalendar()) {
+    // Who was clicked keeps the focus: nothing leaves the screen with it.
+    final wasLeft = to == null && _isFocusAwayFrom(from);
+    if (!wasLeft) {
       releaseFocus(FocusScope.of(context, createDependency: false));
     }
     if (to case TaskFormLayer(:final target)) {
@@ -129,14 +132,19 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       }
       _open = to == null ? null : _Shown(to);
     });
-    if (to == null) {
+    if (to == null && !wasLeft) {
       _giveFocusBack(from);
     }
   }
 
-  bool _isFocusInCalendar() {
-    final focused = FocusManager.instance.primaryFocus?.context;
-    return focused?.findAncestorWidgetOfExactType<MonthCalendarView>() != null;
+  /// Whether the focus left [layer], one of the two that a click elsewhere also
+  /// closes.
+  bool _isFocusAwayFrom(BoardLayer? layer) {
+    return switch (layer) {
+      MonthCalendarLayer() => !isFocusIn<MonthCalendarView>(),
+      CommandLineLayer() => !isFocusIn<CommandLine>(),
+      _ => false,
+    };
   }
 
   /// The calendar gives the focus by itself: it depends on how it closed.
@@ -150,6 +158,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       case TaskFormLayer(target: NewTaskTarget() || RoutineTarget()):
       case HelpLayer():
       case CategoriesLayer():
+      case CommandLineLayer():
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));
         }

@@ -17,6 +17,7 @@ class StatusBar extends StatelessWidget {
   const StatusBar({
     required this.mode,
     required this.message,
+    this.line,
     this.notesButton,
     super.key,
   });
@@ -26,6 +27,10 @@ class StatusBar extends StatelessWidget {
 
   /// What there is to say, or null when there is nothing.
   final StatusMessage? message;
+
+  /// The command line while it is open, in place of the clock, of [message] and
+  /// of the keys.
+  final Widget? line;
 
   /// The button of the notes, before the switch of the tone, when there is one.
   final Widget? notesButton;
@@ -67,13 +72,17 @@ class StatusBar extends StatelessWidget {
               ),
               children: [
                 LayoutId(id: StatusBarPart.mode, child: ModeBlock(mode)),
-                LayoutId(id: StatusBarPart.clock, child: const ClockText()),
-                LayoutId(
-                  id: StatusBarPart.message,
-                  child: StatusMessageText(message),
-                ),
-                if (room.maxWidth + 2 * side > _narrow)
-                  LayoutId(id: StatusBarPart.hints, child: const KeyHints()),
+                if (line case final line?)
+                  LayoutId(id: StatusBarPart.line, child: line)
+                else ...[
+                  LayoutId(id: StatusBarPart.clock, child: const ClockText()),
+                  LayoutId(
+                    id: StatusBarPart.message,
+                    child: StatusMessageText(message),
+                  ),
+                  if (room.maxWidth + 2 * side > _narrow)
+                    LayoutId(id: StatusBarPart.hints, child: const KeyHints()),
+                ],
                 if (notesButton case final button?)
                   LayoutId(id: StatusBarPart.notes, child: button),
                 LayoutId(id: StatusBarPart.tone, child: const ToneButton()),
