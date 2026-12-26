@@ -7,6 +7,7 @@
 #   find_window <process>    leaves in APP_WINDOW its only window and in WINDOWS
 #                            what there was; says no without one
 #   confirm_window <what>    looks at the window in APP_WINDOW
+#   window_place             tells where that window is, and its size
 #   confirm_photo <what> <file>
 #   ask_to_close <process> <window>
 #   confirm_exit <what> <process>
@@ -91,7 +92,7 @@ close_app() {
 
 # test_whole_life <installer> <version> <folder of the photos>
 test_whole_life() {
-  local data
+  local data place again
   use_version "$2"
   data_folders+=("$DATA_FOLDER")
   forget_data
@@ -103,11 +104,19 @@ test_whole_life() {
   see "$TITLE opened: $data, in $DATA_FOLDER"
   confirm_window "$TITLE"
   confirm_photo "$TITLE" "$3/$PACKAGE.png"
+  place=$(window_place)
   close_app "$APP_PID" "$APP_WINDOW"
   confirm_data 'after closing' "$data"
+  # One that opens a little smaller each time ends up with no room to work in.
+  open_app
+  again=$(window_place)
+  confirm_equal "$TITLE opened again, place and size" "$place" "$again"
+  close_app "$APP_PID" "$APP_WINDOW"
+  confirm_data 'after closing it again' "$data"
   uninstall_app
   confirm_installed 'after uninstalling' no
   confirm_data 'after uninstalling' "$data"
+  see "$TITLE opened again at $again"
   see "$TITLE closed and uninstalled: the program is gone, and the data is the same"
 }
 

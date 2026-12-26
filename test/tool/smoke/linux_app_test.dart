@@ -51,4 +51,28 @@ void main() {
       expect(_windowAmong(windows).code, 1);
     });
   }
+
+  test('tells where the window is and its size', () {
+    final told = runBash([
+      '-uc',
+      r'''
+. tool/smoke/linux_app.sh
+limited() { "$@"; }
+xwininfo() {
+  echo "xwininfo: Window id: $2 \"terminasks\""
+  echo '  Absolute upper-left X:  -4'
+  echo '  Absolute upper-left Y:  31'
+  echo '  Relative upper-left X:  1'
+  echo '  Relative upper-left Y:  2'
+  echo '  Width: 1024'
+  echo '  Height: 737'
+  echo '  Border width: 0'
+}
+APP_WINDOW=0x01e00003
+window_place
+''',
+    ]);
+
+    expect(told, (code: 0, said: '-4,31,1024,737\n'));
+  });
 }

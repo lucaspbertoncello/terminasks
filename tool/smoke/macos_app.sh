@@ -91,6 +91,10 @@ confirm_window() {
   see "$1: window at $APP_WINDOW"
 }
 
+window_place() {
+  echo "$APP_WINDOW"
+}
+
 # Only that the bar at the foot and the ground are there, one apart from the
 # other: without the permission, the photo would have the desktop.
 confirm_photo() {
