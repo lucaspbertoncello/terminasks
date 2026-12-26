@@ -146,7 +146,7 @@ void main() {
 
     await showTooltip(tester, tester.getCenter(_button));
 
-    expect(find.text('Notas (b)'), findsOneWidget);
+    expect(find.text('notas (b)'), findsOneWidget);
   });
 
   testWidgets('its boxes fill whole pixels at 1.25', (tester) async {
