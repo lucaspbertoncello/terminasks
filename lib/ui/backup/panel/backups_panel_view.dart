@@ -8,6 +8,7 @@ import 'package:terminasks/ui/backup/backups_provider.dart';
 import 'package:terminasks/ui/backup/panel/backups_panel.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
+import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -97,8 +98,17 @@ class _BackupsPanelViewState extends ConsumerState<BackupsPanelView> {
   }
 
   void _tellKeyProblem(int asked) {
-    if (asked == _asked && ref.read(backupsProvider).keyProblem != null) {
+    if (asked == _asked) {
+      _tellProblem(ref.read(backupsProvider).keyProblem?.text);
+    }
+  }
+
+  /// Tells that something went wrong, if it did. Why is written in the panel,
+  /// which the screen reader does not say by itself.
+  void _tellProblem(String? why) {
+    if (why != null) {
       _play(AppSound.error);
+      ref.read(announceProvider)(why);
     }
   }
 
@@ -110,8 +120,8 @@ class _BackupsPanelViewState extends ConsumerState<BackupsPanelView> {
   /// Puts [copy] in the place of the data, unless this panel closes before.
   Future<void> _restore(BackupCopy copy) async {
     await _backups.restore(copy, isWanted: () => mounted);
-    if (mounted && ref.read(backupsProvider).copyProblem != null) {
-      _play(AppSound.error);
+    if (mounted) {
+      _tellProblem(ref.read(backupsProvider).copyProblem?.text);
     }
   }
 

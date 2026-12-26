@@ -8,6 +8,7 @@ import 'package:terminasks/domain/backup/restore_failure.dart';
 
 import '../../support/backup/data_folder.dart';
 import '../../support/backup/hot_journal.dart';
+import '../../support/backup/is_restore_failure.dart';
 import '../../support/backup/titled_data.dart';
 
 /// Changes a closed database of the app, as another program would.
@@ -75,6 +76,15 @@ final Map<String, (Future<void> Function(File file), RestoreProblem?)> _files =
       'a file that is not there': ((file) async {}, RestoreProblem.folder),
     };
 
+/// What SQLite throws when it answers this [code].
+Matcher _refusedWith(int code) {
+  return isA<SqliteException>().having(
+    (error) => error.resultCode,
+    'resultCode',
+    code,
+  );
+}
+
 void main() {
   late File file;
 
@@ -85,13 +95,39 @@ void main() {
       await save(file);
       final before = file.existsSync() ? file.readAsBytesSync() : null;
 
-      expect(await checkCopy(file), problem);
+      expect(
+        await checkCopy(file),
+        problem == null
+            ? isNull
+            : isRestoreFailure(
+                problem,
+                // What is wrong with the copy itself is no error of the disk.
+                cause: problem == RestoreProblem.folder
+                    ? _refusedWith(SqlError.SQLITE_CANTOPEN)
+                    : isNull,
+              ),
+      );
 
       // It looks at the file, and changes nothing in it.
       expect(file.existsSync() ? file.readAsBytesSync() : null, before);
       expect(file.parent.listSync(), hasLength(before == null ? 0 : 1));
     });
   }
+
+  test('one that another program holds has the refusal of SQLite '
+      'behind it', () async {
+    await saveData(file);
+    final other = sqlite3.open(file.path)..execute('BEGIN EXCLUSIVE');
+    addTearDown(other.close);
+
+    expect(
+      await checkCopy(file),
+      isRestoreFailure(
+        RestoreProblem.inUse,
+        cause: _refusedWith(SqlError.SQLITE_BUSY),
+      ),
+    );
+  });
 
   test('undoes what the journal of the copy has to undo', () async {
     await leaveHotJournal(file);

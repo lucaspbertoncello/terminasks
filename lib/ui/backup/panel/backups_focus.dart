@@ -23,15 +23,12 @@ final class BackupsFocus extends LineFocuses<BackupRowFocus> {
   }
 
   /// Takes the focus that waits on the box to `restaurar` of the copy that
-  /// [failed] to be restored, if one did and it is one of [lines].
-  void followRestore({required String? failed, required List<String> lines}) {
+  /// [failed] to be restored, if one did.
+  void followRestore({required String? failed}) {
     if (!_isWaiting || failed == null) {
       return;
     }
     _isWaiting = false;
-    if (!lines.contains(failed)) {
-      return;
-    }
     // `restaurar` takes no focus until it answers again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (box.context?.mounted ?? false) {

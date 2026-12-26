@@ -7,7 +7,6 @@ import 'package:terminasks/data/backup/guard_backup.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
-import 'package:terminasks/domain/backup/restore_failure.dart';
 
 /// Makes the copies of the database, with the app open.
 final class BackupRepository {
@@ -39,10 +38,10 @@ final class BackupRepository {
   /// copy a damaged page without a word.
   Future<void> _copyTo(File target) async {
     await _database.customStatement('VACUUM INTO ?', [target.path]);
-    if (await checkCopy(target) case final problem?) {
+    if (await checkCopy(target) case final failure?) {
       throw BackupFailure(
-        BackupProblem.ofNewCopy(problem),
-        cause: RestoreFailure(problem),
+        BackupProblem.ofNewCopy(failure.problem),
+        cause: failure,
       );
     }
   }

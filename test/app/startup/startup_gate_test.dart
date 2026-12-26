@@ -132,7 +132,7 @@ void main() {
 
     await tester.tap(_retry);
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(_retry);
+    await tester.tap(find.text('tentando abrir…'));
     await tester.pump();
     expect(loads, hasLength(1));
     expect(find.byType(StartupFailureScreen), findsOneWidget);

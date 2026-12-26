@@ -36,6 +36,28 @@ void main() {
     );
   });
 
+  test('one that was asked for has a line wherever it is, and only one', () {
+    for (final inBucket in [
+      null,
+      <BackupCopy>[],
+      [_old],
+    ]) {
+      final lines = listedBackups(
+        onDisk: [_today],
+        inBucket: inBucket,
+        asked: [_old, _today],
+      );
+
+      expect(
+        [for (final line in lines) line.copy],
+        [_today, _old],
+        reason: '$inBucket',
+      );
+      expect(lines.last.isOnDisk, isFalse);
+      expect(lines.last.isInBucket, inBucket?.contains(_old));
+    }
+  });
+
   test('says where each copy is', () {
     expect(_wheres([_today, _yesterday], inBucket: [_today, _old]), [
       '08:12 no computador e no S3',

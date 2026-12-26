@@ -64,7 +64,7 @@ void main() {
       'restaurar', (tester) async {
     final shown = await _asked(tester, 2);
 
-    await clickPart(tester, copyPart(2, 'keep'));
+    await answerCopy(tester, 2, 'keep');
 
     expect(shown.log, ['ask', 'keep']);
     expect(copyPart(2, 'question'), findsNothing);
@@ -76,7 +76,7 @@ void main() {
   ) async {
     final shown = await _asked(tester, 4);
 
-    await clickPart(tester, copyPart(4, 'confirm'));
+    await answerCopy(tester, 4, 'confirm');
 
     expect(shown.log, ['ask', 'restore $mondayCopy']);
     expect(copyPart(4, 'question'), findsNothing);

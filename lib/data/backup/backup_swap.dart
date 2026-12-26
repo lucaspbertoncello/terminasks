@@ -50,8 +50,8 @@ final class BackupSwap {
     try {
       await _guard(problemOf: _problemOfCopying, () async {
         await _bring(copy);
-        if (await checkCopy(_checking) case final problem?) {
-          throw RestoreFailure(problem);
+        if (await checkCopy(_checking) case final failure?) {
+          throw failure;
         }
         await renameWhenFree(_checking, _prepared.path);
       });

@@ -46,14 +46,16 @@ final class ListedBackup {
 }
 
 /// The lines of the copies that are [onDisk] or [inBucket], the newest first.
-/// [inBucket] is null while it is not known what the bucket has.
+/// [inBucket] is null while it is not known what the bucket has. One that the
+/// person [asked] for has its line also when it is in neither.
 List<ListedBackup> listedBackups({
   required List<BackupCopy> onDisk,
   required List<BackupCopy>? inBucket,
+  List<BackupCopy> asked = const [],
 }) {
   final here = onDisk.toSet();
   final there = inBucket?.toSet();
-  final all = {...here, ...?there}.toList()..sort();
+  final all = {...here, ...?there, ...asked}.toList()..sort();
   return [
     for (final copy in all)
       ListedBackup(

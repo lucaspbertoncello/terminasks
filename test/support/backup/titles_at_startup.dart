@@ -8,12 +8,12 @@ import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
 
 /// Opens [database] as the app does, at the measured moment, and closes it when
-/// the test ends.
-Future<StartupResult> startWith(File database) async {
+/// the test ends. What it reports goes to [errors], when they are given.
+Future<StartupResult> startWith(File database, {RecordedErrors? errors}) async {
   final result = await loadStartup(
     databaseFile: () => database,
     now: () => measuredMoment,
-    report: RecordedErrors().report,
+    report: (errors ?? RecordedErrors()).report,
   );
   if (result case StartupReady(:final database)) {
     addTearDown(database.close);

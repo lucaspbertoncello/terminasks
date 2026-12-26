@@ -27,8 +27,7 @@ void main() {
     final scene = await BackupsViewScene.pumpWithKey(tester);
     final held = Completer<void>();
     scene.backups.answers.heldCopies[copyOfYesterday] = held;
-    await clickPart(tester, copyPart(1, 'restore'));
-    await clickPart(tester, copyPart(1, 'confirm'));
+    await swapCopy(tester, 1);
 
     await scene.close();
     await scene.open();
@@ -46,8 +45,7 @@ void main() {
     scene.backups.folder.prepareFailures.add(
       const RestoreFailure(RestoreProblem.newer),
     );
-    await clickPart(tester, copyPart(0, 'restore'));
-    await clickPart(tester, copyPart(0, 'confirm'));
+    await swapCopy(tester, 0);
     expect(scene.state.copyProblem, isNotNull);
 
     await scene.close();
@@ -119,8 +117,7 @@ void main() {
       answers
         ..listFailsWith = _wrongSecret
         ..copyFailsWith[copyOfYesterday] = const BucketUnreachable();
-      await clickPart(tester, copyPart(1, 'restore'));
-      await clickPart(tester, copyPart(1, 'confirm'));
+      await swapCopy(tester, 1);
       await clickPart(tester, backupsPart('save'));
       await scene.close();
       if (isOpenAgain) {

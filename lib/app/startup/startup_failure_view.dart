@@ -34,13 +34,21 @@ class StartupFailureView extends StatefulWidget {
 }
 
 class _StartupFailureViewState extends State<StartupFailureView> {
+  final FocusNode _retryFocus = FocusNode();
   final FocusNode _restoreFocus = FocusNode();
   bool _isPanelOpen = false;
 
   @override
   void dispose() {
+    _retryFocus.dispose();
     _restoreFocus.dispose();
     super.dispose();
+  }
+
+  void _retry() {
+    // A click does not give it, and this button tells how the load goes.
+    _retryFocus.requestFocus();
+    widget.onRetry();
   }
 
   void _openPanel() {
@@ -67,9 +75,11 @@ class _StartupFailureViewState extends State<StartupFailureView> {
         body: StartupFailureScreen(
           location: location,
           reason: reason,
-          onRetry: widget.onRetry,
+          isLoading: widget.isLoading,
+          onRetry: _retry,
           onRestore: backups == null ? null : _openPanel,
           onClose: widget.onClose,
+          retryFocus: _retryFocus,
           restoreFocus: _restoreFocus,
         ),
         layers: [if (_isPanelOpen) BackupsPanelView(onClose: _closePanel)],

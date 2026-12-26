@@ -10,6 +10,7 @@ import '../../../support/input/has_focus.dart';
 import '../../../support/input/press_tab.dart';
 import '../../../support/pump/pump_backups_panel.dart';
 import '../../../support/pump/pump_backups_view.dart';
+import '../../../support/pump/pump_categories_panel.dart';
 
 /// Goes with Tab from the last field to `guardar`, through `esquecer`, and
 /// presses Enter there.
@@ -49,11 +50,14 @@ void main() {
   testWidgets('a Tab while it is checked goes on from there', (tester) async {
     final scene = await BackupsViewScene.pumpTyped(tester);
     scene.backups.answers.heldList = Completer();
+    // No `restaurar` answers meanwhile, and the question that is open does.
+    await clickPart(tester, copyPart(0, 'restore'));
+    await focusField(tester, backupsPart('secretField'));
     await _saveByKeyboard(tester);
 
     await pressTab(tester);
 
-    expect(hasFocus(tester, copyPart(0, 'restore')), isTrue);
+    expect(hasFocus(tester, copyPart(0, 'confirm')), isTrue);
   });
 
   testWidgets('a key that the vault did not keep brings the focus back to '

@@ -94,7 +94,10 @@ class BackupList extends StatelessWidget {
                 isAsked: asked == id,
                 isLast: index == copies.length - 1,
                 // While one takes the place of the data, no other is asked for.
-                onAsk: state.isRestoring ? null : () => onAsk(id),
+                // It would also take away a key that is being checked.
+                onAsk: state.isRestoring || state.isChecking
+                    ? null
+                    : () => onAsk(id),
                 onKeep: () => onKeep(id),
                 onRestore: () => onRestore(line.copy),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/backup/panel/backups_panel.dart';
+import 'package:terminasks/ui/shared/pressable/double_click_time.dart';
 
 import '../backup/drawn_backups.dart';
 import '../input/add_mouse.dart';
@@ -111,6 +112,20 @@ String writtenIn(WidgetTester tester, Finder part) {
 Future<void> writeInField(WidgetTester tester, String name, String text) async {
   await focusField(tester, backupsPart(name));
   await writeText(tester, text);
+}
+
+/// Restores the copy of the line [index]: `restaurar`, and `trocar` once the
+/// question answers.
+Future<void> swapCopy(WidgetTester tester, int index) async {
+  await clickPart(tester, copyPart(index, 'restore'));
+  await answerCopy(tester, index, 'confirm');
+}
+
+/// Clicks [answer], `confirm` or `keep`, of the question that is open in the
+/// line [index], once it is not in its first instant any more.
+Future<void> answerCopy(WidgetTester tester, int index, String answer) async {
+  await tester.pump(doubleClickTime);
+  await clickPart(tester, copyPart(index, answer));
 }
 
 /// Clicks `restaurar` of the line [index] with a mouse, which then leaves the

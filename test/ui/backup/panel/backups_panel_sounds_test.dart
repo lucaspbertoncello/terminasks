@@ -6,6 +6,7 @@ import 'package:terminasks/domain/backup/backup_refusal.dart';
 import 'package:terminasks/domain/backup/bucket_failure.dart';
 import 'package:terminasks/domain/backup/restore_failure.dart';
 import 'package:terminasks/domain/secrets/secret_store_failure.dart';
+import 'package:terminasks/ui/shared/pressable/double_click_time.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 
 import '../../../support/pump/pump_backups_panel.dart';
@@ -23,6 +24,7 @@ void main() {
     await scene.clickAfresh(copyPart(0, 'restore'));
     expect(scene.sounds.asked, [AppSound.open]);
 
+    await tester.pump(doubleClickTime);
     await scene.clickAfresh(copyPart(0, 'keep'));
     expect(scene.sounds.asked, [AppSound.close]);
 
@@ -151,6 +153,7 @@ void main() {
 
     for (var time = 0; time < 2; time++) {
       await clickPart(tester, copyPart(0, 'restore'));
+      await tester.pump(doubleClickTime);
       await scene.clickAfresh(copyPart(0, 'confirm'));
       expect(scene.sounds.asked, [AppSound.error]);
     }
@@ -160,6 +163,7 @@ void main() {
     final scene = await BackupsViewScene.pumpWithKey(tester);
     await clickPart(tester, copyPart(0, 'restore'));
 
+    await tester.pump(doubleClickTime);
     await scene.clickAfresh(copyPart(0, 'confirm'));
 
     expect(scene.backups.handed, hasLength(1));

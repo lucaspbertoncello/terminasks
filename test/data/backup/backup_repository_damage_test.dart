@@ -73,7 +73,7 @@ void main() {
       throwsA(
         isBackupFailure(
           BackupProblem.damaged,
-          cause: isRestoreFailure(RestoreProblem.damaged),
+          cause: isRestoreFailure(RestoreProblem.damaged, cause: isNull),
         ),
       ),
     );
