@@ -9,7 +9,6 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/screen_connection.dart';
@@ -17,6 +16,7 @@ import '../fakes/fake_app_window.dart';
 import '../fakes/fake_backup_folder.dart';
 import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
+import '../sound/play_nothing.dart';
 import 'pump_themed.dart';
 
 /// What comes out of data that another program holds, in
@@ -38,7 +38,7 @@ Future<FakeAppWindow> pumpGate(
   Future<StartupResult> Function()? load,
   bool Function()? asksForLessMotion,
   RecordedErrors? errors,
-  SoundPlayer playSound = _playNothing,
+  SoundPlayer playSound = playNothing,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -56,8 +56,6 @@ Future<FakeAppWindow> pumpGate(
   return window;
 }
 
-void _playNothing(AppSound sound) {}
-
 /// What comes out of data that opened, by default in a [WatchedDatabase], on
 /// the day of [measuredMoment] and with the copy of that day already made.
 StartupReady readyStartup({
@@ -69,6 +67,7 @@ StartupReady readyStartup({
   BoardFilter filter = BoardFilter.empty,
   AppView view = AppView.board,
   AgendaSize agendaSize = AgendaSize.standard,
+  bool isSoundOn = true,
   int movedCount = 0,
   WriteFailure? rolloverFailure,
 }) {
@@ -81,6 +80,7 @@ StartupReady readyStartup({
     filter: filter,
     view: view,
     agendaSize: agendaSize,
+    isSoundOn: isSoundOn,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,
   );

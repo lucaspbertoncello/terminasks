@@ -17,6 +17,8 @@ import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/clock/second_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// The card of a task, with the clock, its category and what it does.
 ///
@@ -66,6 +68,7 @@ class TaskCardView extends ConsumerWidget {
           ? null
           : () => unawaited(ref.read(taskActionsProvider).move(task.id, next)),
       onSelect: () => ref.read(selectedTaskProvider.notifier).select(task.id),
+      onTap: () => ref.read(playSoundProvider)(AppSound.tick),
       onEdit: () => ref
           .read(openLayerProvider.notifier)
           .open(TaskFormLayer(TaskTarget(task.id))),

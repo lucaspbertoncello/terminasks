@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
+
+import '../../../support/sound/recorded_sounds.dart';
 
 void main() {
   test('one list at a time: another takes its place, and closing leaves '
@@ -24,5 +28,20 @@ void main() {
 
     facets.close();
     expect(container.read(openFacetProvider), isNull);
+  });
+
+  test('opening a list is heard, and closing it is not', () {
+    final sounds = RecordedSounds();
+    final facets = ProviderContainer.test(
+      overrides: [soundPlayerProvider.overrideWithValue(sounds.play)],
+    ).read(openFacetProvider.notifier);
+
+    facets.open(FilterFacet.category);
+    expect(sounds.asked, [AppSound.open]);
+    facets.open(FilterFacet.shift);
+    expect(sounds.asked, [AppSound.open, AppSound.open]);
+
+    facets.close();
+    expect(sounds.asked, [AppSound.open, AppSound.open]);
   });
 }

@@ -13,10 +13,14 @@ import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../../support/fakes/fake_settings_repository.dart';
+import '../../../support/sound/play_nothing.dart';
+import '../../../support/sound/recorded_sounds.dart';
 
 final BoardFilter _done = BoardFilter.empty.toggled(FilterFacet.status, 'done');
 final BoardFilter _doneAndHigh = _done.toggled(FilterFacet.priority, '3');
@@ -24,12 +28,14 @@ final BoardFilter _doneAndHigh = _done.toggled(FilterFacet.priority, '3');
 ProviderContainer _containerWith(
   SettingsRepository settings, {
   BoardFilter filter = BoardFilter.empty,
+  SoundPlayer playSound = playNothing,
 }) {
   return ProviderContainer.test(
     overrides: [
       initialFilterProvider.overrideWithValue(filter),
       categoriesProvider.overrideWith((ref) => Stream.value(<Category>[])),
       settingsRepositoryProvider.overrideWithValue(settings),
+      soundPlayerProvider.overrideWithValue(playSound),
     ],
   );
 }
@@ -150,5 +156,26 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(statusMessageProvider), isNull);
+  });
+
+  test('a choice is heard as a touch, clearing all as something that closes, '
+      'and the words that are written are not', () {
+    final sounds = RecordedSounds();
+    final filter = _containerWith(
+      FakeSettingsRepository(),
+      playSound: sounds.play,
+    ).read(boardFilterProvider.notifier);
+
+    filter.toggle(FilterFacet.status, 'done');
+    expect(sounds.asked, [AppSound.tick]);
+    filter.clear(FilterFacet.status);
+    expect(sounds.asked, [AppSound.tick, AppSound.tick]);
+    sounds.clear();
+
+    filter.clearAll();
+    filter.search('ceia');
+    expect(sounds.asked, isEmpty);
+    filter.clearAll();
+    expect(sounds.asked, [AppSound.close]);
   });
 }

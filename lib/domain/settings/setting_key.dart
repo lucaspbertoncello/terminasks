@@ -13,7 +13,10 @@ enum SettingKey {
   agendaRowHeight('agenda_row_height'),
 
   /// How wide each day of the agenda is.
-  agendaDayWidth('agenda_day_width');
+  agendaDayWidth('agenda_day_width'),
+
+  /// Whether the app plays its sounds.
+  sound('sound');
 
   const SettingKey(this.code);
 

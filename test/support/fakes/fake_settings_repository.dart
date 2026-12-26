@@ -9,8 +9,8 @@ final class FakeSettingsRepository implements SettingsRepository {
   /// wait for [gate], when there is one.
   FakeSettingsRepository({this.failure, this.failingWrite, this.gate});
 
-  /// What the writes throw.
-  final Object? failure;
+  /// What the writes throw. A test may change it with the app on the screen.
+  Object? failure;
 
   /// The only write that throws [failure], counting from 1; null for all of
   /// them.

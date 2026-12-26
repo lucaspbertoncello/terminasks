@@ -17,6 +17,7 @@ import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
+import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
@@ -104,6 +105,7 @@ class _StartupGateState extends State<StartupGate> {
           initialFilterProvider.overrideWithValue(result.filter),
           initialViewProvider.overrideWithValue(result.view),
           initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
+          initialSoundOnProvider.overrideWithValue(result.isSoundOn),
         ],
       ],
       child: TerminasksApp(

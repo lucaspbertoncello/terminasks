@@ -12,20 +12,30 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/database/board_container.dart';
 import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/sound/play_nothing.dart';
+import '../../support/sound/recorded_sounds.dart';
 import '../../support/tasks/sample_task.dart';
 
-/// The providers of the app on the board, with one task, and what is saved.
-Future<(ProviderContainer, FakeSettingsRepository)> _onBoard() async {
+/// The providers of the app on the board, with one task, and what is saved. The
+/// sounds go to [playSound].
+Future<(ProviderContainer, FakeSettingsRepository)> _onBoard({
+  SoundPlayer playSound = playNothing,
+}) async {
   final settings = FakeSettingsRepository();
   final container = await boardContainer(
     tasks: [sampleTask()],
-    overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
+    overrides: [
+      settingsRepositoryProvider.overrideWithValue(settings),
+      soundPlayerProvider.overrideWithValue(playSound),
+    ],
   );
   await boardLoaded(container);
   return (container, settings);
@@ -161,5 +171,24 @@ void main() {
 
     expect(container.read(viewProvider), AppView.agenda);
     expect(container.read(openLayerProvider), calendar);
+  });
+
+  test('another view is heard, and neither the one on screen nor one that '
+      'something holds', () async {
+    final sounds = RecordedSounds();
+    final (container, _) = await _onBoard(playSound: sounds.play);
+    final views = container.read(viewProvider.notifier);
+    final layers = container.read(openLayerProvider.notifier);
+
+    views.show(AppView.board);
+    expect(sounds.asked, isEmpty);
+    layers.open(const HelpLayer());
+    views.show(AppView.agenda);
+    expect(sounds.asked, [AppSound.open]);
+    layers.finish();
+    sounds.clear();
+
+    views.show(AppView.agenda);
+    expect(sounds.asked, [AppSound.navigate]);
   });
 }

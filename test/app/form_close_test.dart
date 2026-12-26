@@ -150,7 +150,7 @@ void main() {
     );
 
     // As when its save ends.
-    views.first.onClose();
+    views.first.onDone();
     await settleLayer(tester);
 
     expect(container.read(openLayerProvider), isA<TaskFormLayer>());

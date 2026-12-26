@@ -8,10 +8,12 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/fill_board.dart';
 import '../database/screen_connection.dart';
 import '../oracle/measured_moment.dart';
+import '../sound/play_nothing.dart';
 import 'pump_shell.dart';
 
 /// More turns than what the database is asked for at once takes.
@@ -22,7 +24,9 @@ const int _manyTurns = 20;
 /// their day, and the routines that have [parts], and waits for the board.
 ///
 /// The [categories] take the place of the five that a new database has, and
-/// [fill] puts in it what else there is. Gives the providers of the app.
+/// [fill] puts in it what else there is. The sounds go to [playSound] while the
+/// sound is on, as [isSoundOn] says that it starts. Gives the providers of the
+/// app.
 Future<ProviderContainer> pumpDay(
   WidgetTester tester, {
   List<Task> tasks = const [],
@@ -35,6 +39,8 @@ Future<ProviderContainer> pumpDay(
   Tone tone = Tone.dark,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
+  SoundPlayer playSound = playNothing,
+  bool isSoundOn = true,
   List<Override> overrides = const [],
 }) async {
   final now = readNow ?? () => measuredMoment;
@@ -59,6 +65,8 @@ Future<ProviderContainer> pumpDay(
     readNow: now,
     database: database,
     filter: filter,
+    playSound: playSound,
+    isSoundOn: isSoundOn,
     overrides: overrides,
   );
   await waitForDatabase(tester);

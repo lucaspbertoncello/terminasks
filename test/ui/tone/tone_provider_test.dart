@@ -11,21 +11,27 @@ import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
 import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/sound/play_nothing.dart';
+import '../../support/sound/recorded_sounds.dart';
 
 ProviderContainer _containerWith(
   SettingsRepository settings, {
   Tone tone = Tone.dark,
+  SoundPlayer playSound = playNothing,
 }) {
   return ProviderContainer.test(
     overrides: [
       initialToneProvider.overrideWithValue(tone),
       settingsRepositoryProvider.overrideWithValue(settings),
+      soundPlayerProvider.overrideWithValue(playSound),
     ],
   );
 }
@@ -157,5 +163,18 @@ void main() {
     expect(container.read(statusMessageProvider), isNotNull);
     await tester.pump(const Duration(milliseconds: 1));
     expect(container.read(statusMessageProvider), isNull);
+  });
+
+  test('each toggle is heard', () async {
+    final sounds = RecordedSounds();
+    final container = _containerWith(
+      FakeSettingsRepository(),
+      playSound: sounds.play,
+    );
+
+    await container.read(toneProvider.notifier).toggle();
+    await container.read(toneProvider.notifier).toggle();
+
+    expect(sounds.asked, [AppSound.navigate, AppSound.navigate]);
   });
 }

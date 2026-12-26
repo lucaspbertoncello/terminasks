@@ -12,6 +12,7 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/saved_sound.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
@@ -54,6 +55,7 @@ Future<StartupResult> loadStartup({
       filter: saved.filter,
       view: saved.view,
       agendaSize: saved.agendaSize,
+      isSoundOn: saved.isSoundOn,
       today: today,
       movedCount: movedCount,
       rolloverFailure: failure,
@@ -74,6 +76,7 @@ Future<
     BoardFilter filter,
     AppView view,
     AgendaSize agendaSize,
+    bool isSoundOn,
   })
 >
 _readSaved(SettingsRepository settings) async {
@@ -87,6 +90,7 @@ _readSaved(SettingsRepository settings) async {
       hourHeight: await settings.read(SettingKey.agendaRowHeight),
       dayWidths: await settings.read(SettingKey.agendaDayWidth),
     ),
+    isSoundOn: soundFromSaved(await settings.read(SettingKey.sound)),
   );
 }
 

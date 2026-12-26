@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -30,6 +32,7 @@ class ToneNotifier extends Notifier<Tone> {
   Future<void> toggle() async {
     final tone = state.opposite;
     state = tone;
+    ref.read(playSoundProvider)(AppSound.navigate);
     ref
         .read(statusMessageProvider.notifier)
         .show(

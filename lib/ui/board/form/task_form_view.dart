@@ -23,6 +23,7 @@ class TaskFormView extends ConsumerStatefulWidget {
     required this.target,
     required this.isLeaving,
     required this.onClose,
+    required this.onDone,
     required this.onGone,
     super.key,
   });
@@ -33,8 +34,12 @@ class TaskFormView extends ConsumerStatefulWidget {
   /// Whether it is on its way out.
   final bool isLeaving;
 
-  /// Asks to close it.
+  /// Asks to close it, when the person gives up.
   final VoidCallback onClose;
+
+  /// Asks to close it, when it did what it was for: the task was saved, or it
+  /// is gone.
+  final VoidCallback onDone;
 
   /// Tells that it is not seen anymore.
   final VoidCallback onGone;
@@ -115,7 +120,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       ref.read(taskFormProvider(widget.target).notifier),
     );
     if (mounted && outcome == TaskFormOutcome.saved) {
-      widget.onClose();
+      widget.onDone();
     }
     return outcome;
   }
@@ -128,7 +133,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       ref.read(taskFormProvider(widget.target).notifier),
     );
     if (mounted && isGone) {
-      widget.onClose();
+      widget.onDone();
     }
   }
 

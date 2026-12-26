@@ -14,6 +14,8 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
+import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
@@ -22,6 +24,7 @@ import '../fakes/fake_app_window.dart';
 import '../fakes/fake_settings_repository.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
+import '../sound/play_nothing.dart';
 import 'pump_themed.dart';
 
 /// Shows the whole app as it is once the data opened, ready to be captured, in
@@ -30,7 +33,8 @@ import 'pump_themed.dart';
 /// The clock stands at [measuredMoment] unless [readNow] says otherwise, and
 /// the [database] is a new one when it is not given. A [home] takes the place
 /// of the shell. The system does not ask for less motion, whatever the computer
-/// says, unless [asksForLessMotion] does.
+/// says, unless [asksForLessMotion] does. The sounds go to [playSound], which is
+/// silent by default, unless [isSoundOn] is false.
 Future<FakeAppWindow> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
@@ -41,6 +45,8 @@ Future<FakeAppWindow> pumpShell(
   AppDatabase? database,
   BoardFilter filter = BoardFilter.empty,
   bool Function()? asksForLessMotion,
+  SoundPlayer playSound = playNothing,
+  bool isSoundOn = true,
   List<Override> overrides = const [],
 }) async {
   final now = readNow ?? () => measuredMoment;
@@ -62,6 +68,8 @@ Future<FakeAppWindow> pumpShell(
         asksForLessMotionProvider.overrideWithValue(
           asksForLessMotion ?? () => false,
         ),
+        soundPlayerProvider.overrideWithValue(playSound),
+        initialSoundOnProvider.overrideWithValue(isSoundOn),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         ...overrides,
       ],

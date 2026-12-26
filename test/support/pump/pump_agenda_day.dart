@@ -6,8 +6,10 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
 
+import '../sound/play_nothing.dart';
 import 'pump_day.dart';
 
 /// The pane of the agenda.
@@ -26,6 +28,7 @@ Future<ProviderContainer> pumpAgendaDay(
   Day? openDay,
   DateTime Function()? readNow,
   Size physicalSize = const Size(1920, 1080),
+  SoundPlayer playSound = playNothing,
   List<Override> overrides = const [],
 }) async {
   final container = await pumpDay(
@@ -33,6 +36,7 @@ Future<ProviderContainer> pumpAgendaDay(
     tasks: tasks,
     readNow: readNow,
     physicalSize: physicalSize,
+    playSound: playSound,
     overrides: [
       initialViewProvider.overrideWithValue(AppView.agenda),
       ...overrides,

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// The day whose tasks are on screen.
 final NotifierProvider<OpenDayNotifier, Day> openDayProvider = NotifierProvider(
@@ -13,6 +15,12 @@ class OpenDayNotifier extends Notifier<Day> {
   @override
   Day build() => ref.watch(initialTodayProvider);
 
-  /// Opens [day].
-  void open(Day day) => state = day;
+  /// Opens [day]. It does nothing when it is already open.
+  void open(Day day) {
+    if (day == state) {
+      return;
+    }
+    state = day;
+    ref.read(playSoundProvider)(AppSound.navigate);
+  }
 }
