@@ -18,14 +18,6 @@ const List<String> _states = [
   'deleteQuestion',
 ];
 
-/// In the light, the name of the tone beside the notes button is one letter
-/// shorter than in the dark, where the button was measured.
-const double _shorterTone = 7.86;
-
-/// The mark of the notes button, whose point of the light was measured where it
-/// stands there: moved as its box, it would be looked for beside it.
-const String _markOfNotes = 'notesButton/mark';
-
 void main() {
   for (final tone in Tone.values) {
     for (final state in _states) {
@@ -39,9 +31,8 @@ void main() {
           TodayLook.read(state),
           tone: tone,
           covers: (path) =>
-              isFrameOfToday(path, state) &&
-              !(tone == Tone.light && path == _markOfNotes),
-          shiftOf: (path) => _shiftOf(path, tone),
+              isFrameOfToday(path, state) && !isNotesMarkOfLight(path, tone),
+          shiftOf: (path) => frameShiftOf(path, tone),
         );
 
         expect(differences, isEmpty);
@@ -65,10 +56,4 @@ void main() {
       'boardSmallest clearFilters',
     });
   });
-}
-
-Offset _shiftOf(String path, Tone tone) {
-  return tone == Tone.light && path.startsWith('notesButton')
-      ? const Offset(_shorterTone, 0)
-      : frameShiftOf(path);
 }
