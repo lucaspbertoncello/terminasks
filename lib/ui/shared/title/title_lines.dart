@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/title/even_lines.dart';
 import 'package:terminasks/ui/shared/title/title_pieces.dart';
 
 /// What a title that goes on ends in.
@@ -14,13 +15,6 @@ const double _slack = 0.001;
 const int _rebrokenLines = 4;
 const int _fewestPieces = 4;
 
-// In square pixels. The real width of a letter is never exact, and two ways of
-// breaking a title that leave the same waste would differ by a hair.
-const double _wasteSlack = 0.5;
-
-// In square pixels: more than any title leaves, and so the last way to choose.
-const double _shortEndWaste = 1e12;
-
 /// The lines of the title [text], broken as today's app breaks them: a short
 /// word is not left alone on the last one.
 ///
@@ -28,6 +22,10 @@ const double _shortEndWaste = 1e12;
 /// everything on one line, plus where the last one ends. Each line is at most
 /// [width] wide. A word that is wider goes on in the next line with
 /// [splitsWords]; without it, the word has a line of its own, whole.
+///
+/// The letters are [letterSize] high, on a screen with [pixelRatio] pixels in
+/// each one of the app: when two ways of breaking the title are as good, the
+/// rounding decides.
 ///
 /// With [maxLines], a title that goes on ends in [titleEllipsis], which is
 /// [ellipsis] wide. With [fillsLine], there is one line only, which takes as
@@ -37,6 +35,8 @@ List<String> titleLines(
   required List<double> edges,
   required double width,
   required double ellipsis,
+  required double letterSize,
+  required double pixelRatio,
   required bool splitsWords,
   int? maxLines,
   bool fillsLine = false,
@@ -56,9 +56,20 @@ List<String> titleLines(
   // For the last word to be short, the title ends where the lines do.
   final end = kept.last.last.end;
   final seen = pieces.takeWhile((piece) => piece.start < end);
-  final lines = seen.every((piece) => room.fits([piece]))
-      ? room.withoutShortEnd(kept)
-      : kept;
+  final again = seen.every((piece) => room.fits([piece]))
+      ? room.linesToEven(kept)
+      : 0;
+  final lines = [
+    ...kept.take(kept.length - again),
+    if (again > 0)
+      ...evenLines(
+        kept.sublist(kept.length - again),
+        edges: edges,
+        width: width,
+        letterSize: letterSize,
+        pixelRatio: pixelRatio,
+      ),
+  ];
 
   final last = lines.last;
   final start = last.first.start;
@@ -135,55 +146,20 @@ final class _Room {
     return [...lines, line];
   }
 
-  /// The same number of [lines], with the last ones broken again when the title
-  /// ends in a short piece alone. That piece only stays alone when nothing
-  /// avoids it.
-  List<List<TitlePiece>> withoutShortEnd(List<List<TitlePiece>> lines) {
+  /// How many of the last [lines] are broken again: none, unless the title ends
+  /// in a short piece alone and there are enough pieces to choose from.
+  int linesToEven(List<List<TitlePiece>> lines) {
     if (lines.length == 1 || !_isShortAlone(lines.last)) {
-      return lines;
+      return 0;
     }
-    final kept = max(0, lines.length - _rebrokenLines);
-    final pieces = [for (final line in lines.skip(kept)) ...line];
-    if (pieces.length < _fewestPieces) {
-      return lines;
-    }
-    final best = _mostEven(pieces, lines.length - kept);
-    return best == null ? lines : [...lines.take(kept), ...best.lines];
+    final again = min(lines.length, _rebrokenLines);
+    final pieces = lines
+        .skip(lines.length - again)
+        .fold(0, (count, line) => count + line.length);
+    return pieces < _fewestPieces ? 0 : again;
   }
 
   bool _isShortAlone(List<TitlePiece> line) {
     return line.length == 1 && widthOf(line) < width / 3 - _slack;
-  }
-
-  /// The way of putting [pieces] on [count] lines that leaves the least
-  /// [waste]: the sum of the squares of what is left on each line but the last,
-  /// which only counts when a short piece is alone on it. Of two that leave the
-  /// same, the one that breaks earlier: there the rounding of a browser
-  /// decides. Null when they do not fit.
-  ({double waste, List<List<TitlePiece>> lines})? _mostEven(
-    List<TitlePiece> pieces,
-    int count,
-  ) {
-    if (count == 1) {
-      final waste = _isShortAlone(pieces) ? _shortEndWaste : 0.0;
-      return fits(pieces) ? (waste: waste, lines: [pieces]) : null;
-    }
-    ({double waste, List<List<TitlePiece>> lines})? best;
-    for (var taken = 1; taken <= pieces.length - count + 1; taken++) {
-      final line = pieces.sublist(0, taken);
-      if (!fits(line)) {
-        break;
-      }
-      final rest = _mostEven(pieces.sublist(taken), count - 1);
-      if (rest == null) {
-        continue;
-      }
-      final left = width - widthOf(line);
-      final waste = left * left + rest.waste;
-      if (best == null || waste < best.waste - _wasteSlack) {
-        best = (waste: waste, lines: [line, ...rest.lines]);
-      }
-    }
-    return best;
   }
 }

@@ -20,7 +20,7 @@ final class TerminalMetrics {
   }
 
   const TerminalMetrics._(
-    this._pixelRatio, {
+    this.pixelRatio, {
     required this.bodyCharacter,
     required this.smallCharacter,
   });
@@ -31,7 +31,8 @@ final class TerminalMetrics {
   /// window.
   static const double floatingEdge = 8;
 
-  final double _pixelRatio;
+  /// How many pixels of the screen are in one of the app.
+  final double pixelRatio;
 
   /// The width of one character of the body text.
   final double bodyCharacter;
@@ -50,11 +51,11 @@ final class TerminalMetrics {
   /// browser draws it: whole physical pixels, rounded down, never less than
   /// one.
   double stroke(double width) {
-    return max(1, (width * _pixelRatio).floor()) / _pixelRatio;
+    return max(1, (width * pixelRatio).floor()) / pixelRatio;
   }
 
   /// Moves [value] to the nearest whole physical pixel.
-  double snap(double value) => (value * _pixelRatio).round() / _pixelRatio;
+  double snap(double value) => (value * pixelRatio).round() / pixelRatio;
 
   /// The room that is left above what is [size] high in the middle of a box
   /// [height] high, inside its border and on a whole pixel.

@@ -55,6 +55,8 @@ class EmptyColumnNote extends StatelessWidget {
                 edges: measures.edges,
                 width: room.maxWidth,
                 ellipsis: measures.ellipsis,
+                letterSize: measures.size,
+                pixelRatio: metrics.pixelRatio,
                 splitsWords: true,
               ).join('\n');
               return Text.rich(
