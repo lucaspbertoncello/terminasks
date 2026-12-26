@@ -6,7 +6,7 @@ import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// Scrolls [child] when it does not fit, with a scrollbar that takes room from
-/// it only then.
+/// it only then, or always with [keepsBarRoom].
 ///
 /// The wheel, two fingers and a finger scroll it; dragging with the mouse does
 /// not. The [child] is measured before it is laid out, which a [LayoutBuilder]
@@ -23,6 +23,7 @@ class TerminalScrollArea extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.controller,
     this.header,
+    this.keepsBarRoom = false,
     super.key,
   }) : assert(header == null || axis == Axis.vertical);
 
@@ -41,6 +42,10 @@ class TerminalScrollArea extends StatefulWidget {
   /// What is always at the top, over [child] and as wide as it, only along the
   /// vertical axis. The bar runs beside both, and measures both.
   final Widget? header;
+
+  /// Whether the room of the bar is there also when it is not, so that [child]
+  /// always has the same width.
+  final bool keepsBarRoom;
 
   @override
   State<TerminalScrollArea> createState() => _TerminalScrollAreaState();
@@ -65,6 +70,7 @@ class _TerminalScrollAreaState extends State<TerminalScrollArea> {
     final drawn = RepaintBoundary(child: child);
     return ScrollAreaLayout(
       axis: axis,
+      keepsBarRoom: widget.keepsBarRoom,
       content: ScrollConfiguration(
         // The bar is ours, and nothing glows at the ends.
         behavior: ScrollConfiguration.of(context)

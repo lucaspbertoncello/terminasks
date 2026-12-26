@@ -11,6 +11,7 @@ class PressableSemantics extends StatelessWidget {
     this.isToggled,
     this.isExpanded,
     this.isChosen,
+    this.isLink = false,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class PressableSemantics extends StatelessWidget {
   /// is not one of such a group.
   final bool? isChosen;
 
+  /// Whether it is a link, and not a button.
+  final bool isLink;
+
   /// The control.
   final Widget child;
 
@@ -40,7 +44,8 @@ class PressableSemantics extends StatelessWidget {
       label: label,
       // Windows reads a button that is also a toggle, or one of a group, as a
       // plain button.
-      button: isToggled == null && isChosen == null,
+      button: isToggled == null && isChosen == null && !isLink,
+      link: isLink,
       toggled: isToggled,
       checked: isChosen,
       inMutuallyExclusiveGroup: isChosen == null ? null : true,

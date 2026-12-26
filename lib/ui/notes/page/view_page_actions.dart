@@ -12,27 +12,35 @@ import 'package:terminasks/ui/notes/page/note_page_actions.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
+import 'package:terminasks/ui/notes/text/note_text_view.dart';
 
 /// What the page on the screen does with what is asked of it.
 class ViewPageActions implements NotePageActions {
-  /// Creates the actions of the page of the note [_id], at [_context].
-  const ViewPageActions(this._context, this._ref, this._id);
+  /// Creates the actions of the page of the note [_id], at [_context], whose
+  /// text is the one of [_text].
+  const ViewPageActions(
+    this._context,
+    this._ref,
+    this._id, {
+    required this._text,
+  });
 
   final BuildContext _context;
   final WidgetRef _ref;
   final String _id;
+  final GlobalKey<NoteTextViewState> _text;
 
   @override
   void changeTitle(String title) {
     _ref.read(noteWritesProvider.notifier).change(_id, title: title);
   }
 
-  // The text that these two go to is still to come.
+  // The field where the text is written is still to come.
   @override
   void write() {}
 
   @override
-  void read() {}
+  void read() => _text.currentState?.read();
 
   @override
   void move(String? folderId) {

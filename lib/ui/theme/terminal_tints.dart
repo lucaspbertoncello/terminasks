@@ -34,6 +34,9 @@ final class TerminalTints {
       createBorder: fadeColor(accent, 0.55),
       createGround: fadeColor(accent, 0.13),
       litCellLine: fadeColor(colors.fg, 0.26),
+      struckNote: fadeColor(colors.fg3, 0.6),
+      linkLine: fadeColor(accent, 0.55),
+      linkGround: fadeColor(accent, 0.12),
       heatLevels: List.unmodifiable([
         colors.bg2,
         mixColors(accent, 0.24, colors.bg2),
@@ -62,6 +65,9 @@ final class TerminalTints {
     required this.createBorder,
     required this.createGround,
     required this.litCellLine,
+    required this.struckNote,
+    required this.linkLine,
+    required this.linkGround,
     required this.heatLevels,
   });
 
@@ -118,6 +124,15 @@ final class TerminalTints {
 
   /// The line inside a day of the heatmap that a click would choose.
   final Color litCellLine;
+
+  /// The line that crosses what is done in a note.
+  final Color struckNote;
+
+  /// The line under a link of a note.
+  final Color linkLine;
+
+  /// The ground of a link of a note under the mouse.
+  final Color linkGround;
 
   /// The five colors of a day of the heatmap, from an empty one to the
   /// strongest.

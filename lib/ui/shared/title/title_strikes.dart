@@ -30,27 +30,43 @@ void paintStrikes(
 
 /// The line across each line of what [painter] wrote, in letters of [size]
 /// whose font goes [ascent] above the row on which they stand.
-///
-/// As in a browser, it has a tenth of their size, it is a third of [ascent]
-/// above that row, and it only fills whole pixels. The engine would draw it
-/// lower, and spread over two rows.
 List<Rect> titleStrikes(
   TextPainter painter, {
   required double size,
   required double ascent,
   required TerminalMetrics metrics,
 }) {
-  final thickness = size / 10;
-  final height = metrics.snap(ascent) / 3 + thickness / 2;
   return [
     for (final line in painter.computeLineMetrics())
-      Rect.fromLTWH(
-        line.left,
-        metrics.snap(metrics.snap(_footOf(line)) - height),
-        line.width,
-        metrics.stroke(thickness),
+      strikeAcross(
+        (left: line.left, width: line.width, foot: _footOf(line)),
+        size: size,
+        ascent: ascent,
+        metrics: metrics,
       ),
   ];
+}
+
+/// The line across [letters] of [size], which stand on the row `foot` and whose
+/// font goes [ascent] above it.
+///
+/// As in a browser, it has a tenth of their size, it is a third of [ascent]
+/// above that row, and it only fills whole pixels. The engine would draw it
+/// lower, and spread over two rows.
+Rect strikeAcross(
+  ({double left, double width, double foot}) letters, {
+  required double size,
+  required double ascent,
+  required TerminalMetrics metrics,
+}) {
+  final thickness = size / 10;
+  final height = metrics.snap(ascent) / 3 + thickness / 2;
+  return Rect.fromLTWH(
+    letters.left,
+    metrics.snap(metrics.snap(letters.foot) - height),
+    letters.width,
+    metrics.stroke(thickness),
+  );
 }
 
 /// Where the letters of [line] stand. The engine paints them on a whole pixel,

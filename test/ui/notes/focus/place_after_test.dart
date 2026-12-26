@@ -30,18 +30,18 @@ void main() {
   );
 
   const addNote = (spot: NotesSpot.addNote, id: null);
-  const title = (spot: NotesSpot.title, id: null);
+  const text = (spot: NotesSpot.text, id: null);
 
-  test('it opens on + nota, or on the title of the open note', () {
+  test('it opens on + nota, or on the text of the open note', () {
     expect(after(_closed, _list), addNote);
-    expect(after(_closed, _note('gifts')), title);
+    expect(after(_closed, _note('gifts')), text);
     // Out of the book, the note gives place to the list.
     expect(after(_closed, _note('gone')), addNote);
   });
 
-  test('a note that opens has the focus on its title, and the list that comes '
+  test('a note that opens has the focus on its text, and the list that comes '
       'back on its first row', () {
-    expect(after(_list, _note('gifts')), title);
+    expect(after(_list, _note('gifts')), text);
     expect(after(_note('gifts'), _list), (
       spot: NotesSpot.folder,
       id: 'archive',
@@ -122,7 +122,7 @@ void main() {
   test('a note that opens while something waits is where the focus goes', () {
     expect(
       after(_waiting(const AskingAboutNote('gifts')), _note('route')),
-      title,
+      text,
     );
   });
 
@@ -140,7 +140,7 @@ void main() {
     ));
   });
 
-  test('a note that comes to the book has the focus on its title, and one that '
+  test('a note that comes to the book has the focus on its text, and one that '
       'leaves it gives it to the first row', () {
     expect(
       after(_note('gifts'), _note('gifts'), then: NoteBook.empty),
@@ -149,7 +149,7 @@ void main() {
     expect(after(_note('gifts'), _list, then: NoteBook.empty), addNote);
     expect(
       after(_note('gifts'), _note('gifts'), within: NoteBook.empty, then: book),
-      title,
+      text,
     );
     // The other notes may change as they like.
     expect(after(_note('gifts'), _note('gifts'), then: loose), isNull);

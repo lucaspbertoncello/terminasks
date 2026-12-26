@@ -20,8 +20,8 @@ Future<Object?> _savedTitle(WidgetTester tester, String id) async {
 }
 
 void main() {
-  testWidgets('a note that opens has the focus on its title, with nothing '
-      'selected', (tester) async {
+  testWidgets('a note that opens has the focus on its text, and nothing of its '
+      'title selected', (tester) async {
     await pumpNotes(tester);
 
     await clickOn(tester, listPart('note:gifts', 'name'));
@@ -29,7 +29,7 @@ void main() {
 
     expect(titleOfNote, findsOneWidget);
     expect(titleText(tester).text, 'ideias de presente');
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
     expect(titleText(tester).selection.isCollapsed, isTrue);
     await settleLayer(tester);
   }, variant: onWindows);
@@ -39,6 +39,7 @@ void main() {
   ) async {
     await pumpOpenNote(tester);
 
+    await tabTo(tester, titlePlace);
     await writeText(tester, 'presentes');
     expect(find.text('editando…'), findsOneWidget);
     await tester.pump(_pause);
@@ -53,6 +54,7 @@ void main() {
       'sem título in the list and when it opens again', (tester) async {
     await pumpOpenNote(tester);
 
+    await tabTo(tester, titlePlace);
     await writeText(tester, '');
     await tester.pump(_pause);
     await waitForWrite(tester);
@@ -77,6 +79,7 @@ void main() {
       'título', (tester) async {
     await pumpOpenNote(tester);
     final turn = holdWrites(tester);
+    await tabTo(tester, titlePlace);
     await writeText(tester, '');
 
     await clickOn(tester, notesButton);
@@ -89,21 +92,27 @@ void main() {
     await waitForWrite(tester);
   }, variant: onWindows);
 
-  testWidgets('Esc and Enter in the title leave the page open', (tester) async {
+  testWidgets('Esc in the title goes to the text, and Enter leaves the page '
+      'open', (tester) async {
     await pumpOpenNote(tester);
+    await tabTo(tester, titlePlace);
 
-    for (final key in [LogicalKeyboardKey.escape, LogicalKeyboardKey.enter]) {
-      await tester.sendKeyEvent(key);
-      await tester.pump();
-      expect(titleOfNote, findsOneWidget);
-      expect(placeInFocus(tester), titlePlace);
-    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(titleOfNote, findsOneWidget);
+    expect(placeInFocus(tester), titlePlace);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(titleOfNote, findsOneWidget);
+    expect(placeInFocus(tester), textPlace);
   }, variant: onWindows);
 
   testWidgets('the arrows, Home and End are of the text of the title', (
     tester,
   ) async {
     await pumpOpenNote(tester, id: 'moving');
+    await tabTo(tester, titlePlace);
 
     for (final (key, caret) in [
       (LogicalKeyboardKey.home, 0),

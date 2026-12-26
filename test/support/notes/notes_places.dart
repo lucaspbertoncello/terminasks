@@ -19,6 +19,9 @@ const NotesPlace backPlace = (spot: NotesSpot.back, id: null);
 /// The title of the open note.
 const NotesPlace titlePlace = (spot: NotesSpot.title, id: null);
 
+/// The text of the open note.
+const NotesPlace textPlace = (spot: NotesSpot.text, id: null);
+
 /// The button of the folder of the open note.
 const NotesPlace folderOfNotePlace = (spot: NotesSpot.folderOfNote, id: null);
 

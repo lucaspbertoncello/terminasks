@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/glyph/glyph_painter.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
+import 'package:terminasks/ui/shared/text_areas/render_text_with_areas.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
 
 final RegExp _spaces = RegExp(r'\s');
@@ -86,8 +87,9 @@ List<WrittenRun> cutText(List<WrittenRun> runs, String text) {
 
 List<WrittenRun> _runsOf(RenderObject drawing) {
   return switch (drawing) {
-    RenderParagraph(:final text) => _runsIn(text, drawing),
-    RenderEditable(:final text?) => _runsIn(text, drawing),
+    RenderParagraph(:final text) => runsIn(text, drawing),
+    RenderEditable(:final text?) => runsIn(text, drawing),
+    RenderTextWithAreas(:final text) => runsIn(text, drawing),
     // Whole, as the page of today's app has it, even when it is cut.
     RenderTitle(:final text, :final style) => [
       WrittenRun(box: drawing, start: 0, text: text, style: style),
@@ -125,7 +127,8 @@ String _letterOf(TerminalGlyphShape shape) {
   };
 }
 
-List<WrittenRun> _runsIn(InlineSpan text, RenderBox box) {
+/// The stretches of [text], which [box] draws, each with the whole of its style.
+List<WrittenRun> runsIn(InlineSpan text, RenderBox box) {
   final runs = <WrittenRun>[];
   var start = 0;
   void visit(InlineSpan span, TextStyle inherited) {

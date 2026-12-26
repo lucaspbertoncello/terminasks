@@ -67,7 +67,7 @@ class _NoteTitleFieldState extends State<NoteTitleField> {
         onEscape: widget.onRead,
       ),
       child: NotesFocusSpot(
-        place: (spot: NotesSpot.title, id: null),
+        place: noteTitlePlace,
         builder: (_, focus) => FieldTapArea(
           focusNode: focus,
           child: _Underline(
