@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/shared/plain_text/plain_text.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_status.dart';
 
 /// What the board shows of a day: the options chosen in each facet and the
 /// words to look for.
@@ -24,6 +25,13 @@ final class BoardFilter {
   bool get isActive =>
       FilterFacet.values.any((facet) => chosen(facet).isNotEmpty) ||
       plainText(text).isNotEmpty;
+
+  /// Whether the column of [status] may be there: no status is chosen, or this
+  /// one is.
+  bool showsColumn(TaskStatus status) {
+    final statuses = chosen(FilterFacet.status);
+    return statuses.isEmpty || statuses.contains(status.code);
+  }
 
   /// Whether [task] is shown, with [categoryIds] as the categories there are.
   bool matches(Task task, {required Set<String> categoryIds}) {

@@ -78,7 +78,8 @@ bool hasSamePlaces(BoardPicture before, BoardPicture after) {
 /// What moves from [before] to [after], with the [trips] under way.
 ///
 /// As in today's app, a card that changes its column without a trip takes its
-/// place at once, and so does what an edit changes while a filter is on.
+/// place at once, and so does what an edit changes while a filter is on. What
+/// was dropped among cards in the order of their hours goes to its own place.
 BoardChange boardChange(
   BoardPicture before,
   BoardPicture after, {
@@ -114,7 +115,7 @@ BoardChange boardChange(
   final isOnlyAnotherOrder =
       setEquals(cardsBefore.toSet(), cardsAfter.toSet()) &&
       !listEquals(cardsBefore, cardsAfter);
-  return isOnlyAnotherOrder && !after.filter.isActive
+  return isOnlyAnotherOrder && (!after.filter.isActive || trips.isNotEmpty)
       ? const CardsMove()
       : const NothingMoves();
 }

@@ -32,6 +32,8 @@ void main() {
     ('formNew', 'form', Tone.light),
     ('help', 'help', Tone.dark),
     ('deleteQuestion', 'question', Tone.dark),
+    ('dragging', 'drag', Tone.dark),
+    ('dragging', 'drag', Tone.light),
   ]) {
     testWidgets('draws the portrait of the $name in ${tone.code}', (
       tester,

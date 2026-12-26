@@ -33,6 +33,17 @@ void main() {
     });
   }
 
+  testWidgets('a press that did not become a click is not the first of two', (
+    tester,
+  ) async {
+    final clicks = _clicks()..press(_place);
+
+    clicks.cancel();
+
+    expect(_click(clicks, _place), isFalse);
+    expect(_click(clicks, _place), isTrue);
+  });
+
   testWidgets('of three clicks only the second counts, and the fourth is '
       'second again', (tester) async {
     final clicks = _clicks();

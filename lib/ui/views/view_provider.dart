@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -64,7 +65,8 @@ class ViewNotifier extends Notifier<AppView> {
   /// Whether nothing holds the view on screen. All that does is here.
   bool _mayChange() {
     final layer = ref.read(openLayerProvider);
-    return layer == null || !layer.coversWindow;
+    return ref.read(cardDragProvider) == null &&
+        (layer == null || !layer.coversWindow);
   }
 
   /// Leaves nothing selected, no list of a filter, no question and no card in

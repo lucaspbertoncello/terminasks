@@ -87,6 +87,7 @@ class _FlyingCardState extends State<FlyingCard>
   Widget build(BuildContext context) {
     final CardFlight(:task, :isNarrow) = widget.flight;
     return FlightCopy(
+      place: placeOfFlight(widget.flight.task.id),
       task: task,
       isNarrow: isNarrow,
       isLifted: _isLifted,

@@ -26,6 +26,7 @@ class TaskCard extends StatefulWidget {
     required this.onMoveOn,
     required this.onSelect,
     required this.onEdit,
+    this.onGrab,
     this.isLifted = false,
     this.boxPops = 0,
     this.focusNode,
@@ -63,6 +64,9 @@ class TaskCard extends StatefulWidget {
   /// Two clicks on the card, outside of its buttons.
   final VoidCallback onEdit;
 
+  /// The card was pressed outside of its buttons, and may be dragged.
+  final void Function(PointerDownEvent press)? onGrab;
+
   /// The focus of the card, when somebody else needs to give it.
   final FocusNode? focusNode;
 
@@ -74,6 +78,9 @@ class _TaskCardState extends State<TaskCard> {
   final DoubleClick _clicks = DoubleClick();
   final FocusNode _ownFocus = FocusNode();
   bool _isHovered = false;
+
+  // The last press on the box or on the button, which come before the card.
+  int? _buttonPointer;
 
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
 
@@ -121,6 +128,7 @@ class _TaskCardState extends State<TaskCard> {
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
                   onTapUp: _tap,
+                  onTapCancel: _clicks.cancel,
                   child: CardFrame(
                     isHovered: _isHovered,
                     isSkipped: dueKind(task, now: now) == DueKind.skipped,
@@ -135,6 +143,7 @@ class _TaskCardState extends State<TaskCard> {
                       onToggle: () => _act(widget.onToggle),
                       onMoveOn: onMoveOn == null ? null : () => _act(onMoveOn),
                       onReach: widget.onSelect,
+                      onPressButton: (press) => _buttonPointer = press.pointer,
                     ),
                   ),
                 ),
@@ -154,6 +163,9 @@ class _TaskCardState extends State<TaskCard> {
     // A finger may be about to scroll: it selects when it taps.
     if (event.kind == PointerDeviceKind.mouse) {
       _select();
+    }
+    if (event.pointer != _buttonPointer) {
+      widget.onGrab?.call(event);
     }
   }
 

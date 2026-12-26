@@ -50,8 +50,10 @@ void main() {
     expect(places.slotOf('a'), const Rect.fromLTWH(20, 10, 100, 50));
     expect(places.slotOf('b'), const Rect.fromLTWH(20, 60, 30, 40));
     expect(places.shownOf('b'), places.slotOf('b'));
+    expect(places.sizeOf('b'), const Size(30, 40));
     expect(places.slotOf('c'), isNull);
     expect(places.shownOf('c'), isNull);
+    expect(places.sizeOf('c'), isNull);
   });
 
   testWidgets('what left the screen, or has another name, is not found', (

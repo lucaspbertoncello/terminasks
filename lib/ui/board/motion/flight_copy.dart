@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/card/task_card_view.dart';
-import 'package:terminasks/ui/board/columns/place_names.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
 
 /// How the copy of a card is seen: where its corner is in the window, how large
@@ -22,16 +21,21 @@ class FlightCopy extends StatelessWidget {
   /// Creates the copy.
   const FlightCopy({
     required this.task,
+    required this.place,
     required this.isNarrow,
     required this.isLifted,
     required this.width,
     required this.clock,
     required this.findPose,
+    this.cardKey,
     super.key,
   });
 
   /// The task as the copy shows it.
   final Task task;
+
+  /// The name of its place, for who takes the card from there.
+  final String place;
 
   /// Whether its button has only an arrow.
   final bool isNarrow;
@@ -48,6 +52,9 @@ class FlightCopy extends StatelessWidget {
   /// Where it is now.
   final FlightCopyPose Function() findPose;
 
+  /// Names what is seen, as large and as tilted as it is.
+  final Key? cardKey;
+
   @override
   Widget build(BuildContext context) {
     return Flow(
@@ -57,7 +64,7 @@ class FlightCopy extends StatelessWidget {
         // Who takes the card from here is told its place, not how large the
         // flight makes it.
         MotionPlace(
-          name: placeOfFlight(task.id),
+          name: place,
           child: MatrixTransition(
             animation: clock,
             onTransform: (_) {
@@ -70,6 +77,7 @@ class FlightCopy extends StatelessWidget {
                 Animatable<double>.fromCallback((_) => findPose().opacity),
               ),
               child: RepaintBoundary(
+                key: cardKey,
                 child: TaskCardView.copy(
                   task,
                   isNarrow: isNarrow,

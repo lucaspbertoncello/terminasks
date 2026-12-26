@@ -12,20 +12,14 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
-import 'package:terminasks/ui/board/actions/save_on_trip.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
-
-/// A task as it was and as it was saved.
-typedef TaskChange = ({Task before, Task after});
-
-/// How a rule leaves [task] on [today], or null when it refuses the change.
-typedef _TaskRule = Task? Function(Task task, Day today);
 
 /// Does what the person asks of a task, and tells how it went.
 ///
@@ -55,10 +49,28 @@ class TaskActions {
     return _change(id, (task, today) => moveTask(task, to, today: today));
   }
 
+  /// Takes the task with this [id] to the column [to], at [position] when it
+  /// stays in the open day, or else on top of where it falls.
+  ///
+  /// Gives null when [move] would, but not for the column where it already is.
+  Future<TaskChange?> drop(
+    String id, {
+    required TaskStatus to,
+    required double position,
+  }) {
+    final openDay = _ref.read(openDayProvider);
+    return _change(
+      id,
+      (task, today) => moveTask(task, to, today: today),
+      place: (task) =>
+          task.day == openDay ? task.copyWith(position: position) : null,
+    );
+  }
+
   /// Creates the task that [draft] asks for, on top of its column.
   ///
-  /// Gives null when it was saved, and otherwise why not, which is for who asked
-  /// to show.
+  /// Gives null when it was saved, and otherwise why not, which is for who
+  /// asked to show.
   Future<WriteFailure?> create(TaskDraft draft) {
     return _saveAndLand(() => _createAndSave(draft), _landing.ofCreation);
   }
@@ -85,7 +97,11 @@ class TaskActions {
     return failure;
   }
 
-  Future<TaskChange?> _change(String id, _TaskRule rule) async {
+  Future<TaskChange?> _change(
+    String id,
+    TaskRule rule, {
+    TaskPlace? place,
+  }) async {
     // The day the person acted on: another one may open before the write ends.
     final openDay = _ref.read(openDayProvider);
     TaskChange? change;
@@ -93,7 +109,7 @@ class TaskActions {
     try {
       change = await _ref
           .read(writeQueueProvider)
-          .run(() => _applyAndSave(id, rule));
+          .run(() => changeOnTrip(_ref, id, rule, place: place));
     } on WriteFailure catch (refusal) {
       failure = writeFailureText(refusal);
     } on Exception {
@@ -105,25 +121,10 @@ class TaskActions {
     if (failure != null) {
       _ref.read(statusMessageProvider.notifier).showFailure(failure);
     }
-    if (change != null) {
+    if (change != null && change.after.status != change.before.status) {
       _landing.ofMove(change.before, change.after, openDay: openDay);
     }
     return change;
-  }
-
-  /// Runs whole inside the queue: the task and the day are the ones that the
-  /// writes before left.
-  Future<TaskChange?> _applyAndSave(String id, _TaskRule rule) async {
-    final tasks = _ref.read(tasksRepositoryProvider);
-    final today = _ref.read(todayProvider);
-    final before = await tasks.find(id);
-    final changed = before == null ? null : rule(before, today);
-    if (before == null || changed == null || changed == before) {
-      return null;
-    }
-    final after = placeOnTop(changed, await tasks.ofDay(changed.day));
-    await saveOnTrip(_ref, before, after);
-    return (before: before, after: after);
   }
 
   Future<Task?> _createAndSave(TaskDraft draft) async {

@@ -28,6 +28,8 @@ class MotionPlaces extends StatefulWidget {
 class MotionPlacesState extends State<MotionPlaces>
     with TickerProviderStateMixin {
   final Map<String, RenderBox> _boxes = {};
+  // Where a name was seen, for the box that takes it in the next layout.
+  final Map<String, ({Rect from, Duration duration})> _carried = {};
   // Who waits for a name to be without a place.
   final Map<String, Completer<void>> _awaited = {};
   late final MotionSlides _slides = MotionSlides(this);
@@ -44,6 +46,12 @@ class MotionPlacesState extends State<MotionPlaces>
       return null;
     }
     return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  /// How large [name] is. Null when it is not there.
+  Size? sizeOf(String name) {
+    final box = _boxes[name];
+    return box != null && box.hasSize ? box.size : null;
   }
 
   /// Where [name] is seen, in the window: away from its slot while it slides to
@@ -65,8 +73,10 @@ class MotionPlacesState extends State<MotionPlaces>
   /// Takes each place of [from] from where it was seen, in the window, to the
   /// slot that the next layout gives it, in [duration].
   ///
-  /// What gets the name of one of them only in that layout does not slide.
+  /// What gets the name of one of them only in that layout does not slide,
+  /// unless it is also told to [carry].
   void slide(Map<String, Rect> from, Duration duration) {
+    from.keys.forEach(_carried.remove);
     _slides.start(
       {
         for (final MapEntry(key: name, value: seen) in from.entries)
@@ -77,6 +87,18 @@ class MotionPlacesState extends State<MotionPlaces>
     );
   }
 
+  /// Takes what gets [name] in the next layout from where the name is seen now
+  /// to its slot, in [duration]. It is for a thing that is built again
+  /// elsewhere, as a card in another column.
+  void carry(String name, Duration duration) {
+    final from = shownOf(name);
+    if (from == null) {
+      return;
+    }
+    _carried[name] = (from: from, duration: duration);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _carried.remove(name));
+  }
+
   /// How far from its slot [box] is seen now.
   Offset shiftOf(RenderBox box) => _slides.shiftOf(box);
 
@@ -84,7 +106,12 @@ class MotionPlacesState extends State<MotionPlaces>
   void aim(RenderBox box) => _slides.aim(box);
 
   /// Gives [name] to [box], also when another one still has it.
-  void add(String name, RenderBox box) => _boxes[name] = box;
+  void add(String name, RenderBox box) {
+    _boxes[name] = box;
+    if (_carried.remove(name) case (:final from, :final duration)?) {
+      slide({name: from}, duration);
+    }
+  }
 
   /// Forgets [box], unless [name] is already of another one.
   void remove(String name, RenderBox box) {

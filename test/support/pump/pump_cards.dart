@@ -6,6 +6,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
+import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -30,6 +31,7 @@ TaskCard testCard(
   VoidCallback? onMoveOn = _ignore,
   VoidCallback onSelect = _ignore,
   VoidCallback onEdit = _ignore,
+  void Function(PointerDownEvent press)? onGrab,
   FocusNode? focusNode,
   Key? key,
 }) {
@@ -45,6 +47,7 @@ TaskCard testCard(
     onMoveOn: isSkipped || task.status.next == null ? null : onMoveOn,
     onSelect: onSelect,
     onEdit: onEdit,
+    onGrab: onGrab,
     focusNode: focusNode,
     key: key,
   );
@@ -94,13 +97,14 @@ TaskCard _cardAmong(
 }
 
 /// The card of the task [id], or the part of it called [part]. The copy of one
-/// that flies is not it: see `flyingCopy`.
+/// that flies or is dragged is not it: see `flyingCopy` and `draggedCopy`.
 Finder cardPart(String id, [String? part]) {
   final key = ValueKey('card:$id');
   final card = find.byElementPredicate(
     (element) =>
         element.widget.key == key &&
-        element.findAncestorWidgetOfExactType<CardFlightsLayer>() == null,
+        element.findAncestorWidgetOfExactType<CardFlightsLayer>() == null &&
+        element.findAncestorWidgetOfExactType<CardDragLayer>() == null,
     description: 'the card of $id',
   );
   return part == null

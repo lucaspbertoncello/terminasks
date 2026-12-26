@@ -36,6 +36,9 @@ final class DoubleClick {
     return false;
   }
 
+  /// The press did not become a click: it is not the first of two.
+  void cancel() => _forget();
+
   /// Lets go of the time that runs.
   void dispose() => _forget();
 

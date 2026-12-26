@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/floating_box.dart';
+import 'package:terminasks/ui/shared/tooltip/quiet_tooltips.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Says in a few words what [child] does, when the mouse stops on it.
+/// Says in a few words what [child] does, when the mouse stops on it, unless
+/// the [QuietTooltips] around say that none is to be seen.
 ///
 /// The screen reader does not hear it: what has a tooltip has a label. Over a
 /// locked control, whose label does not say why, use `LockedTooltip`.
@@ -38,7 +40,9 @@ class TerminalTooltip extends StatelessWidget {
       triggerMode: TooltipTriggerMode.manual,
       ignorePointer: true,
       positionDelegate: (place) => _placeOf(place, metrics),
-      tooltipBuilder: (_, _) => _TooltipBox(text),
+      tooltipBuilder: (context, _) => QuietTooltips.of(context)
+          ? const SizedBox.shrink()
+          : _TooltipBox(text),
       child: child,
     );
   }

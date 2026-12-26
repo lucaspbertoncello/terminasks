@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
+import 'package:terminasks/ui/board/drag/card_drag.dart';
+import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
@@ -10,6 +12,7 @@ import 'package:terminasks/ui/board/motion/board_scene.dart';
 import 'package:terminasks/ui/board/motion/board_stage.dart';
 import 'package:terminasks/ui/board/motion/board_trips.dart';
 import 'package:terminasks/ui/board/motion/day_change.dart';
+import 'package:terminasks/ui/board/motion/stage_drag.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/shared/motion/before_frame.dart';
 import 'package:terminasks/ui/shared/motion/hidden_window.dart';
@@ -19,9 +22,9 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// the providers say at once, and moves the cards from where they were seen.
 /// Only another day waits a little, for the cards of before to go away.
 ///
-/// While the form is open it holds what it shows, and then goes to what there
-/// is in a single movement. With motion reduced, or with the window hidden,
-/// everything takes its place at once.
+/// While the form is open or a card is dragged it holds what it shows, and then
+/// goes to what there is in a single movement. With motion reduced, or with the
+/// window hidden, everything takes its place at once.
 ///
 /// It also ends the trips of the tasks, whose cards fly over it.
 class BoardMotion extends ConsumerStatefulWidget {
@@ -49,6 +52,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   late final DayChange _day;
   late final BoardStage _stage;
   late final BoardTrips _trips;
+  late final StageDrag _drag = StageDrag(ref);
 
   // Whether the first cards are still to come in.
   late bool _isComing = widget.entersInMotion;
@@ -66,7 +70,8 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     // was.
     ref
       ..listenManual(boardPictureProvider, (_, _) => _beforeFrame.ask())
-      ..listenManual(openLayerProvider, (_, _) => _beforeFrame.ask());
+      ..listenManual(openLayerProvider, (_, _) => _beforeFrame.ask())
+      ..listenManual<CardDrag?>(cardDragProvider, _followDrag);
   }
 
   @override
@@ -93,16 +98,21 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
     final hasFailed = ref.watch(
       boardProvider.select((board) => board is AsyncError),
     );
-    return widget.builder(
-      context,
-      _stage.scene(hasFailed: hasFailed, onGone: _letGo),
-    );
+    final scene = _stage.scene(hasFailed: hasFailed, onGone: _letGo);
+    return widget.builder(context, _drag.dress(scene, _stage.picture.filter));
   }
 
-  /// Goes to what the providers say now, unless the form is open.
-  void _catchUp() {
+  /// Whether the board stays as it is, whatever changes under it. What else
+  /// opens over it, as the calendar or the help, does not hold it.
+  bool get _isHeld {
+    return ref.read(openLayerProvider) is TaskFormLayer ||
+        ref.read(cardDragProvider) != null;
+  }
+
+  /// Goes to what the providers say now, unless something holds the board.
+  void _catchUp({bool isAtOnce = false}) {
     final now = ref.read(boardPictureProvider);
-    if (now == _stage.picture || ref.read(openLayerProvider) is TaskFormLayer) {
+    if (now == _stage.picture || _isHeld) {
       return;
     }
     final change = boardChange(
@@ -111,9 +121,36 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       trips: ref.read(taskTripsProvider),
     );
     final mayMove =
-        !_window.isHidden && !TerminalTheme.of(context).motion.isReduced;
+        !isAtOnce &&
+        !_window.isHidden &&
+        !TerminalTheme.of(context).motion.isReduced;
     setState(() => _stage.goTo(now, change, mayMove: mayMove));
     _trips.checkSoon();
+  }
+
+  /// The card in the hand has another place to go to, or it is back: the board
+  /// goes on from there to what there is.
+  void _followDrag(CardDrag? last, CardDrag? next) {
+    final drags = ref.read(cardDragProvider.notifier);
+    final saved = drags.lastSaved();
+    final isRefused = saved == null && !drags.wasCancelled();
+    setState(() {
+      if (last == null) {
+        _stage.forgetEntrances();
+      }
+      _drag.follow(next, isRefused: isRefused);
+    });
+    if (last == null || next != null) {
+      return;
+    }
+    if (saved != null) {
+      _stage.picture = _drag.leave(_stage.picture, last, saved);
+    }
+    // What is refused is undone, and that does not move.
+    _catchUp(isAtOnce: isRefused);
+    if (saved == null) {
+      _drag.returnCard(last.task.id, _stage.picture);
+    }
   }
 
   /// The window is hidden, and no frame comes for what was waiting for one.
@@ -134,6 +171,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   void _letGo(String id) {
     if (_stage.holds(id)) {
       setState(() => _stage.letGo(id));
+      _drag.closeRoom(id);
     }
   }
 }

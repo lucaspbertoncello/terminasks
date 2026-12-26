@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/shared/tooltip/quiet_tooltips.dart';
 import 'package:terminasks/ui/shared/tooltip/terminal_tooltip.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -56,6 +57,15 @@ void main() {
     await tester.pump();
 
     expect(find.text(_text), findsNothing);
+  });
+
+  testWidgets('while the tooltips are quiet it is not seen', (tester) async {
+    await _pumpTooltip(tester, isQuiet: true);
+    await showTooltip(tester, _middle.center);
+    expect(find.text(_text), findsNothing);
+
+    await _pumpTooltip(tester);
+    expect(find.text(_text), findsOneWidget);
   });
 
   testWidgets('a finger does not open it', (tester) async {
@@ -151,6 +161,7 @@ Future<void> _pumpTooltip(
   Rect at = _middle,
   VoidCallback? onGround,
   Tone tone = Tone.dark,
+  bool isQuiet = false,
 }) {
   return pumpThemed(
     tester,
@@ -164,9 +175,12 @@ Future<void> _pumpTooltip(
         ),
         Positioned.fromRect(
           rect: at,
-          child: const TerminalTooltip(
-            text: _text,
-            child: ColoredBox(key: _child, color: Color(0xFF000000)),
+          child: QuietTooltips(
+            isQuiet: isQuiet,
+            child: const TerminalTooltip(
+              text: _text,
+              child: ColoredBox(key: _child, color: Color(0xFF000000)),
+            ),
           ),
         ),
       ],

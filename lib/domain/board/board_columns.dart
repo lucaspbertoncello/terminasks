@@ -1,6 +1,5 @@
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/day_shift.dart';
-import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/tasks/due/task_deadline.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
@@ -40,10 +39,9 @@ List<BoardColumn> boardColumns(
             filter.matches(task, categoryIds: categoryIds),
       )
       .toList();
-  final statuses = filter.chosen(FilterFacet.status);
   final columns = <BoardColumn>[
     for (final status in TaskStatus.values)
-      if (statuses.isEmpty || statuses.contains(status.code))
+      if (filter.showsColumn(status))
         (status: status, tasks: _columnOf(status, kept)),
   ];
   return columns
@@ -54,6 +52,23 @@ List<BoardColumn> boardColumns(
             column.tasks.isNotEmpty,
       )
       .toList();
+}
+
+/// The columns that have these [tasks], in their order. A status without a list
+/// has no column.
+List<BoardColumn> columnsInOrder(Map<TaskStatus, List<Task>> tasks) {
+  return [
+    for (final status in TaskStatus.values)
+      if (tasks[status] case final tasks?) (status: status, tasks: tasks),
+  ];
+}
+
+/// The task [id] as it is in [columns], or null when it is in none.
+Task? taskIn(List<BoardColumn> columns, String id) {
+  return columns
+      .expand((column) => column.tasks)
+      .where((task) => task.id == id)
+      .firstOrNull;
 }
 
 List<Task> _columnOf(TaskStatus status, List<Task> tasks) {

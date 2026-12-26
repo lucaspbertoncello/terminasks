@@ -9,6 +9,9 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 /// `dressNote`, always: what they put around a part is the same before, during
 /// and after a movement, so the part keeps its state.
 ///
+/// The card of the task `placeholder` is being dragged: only a frame is in its
+/// place.
+///
 /// A card that `isAway` is of a task that is not here anymore: the cursor does
 /// not go around it.
 typedef BoardScene = ({
@@ -17,4 +20,5 @@ typedef BoardScene = ({
   bool Function(String id) isAway,
   Widget Function(String id, Widget card) dressCard,
   Widget Function(TaskStatus status, Widget note) dressNote,
+  String? placeholder,
 });

@@ -1,9 +1,12 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -124,6 +127,26 @@ void main() {
       expect(settings.written, isEmpty);
     });
   }
+
+  test('a card in the hand holds the view until it is back', () async {
+    final (container, _) = await _onBoard();
+    final drag = container.read(cardDragProvider.notifier)
+      ..start(
+        sampleTask(),
+        from: Rect.zero,
+        pointer: Offset.zero,
+        isNarrow: false,
+        place: 0,
+      );
+    final views = container.read(viewProvider.notifier)..show(AppView.agenda);
+    expect(container.read(viewProvider), AppView.board);
+
+    drag
+      ..cancel()
+      ..end();
+    views.show(AppView.agenda);
+    expect(container.read(viewProvider), AppView.agenda);
+  });
 
   test('the calendar does not hold the view, and stays open', () async {
     final (container, _) = await _onBoard();
