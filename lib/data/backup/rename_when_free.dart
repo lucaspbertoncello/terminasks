@@ -22,7 +22,7 @@ Future<void> renameWhenFree(File file, String path) async {
       await file.rename(path);
       return;
     } on FileSystemException catch (error) {
-      if (!_isHeld(error) || waited.elapsed >= _patience) {
+      if (!isHeldByAnother(error) || waited.elapsed >= _patience) {
         rethrow;
       }
     }
@@ -30,7 +30,8 @@ Future<void> renameWhenFree(File file, String path) async {
   }
 }
 
+/// Whether [error] says that another program holds the file.
 // On the other systems these numbers mean something else.
-bool _isHeld(FileSystemException error) {
+bool isHeldByAnother(FileSystemException error) {
   return Platform.isWindows && _heldCodes.contains(error.osError?.errorCode);
 }

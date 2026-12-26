@@ -25,6 +25,9 @@ final class CopiesPlace {
   /// The file called [name] among the copies.
   File file(String name) => File('${copies.path}/$name');
 
+  /// The file with the name of the database and this [ending] after it.
+  File beside(String ending) => File('${database.path}$ending');
+
   /// Leaves a file with each of [names] among the copies.
   void leave(Iterable<String> names) {
     copies.createSync();
@@ -36,5 +39,10 @@ final class CopiesPlace {
   /// The name of everything that is among the copies, in no order.
   List<String> get names => [
     for (final entry in copies.listSync()) p.basename(entry.path),
+  ];
+
+  /// The name of everything that is in the folder of the data, in no order.
+  List<String> get dataNames => [
+    for (final entry in _data.listSync()) p.basename(entry.path),
   ];
 }

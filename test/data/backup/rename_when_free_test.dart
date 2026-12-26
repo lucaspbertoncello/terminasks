@@ -5,8 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/backup/rename_when_free.dart';
 
 import '../../support/backup/data_folder.dart';
-
-const String _onlyOnWindows = 'only Windows holds the name of an open file';
+import '../../support/backup/hold_file.dart';
 
 void main() {
   late File file;
@@ -21,21 +20,6 @@ void main() {
   void expectRenamed() {
     expect(file.existsSync(), isFalse);
     expect(File(newPath).readAsStringSync(), 'the data');
-  }
-
-  /// Holds the file as another program would, until the result is called.
-  Future<void> Function() holdFile() {
-    final held = file.openSync();
-    var isHeld = true;
-    Future<void> release() async {
-      if (isHeld) {
-        isHeld = false;
-        await held.close();
-      }
-    }
-
-    addTearDown(release);
-    return release;
   }
 
   test('changes the name of a file', () async {
@@ -63,10 +47,9 @@ void main() {
     expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
   });
 
-  group('on Windows', skip: Platform.isWindows ? null : _onlyOnWindows, () {
+  group('on Windows', skip: onlyWindowsHolds, () {
     test('waits for another program to let go of the file', () async {
-      final release = holdFile();
-      Timer(const Duration(milliseconds: 200), release);
+      holdForAnInstant(file);
 
       await renameWhenFree(file, newPath);
 
@@ -103,7 +86,7 @@ void main() {
     });
 
     test('gives up after two seconds, and leaves the file there', () async {
-      holdFile();
+      holdFile(file);
       final waited = Stopwatch()..start();
 
       await expectLater(

@@ -8,6 +8,9 @@ import 'package:terminasks/ui/backup/bucket_status.dart';
 /// right. Without a field, it is not in what was typed.
 typedef KeyProblem = ({String text, BucketKeyField? field});
 
+/// Why a copy did not take the place of the data.
+typedef CopyProblem = ({BackupCopy copy, String text});
+
 /// What the app knows about the copies. It never has the key of the bucket.
 final class BackupsState {
   /// Creates the state with the copies that are [onDisk], the newest first, and
@@ -19,6 +22,8 @@ final class BackupsState {
     this.isFolderUnreadable = false,
     this.isChecking = false,
     this.keyProblem,
+    this.fetching,
+    this.copyProblem,
   }) : onDisk = List.unmodifiable(onDisk);
 
   /// The copies on this computer, the newest first.
@@ -40,6 +45,13 @@ final class BackupsState {
   /// Why the vault is not as the person asked, or null when nothing is wrong.
   final KeyProblem? keyProblem;
 
+  /// The copy that is on its way from the bucket, or null when none is.
+  final BackupCopy? fetching;
+
+  /// Why the last copy that the person asked for was not restored, or null when
+  /// nothing stopped it.
+  final CopyProblem? copyProblem;
+
   /// The same state with what is given in the place of what it was.
   BackupsState copyWith({
     List<BackupCopy>? onDisk,
@@ -48,6 +60,8 @@ final class BackupsState {
     bool? isFolderUnreadable,
     bool? isChecking,
     KeyProblem? Function()? keyProblem,
+    BackupCopy? Function()? fetching,
+    CopyProblem? Function()? copyProblem,
   }) {
     return BackupsState(
       onDisk: onDisk ?? this.onDisk,
@@ -56,6 +70,8 @@ final class BackupsState {
       isFolderUnreadable: isFolderUnreadable ?? this.isFolderUnreadable,
       isChecking: isChecking ?? this.isChecking,
       keyProblem: keyProblem == null ? this.keyProblem : keyProblem(),
+      fetching: fetching == null ? this.fetching : fetching(),
+      copyProblem: copyProblem == null ? this.copyProblem : copyProblem(),
     );
   }
 
@@ -67,7 +83,9 @@ final class BackupsState {
         other.bucket == bucket &&
         other.isFolderUnreadable == isFolderUnreadable &&
         other.isChecking == isChecking &&
-        other.keyProblem == keyProblem;
+        other.keyProblem == keyProblem &&
+        other.fetching == fetching &&
+        other.copyProblem == copyProblem;
   }
 
   @override
@@ -78,12 +96,15 @@ final class BackupsState {
     isFolderUnreadable,
     isChecking,
     keyProblem,
+    fetching,
+    copyProblem,
   );
 
   @override
   String toString() {
     return 'BackupsState($onDisk, problem: ${problem?.name}, bucket: $bucket, '
         'isFolderUnreadable: $isFolderUnreadable, isChecking: $isChecking, '
-        'keyProblem: ${keyProblem?.text})';
+        'keyProblem: ${keyProblem?.text}, fetching: $fetching, '
+        'copyProblem: ${copyProblem?.copy}, ${copyProblem?.text})';
   }
 }

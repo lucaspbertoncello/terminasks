@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:terminasks/app/startup/failure_reason.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
+import 'package:terminasks/data/backup/backup_swap.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/data/logs/report_error_provider.dart';
@@ -37,6 +38,8 @@ Future<StartupResult> loadStartup({
   try {
     final file = databaseFile();
     final copies = backups = BackupFolder(database: file);
+    // Before the database: in an empty place, it would begin an empty one.
+    await finishSwap(file);
     final database = opened = openAppDatabase(file, now: now);
     // The first query is the one that opens the file.
     final saved = await _readSaved(SettingsRepository(database, now: now));

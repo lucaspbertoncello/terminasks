@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
+import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/database/database_cause.dart';
+import 'package:terminasks/data/database/newer_database_exception.dart';
 import 'package:terminasks/data/logs/error_entry.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
@@ -33,6 +35,27 @@ void main() {
     final (error, stack) = file.errors.all.single;
     expect(databaseCause(error), isA<SqliteException>());
     expect(stack.toString(), contains('package:terminasks/'));
+  });
+
+  test('a file of a newer version of the app is told, and left as it '
+      'was', () async {
+    await file.addTasks([_late()]);
+    sqlite3.open(file.file.path)
+      ..userVersion = AppDatabase.version + 1
+      ..close();
+    final bytes = file.file.readAsBytesSync();
+
+    final failed = await file.load() as StartupFailed;
+
+    expect(failed.reason, 'o arquivo é de uma versão mais nova do app');
+    expect(
+      databaseCause(file.errors.errors.single),
+      isA<NewerDatabaseException>(),
+    );
+    expect(file.file.readAsBytesSync(), bytes);
+    expect(file.file.parent.listSync(), hasLength(1));
+    // On Windows, only a file that nobody holds can be deleted.
+    file.file.deleteSync();
   });
 
   test('not even finding the folder is reported', () async {

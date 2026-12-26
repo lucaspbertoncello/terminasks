@@ -16,6 +16,8 @@ void main() {
     expect(state.isFolderUnreadable, isFalse);
     expect(state.isChecking, isFalse);
     expect(state.keyProblem, isNull);
+    expect(state.fetching, isNull);
+    expect(state.copyProblem, isNull);
   });
 
   BackupsState create() => BackupsState(
@@ -25,6 +27,8 @@ void main() {
     isFolderUnreadable: true,
     isChecking: true,
     keyProblem: (text: 'falta o bucket', field: BucketKeyField.bucket),
+    fetching: copyOfToday,
+    copyProblem: (copy: copyOfYesterday, text: 'esta cópia está estragada'),
   );
 
   test('two with the same of everything are equal', () {
@@ -51,12 +55,36 @@ void main() {
       ),
     ),
     ('having a problem of the key', create().copyWith(keyProblem: () => null)),
+    ('the copy on its way', create().copyWith(fetching: () => copyOfYesterday)),
+    ('having one on its way', create().copyWith(fetching: () => null)),
+    (
+      'the copy with a problem',
+      create().copyWith(
+        copyProblem: () =>
+            (copy: copyOfToday, text: 'esta cópia está estragada'),
+      ),
+    ),
+    (
+      'the problem of a copy',
+      create().copyWith(
+        copyProblem: () => (copy: copyOfYesterday, text: 'outro'),
+      ),
+    ),
+    ('having a copy with one', create().copyWith(copyProblem: () => null)),
   ]) {
     test('two that differ in $what are not equal', () {
       expect(create(), isNot(other));
       expect(other, isNot(create()));
     });
   }
+
+  test('tells the copy on its way, and the one with a problem', () {
+    expect('${create()}', contains('fetching: $copyOfToday'));
+    expect(
+      '${create()}',
+      contains('copyProblem: $copyOfYesterday, esta cópia está estragada'),
+    );
+  });
 
   test('does not change with the list it was made of', () {
     final copies = [copyOfToday];

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:terminasks/app/startup/failure_reason.dart';
+import 'package:terminasks/data/database/newer_database_exception.dart';
 
 const String _broken =
     'o arquivo está estragado ou não é um banco do terminasks';
@@ -35,6 +36,13 @@ void main() {
     expect(
       failureReason(const FileSystemException('Creation failed', 'here')),
       _unreachable,
+    );
+  });
+
+  test('explains a file of a newer version of the app', () {
+    expect(
+      failureReason(const NewerDatabaseException()),
+      'o arquivo é de uma versão mais nova do app',
     );
   });
 

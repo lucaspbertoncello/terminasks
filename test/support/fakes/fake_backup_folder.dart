@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/backup/backup_schedule.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
 
 import '../backup/day_copies.dart';
 
@@ -18,6 +19,9 @@ class FakeBackupFolder implements BackupFolder {
       ];
 
   final List<BackupCopy> _copies;
+
+  /// The copy that waits for the place of the database, or null when none does.
+  BackupCopy? _prepared;
 
   /// What a copy that is put here throws, when there is something.
   Object? failsWith;
@@ -71,6 +75,23 @@ class FakeBackupFolder implements BackupFolder {
     }
     _copies.add(copy);
     written.add(copy);
+  }
+
+  @override
+  Future<void> prepare(BackupCopy copy) async => _prepared = copy;
+
+  @override
+  Future<void> discard() async => _prepared = null;
+
+  /// Leaves among the copies the one of before the restore. As in the real one,
+  /// something has to be prepared.
+  @override
+  Future<void> swap(DateTime moment) async {
+    if (_prepared == null) {
+      throw const RestoreFailure(RestoreProblem.gone);
+    }
+    _copies.add(await newCopy(moment, isBeforeRestore: true));
+    _prepared = null;
   }
 
   @override
