@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/agenda/agenda_provider.dart';
@@ -18,14 +19,10 @@ final Provider<Task?> selectedCardProvider = Provider.autoDispose((ref) {
   }
   return switch (ref.watch(viewProvider)) {
     AppView.agenda => ref.watch(agendaProvider).value?.taskOf(id),
-    AppView.board =>
-      ref
-          .watch(boardProvider)
-          .value
-          ?.columns
-          .expand((column) => column.tasks)
-          .where((task) => task.id == id)
-          .firstOrNull,
+    AppView.board => taskIn(
+      ref.watch(boardProvider).value?.columns ?? const [],
+      id,
+    ),
     AppView.heatmap => null,
   };
 });

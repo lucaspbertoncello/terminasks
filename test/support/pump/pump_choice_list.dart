@@ -78,8 +78,7 @@ Future<void> pumpChoicesInPopover(
   await pumpPopover(
     tester,
     list,
-    minWidth: minWidth,
-    padding: EdgeInsets.zero,
+    shape: PopoverShape(minWidth: minWidth, padding: EdgeInsets.zero),
     tone: tone,
   );
   await clickOn(tester, popoverOwner);

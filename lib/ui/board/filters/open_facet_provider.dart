@@ -23,4 +23,14 @@ class OpenFacetNotifier extends Notifier<OpenFacet?> {
 
   /// Leaves no list open, without a sound.
   void close() => state = null;
+
+  /// Opens the list that a filter asks for, or closes the open one when it asks
+  /// for none.
+  void put(OpenFacet? asked) {
+    if (asked == null) {
+      close();
+      return;
+    }
+    open(asked.facet, isByKeyboard: asked.isByKeyboard);
+  }
 }

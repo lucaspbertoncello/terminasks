@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/shared/popover/popover_entrance.dart';
 
 import '../../../support/input/click_on.dart';
-import '../../../support/pixels/opacity_around.dart';
 import '../../../support/pump/pump_popover.dart';
 
 /// Near the foot of a window of 1000 x 600.
@@ -18,8 +16,7 @@ void main() {
       tester,
       _Growing(height),
       ownerAt: _low,
-      mayOpenUpwards: true,
-      roomNeeded: 300,
+      shape: const PopoverShape(mayOpenUpwards: true, roomNeeded: 300),
     );
     await clickOn(tester, popoverOwner);
     await tester.pumpAndSettle();
@@ -47,7 +44,7 @@ void main() {
       tester,
       _Growing(height),
       ownerAt: _low,
-      mayOpenUpwards: true,
+      shape: const PopoverShape(mayOpenUpwards: true),
     );
     await clickOn(tester, popoverOwner);
     await tester.pumpAndSettle();
@@ -67,7 +64,7 @@ void main() {
       tester,
       _Growing(height),
       ownerAt: _low,
-      mayOpenUpwards: true,
+      shape: const PopoverShape(mayOpenUpwards: true),
     );
     await clickOn(tester, popoverOwner);
     await tester.pumpAndSettle();
@@ -88,8 +85,10 @@ void main() {
     await pumpPopover(
       tester,
       const SizedBox(key: content, width: 200, height: 50),
-      padding: const EdgeInsets.fromLTRB(12, 10, 14, 16),
-      indent: 4,
+      shape: const PopoverShape(
+        padding: EdgeInsets.fromLTRB(12, 10, 14, 16),
+        indent: 4,
+      ),
     );
 
     await clickOn(tester, popoverOwner);
@@ -112,7 +111,7 @@ void main() {
       tester,
       const SizedBox(width: 240, height: 50),
       ownerAt: const Rect.fromLTWH(600, 200, 120, 36),
-      alignsRight: true,
+      shape: const PopoverShape(alignsRight: true),
     );
 
     await clickOn(tester, popoverOwner);
@@ -121,64 +120,6 @@ void main() {
     expect(
       tester.getRect(popoverPanel),
       const Rect.fromLTWH(470, 242, 250, 60),
-    );
-  });
-
-  testWidgets('it comes in the time, from the height and in the size that are '
-      'asked', (tester) async {
-    await pumpPopover(
-      tester,
-      const SizedBox(width: 190, height: 90),
-      entrance: const PopoverEntrance(
-        time: Duration(milliseconds: 240),
-        way: 6,
-        scale: 0.5,
-      ),
-    );
-
-    await clickOn(tester, popoverOwner);
-    await tester.pump();
-    // Half as large around its middle, which is 6 px higher.
-    expect(
-      tester.getRect(popoverPanel),
-      const Rect.fromLTWH(150, 261, 100, 50),
-    );
-    expect(opacityAround(tester, popoverPanel), 0);
-
-    await tester.pump(const Duration(milliseconds: 160));
-    expect(tester.getRect(popoverPanel).width, inExclusiveRange(100, 200));
-    expect(opacityAround(tester, popoverPanel), inExclusiveRange(0, 1));
-
-    await tester.pump(const Duration(milliseconds: 80));
-    expect(
-      tester.getRect(popoverPanel),
-      const Rect.fromLTWH(100, 242, 200, 100),
-    );
-  });
-
-  testWidgets('it grows from the corner that is asked', (tester) async {
-    await pumpPopover(
-      tester,
-      const SizedBox(width: 190, height: 90),
-      entrance: const PopoverEntrance(
-        time: Duration(milliseconds: 240),
-        way: 0,
-        scale: 0.5,
-        from: Alignment.topLeft,
-      ),
-    );
-
-    await clickOn(tester, popoverOwner);
-    await tester.pump();
-    expect(
-      tester.getRect(popoverPanel),
-      const Rect.fromLTWH(100, 242, 100, 50),
-    );
-
-    await tester.pump(const Duration(milliseconds: 240));
-    expect(
-      tester.getRect(popoverPanel),
-      const Rect.fromLTWH(100, 242, 200, 100),
     );
   });
 }

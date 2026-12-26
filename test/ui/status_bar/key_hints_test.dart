@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/status_bar/key_hints.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../support/fonts/load_app_fonts.dart';
 import '../../support/oracle/layout_expectations.dart';
 import '../../support/pixels/style_of.dart';
 import '../../support/pump/pump_themed.dart';
@@ -22,6 +24,7 @@ Future<void> _pump(
   double width = 1000,
   double pixelRatio = 1,
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
 }) {
   return pumpThemed(
     tester,
@@ -30,11 +33,14 @@ Future<void> _pump(
       child: SizedBox(width: width, height: 20, child: const KeyHints()),
     ),
     tone: tone,
+    font: font,
     pixelRatio: pixelRatio,
   );
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets('it tells the ten keys most used, in the order of today', (
     tester,
   ) async {
@@ -87,6 +93,16 @@ void main() {
       tester.getRect(_hint(9)).right,
       moreOrLessEquals(exact + gaps, epsilon: 0.6),
     );
+  });
+
+  testWidgets('in Ubuntu Mono the arrows, which come from Geist Mono, have '
+      'the room that they take', (tester) async {
+    await _pump(tester, font: AppFont.ubuntu);
+
+    final arrows = tester.getRect(_inHint(2, 'key:1'));
+    final name = tester.getRect(_inHint(2, 'name'));
+    expect(arrows.width, 28);
+    expect(name.left - arrows.right, moreOrLessEquals(7, epsilon: 1));
   });
 
   testWidgets('each hint starts on a whole pixel at 1.25', (tester) async {

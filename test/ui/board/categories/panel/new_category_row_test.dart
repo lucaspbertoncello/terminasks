@@ -62,4 +62,21 @@ void main() {
     expect(log, ['create Quintal']);
     expect(textIn(tester, panelPart('field')), 'Rua');
   });
+
+  testWidgets('a double click on `+ criar` asks once, and again after the '
+      'answer', (tester) async {
+    var answer = Completer<bool>();
+    final log = await pumpLoggedPanel(tester, create: (_) => answer.future);
+    await writeIn(tester, panelPart('field'), 'Quintal');
+
+    await clickPart(tester, panelPart('create'));
+    await clickPart(tester, panelPart('create'));
+    expect(log, ['create Quintal']);
+    answer.complete(false);
+    await tester.pumpAndSettle();
+    answer = Completer();
+    await clickPart(tester, panelPart('create'));
+
+    expect(log, ['create Quintal', 'create Quintal']);
+  });
 }

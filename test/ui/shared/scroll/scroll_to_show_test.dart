@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_columns.dart';
@@ -35,7 +35,7 @@ ScrollPosition _board(WidgetTester tester) {
 }
 
 void _reveal(WidgetTester tester, String id, {Duration duration = _time}) {
-  unawaited(revealCard(tester.element(cardPart(id)), duration: duration));
+  unawaited(scrollToShow(tester.element(cardPart(id)), duration: duration));
 }
 
 /// What is seen of the cards of the column of [id].

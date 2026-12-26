@@ -10,9 +10,7 @@ import 'package:terminasks/ui/agenda/agenda_body.dart';
 import 'package:terminasks/ui/agenda/agenda_tools.dart';
 import 'package:terminasks/ui/agenda/resize/size_drag.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
-import 'package:terminasks/ui/theme/terminal_corners.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/shared/panel/pane_box.dart';
 
 /// The week open in hours: the bar on top and, below it, what scrolls, with the
 /// header of the days always in sight. It takes the size that it is given.
@@ -100,39 +98,22 @@ class AgendaPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return PaneBox(
+      boxKey: const ValueKey('agenda'),
       label: 'Agenda',
-      child: Container(
-        key: const ValueKey('agenda'),
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.line2, width: metrics.hairline),
-          borderRadius: BorderRadius.circular(TerminalCorners.panel),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(
-            TerminalCorners.panel - metrics.hairline,
-          ),
-          child: FocusTraversalGroup(
-            policy: OrderedTraversalPolicy(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FocusPlace(
-                  0,
-                  child: AgendaTools(
-                    weekText: agendaWeekText(openDay),
-                    hasFailed: hasFailed,
-                    onRestore: size == AgendaSize.standard ? null : onRestore,
-                  ),
-                ),
-                _Scrolled(pane: this),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FocusPlace(
+            0,
+            child: AgendaTools(
+              weekText: agendaWeekText(openDay),
+              hasFailed: hasFailed,
+              onRestore: size == AgendaSize.standard ? null : onRestore,
             ),
           ),
-        ),
+          _Scrolled(pane: this),
+        ],
       ),
     );
   }

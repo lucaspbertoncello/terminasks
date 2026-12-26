@@ -15,6 +15,7 @@ import '../look/pump_look.dart';
 import '../look/today_look.dart';
 import '../pixels/capture_pixels.dart';
 import 'pump_themed.dart';
+import 'with_grid_focus.dart';
 
 /// The width of the map in the window of 1920 px.
 const double fullMapWidth = 1886;
@@ -27,8 +28,9 @@ const double _aboveGrid = 40;
 
 /// Shows the map of [heatmap] in the corner of the screen, [width] wide, inside
 /// [capturedKey]. The window has the width that gives the map that one. Shown
-/// again, it is the same map with something changed. With [entersInMotion], its
-/// days come in little by little.
+/// again, it is the same map with something changed. The first time, its days
+/// are waited for until all are in their place, unless [entersInMotion] leaves
+/// them on their way in.
 Future<void> pumpHeatmapMap(
   WidgetTester tester,
   Heatmap heatmap, {
@@ -40,8 +42,9 @@ Future<void> pumpHeatmapMap(
   ValueChanged<Day>? onChooseMonth,
   ValueChanged<Day>? onOpenDay,
   FocusNode? gridFocusNode,
-}) {
-  return pumpThemed(
+}) async {
+  final shown = _gridState();
+  await pumpThemed(
     tester,
     RepaintBoundary(
       key: capturedKey,
@@ -52,7 +55,6 @@ Future<void> pumpHeatmapMap(
           child: _map(
             heatmap,
             width,
-            entersInMotion: entersInMotion,
             onChooseMonth: onChooseMonth,
             onOpenDay: onOpenDay,
             gridFocusNode: gridFocusNode,
@@ -65,6 +67,9 @@ Future<void> pumpHeatmapMap(
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );
+  if (_gridState() != shown && !entersInMotion) {
+    await _waitOutEntrance(tester);
+  }
 }
 
 /// Shows only the grid of a map, where the map has it, inside [capturedKey].
@@ -76,8 +81,9 @@ Future<void> pumpHeatmapGrid(
   HeatmapCells cells,
   HeatmapGeometry geometry, {
   Tone tone = Tone.dark,
-}) {
-  return pumpThemed(
+}) async {
+  final shown = _gridState();
+  await pumpThemed(
     tester,
     RepaintBoundary(
       key: capturedKey,
@@ -86,11 +92,10 @@ Future<void> pumpHeatmapGrid(
           Positioned.fromRect(
             key: const ValueKey('grid'),
             rect: geometry.grid,
-            child: _WithGridFocus(
+            child: WithGridFocus(
               builder: (focusNode) => HeatmapGrid(
                 cells: cells,
                 geometry: geometry,
-                entersInMotion: false,
                 focusNode: focusNode,
                 onOpenDay: (_) {},
               ),
@@ -101,6 +106,25 @@ Future<void> pumpHeatmapGrid(
     ),
     tone: tone,
   );
+  if (_gridState() != shown) {
+    await _waitOutEntrance(tester);
+  }
+}
+
+/// The state of the grid on the screen, which is another one when a map appears.
+State? _gridState() {
+  final grid = find.byType(HeatmapGrid).evaluate().singleOrNull;
+  return (grid as StatefulElement?)?.state;
+}
+
+/// Lets the entrance of a map that was just shown end, in one frame: what comes
+/// after it, as the blink of today, starts then. A frame is left to be drawn, as
+/// after a first `pumpWidget`: it is in the next `pump` that a focus just asked
+/// for is seen.
+Future<void> _waitOutEntrance(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 2));
+  tester.binding.scheduleFrame();
 }
 
 /// Shows the map of [state] where it was measured, everything in its place, and
@@ -149,49 +173,20 @@ Future<void> pumpMeasuredMap(
 Widget _map(
   Heatmap heatmap,
   double width, {
-  bool entersInMotion = false,
   ValueChanged<Day>? onChooseMonth,
   ValueChanged<Day>? onOpenDay,
   FocusNode? gridFocusNode,
 }) {
   return SizedBox(
     width: width,
-    child: _WithGridFocus(
+    child: WithGridFocus(
       focusNode: gridFocusNode,
       builder: (focusNode) => HeatmapMap(
         heatmap: heatmap,
-        entersInMotion: entersInMotion,
         gridFocusNode: focusNode,
         onChooseMonth: onChooseMonth ?? (_) {},
         onOpenDay: onOpenDay ?? (_) {},
       ),
     ),
   );
-}
-
-/// Gives what [builder] draws the focus of a grid: [focusNode], or one of its
-/// own.
-class _WithGridFocus extends StatefulWidget {
-  const _WithGridFocus({required this.builder, this.focusNode});
-
-  final FocusNode? focusNode;
-  final Widget Function(FocusNode focusNode) builder;
-
-  @override
-  State<_WithGridFocus> createState() => _WithGridFocusState();
-}
-
-class _WithGridFocusState extends State<_WithGridFocus> {
-  final FocusNode _own = FocusNode();
-
-  @override
-  void dispose() {
-    _own.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return widget.builder(widget.focusNode ?? _own);
-  }
 }

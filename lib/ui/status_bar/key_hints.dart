@@ -70,9 +70,11 @@ class _HintLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = TerminalTheme.of(context);
     // Counted from the right side, which is on a whole pixel.
     final places = placeKeyHints(
-      TerminalTheme.of(context).metrics,
+      theme.metrics,
+      theme.typography,
       hints,
       start: -width,
     );

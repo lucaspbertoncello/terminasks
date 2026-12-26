@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/filters/filter_match_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/card_reach_provider.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -50,10 +51,6 @@ class CardLanding {
     if (!_ref.context.mounted || _reach != CardReach.focus) {
       return;
     }
-    final focus = _ref.read(cardFocusProvider(id));
-    // A node out of the screen would keep the request for later.
-    if (focus.parent != null) {
-      focus.requestQuietly();
-    }
+    giveFocus(_ref.read(cardFocusProvider(id)));
   }
 }

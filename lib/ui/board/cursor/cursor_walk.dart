@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/agenda/agenda_moves.dart';
+import 'package:terminasks/domain/board/board_columns.dart';
 import 'package:terminasks/domain/board/cursor_move.dart';
 import 'package:terminasks/domain/board/cursor_moves.dart';
 import 'package:terminasks/domain/views/app_view.dart';
@@ -15,8 +16,9 @@ import 'package:terminasks/ui/board/focus/card_focus_node.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/card_reach_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/heatmap/heatmap_walk_provider.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
-import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -24,7 +26,8 @@ import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Takes the person from card to card of the board, or from block to block of
 /// the agenda when it is the view on screen: the one that is selected also has
-/// the focus and is seen whole.
+/// the focus and is seen whole. On the heatmap, which has no card, the same
+/// steps go from day to day.
 class CursorWalk {
   /// Creates the walk over the providers of the app.
   CursorWalk(this._ref);
@@ -50,8 +53,7 @@ class CursorWalk {
       case AppView.agenda:
         _walkInAgenda(selected, move);
       case AppView.heatmap:
-        // It has no card: its keys go from day to day, by the HeatmapWalk.
-        break;
+        _ref.read(heatmapWalkProvider).walk(move);
     }
   }
 
@@ -118,7 +120,7 @@ class CursorWalk {
       return;
     }
     final duration = TerminalTheme.of(card).motion.cursorSlide;
-    unawaited(revealCard(card, duration: duration));
+    unawaited(scrollToShow(card, duration: duration));
   }
 
   /// Leaves no card selected, and none with the focus.
@@ -156,7 +158,7 @@ class CursorWalk {
 
   bool _isOnBoard(String id) {
     final columns = _ref.read(boardProvider).value?.columns ?? const [];
-    return columns.any((column) => column.tasks.any((task) => task.id == id));
+    return taskIn(columns, id) != null;
   }
 
   /// Ends once the card of the task [id] is not on the screen.

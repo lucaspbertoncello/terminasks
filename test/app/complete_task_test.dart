@@ -4,7 +4,7 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure_text.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';

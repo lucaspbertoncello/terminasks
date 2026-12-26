@@ -20,7 +20,6 @@ class HeatmapGrid extends StatefulWidget {
   const HeatmapGrid({
     required this.cells,
     required this.geometry,
-    required this.entersInMotion,
     required this.focusNode,
     required this.onOpenDay,
     super.key,
@@ -31,9 +30,6 @@ class HeatmapGrid extends StatefulWidget {
 
   /// Where each one goes in the map.
   final HeatmapGeometry geometry;
-
-  /// Whether the days come in little by little when the grid appears.
-  final bool entersInMotion;
 
   /// The focus of the grid.
   final FocusNode focusNode;
@@ -47,10 +43,7 @@ class HeatmapGrid extends StatefulWidget {
 
 class _HeatmapGridState extends State<HeatmapGrid>
     with TickerProviderStateMixin {
-  late final HeatmapMotion _motion = HeatmapMotion(
-    this,
-    entersInMotion: widget.entersInMotion,
-  );
+  late final HeatmapMotion _motion = HeatmapMotion(this);
 
   // The day that the tip tells about.
   Day? _told;

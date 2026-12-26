@@ -4,6 +4,7 @@ import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/agenda/place_in_agenda.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure_text.dart';
 import 'package:terminasks/domain/tasks/move_task.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';

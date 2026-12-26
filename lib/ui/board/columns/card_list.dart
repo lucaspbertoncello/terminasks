@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/focus/card_focus_node.dart';
-import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_focused.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -37,80 +35,42 @@ class CardList extends StatefulWidget {
 class _CardListState extends State<CardList> {
   final GlobalKey _list = GlobalKey();
 
-  // Who had the focus last, here or not.
-  FocusNode? _last;
-
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addListener(_showFocused);
-  }
-
-  @override
-  void dispose() {
-    FocusManager.instance.removeListener(_showFocused);
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final metrics = TerminalTheme.of(context).metrics;
     final reach = metrics.snap(CardList.reach);
-    return TerminalScrollArea(
-      controller: widget.controller,
-      padding: EdgeInsets.fromLTRB(
-        0,
-        reach,
-        metrics.snap(CardList._right),
-        reach,
-      ),
-      child: Column(
-        key: _list,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: metrics.snap(CardList.gap),
-        children: widget.cards,
+    return RevealFocused(
+      placeOf: _cardToShow,
+      child: TerminalScrollArea(
+        controller: widget.controller,
+        padding: EdgeInsets.fromLTRB(
+          0,
+          reach,
+          metrics.snap(CardList._right),
+          reach,
+        ),
+        child: Column(
+          key: _list,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: metrics.snap(CardList.gap),
+          children: widget.cards,
+        ),
       ),
     );
   }
 
-  /// On its own, Flutter scrolls only in the way of the Tab, and only to the
-  /// button that got the focus.
-  void _showFocused() {
-    final FocusManager(primaryFocus: focus, :rootScope, :highlightMode) =
-        FocusManager.instance;
-    // The root has it while the window does not, and then gives it back, also
-    // to a card that was asked for quietly: the column stays where the person
-    // left it.
-    if (focus == rootScope || focus == _last) {
-      return;
+  /// The card with the focus in it, when a key took it there.
+  BuildContext? _cardToShow(
+    FocusNode focus,
+    List<BuildContext> path, {
+    required bool isByKey,
+  }) {
+    // The mouse is already on it, and one that was asked for quietly stays.
+    if (!isByKey || (focus is CardFocusNode && focus.isQuiet)) {
+      return null;
     }
-    _last = focus;
-    if (highlightMode != FocusHighlightMode.traditional) {
-      // The mouse is already on it.
-      return;
-    }
-    if (focus is CardFocusNode && focus.isQuiet) {
-      return;
-    }
-    final card = _focusedCard();
-    if (card == null) {
-      return;
-    }
-    unawaited(revealCard(card, duration: Duration.zero));
-  }
-
-  /// The card of this list with the focus in it, or null.
-  BuildContext? _focusedCard() {
     final list = _list.currentContext;
-    BuildContext? card = FocusManager.instance.primaryFocus?.context;
-    var isHere = false;
-    card?.visitAncestorElements((above) {
-      isHere = above == list;
-      if (!isHere) {
-        card = above;
-      }
-      return !isHere;
-    });
-    return isHere ? card : null;
+    final above = list == null ? -1 : path.indexOf(list);
+    return above > 0 ? path[above - 1] : null;
   }
 }

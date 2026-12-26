@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/focus/tab_part.dart';
+import 'package:terminasks/ui/shared/focus/focus_place.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -58,8 +58,8 @@ class NotesPanelFrame extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TabPart(0, child: head),
-              Expanded(child: TabPart(1, child: child)),
+              FocusPlace(0, child: head),
+              Expanded(child: FocusPlace(1, child: child)),
             ],
           ),
         ),

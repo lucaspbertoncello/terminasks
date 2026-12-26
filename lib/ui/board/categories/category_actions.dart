@@ -7,7 +7,7 @@ import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
 import 'package:terminasks/domain/categories/next_category_color.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/domain/shared/write_failure/write_failure_text.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';

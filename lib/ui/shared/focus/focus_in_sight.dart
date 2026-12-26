@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 
 // The rest of the box of a field around its text, with the ring.
 const EdgeInsets _roomAround = EdgeInsets.all(8);
@@ -18,7 +18,7 @@ void keepInSight(FocusNode node) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (node.context case final place? when place.mounted) {
       unawaited(
-        revealCard(place, duration: Duration.zero, margin: _roomAround),
+        scrollToShow(place, duration: Duration.zero, margin: _roomAround),
       );
     }
   });

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
+import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -13,7 +14,6 @@ class LinkActions {
   const LinkActions(this._ref);
 
   static const Duration _openTime = Duration(milliseconds: 2600);
-  static const Duration _copyTime = Duration(milliseconds: 1600);
 
   final Ref _ref;
 
@@ -32,10 +32,14 @@ class LinkActions {
       await Clipboard.setData(ClipboardData(text: address));
     } on PlatformException {
       // Another program may be holding the clipboard.
-      _tell('não deu para copiar o link', StatusMessageKind.failure, _copyTime);
+      _tell(
+        'não deu para copiar o link',
+        StatusMessageKind.failure,
+        choiceNotice,
+      );
       return;
     }
-    _tell('link copiado', StatusMessageKind.success, _copyTime);
+    _tell('link copiado', StatusMessageKind.success, choiceNotice);
     if (_ref.mounted) {
       _ref.read(playSoundProvider)(AppSound.save);
     }

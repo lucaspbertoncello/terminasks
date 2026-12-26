@@ -2,10 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/theme/character_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
-import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// The name of a key inside a cap, as on a keyboard.
 class KeyCap extends StatelessWidget {
@@ -27,9 +28,10 @@ class KeyCap extends StatelessWidget {
   final bool isOnAccent;
 
   /// How wide the cap of the key called [name] is, before it is fitted to the
-  /// pixels of the screen.
-  static double widthOf(TerminalMetrics metrics, String name) {
-    final letters = name.length * metrics.smallCharacter;
+  /// pixels of the screen. Its letters are measured: an arrow that the font of
+  /// the app lacks comes from another one, and is wider than its letters.
+  static double widthOf(TerminalTypography typography, String name) {
+    final letters = textWidth(name, typography.keyName);
     return max(size, letters + 2 * (_padding + _edge));
   }
 

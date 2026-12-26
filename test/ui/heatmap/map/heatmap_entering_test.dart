@@ -126,28 +126,22 @@ void main() {
     expect(painted.whereType<RenderParagraph>(), isEmpty);
   });
 
-  for (final (name, entersInMotion, isMotionReduced) in [
-    ('without the entrance', false, false),
-    ('with motion reduced', true, true),
-  ]) {
-    testWidgets('$name, every day is in its place in the first frame', (
+  testWidgets('with motion reduced, every day is in its place in the first '
+      'frame', (tester) async {
+    await pumpHeatmapMap(tester, heatmap, entersInMotion: true);
+    await tester.pump(_whole);
+    final arrived = await capturePng(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    await pumpHeatmapMap(
       tester,
-    ) async {
-      await pumpHeatmapMap(tester, heatmap, entersInMotion: true);
-      await tester.pump(_whole);
-      final arrived = await capturePng(tester);
-      await tester.pumpWidget(const SizedBox());
+      heatmap,
+      entersInMotion: true,
+      isMotionReduced: true,
+    );
 
-      await pumpHeatmapMap(
-        tester,
-        heatmap,
-        entersInMotion: entersInMotion,
-        isMotionReduced: isMotionReduced,
-      );
-
-      expect(listEquals(await capturePng(tester), arrived), isTrue);
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-  }
+    expect(listEquals(await capturePng(tester), arrived), isTrue);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }

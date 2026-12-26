@@ -58,7 +58,7 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
       counts: counts,
       count: board == null ? null : _countOf(board),
       openFacet: open,
-      onOpenFacet: _open,
+      onOpenFacet: (asked) => ref.read(openFacetProvider.notifier).put(asked),
       onToggle: (facet, code) => _filter.toggle(facet, code),
       onClear: (facet) => _filter.clear(facet),
       onClearAll: () => _filter.clearAll(),
@@ -67,15 +67,6 @@ class _FilterBarViewState extends ConsumerState<FilterBarView> {
       searchFocus: ref.watch(searchFocusProvider),
       categoryListFocus: ref.watch(categoryListFocusProvider),
     );
-  }
-
-  void _open(OpenFacet? facet) {
-    final openFacet = ref.read(openFacetProvider.notifier);
-    if (facet == null) {
-      openFacet.close();
-      return;
-    }
-    openFacet.open(facet.facet, isByKeyboard: facet.isByKeyboard);
   }
 
   void _tellCount(BoardView? board) {

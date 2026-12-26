@@ -33,8 +33,8 @@ class _MonthCalendarViewState extends ConsumerState<MonthCalendarView> {
     _month = ref.read(openDayProvider).monthStart;
     // Its cell is on the screen only after this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _dayFocus.parent != null) {
-        _dayFocus.requestFocus();
+      if (mounted) {
+        giveFocus(_dayFocus);
       }
     });
   }

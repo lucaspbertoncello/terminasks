@@ -25,10 +25,15 @@ HeatmapCells _cells({Day? openDay}) {
   );
 }
 
-HeatmapMotion _entering(WidgetTester tester, {bool entersInMotion = true}) {
-  final motion = HeatmapMotion(tester, entersInMotion: entersInMotion);
+HeatmapMotion _entering(WidgetTester tester) {
+  final motion = HeatmapMotion(tester);
   addTearDown(motion.dispose);
   return motion..follow(_cells(), _times);
+}
+
+/// One whose days are all in their place.
+HeatmapMotion _entered(WidgetTester tester) {
+  return _entering(tester)..entrance.finish();
 }
 
 Future<void> _wait(WidgetTester tester, int milliseconds) {
@@ -110,7 +115,7 @@ void main() {
   });
 
   testWidgets('in their places, only the light changes them', (tester) async {
-    final motion = _entering(tester, entersInMotion: false);
+    final motion = _entered(tester);
 
     expect(poseOf(motion, _outside), (share: 0.5, line: 0, scale: 1));
     expect(poseOf(motion, _inside), (share: 1, line: 0, scale: 1));
@@ -154,7 +159,7 @@ void main() {
 
   testWidgets('another day opened starts the blinking over, lit, and the same '
       'one does not', (tester) async {
-    final motion = _entering(tester, entersInMotion: false);
+    final motion = _entered(tester);
     final cells = _cells(openDay: measuredToday);
     await _wait(tester, 600);
     expect(motion.isMarkLit, isFalse);

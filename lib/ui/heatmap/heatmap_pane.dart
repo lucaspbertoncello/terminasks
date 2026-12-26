@@ -10,9 +10,7 @@ import 'package:terminasks/ui/heatmap/detail/heatmap_detail.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_map.dart';
 import 'package:terminasks/ui/heatmap/tools/heatmap_tools.dart';
 import 'package:terminasks/ui/shared/focus/focus_place.dart';
-import 'package:terminasks/ui/theme/terminal_corners.dart';
-import 'package:terminasks/ui/theme/terminal_theme.dart';
-import 'package:terminasks/ui/theme/terminal_theme_data.dart';
+import 'package:terminasks/ui/shared/panel/pane_box.dart';
 
 /// The box of the heatmap: the bar on top, the map of the year and the summary
 /// of the stretch. It takes the size that it is given.
@@ -91,27 +89,13 @@ class HeatmapPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: 'Heatmap',
-      child: LayoutBuilder(
-        builder: (_, constraints) => Container(
-          key: const ValueKey('heatmap'),
-          decoration: BoxDecoration(
-            border: Border.all(color: colors.line2, width: metrics.hairline),
-            borderRadius: BorderRadius.circular(TerminalCorners.panel),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              TerminalCorners.panel - metrics.hairline,
-            ),
-            child: _PaneParts(
-              this,
-              isNarrow: constraints.maxWidth <= _widestNarrow,
-            ),
-          ),
+    return LayoutBuilder(
+      builder: (_, constraints) => PaneBox(
+        boxKey: const ValueKey('heatmap'),
+        label: 'Heatmap',
+        child: _PaneParts(
+          this,
+          isNarrow: constraints.maxWidth <= _widestNarrow,
         ),
       ),
     );
@@ -128,54 +112,49 @@ class _PaneParts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heatmap = pane.heatmap;
-    return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FocusPlace(
+          0,
+          child: HeatmapTools(
+            year: pane.year,
+            choice: pane.choice,
+            categories: pane.categories,
+            counts: heatmap?.counts ?? const {},
+            hasFailed: pane.hasFailed,
+            isNarrow: isNarrow,
+            openFacet: pane.openFacet,
+            onOpenFacet: pane.onOpenFacet,
+            onStepYear: pane.onStepYear,
+            onMeasure: pane.onMeasure,
+            onUnit: pane.onUnit,
+            onToggleCategory: pane.onToggleCategory,
+            onClearCategories: pane.onClearCategories,
+          ),
+        ),
+        if (heatmap != null) ...[
           FocusPlace(
-            0,
-            child: HeatmapTools(
-              year: pane.year,
-              choice: pane.choice,
-              categories: pane.categories,
-              counts: heatmap?.counts ?? const {},
-              hasFailed: pane.hasFailed,
-              isNarrow: isNarrow,
-              openFacet: pane.openFacet,
-              onOpenFacet: pane.onOpenFacet,
-              onStepYear: pane.onStepYear,
-              onMeasure: pane.onMeasure,
-              onUnit: pane.onUnit,
-              onToggleCategory: pane.onToggleCategory,
-              onClearCategories: pane.onClearCategories,
+            1,
+            child: HeatmapMap(
+              heatmap: heatmap,
+              gridFocusNode: pane.gridFocusNode,
+              onChooseMonth: pane.onChooseMonth,
+              onOpenDay: pane.onOpenDay,
             ),
           ),
-          if (heatmap != null) ...[
-            FocusPlace(
-              1,
-              child: HeatmapMap(
+          Expanded(
+            child: FocusPlace(
+              2,
+              child: HeatmapDetail(
                 heatmap: heatmap,
-                // It only counts for the first one, for which the map is made.
-                entersInMotion: true,
-                gridFocusNode: pane.gridFocusNode,
-                onChooseMonth: pane.onChooseMonth,
-                onOpenDay: pane.onOpenDay,
+                isNarrow: isNarrow,
+                onOpenBoard: pane.onOpenBoard,
               ),
             ),
-            Expanded(
-              child: FocusPlace(
-                2,
-                child: HeatmapDetail(
-                  heatmap: heatmap,
-                  isNarrow: isNarrow,
-                  onOpenBoard: pane.onOpenBoard,
-                ),
-              ),
-            ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }

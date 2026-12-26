@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/agenda_heights.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item_view.dart';
-import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/scroll_to_show.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 // What the ring of an item takes above and below it.
@@ -21,7 +21,7 @@ void revealInAgenda(FocusNode focus, {bool isAtOnce = false}) {
   }
   final theme = TerminalTheme.of(item);
   unawaited(
-    revealCard(
+    scrollToShow(
       item,
       duration: isAtOnce ? Duration.zero : theme.motion.cursorSlide,
       margin: EdgeInsets.only(

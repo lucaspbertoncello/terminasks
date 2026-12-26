@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getSize(popoverPanel).width, 120);
 
-    await pumpPopover(tester, small, minWidth: 180);
+    await pumpPopover(tester, small, shape: const PopoverShape(minWidth: 180));
     await tester.pumpAndSettle();
     expect(tester.getSize(popoverPanel).width, 180);
   });
@@ -72,7 +72,12 @@ void main() {
   testWidgets('near the foot of the window it opens upwards, if it may', (
     tester,
   ) async {
-    await pumpPopover(tester, _content, ownerAt: _low, mayOpenUpwards: true);
+    await pumpPopover(
+      tester,
+      _content,
+      ownerAt: _low,
+      shape: const PopoverShape(mayOpenUpwards: true),
+    );
 
     await clickOn(tester, popoverOwner);
     await tester.pumpAndSettle();

@@ -34,6 +34,9 @@ class _NewCategoryRowState extends State<NewCategoryRow> {
 
   final TextEditingController _controller = TextEditingController();
 
+  // The names that are being created.
+  final Set<String> _asked = {};
+
   @override
   void dispose() {
     _controller.dispose();
@@ -41,11 +44,15 @@ class _NewCategoryRowState extends State<NewCategoryRow> {
   }
 
   /// The focus stays in the field, for one more: Enter and the button had taken
-  /// it away.
+  /// it away. A second click before the answer asks nothing more.
   Future<void> _create() async {
     widget.focusNode.requestFocus();
     final written = _controller.text;
+    if (!_asked.add(written)) {
+      return;
+    }
     final isCreated = await widget.onCreate(written);
+    _asked.remove(written);
     // Something else may have been written in the meantime.
     if (isCreated && mounted && _controller.text == written) {
       _controller.clear();

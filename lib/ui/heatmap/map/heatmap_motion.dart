@@ -14,12 +14,10 @@ typedef HeatmapPose = ({double share, double line, double scale});
 /// All that moves in the days of a heatmap: the light under the mouse, the
 /// entrance and the mark of today, which blinks.
 class HeatmapMotion {
-  /// Creates them at rest. With [entersInMotion], the first [follow] brings the
-  /// days in.
-  HeatmapMotion(TickerProvider vsync, {required bool entersInMotion})
+  /// Creates them at rest. The first [follow] brings the days in.
+  HeatmapMotion(TickerProvider vsync)
     : glow = HeatmapGlow(vsync),
-      entrance = HeatmapEntrance(vsync),
-      _isToEnter = entersInMotion {
+      entrance = HeatmapEntrance(vsync) {
     entrance.addListener(_syncBlink);
   }
 
@@ -36,7 +34,7 @@ class HeatmapMotion {
   final HeatmapEntrance entrance;
 
   final Blinking _blinking = Blinking(steps: 2);
-  bool _isToEnter;
+  bool _isToEnter = true;
   HeatmapCells? _cells;
   Duration _pace = Duration.zero;
 

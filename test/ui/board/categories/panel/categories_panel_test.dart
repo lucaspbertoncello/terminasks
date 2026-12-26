@@ -106,4 +106,22 @@ void main() {
     expect(panelPart('field'), findsOne);
     expect(panelPart('create'), findsOne);
   });
+
+  testWidgets('a double click on `excluir` of the question deletes once, and '
+      'the line may be asked again after a refusal', (tester) async {
+    var deleted = Completer<bool>();
+    final log = await pumpLoggedPanel(tester, delete: (_) => deleted.future);
+    await clickPart(tester, rowPart('b', 'delete'));
+
+    await clickPart(tester, rowPart('b', 'confirm'));
+    await clickPart(tester, rowPart('b', 'confirm'));
+    expect(log, ['ask b', 'delete b']);
+    deleted.complete(false);
+    await tester.pumpAndSettle();
+    deleted = Completer();
+    await clickPart(tester, rowPart('b', 'delete'));
+    await clickPart(tester, rowPart('b', 'confirm'));
+
+    expect(log, ['ask b', 'delete b', 'ask b', 'delete b']);
+  });
 }

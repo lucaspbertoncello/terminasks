@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/column_count_label.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/shared/title/dashed_title.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -52,20 +53,8 @@ class _Name extends StatelessWidget {
     final TerminalThemeData(:colors, :typography) = TerminalTheme.of(context);
     return _OnGround(
       key: const ValueKey('title'),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '─ ',
-              style: TextStyle(
-                color: colors.line2,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            TextSpan(text: status.label),
-          ],
-        ),
-        softWrap: false,
+      child: DashedTitle(
+        status.label,
         style: typography.body.copyWith(
           color: colors.fg,
           fontWeight: FontWeight.w600,
