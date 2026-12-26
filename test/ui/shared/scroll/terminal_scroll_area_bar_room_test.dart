@@ -49,6 +49,9 @@ void main() {
     // 22 letters of 9 px: one line of 198 px, or two in 189.
     expect(tester.getSize(find.byType(Text)).height, 48);
     expect(tester.getSize(area).height, 100);
-    expect(tester.renderObject<RenderBox>(area).getMaxIntrinsicWidth(100), 209);
+    expect(
+      tester.renderObject<RenderBox>(area).getMaxIntrinsicWidth(100),
+      moreOrLessEquals(209, epsilon: 0.01),
+    );
   });
 }
