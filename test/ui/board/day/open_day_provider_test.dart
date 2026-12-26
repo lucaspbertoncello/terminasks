@@ -53,6 +53,16 @@ void main() {
     expect(sounds.asked, [AppSound.navigate]);
   });
 
+  test('a day that turns opens the new one in silence', () {
+    final days = container.read(openDayProvider.notifier)
+      ..turnTo(Day(2026, 12, 25));
+    expect(told, [Day(2026, 12, 25)]);
+    expect(sounds.asked, isEmpty);
+
+    days.open(Day(2026, 12, 26));
+    expect(sounds.asked, [AppSound.navigate]);
+  });
+
   test('stays where it is when today turns', () async {
     container.read(todayProvider.notifier).turnTo(Day(2026, 12, 25));
     await container.pump();

@@ -10,13 +10,18 @@ import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/actions/change_on_trip.dart';
+import 'package:terminasks/ui/board/actions/change_sounds.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
+import 'package:terminasks/ui/board/actions/lands_in_agenda.dart';
 import 'package:terminasks/ui/board/actions/roll_over.dart';
 import 'package:terminasks/ui/board/actions/save_and_land.dart';
 import 'package:terminasks/ui/board/actions/save_draft.dart';
+import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/actions/write_in_queue.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -24,7 +29,8 @@ import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 ///
 /// The screen follows the database: an action only saves, one after the other
 /// in the queue of writes. On the board, a task that changes its column or its
-/// day begins its trip before that, and the board ends it.
+/// day begins its trip before that, and the board ends it. The board also plays
+/// it: what a task that moves sounds like is only for this in the agenda.
 class TaskActions {
   /// Creates the actions over the providers of the app.
   const TaskActions(this._ref);
@@ -91,11 +97,10 @@ class TaskActions {
   /// Gives null when it was saved, and otherwise why not, which is for who
   /// asked to show.
   Future<WriteFailure?> create(TaskDraft draft) {
-    return saveAndLand(
-      _ref,
-      () => saveNewTask(_ref, draft),
-      _landing.ofCreation,
-    );
+    return saveAndLand(_ref, () => saveNewTask(_ref, draft), (task, openDay) {
+      _landing.ofCreation(task, openDay);
+      _play(savedSounds(before: null, after: task.priority));
+    });
   }
 
   /// Changes the task with this [id] to what [draft] says. It keeps its place
@@ -104,14 +109,18 @@ class TaskActions {
   /// Gives null when it was saved or is gone, and otherwise why it was not
   /// saved, which is for who asked to show.
   Future<WriteFailure?> edit(String id, TaskDraft draft) {
-    return saveAndLand(
-      _ref,
-      () => saveEditedTask(_ref, id, draft),
-      _landing.ofEdit,
-    );
+    return saveAndLand(_ref, () => saveEditedTask(_ref, id, draft), (
+      change,
+      openDay,
+    ) {
+      final (:before, :after) = change;
+      _landing.ofEdit(after, openDay);
+      _play(savedSounds(before: before.priority, after: after.priority));
+    });
   }
 
-  /// Deletes the task with this [id], and says nothing: that is for who asked.
+  /// Deletes the task with this [id], which is heard, and says nothing: that is
+  /// for who asked.
   ///
   /// Gives null when it is gone, and otherwise why it is not.
   Future<WriteFailure?> remove(String id) async {
@@ -121,6 +130,7 @@ class TaskActions {
     );
     if (failure == null && _ref.mounted) {
       deselectDeleted(_ref, id);
+      _play(const [AppSound.delete]);
     }
     return failure;
   }
@@ -164,8 +174,18 @@ class TaskActions {
 
   void _landMove(TaskChange change, Day openDay) {
     final (:before, :after) = change;
-    if (after.status != before.status) {
-      _landing.ofMove(before, after, openDay: openDay);
+    if (after.status == before.status) {
+      return;
     }
+    _landing.ofMove(before, after, openDay: openDay);
+    if (landsInAgenda(_ref)) {
+      _play(
+        changeSounds(before: before, after: after, otherwise: AppSound.fly),
+      );
+    }
+  }
+
+  void _play(List<AppSound> sounds) {
+    sounds.forEach(_ref.read(playSoundProvider));
   }
 }

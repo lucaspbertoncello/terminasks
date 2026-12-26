@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/drag/card_drag.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// The card that is being dragged, or null when none is.
 final NotifierProvider<CardDragNotifier, CardDrag?> cardDragProvider =
@@ -75,6 +77,7 @@ class CardDragNotifier extends Notifier<CardDrag?> {
       place: place,
       isFalling: false,
     );
+    ref.read(playSoundProvider)(AppSound.pickUp);
   }
 
   /// The mouse is at [pointer].
@@ -130,12 +133,19 @@ class CardDragNotifier extends Notifier<CardDrag?> {
     _endWhenDone();
   }
 
-  /// The copy got to its place.
+  /// The copy got to its place, which may be told more than once. In the column
+  /// it came from it is heard at once; in another one the stage of the board
+  /// plays what came of it, when that is known.
   void end() {
-    if (state?.isFalling == true) {
-      _hasLanded = true;
-      _endWhenDone();
+    final drag = state;
+    if (drag == null || !drag.isFalling) {
+      return;
     }
+    if (!_hasLanded && drag.over == drag.task.status) {
+      ref.read(playSoundProvider)(AppSound.drop);
+    }
+    _hasLanded = true;
+    _endWhenDone();
   }
 
   /// The board leaves the screen, and the drag with it. It does nothing when

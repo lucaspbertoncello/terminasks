@@ -9,6 +9,7 @@ import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../support/drag/block_in_hand.dart';
@@ -101,8 +102,8 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     }, variant: onWindows);
 
-    testWidgets('letting $name go over a day of the header neither opens it '
-        'nor is heard', (tester) async {
+    testWidgets('letting $name go over a day of the header does not open it, '
+        'and is heard only as let go', (tester) async {
       final sounds = RecordedSounds();
       final container = await pumpAgendaDay(tester, playSound: sounds.play);
       final hand = await SizeInHand.press(tester, placeOf(tester));
@@ -114,7 +115,7 @@ void main() {
 
       expect(isSizing(tester), isFalse);
       expect(container.read(openDayProvider), _thursday);
-      expect(sounds.asked, isEmpty);
+      expect(sounds.asked, [AppSound.drop]);
     }, variant: onWindows);
 
     testWidgets('$name does not follow the mouse when the form opened after '

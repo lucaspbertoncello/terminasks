@@ -70,7 +70,7 @@ class _CardArrivalState extends State<CardArrival>
 
   @override
   void dispose() {
-    _tellLanded();
+    _tellLanded(isInPlace: false);
     _clock.dispose();
     super.dispose();
   }
@@ -145,7 +145,7 @@ class _CardArrivalState extends State<CardArrival>
     final places = MotionPlaces.maybeOf(context);
     final place = places?.slotOf(placeOfCard(widget.id));
     final tab = places?.shownOf(move.from);
-    _tellLanded();
+    _tellLanded(isInPlace: false);
     _move = move;
     _isOnItsWay = true;
     // One that has nowhere to come from appears in its place.
@@ -159,17 +159,17 @@ class _CardArrivalState extends State<CardArrival>
 
   void _follow() {
     if (_isOnItsWay && _wayShare == 1) {
-      _tellLanded();
+      _tellLanded(isInPlace: true);
     }
   }
 
   /// Tells that the card is not on its way anymore, once what is happening
-  /// ends: the screen may be being built.
-  void _tellLanded() {
+  /// ends: the screen may be being built. It got there when it [isInPlace].
+  void _tellLanded({required bool isInPlace}) {
     if (_isOnItsWay) {
       _isOnItsWay = false;
       if (_move case final move?) {
-        scheduleMicrotask(move.onLand);
+        scheduleMicrotask(() => move.onLand(isInPlace: isInPlace));
       }
     }
   }

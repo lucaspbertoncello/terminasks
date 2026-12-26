@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../support/clock/running_clock.dart';
@@ -19,7 +20,7 @@ const Size _smallest = Size(980, 640);
 void main() {
   testWidgets(
     '+ and = make the hours taller, - and _ shorter, and 0 takes them '
-    'to the standard size, which it says, and none is heard',
+    'to the standard size, which it says, and each one is heard',
     (tester) async {
       final sounds = RecordedSounds();
       await pumpAgendaDay(tester, playSound: sounds.play);
@@ -48,7 +49,7 @@ void main() {
       expect(agendaSizeOf(tester), AgendaSize.standard);
       expect(mayRestore(tester), isFalse);
       expect(find.text('agenda: tamanho padrão'), findsOneWidget);
-      expect(sounds.asked, isEmpty);
+      expect(sounds.asked, List.filled(6, AppSound.tick));
       await tester.pump(const Duration(seconds: 2));
     },
     variant: onWindows,

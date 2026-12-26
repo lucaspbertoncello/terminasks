@@ -26,7 +26,7 @@ class TaskTripsNotifier extends Notifier<Map<String, TaskTrip>> {
   ///
   /// The board may be behind the database: a card that only now comes to show
   /// [before] is still waiting for the write of this trip.
-  int start(Task after, {required Task before}) {
+  int start({required Task before, required Task after}) {
     final number = ++_lastNumber;
     state = {
       ...state,

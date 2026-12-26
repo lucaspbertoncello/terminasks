@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// The way of a late card from the tab of its new day to its place. Two of them
 /// are never the same one, whatever they say.
 final class ArrivalMove {
@@ -12,7 +10,7 @@ final class ArrivalMove {
   /// What the card waits, unseen, before it comes.
   final Duration delay;
 
-  /// Tells that the card is in its place, or that it went away before. It is
-  /// never told while the screen is being built.
-  final VoidCallback onLand;
+  /// Tells whether the card is in its place, or went away before. It is never
+  /// told while the screen is being built.
+  final void Function({required bool isInPlace}) onLand;
 }

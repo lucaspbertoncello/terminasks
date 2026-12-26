@@ -187,7 +187,8 @@ class BoardStage {
     _away = _away.union(flown).difference(added);
     _flights.takeOff(
       crossing,
-      columnsWithHeld(next.columns ?? const [], _held.values),
+      from: columns,
+      to: columnsWithHeld(next.columns ?? const [], _held.values),
     );
   }
 

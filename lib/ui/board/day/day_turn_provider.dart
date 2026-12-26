@@ -14,6 +14,8 @@ import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/shell/dragging_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 
 /// Whether the day is turning on the screen: the keys, the form and the drag
@@ -23,7 +25,7 @@ final NotifierProvider<DayTurnNotifier, bool> dayTurnProvider =
 
 /// Turns the day when the clock gets to another one: takes what was left open
 /// to the late ones of the new today, opens it if the old one was open, and
-/// tells it.
+/// tells it. A turn that is seen is also heard, whatever is on the screen.
 ///
 /// The stage of the board only moves what this asks for, and never holds the
 /// write for long. With the form open, another day open or a card in the air,
@@ -111,12 +113,15 @@ class DayTurnNotifier extends Notifier<bool> {
     final isSeen = _isTodaySeen();
     ref.read(todayProvider.notifier).turnTo(day);
     if (isSeen) {
-      ref.read(openDayProvider.notifier).open(day);
+      ref.read(openDayProvider.notifier).turnTo(day);
     }
   }
 
   Future<void> _goOnTo(Day day) async {
     final isSeen = _isTodaySeen();
+    if (isSeen) {
+      ref.read(playSoundProvider)(AppSound.dayTurn);
+    }
     if (isSeen && _motion != null) {
       state = true;
       await _letLeave(day);
@@ -168,7 +173,7 @@ class DayTurnNotifier extends Notifier<bool> {
       return;
     }
     final arrival = _motion?.arrive(late);
-    ref.read(openDayProvider.notifier).open(day);
+    ref.read(openDayProvider.notifier).turnTo(day);
     final time =
         _times.dayInDelay +
         _times.flyInDelay +

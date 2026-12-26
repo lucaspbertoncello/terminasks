@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_position.dart';
+import 'package:terminasks/ui/board/actions/task_change.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 
 /// Saves the new task that [draft] asks for, on top of its column, and gives it.
@@ -26,11 +27,11 @@ Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
   return task;
 }
 
-/// Saves the task with this [id] as [draft] says and gives it, or gives null
-/// when it is gone.
+/// Saves the task with this [id] as [draft] says and gives it as it was and as it
+/// is, or gives null when it is gone.
 ///
 /// It runs inside the queue of writes.
-Future<Task?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
+Future<TaskChange?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
   final tasks = ref.read(tasksRepositoryProvider);
   final today = ref.read(todayProvider);
   final before = await tasks.find(id);
@@ -42,7 +43,7 @@ Future<Task?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
     throw _untitled();
   }
   await tasks.save(after);
-  return after;
+  return (before: before, after: after);
 }
 
 // The form does not let it get here.

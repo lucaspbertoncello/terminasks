@@ -13,6 +13,7 @@ import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/board/motion/board_scene.dart';
 import 'package:terminasks/ui/board/motion/card_landing.dart';
 import 'package:terminasks/ui/board/motion/slide_cards.dart';
+import 'package:terminasks/ui/board/motion/trip_sounds.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -20,10 +21,12 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// What a drag changes on the stage of the board: the card is only a frame,
 /// which goes from place to place, and the others make room for it.
 class StageDrag {
-  /// Creates it, with nothing dragged, for the stage of [_ref].
-  StageDrag(this._ref);
+  /// Creates it, with nothing dragged, for the stage of [_ref], where what is
+  /// dropped is heard as [_sounds].
+  StageDrag(this._ref, this._sounds);
 
   final WidgetRef _ref;
+  final TripSounds _sounds;
 
   CardDrag? _drag;
   List<BoardColumn> _shown = const [];
@@ -94,8 +97,9 @@ class StageDrag {
   }
 
   /// Gives [picture] with the card of [last] where it was dropped, now as it
-  /// was [saved]. The box of one that is now done pops.
+  /// was [saved], which is heard. The box of one that is now done pops.
   BoardPicture leave(BoardPicture picture, CardDrag last, Task saved) {
+    _sounds.drop(last, saved);
     final isDone = saved.status == TaskStatus.done;
     if (isDone &&
         last.task.status != TaskStatus.done &&

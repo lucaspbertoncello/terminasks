@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../support/drag/size_in_hand.dart';
@@ -10,6 +12,7 @@ import '../support/drag/size_of_agenda.dart';
 import '../support/platform/on_windows.dart';
 import '../support/platform/window_visibility.dart';
 import '../support/pump/pump_agenda_day.dart';
+import '../support/sound/recorded_sounds.dart';
 
 /// The views of the app, one of which may also leave with nobody asking.
 class _LeavingView extends ViewNotifier {
@@ -74,6 +77,38 @@ void main() {
 
       expect(tester.takeException(), isNull);
       await hand.release();
+    }, variant: onWindows);
+  }
+
+  for (final (limit, beyond) in [
+    (96, const Offset(0, 30)),
+    (32, const Offset(0, -30)),
+  ]) {
+    testWidgets('hours of $limit px are heard when they are let go with '
+        'another size, and not when they were dragged beyond it', (
+      tester,
+    ) async {
+      final sounds = RecordedSounds();
+      final container = await pumpAgendaDay(tester, playSound: sounds.play);
+      final size = container.read(agendaSizeProvider.notifier);
+
+      Future<void> dragFromLimit(Offset way) async {
+        size.setHourHeight(limit.toDouble());
+        await tester.pump();
+        sounds.clear();
+        final hand = await SizeInHand.press(tester, onTheHours(tester));
+        await hand.bringBy(way);
+        expect(isSizing(tester), isTrue);
+        await hand.drop();
+      }
+
+      await dragFromLimit(-beyond);
+      expect(agendaSizeOf(tester).hourHeight, isNot(limit));
+      expect(sounds.asked, [AppSound.drop]);
+
+      await dragFromLimit(beyond);
+      expect(agendaSizeOf(tester).hourHeight, limit);
+      expect(sounds.asked, isEmpty);
     }, variant: onWindows);
   }
 }

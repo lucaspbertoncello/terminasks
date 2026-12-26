@@ -5,10 +5,14 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../support/fakes/fake_settings_repository.dart';
+import '../../support/sound/play_nothing.dart';
+import '../../support/sound/recorded_sounds.dart';
 
 const List<double> _pixels = [100, 100, 100, 300, 200, 100, 150];
 const String _savedPixels = '[0.667,0.667,0.667,2.0,1.333,0.667,1.0]';
@@ -16,11 +20,13 @@ const String _savedPixels = '[0.667,0.667,0.667,2.0,1.333,0.667,1.0]';
 ProviderContainer _containerWith(
   FakeSettingsRepository settings, {
   AgendaSize size = AgendaSize.standard,
+  SoundPlayer playSound = playNothing,
 }) {
   return ProviderContainer.test(
     overrides: [
       initialAgendaSizeProvider.overrideWithValue(size),
       settingsRepositoryProvider.overrideWithValue(settings),
+      soundPlayerProvider.overrideWithValue(playSound),
     ],
   );
 }
@@ -61,6 +67,31 @@ void main() {
       container.read(agendaSizeProvider.notifier).taller(steps);
 
       expect(container.read(agendaSizeProvider).hourHeight, to);
+    });
+  }
+
+  for (final (name, change) in [
+    ('a step', (AgendaSizeNotifier size) => size.taller(1)),
+    ('the standard size', (AgendaSizeNotifier size) => size.restore()),
+  ]) {
+    test('$name is heard once each time, also when nothing changes, and a drag '
+        'is not', () {
+      final sounds = RecordedSounds();
+      final container = _containerWith(
+        FakeSettingsRepository(),
+        size: AgendaSize.standard.withHourHeight(96),
+        playSound: sounds.play,
+      );
+      final size = container.read(agendaSizeProvider.notifier);
+
+      change(size);
+      change(size);
+      expect(sounds.asked, [AppSound.tick, AppSound.tick]);
+
+      size
+        ..setHourHeight(60)
+        ..setDayWidths(_pixels);
+      expect(sounds.asked, hasLength(2));
     });
   }
 

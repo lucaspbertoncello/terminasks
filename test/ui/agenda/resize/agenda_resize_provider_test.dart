@@ -5,8 +5,11 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/agenda/resize/agenda_resize_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../../../support/fakes/fake_settings_repository.dart';
+import '../../../support/sound/recorded_sounds.dart';
 
 const List<double> _pixels = [100, 100, 100, 300, 200, 100, 150];
 
@@ -56,6 +59,35 @@ void main() {
 
     expect(container.read(agendaSizeProvider), AgendaSize.standard);
     expect(settings.written, isEmpty);
+  });
+
+  test('it is heard once, when it is let go with another size, and not when '
+      'there was no more to grow', () {
+    final sounds = RecordedSounds();
+    final container = ProviderContainer.test(
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+        soundPlayerProvider.overrideWithValue(sounds.play),
+      ],
+    );
+    final size = container.read(agendaSizeProvider.notifier);
+    final resize = container.read(agendaResizeProvider.notifier)..start();
+    size.setHourHeight(96);
+    resize
+      ..end(hasChanged: true)
+      ..end(hasChanged: true);
+    expect(sounds.asked, [AppSound.drop]);
+    sounds.clear();
+
+    resize.start();
+    size.setHourHeight(106);
+    resize.end(hasChanged: true);
+    expect(sounds.asked, isEmpty);
+
+    resize.start();
+    size.setHourHeight(90);
+    resize.end(hasChanged: false);
+    expect(sounds.asked, isEmpty);
   });
 
   test('an end without a start changes nothing', () async {

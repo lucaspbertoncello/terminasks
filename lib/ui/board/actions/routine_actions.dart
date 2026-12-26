@@ -14,9 +14,11 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
+import 'package:terminasks/ui/board/actions/change_sounds.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
 import 'package:terminasks/ui/board/actions/whole_routine_actions.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 
 /// Does what the person asks of a routine, and tells what happened.
 ///
@@ -46,7 +48,10 @@ class RoutineActions {
         partId: _newId(),
         today: _ref.read(todayProvider),
       );
-      return _saver.apply(created);
+      return _saver.apply(
+        created,
+        sounds: savedSounds(before: null, after: draft.priority),
+      );
     });
   }
 
@@ -66,7 +71,7 @@ class RoutineActions {
         partId: _newId(),
         today: today,
       );
-      return _saver.apply(repeated);
+      return _saver.apply(repeated, sounds: _soundsOf(task, draft));
     });
   }
 
@@ -84,7 +89,14 @@ class RoutineActions {
       if (!routineGoesOn(parts, cut: routineCut(open.day, today: today))) {
         return _saveDay(open, draft, today);
       }
-      return _saver.change(open, draft, weekdays, parts: parts, today: today);
+      return _saver.change(
+        open,
+        draft,
+        weekdays,
+        parts: parts,
+        today: today,
+        before: open.priority,
+      );
     });
   }
 
@@ -98,7 +110,10 @@ class RoutineActions {
   Future<WriteFailure?> stop(String taskId) {
     return _changeTask(taskId, (open, today) async {
       final parts = await _partsOf(open);
-      return _saver.apply(stopRoutine(open, parts: parts, today: today));
+      return _saver.apply(
+        stopRoutine(open, parts: parts, today: today),
+        sounds: const [AppSound.delete],
+      );
     });
   }
 
@@ -141,7 +156,16 @@ class RoutineActions {
       throw ArgumentError('A routine needs a title.');
     }
     await _ref.read(tasksRepositoryProvider).save(edited);
-    return (notice: savedOnlyThisDayText, barTime: _oneDayTime, created: null);
+    return (
+      notice: savedOnlyThisDayText,
+      barTime: _oneDayTime,
+      created: null,
+      sounds: _soundsOf(open, draft),
+    );
+  }
+
+  List<AppSound> _soundsOf(Task before, TaskDraft draft) {
+    return savedSounds(before: before.priority, after: draft.priority);
   }
 
   Future<List<RoutinePart>> _partsOf(Task open) {
