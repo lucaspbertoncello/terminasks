@@ -2,7 +2,7 @@ import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/task.dart';
-import 'package:terminasks/ui/board/form/fields/line_field_box.dart';
+import 'package:terminasks/ui/shared/field_box/line_field_box.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
