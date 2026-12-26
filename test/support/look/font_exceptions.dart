@@ -35,10 +35,10 @@ final class FontExceptions {
   // font.
   static const double _arrows = 14.3;
 
-  static final RegExp _afterArrows = RegExp('^hint:(2/name|[3-7])');
+  static final RegExp _afterArrows = RegExp('^hint:(2/name|[3-9])');
 
-  // The cap of the arrows, and what waits for the command line.
-  static final RegExp _outAlways = RegExp(r'^hint:(2$|2/key:1$|8|9)');
+  // The cap of the arrows.
+  static final RegExp _outAlways = RegExp(r'^hint:(2$|2/key:1$)');
 
   // There today's app shows no scrollbar for the 2 px that do not fit in the
   // late column, and its cards are wider.

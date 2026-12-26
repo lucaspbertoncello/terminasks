@@ -1,7 +1,8 @@
 /// One line of the help: the keys, each one in its cap, and what they do.
 typedef HelpLine = ({List<String> keys, String text});
 
-/// The keys of the app, in the order in which the help shows them.
+/// The keys and the typed commands of the app, in the order in which the help
+/// shows them.
 const List<HelpLine> helpLines = [
   (keys: ['↑', '↓', 'k', 'j'], text: 'tarefa acima ou abaixo'),
   (keys: ['←', '→', 'h', 'l'], text: 'coluna ao lado'),
@@ -26,6 +27,19 @@ const List<HelpLine> helpLines = [
   (keys: ['ctrl', 'enter'], text: 'salvar o formulário'),
   (keys: ['b'], text: 'abrir as notas'),
   (keys: ['m'], text: 'ligar ou desligar o som'),
+  (keys: [':'], text: 'linha de comando'),
+  (keys: [':nova'], text: 'criar uma tarefa'),
+  (keys: [':hoje'], text: 'voltar para hoje'),
+  (keys: [':dia'], text: 'abrir um dia'),
+  (keys: [':tema'], text: 'trocar as cores'),
+  (keys: [':som'], text: 'ligar ou desligar'),
+  (keys: [':categorias'], text: 'editar as categorias'),
+  (keys: [':notas'], text: 'abrir as notas'),
+  (keys: [':fixas'], text: 'ver, editar e parar as tarefas fixas'),
+  (keys: [':ver'], text: 'trocar a visualização'),
+  (keys: [':fonte'], text: 'trocar a fonte'),
+  (keys: [':modo'], text: 'modo claro ou escuro'),
+  (keys: [':ajuda'], text: 'esta ajuda'),
   (keys: ['esc'], text: 'fechar ou cancelar'),
   (keys: ['?'], text: 'esta ajuda'),
 ];

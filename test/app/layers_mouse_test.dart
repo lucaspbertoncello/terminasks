@@ -109,16 +109,20 @@ void main() {
 
   testWidgets('nothing of the board answers behind the ground', (tester) async {
     final container = await pumpDay(tester);
-    layersOf(tester).open(const HelpLayer());
-    await settleLayer(tester);
-
-    // The search field of the board.
+    // The search field of the board, the only one before a box opens.
     final search = find.byType(EditableText);
-    expect(search, findsOneWidget);
-    await clickOn(tester, search);
+    final field = tester.getRect(search);
+    final focus = tester.widget<EditableText>(search).focusNode;
+
+    layersOf(tester).open(const CategoriesLayer());
+    await settleLayer(tester);
+    // The box of the help covers the field; this one leaves it on the ground.
+    final box = tester.getRect(find.byKey(const ValueKey('categories')));
+    expect(box.overlaps(field), isFalse);
+    await tester.tapAt(field.center, kind: PointerDeviceKind.mouse);
     await settleLayer(tester);
 
-    expect(tester.widget<EditableText>(search).focusNode.hasFocus, isFalse);
+    expect(focus.hasFocus, isFalse);
     expect(container.read(openLayerProvider), isNull);
   }, variant: onWindows);
 }

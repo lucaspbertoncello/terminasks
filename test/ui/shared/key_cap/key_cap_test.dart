@@ -21,7 +21,8 @@ const Map<String, String> _hints = {
   'hint:5/key:0': 'n',
   'hint:6/key:0': '/',
   'hint:7/key:0': 'v',
-  'hint:8/key:0': '?',
+  'hint:8/key:0': ':',
+  'hint:9/key:0': '?',
 };
 
 final Finder _cap = find.byType(KeyCap);

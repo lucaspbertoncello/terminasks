@@ -24,6 +24,7 @@ class KeyHints extends StatelessWidget {
     (keys: ['n'], name: 'nova'),
     (keys: ['/'], name: 'buscar'),
     (keys: ['v'], name: 'ver'),
+    (keys: [':'], name: 'comando'),
     (keys: ['?'], name: 'ajuda'),
   ];
 

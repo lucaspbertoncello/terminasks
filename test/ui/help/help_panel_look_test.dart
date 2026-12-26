@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../../support/input/turn_wheel.dart';
 import '../../support/look/look_differences.dart';
 import '../../support/look/today_look.dart';
 import '../../support/look/written_pieces.dart';
@@ -28,6 +29,32 @@ void main() {
       );
 
       expect(differences, isEmpty);
+    }, variant: onWindows);
+
+    testWidgets('in the smallest window it is the one of today, and scrolls '
+        'from its first line to its last, in ${tone.code}', (tester) async {
+      await pumpHelp(tester, tone: tone, physicalSize: const Size(980, 640));
+
+      final differences = await lookDifferences(
+        tester,
+        TodayLook.read('helpSmallest', file: 'command_look.json'),
+        tone: tone,
+        // Today's app measures the scrollbar with the border of the box.
+        covers: (path) => path != 'help/title' && path != 'help/scrollbar',
+        // The bottom of the box cuts the rows under the letters of this line,
+        // and without them their row cannot be read.
+        lettersDownOf: (path) => path == 'help/line:19/text' ? null : 0,
+      );
+      expect(differences, isEmpty);
+
+      final box = tester.getRect(helpPart());
+      expect(tester.getRect(helpPart('line:0')).top, greaterThan(box.top));
+      await turnWheel(tester, box.center, const Offset(0, 2000));
+      await tester.pumpAndSettle();
+
+      final last = tester.getRect(helpPart('line:37'));
+      expect(last.top, greaterThan(box.top));
+      expect(last.bottom, lessThan(box.bottom));
     }, variant: onWindows);
 
     testWidgets('its title is a faint dash before the name, in ${tone.code}', (
