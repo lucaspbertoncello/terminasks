@@ -31,15 +31,17 @@ StartupFailed get failedStartup => StartupFailed(
 
 /// Shows the gate over the result of the [first] load, in the returned window.
 ///
-/// The clock stands at [measuredMoment]. The system does not ask for less
-/// motion, whatever the computer says, unless [asksForLessMotion] does. What
-/// the app reports goes to [errors], when they are given. The sounds go to
-/// [playSound], which is silent by default. The [vault] is empty when it is not
-/// given: with no key, nothing asks for the network.
+/// The clock stands at [measuredMoment], unless [now] gives another one. The
+/// system does not ask for less motion, whatever the computer says, unless
+/// [asksForLessMotion] does. What the app reports goes to [errors], when they
+/// are given. The sounds go to [playSound], which is silent by default. The
+/// [vault] is empty when it is not given: with no key, nothing asks for the
+/// network.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
   Future<StartupResult> Function()? load,
+  DateTime Function()? now,
   bool Function()? asksForLessMotion,
   RecordedErrors? errors,
   SoundPlayer playSound = playNothing,
@@ -52,7 +54,7 @@ Future<FakeAppWindow> pumpGate(
     StartupGate(
       first: first,
       load: load ?? () => throw StateError('Nobody asked to load again.'),
-      now: () => measuredMoment,
+      now: now ?? () => measuredMoment,
       asksForLessMotion: asksForLessMotion ?? () => false,
       window: window,
       report: (errors ?? RecordedErrors()).report,

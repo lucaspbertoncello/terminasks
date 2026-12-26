@@ -157,6 +157,22 @@ final class TerminalMotion {
   /// A card that flies to another day.
   Duration get flyAway => _milliseconds(660);
 
+  /// How much later each open card flies away than the one before it, when the
+  /// day turns.
+  Duration get flyAwayStep => _milliseconds(55);
+
+  /// What the late cards wait, once the ones of the new day began to come in.
+  Duration get flyInDelay => _milliseconds(260);
+
+  /// A late card that comes from the tab of the new day, after [flyInDelay].
+  Duration get flyIn => _milliseconds(640);
+
+  /// How much later each late card comes than the one before it.
+  Duration get flyInStep => _milliseconds(70);
+
+  /// The ring around a late card that just came, until it is gone.
+  Duration get lateRing => _milliseconds(900);
+
   /// The dark ground behind a form that opens.
   Duration get backdropIn => _milliseconds(260);
 
@@ -208,6 +224,10 @@ final class TerminalMotion {
   /// The curve of what flies to another day: speeds up, and slows down at the
   /// end.
   Curve get away => const Cubic(0.5, 0, 0.35, 1);
+
+  /// The curve of what arrives from another day: leaves fast and lands slowly,
+  /// a little sooner than [glide].
+  Curve get arrive => const Cubic(0.2, 0.8, 0.3, 1);
 
   /// The curve of the cursor of the keyboard, and of what scrolls with it.
   Curve get follow => const Cubic(0.2, 0.8, 0.2, 1);

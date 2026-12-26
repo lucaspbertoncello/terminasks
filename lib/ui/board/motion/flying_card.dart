@@ -29,12 +29,10 @@ class FlyingCard extends StatefulWidget {
 
 class _FlyingCardState extends State<FlyingCard>
     with SingleTickerProviderStateMixin {
-  // It runs for as long as the longest flight: how long this one takes is only
-  // known once the window is laid out.
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: longestFlight,
-  )..addListener(_follow);
+  // It runs for the delay and for as long as the longest flight: how long this
+  // one takes is only known once the window is laid out.
+  late final AnimationController _clock = AnimationController(vsync: this)
+    ..addListener(_follow);
 
   MotionPlacesState? _places;
 
@@ -42,6 +40,9 @@ class _FlyingCardState extends State<FlyingCard>
   Duration? _time;
 
   late double _width = widget.flight.from.width;
+
+  // How long it stays where it takes off.
+  Duration _delay = Duration.zero;
 
   // How large the flight before this one left it. It gets to its size along the
   // way.
@@ -53,8 +54,7 @@ class _FlyingCardState extends State<FlyingCard>
   @override
   void initState() {
     super.initState();
-    _clock.forward();
-    _measureAfterFrame();
+    _takeOff();
   }
 
   @override
@@ -71,8 +71,7 @@ class _FlyingCardState extends State<FlyingCard>
     if (widget.flight.id != oldWidget.flight.id) {
       _firstScale = _poseOf(oldWidget.flight).scale;
       _time = null;
-      _clock.forward(from: 0);
-      _measureAfterFrame();
+      _takeOff();
     }
   }
 
@@ -95,6 +94,14 @@ class _FlyingCardState extends State<FlyingCard>
       clock: _clock,
       findPose: () => _poseOf(widget.flight),
     );
+  }
+
+  void _takeOff() {
+    _delay = widget.flight.delay;
+    _clock
+      ..duration = _delay + longestFlight
+      ..forward(from: 0);
+    _measureAfterFrame();
   }
 
   Rect? _findArrival(CardFlight flight) {
@@ -125,12 +132,14 @@ class _FlyingCardState extends State<FlyingCard>
     }
   }
 
-  /// The part of the time of the flight that is gone.
+  /// The part of the time of the flight that is gone; less than 0 in the delay.
   double get _progress {
-    final time = _time;
-    return time == null
-        ? 0
-        : (longestFlight * _clock.value).inMicroseconds / time.inMicroseconds;
+    final (time, whole) = (_time, _clock.duration);
+    if (time == null || whole == null) {
+      return 0;
+    }
+    final gone = whole * _clock.value - _delay;
+    return gone.inMicroseconds / time.inMicroseconds;
   }
 
   /// The part of its time during which it is lifted: one that goes to another

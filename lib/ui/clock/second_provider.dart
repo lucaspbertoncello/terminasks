@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/clock/read_now_provider.dart';
+import 'package:terminasks/ui/shared/motion/is_window_hidden.dart';
 
 /// The current moment, to the second, for what counts the seconds on screen.
 ///
@@ -24,7 +25,7 @@ class SecondNotifier extends Notifier<DateTime> {
       _stop();
       lifecycle.dispose();
     });
-    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden) {
+    if (!isWindowHidden()) {
       _waitForNext(now);
     }
     return _toSecond(now);

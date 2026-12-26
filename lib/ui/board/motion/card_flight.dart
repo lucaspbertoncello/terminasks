@@ -22,6 +22,7 @@ final class CardFlight {
     required this.from,
     required this.kind,
     this.target,
+    this.delay = Duration.zero,
   });
 
   /// What tells it from another flight, also of the same task.
@@ -42,4 +43,7 @@ final class CardFlight {
   /// What the place where it lands is called; null in a flight to a column,
   /// which ends in the place of the card.
   final String? target;
+
+  /// How long the copy waits over its card, already lifted, before it goes.
+  final Duration delay;
 }

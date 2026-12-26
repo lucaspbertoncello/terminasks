@@ -38,6 +38,7 @@ void main() {
     expect(flight.isNarrow, isTrue);
     expect(flight.from, _from);
     expect(flight.kind, FlightKind.toColumn);
+    expect(flight.delay, Duration.zero);
     await pumpEventQueue();
     expect(ended, isEmpty);
 
