@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../support/oracle/layout_expectations.dart';
 import '../../support/pixels/style_of.dart';
+import '../../support/pump/pump_failure_copies.dart';
 import '../../support/pump/pump_themed.dart';
 
 const String _title = 'não consegui abrir os seus dados';
@@ -18,8 +18,7 @@ const String _whereItIs = '$_untouched o arquivo está em:';
 const String _location = '/home/someone/terminasks/terminasks.sqlite';
 const String _reason = 'outro programa está usando o arquivo';
 
-final Finder _retry = find.widgetWithText(TerminalButton, 'tentar de novo');
-final Finder _close = find.widgetWithText(TerminalButton, 'fechar');
+final Finder _close = failureButton('fechar');
 
 StartupFailureScreen _screen({
   String? location = _location,
@@ -31,6 +30,7 @@ StartupFailureScreen _screen({
     location: location,
     reason: reason,
     onRetry: onRetry,
+    onRestore: null,
     onClose: onClose,
   );
 }
@@ -56,14 +56,18 @@ void main() {
     });
   }
 
-  testWidgets('with no path, only says that nothing was lost', (tester) async {
-    await pumpThemed(tester, _screen(location: null));
+  testWidgets(
+    'with no path, only says that nothing was lost, and has no way to '
+    'the copies',
+    (tester) async {
+      await pumpThemed(tester, _screen(location: null));
 
-    expect(
-      tester.widgetList<Text>(find.byType(Text)).map((text) => text.data),
-      [_title, _untouched, _reason, 'tentar de novo', 'fechar'],
-    );
-  });
+      expect(
+        tester.widgetList<Text>(find.byType(Text)).map((text) => text.data),
+        [_title, _untouched, _reason, 'tentar de novo', 'fechar'],
+      );
+    },
+  );
 
   testWidgets('each button calls its own action', (tester) async {
     final pressed = <String>[];
@@ -75,7 +79,7 @@ void main() {
       ),
     );
 
-    await tester.tap(_retry, kind: PointerDeviceKind.mouse);
+    await tester.tap(failureRetry, kind: PointerDeviceKind.mouse);
     expect(pressed, ['retry']);
     await tester.tap(_close, kind: PointerDeviceKind.mouse);
     expect(pressed, ['retry', 'close']);
@@ -124,7 +128,7 @@ void main() {
     final text = tester.getRect(find.text(_whereItIs));
     final path = tester.getRect(find.text(_location));
     final reason = tester.getRect(find.text(_reason));
-    final retry = tester.getRect(_retry);
+    final retry = tester.getRect(failureRetry);
     final close = tester.getRect(_close);
     expect({
       title.left,
@@ -164,7 +168,7 @@ void main() {
       await pumpThemed(tester, _screen(), pixelRatio: pixelRatio);
 
       expectWholePixels([
-        tester.getRect(_retry),
+        tester.getRect(failureRetry),
         tester.getRect(_close),
       ], pixelRatio);
     });

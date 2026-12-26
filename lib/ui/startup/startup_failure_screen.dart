@@ -12,7 +12,9 @@ class StartupFailureScreen extends StatelessWidget {
     required this.location,
     required this.reason,
     required this.onRetry,
+    required this.onRestore,
     required this.onClose,
+    this.restoreFocus,
     super.key,
   });
 
@@ -30,8 +32,15 @@ class StartupFailureScreen extends StatelessWidget {
   /// Loads the data again.
   final VoidCallback onRetry;
 
+  /// Shows the copies of the data. Null when nobody knows where they are: then
+  /// there is no button for it.
+  final VoidCallback? onRestore;
+
   /// Closes the window.
   final VoidCallback onClose;
+
+  /// The focus of the button of [onRestore], when who uses it needs to give it.
+  final FocusNode? restoreFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -67,13 +76,19 @@ class StartupFailureScreen extends StatelessWidget {
           gap,
           Row(
             mainAxisSize: MainAxisSize.min,
+            spacing: metrics.snap(metrics.bodyCharacter),
             children: [
               TerminalButton(
                 label: 'tentar de novo',
                 onPressed: onRetry,
                 hasInitialFocus: true,
               ),
-              SizedBox(width: metrics.snap(metrics.bodyCharacter)),
+              if (onRestore case final onRestore?)
+                TerminalButton(
+                  label: 'restaurar uma cópia',
+                  onPressed: onRestore,
+                  focusNode: restoreFocus,
+                ),
               TerminalButton(label: 'fechar', onPressed: onClose),
             ],
           ),

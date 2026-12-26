@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/sound/sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
@@ -38,6 +39,16 @@ void main() {
       expect(played, [if (isOn) AppSound.navigate]);
     });
   }
+
+  testWidgets('the screen of the data that did not open is silent', (
+    tester,
+  ) async {
+    await pumpGate(tester, first: failedStartup, playSound: played.add);
+
+    tester.container().read(playSoundProvider)(AppSound.open);
+
+    expect(played, isEmpty);
+  });
 
   testWidgets('trying again keeps who plays the sounds', (tester) async {
     await pumpGate(
