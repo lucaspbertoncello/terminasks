@@ -20,6 +20,7 @@
     {"name":"ver","usage":"ver <quadro|agenda>","note":"troca a visualização"},
     {"name":"fonte","usage":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista"},
     {"name":"modo","usage":"modo <claro|escuro>","note":"troca entre o modo claro e o escuro"},
+    {"name":"copia","usage":"copia","note":"lista as cópias de segurança, para restaurar"},
     {"name":"ajuda","usage":"ajuda","note":"mostra os atalhos"}
   ],
   "fonts": [
@@ -35,8 +36,8 @@
     {"code":"martian","name":"Martian Mono"}
   ],
   "hints": [
-    {"text":"","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":false},{"name":"hoje","note":"volta para hoje","isChosen":false},{"name":"dia <dd/mm>","note":"abre um dia · também amanhã e ontem","isChosen":false},{"name":"tema <nome>","note":"troca a paleta de cores · por enquanto só argila","isChosen":false},{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":false},{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":false},{"name":"notas","note":"abre ou fecha as notas","isChosen":false},{"name":"fixas","note":"lista as tarefas fixas, para editar ou parar","isChosen":false},{"name":"ver <quadro|agenda>","note":"troca a visualização","isChosen":false},{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":false},{"name":"modo <claro|escuro>","note":"troca entre o modo claro e o escuro","isChosen":false},{"name":"ajuda","note":"mostra os atalhos","isChosen":false}]},
-    {"text":" ","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":false},{"name":"hoje","note":"volta para hoje","isChosen":false},{"name":"dia <dd/mm>","note":"abre um dia · também amanhã e ontem","isChosen":false},{"name":"tema <nome>","note":"troca a paleta de cores · por enquanto só argila","isChosen":false},{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":false},{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":false},{"name":"notas","note":"abre ou fecha as notas","isChosen":false},{"name":"fixas","note":"lista as tarefas fixas, para editar ou parar","isChosen":false},{"name":"ver <quadro|agenda>","note":"troca a visualização","isChosen":false},{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":false},{"name":"modo <claro|escuro>","note":"troca entre o modo claro e o escuro","isChosen":false},{"name":"ajuda","note":"mostra os atalhos","isChosen":false}]},
+    {"text":"","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":false},{"name":"hoje","note":"volta para hoje","isChosen":false},{"name":"dia <dd/mm>","note":"abre um dia · também amanhã e ontem","isChosen":false},{"name":"tema <nome>","note":"troca a paleta de cores · por enquanto só argila","isChosen":false},{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":false},{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":false},{"name":"notas","note":"abre ou fecha as notas","isChosen":false},{"name":"fixas","note":"lista as tarefas fixas, para editar ou parar","isChosen":false},{"name":"ver <quadro|agenda>","note":"troca a visualização","isChosen":false},{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":false},{"name":"modo <claro|escuro>","note":"troca entre o modo claro e o escuro","isChosen":false},{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":false},{"name":"ajuda","note":"mostra os atalhos","isChosen":false}]},
+    {"text":" ","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":false},{"name":"hoje","note":"volta para hoje","isChosen":false},{"name":"dia <dd/mm>","note":"abre um dia · também amanhã e ontem","isChosen":false},{"name":"tema <nome>","note":"troca a paleta de cores · por enquanto só argila","isChosen":false},{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":false},{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":false},{"name":"notas","note":"abre ou fecha as notas","isChosen":false},{"name":"fixas","note":"lista as tarefas fixas, para editar ou parar","isChosen":false},{"name":"ver <quadro|agenda>","note":"troca a visualização","isChosen":false},{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":false},{"name":"modo <claro|escuro>","note":"troca entre o modo claro e o escuro","isChosen":false},{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":false},{"name":"ajuda","note":"mostra os atalhos","isChosen":false}]},
     {"text":"n","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":true},{"name":"notas","note":"abre ou fecha as notas","isChosen":false}]},
     {"text":"N","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":true},{"name":"notas","note":"abre ou fecha as notas","isChosen":false}]},
     {"text":"no","font":"geist","tone":"dark","rows":[{"name":"nova <título>","note":"cria no dia aberto · +categoria !alta ou !extreme @14-15:30 ou @expediente · sem @ fica para qualquer momento","isChosen":true},{"name":"notas","note":"abre ou fecha as notas","isChosen":false}]},
@@ -53,7 +54,7 @@
     {"text":"so","font":"geist","tone":"dark","rows":[{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":true}]},
     {"text":"som ","font":"geist","tone":"dark","rows":[{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":true}]},
     {"text":"som off","font":"geist","tone":"dark","rows":[{"name":"som <on|off>","note":"liga ou desliga os sons","isChosen":true}]},
-    {"text":"c","font":"geist","tone":"dark","rows":[{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":true}]},
+    {"text":"c","font":"geist","tone":"dark","rows":[{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":true},{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":false}]},
     {"text":"CAT","font":"geist","tone":"dark","rows":[{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":true}]},
     {"text":"categorias","font":"geist","tone":"dark","rows":[{"name":"categorias","note":"cria, renomeia, colore e apaga categorias","isChosen":true}]},
     {"text":"f","font":"geist","tone":"dark","rows":[{"name":"fixas","note":"lista as tarefas fixas, para editar ou parar","isChosen":true},{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":false}]},
@@ -68,6 +69,9 @@
     {"text":"zz top","font":"geist","tone":"dark","rows":[]},
     {"text":"novas","font":"geist","tone":"dark","rows":[]},
     {"text":"x nova","font":"geist","tone":"dark","rows":[]},
+    {"text":"co","font":"geist","tone":"dark","rows":[{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":true}]},
+    {"text":"copia","font":"geist","tone":"dark","rows":[{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":true}]},
+    {"text":"cópia ","font":"geist","tone":"dark","rows":[{"name":"copia","note":"lista as cópias de segurança, para restaurar","isChosen":true}]},
     {"text":"fonte","font":"geist","tone":"dark","rows":[{"name":"fonte <nome>","note":"troca a fonte · digite fonte e um espaço para ver a lista","isChosen":true}]},
     {"text":"fonte ","font":"geist","tone":"dark","rows":[{"name":"fonte geist","note":"Geist Mono · padrão · em uso","isChosen":false},{"name":"fonte jetbrains","note":"JetBrains Mono","isChosen":false},{"name":"fonte plex","note":"IBM Plex Mono","isChosen":false},{"name":"fonte fira","note":"Fira Code","isChosen":false},{"name":"fonte source","note":"Source Code Pro","isChosen":false},{"name":"fonte roboto","note":"Roboto Mono","isChosen":false},{"name":"fonte space","note":"Space Mono","isChosen":false},{"name":"fonte inconsolata","note":"Inconsolata","isChosen":false},{"name":"fonte ubuntu","note":"Ubuntu Mono","isChosen":false},{"name":"fonte martian","note":"Martian Mono","isChosen":false}]},
     {"text":"fonte g","font":"geist","tone":"dark","rows":[{"name":"fonte geist","note":"Geist Mono · padrão · em uso","isChosen":true}]},
@@ -110,7 +114,9 @@
     {"text":"aj","result":"ajuda "},
     {"text":"z","result":"z"},
     {"text":"m","result":"modo "},
-    {"text":"modo c","result":"modo c"}
+    {"text":"modo c","result":"modo c"},
+    {"text":"c","result":"categorias "},
+    {"text":"co","result":"copia "}
   ],
   "days": [
     {"text":"","openDay":"2026-12-24","today":"2026-12-24","result":"2026-12-24"},
@@ -437,6 +443,11 @@
     {"text":"som ligado","request":"setSound","value":true,"notice":{"text":"som ligado","isError":false,"milliseconds":1600},"sounds":["soundOn"]},
     {"text":"novas","request":"refuse","value":null,"notice":{"text":"E492: comando desconhecido: novas","isError":true,"milliseconds":2600},"sounds":["error"]},
     {"text":"temas","request":"refuse","value":null,"notice":{"text":"E492: comando desconhecido: temas","isError":true,"milliseconds":2600},"sounds":["error"]},
+    {"text":"c","request":"refuse","value":null,"notice":{"text":"E492: comando desconhecido: c","isError":true,"milliseconds":2600},"sounds":["error"]},
+    {"text":"co","request":"openBackups","value":null,"notice":null,"sounds":[]},
+    {"text":"copia","request":"openBackups","value":null,"notice":null,"sounds":[]},
+    {"text":"Cópia x","request":"openBackups","value":null,"notice":null,"sounds":[]},
+    {"text":"copias","request":"refuse","value":null,"notice":{"text":"E492: comando desconhecido: copias","isError":true,"milliseconds":2600},"sounds":["error"]},
     {"text":"fonte","font":"martian","request":"setFont","value":"geist","notice":{"text":"fonte: geist mono","isError":false,"milliseconds":1600},"sounds":["tick"]},
     {"text":"fonte","font":"jetbrains","request":"setFont","value":"plex","notice":{"text":"fonte: ibm plex mono","isError":false,"milliseconds":1600},"sounds":["tick"]},
     {"text":"modo","tone":"light","request":"setTone","value":"dark","notice":{"text":"modo escuro","isError":false,"milliseconds":1400},"sounds":["navigate"]},
