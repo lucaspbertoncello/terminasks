@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 
@@ -66,6 +69,27 @@ void main() {
     expect(agendaDragOf(tester), isNotNull);
     await again.loseMouse();
   }, variant: onWindows);
+
+  for (final (name, layer) in const [
+    ('a form', TaskFormLayer(NewTaskTarget())),
+    ('the help', HelpLayer()),
+  ]) {
+    testWidgets('$name that opens before the mouse moves keeps the block in '
+        'its place', (tester) async {
+      final noon = timedTask('noon', start: 12, end: 14);
+      final container = await pumpAgendaDay(tester, tasks: [noon]);
+      final title = tester.getCenter(agendaBlock('noon', 'title'));
+      final hand = await BlockInHand.press(tester, title);
+      layersOf(tester).open(layer);
+
+      await hand.bringBy(const Offset(0, 60));
+      expect(agendaDragOf(tester), isNull);
+      await hand.drop();
+
+      final tasks = container.read(tasksRepositoryProvider);
+      expect(await tester.runAsync(() => tasks.find('noon')), noon);
+    }, variant: onWindows);
+  }
 
   testWidgets('a pen drags as the mouse does, and has the task selected and '
       'with the focus', (tester) async {

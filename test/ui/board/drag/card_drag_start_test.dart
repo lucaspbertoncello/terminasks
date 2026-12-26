@@ -95,23 +95,26 @@ void main() {
     });
   }
 
-  testWidgets('a form that opens before the mouse moves keeps the card in its '
-      'place', (tester) async {
-    final container = await _pumpCards(tester);
-    final mouse = await tester.startGesture(
-      tester.getCenter(cardPart('task1', 'title')),
-      kind: PointerDeviceKind.mouse,
-    );
-    container
-        .read(openLayerProvider.notifier)
-        .open(const TaskFormLayer(NewTaskTarget()));
+  for (final (name, layer) in const [
+    ('a form', TaskFormLayer(NewTaskTarget())),
+    ('the help', HelpLayer()),
+  ]) {
+    testWidgets('$name that opens before the mouse moves keeps the card in its '
+        'place', (tester) async {
+      final container = await _pumpCards(tester);
+      final mouse = await tester.startGesture(
+        tester.getCenter(cardPart('task1', 'title')),
+        kind: PointerDeviceKind.mouse,
+      );
+      container.read(openLayerProvider.notifier).open(layer);
 
-    await mouse.moveBy(const Offset(0, 60));
-    await tester.pump();
+      await mouse.moveBy(const Offset(0, 60));
+      await tester.pump();
 
-    expect(isDragging(container), isFalse);
-    await mouse.up();
-  });
+      expect(isDragging(container), isFalse);
+      await mouse.up();
+    });
+  }
 
   testWidgets('a card is not taken while another one is dragged', (
     tester,

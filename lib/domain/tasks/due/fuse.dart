@@ -2,11 +2,12 @@ import 'dart:math';
 
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/due/task_deadline.dart';
+import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
-const Duration _burnWithoutStart = Duration(hours: 1);
+const Duration _burnWithoutStart = Duration(minutes: usualBlockMinutes);
 
 /// The fuse of an extreme task, which burns on its day from the start of the
 /// task to its deadline.

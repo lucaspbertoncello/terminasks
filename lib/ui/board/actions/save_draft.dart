@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/data/shared/new_id/new_id_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/create_task.dart';
 import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
@@ -35,17 +36,31 @@ Future<Task> saveNewTask(Ref ref, TaskDraft draft) async {
 ///
 /// It runs inside the queue of writes.
 Future<TaskChange?> saveEditedTask(Ref ref, String id, TaskDraft draft) async {
-  final tasks = ref.read(tasksRepositoryProvider);
   final today = ref.read(todayProvider);
-  final before = await tasks.find(id);
+  final before = await ref.read(tasksRepositoryProvider).find(id);
   if (before == null) {
     return null;
   }
+  return saveEdited(ref, before, draft, today: today);
+}
+
+/// Saves [before], a task as it is in the database, as [draft] says on the day
+/// [today], and gives it as it was and as it is. The new note that it asks for is
+/// born with it.
+///
+/// It runs inside the queue of writes.
+Future<TaskChange> saveEdited(
+  Ref ref,
+  Task before,
+  TaskDraft draft, {
+  required Day today,
+}) async {
   final asked = await withNoteThatIsThere(ref, draft);
   final after = editTask(before, asked, today: today);
   if (after == null) {
     throw _untitled();
   }
+  final tasks = ref.read(tasksRepositoryProvider);
   await tasks.save(after, note: asked.newNote);
   return (before: before, after: after);
 }

@@ -12,8 +12,7 @@ import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drop.dart';
 import 'package:terminasks/ui/board/drag/drag_aim.dart';
 import 'package:terminasks/ui/board/drag/drag_scroll.dart';
-import 'package:terminasks/ui/board/layer/board_layer.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
 import 'package:terminasks/ui/shared/drag/drag_breaker.dart';
@@ -135,12 +134,12 @@ class DragHand {
     return drag == null || drag.isFalling ? null : drag;
   }
 
-  /// Whether the card of the task [id] may be taken: the form is not open, the
-  /// day did not begin to turn since the press, and the card is not on its way
-  /// out, alone or with its day.
+  /// Whether the card of the task [id] may be taken: since the press nothing
+  /// covered the window and the day did not begin to turn, and the card is not
+  /// on its way out, alone or with its day.
   bool _mayTake(String id) {
     final columns = _ref.read(boardPictureProvider).columns;
-    return _ref.read(openLayerProvider) is! TaskFormLayer &&
+    return !_ref.read(isWindowCoveredProvider) &&
         !_ref.read(dayTurningProvider) &&
         placedCards(columns).any((card) => card.id == id);
   }

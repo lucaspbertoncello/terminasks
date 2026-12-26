@@ -13,6 +13,7 @@ import 'package:terminasks/ui/agenda/item/agenda_item_frame.dart';
 import 'package:terminasks/ui/agenda/item/agenda_tag_and_title.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_box.dart';
 import 'package:terminasks/ui/agenda/item/agenda_title.dart';
+import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// What a block looks like: its ground, its box, its title, and at its foot the
@@ -92,14 +93,31 @@ class AgendaBlockFace extends StatelessWidget {
   }
 }
 
-class _Box extends StatelessWidget {
+class _Box extends StatefulWidget {
   const _Box({required this.face, required this.ink});
 
   final AgendaBlockFace face;
   final Color ink;
 
   @override
+  State<_Box> createState() => _BoxState();
+}
+
+class _BoxState extends State<_Box> {
+  @override
+  void deactivate() {
+    // The block got too narrow for it. Otherwise Flutter gives the focus to the
+    // last item that had it, and that one would be selected.
+    final block = Focus.of(context, createDependency: false);
+    if (block.hasFocus && !block.hasPrimaryFocus) {
+      giveFocus(block);
+    }
+    super.deactivate();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _Box(:face, :ink) = widget;
     final task = face.block.task;
     return AgendaTaskBox(
       title: task.title,

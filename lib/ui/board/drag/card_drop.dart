@@ -52,12 +52,12 @@ class CardDrop {
     );
   }
 
-  /// Ends when what there is to show is not the task as it was: neither as the
-  /// board had it, [held], nor as [change] found it in the database.
+  /// Ends when what there is to show is not the task as it was before [change],
+  /// nor as the board had it, [held].
   Future<void> _seen(TaskChange change, Task held) async {
-    final old = {held, change.before}..remove(change.after);
     bool isSeen(BoardPicture picture) {
-      return !old.contains(taskIn(picture.columns ?? const [], held.id));
+      final shown = taskIn(picture.columns ?? const [], held.id);
+      return !isStillOld(change, held: held, shown: shown);
     }
 
     final seen = Completer<void>();

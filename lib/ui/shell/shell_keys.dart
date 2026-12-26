@@ -18,6 +18,7 @@ import 'package:terminasks/ui/shared/keys/is_on_button.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
 import 'package:terminasks/ui/shell/dragging_provider.dart';
+import 'package:terminasks/ui/shell/window_focus.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Gives the keys to the board, or to the question of whether to delete a task
@@ -26,7 +27,8 @@ import 'package:terminasks/ui/views/view_provider.dart';
 /// focus is in it.
 ///
 /// It takes the focus when it appears, so the keys work with no click before,
-/// and gets it back when what is inside lets it go.
+/// and gets it back when what is inside lets it go, or left while the window was
+/// without the keyboard.
 class ShellKeys extends ConsumerStatefulWidget {
   /// Creates the keys around [child].
   const ShellKeys({required this.child, super.key});
@@ -43,6 +45,8 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   // are for nobody: `n` held to open the form would write in the title.
   final Map<LogicalKeyboardKey, BoardCommand?> _held = {};
 
+  final WindowFocus _windowFocus = WindowFocus();
+
   Set<LogicalKeyboardKey> get _pressed =>
       HardwareKeyboard.instance.logicalKeysPressed;
 
@@ -55,6 +59,13 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
         _held[key] = null;
       }
     });
+    _windowFocus.start();
+  }
+
+  @override
+  void dispose() {
+    _windowFocus.dispose();
+    super.dispose();
   }
 
   @override

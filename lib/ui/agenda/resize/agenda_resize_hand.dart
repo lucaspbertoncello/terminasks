@@ -4,7 +4,7 @@ import 'package:terminasks/ui/agenda/agenda_dragging_provider.dart';
 import 'package:terminasks/ui/agenda/agenda_size_provider.dart';
 import 'package:terminasks/ui/agenda/resize/agenda_resize_provider.dart';
 import 'package:terminasks/ui/board/day/day_turning_provider.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
 
 /// What the hand of the person does with the size of the agenda: takes the
@@ -27,10 +27,9 @@ class AgendaResizeHand {
   /// it may be taken: nothing else of the agenda is dragged, nor opened over it
   /// since the press, and the day does not turn.
   bool take(MouseCursor cursor) {
-    final layer = _ref.read(openLayerProvider);
     if (_ref.read(agendaDraggingProvider) ||
         _ref.read(dayTurningProvider) ||
-        (layer != null && layer.coversWindow)) {
+        _ref.read(isWindowCoveredProvider)) {
       return false;
     }
     _cursor.hold(cursor);
