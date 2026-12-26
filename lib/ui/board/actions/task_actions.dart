@@ -6,13 +6,13 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/move_task.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
-import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 import 'package:terminasks/ui/board/actions/change_on_trip.dart';
 import 'package:terminasks/ui/board/actions/deselect_deleted.dart';
 import 'package:terminasks/ui/board/actions/roll_over.dart';
+import 'package:terminasks/ui/board/actions/save_and_land.dart';
 import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/task_landing.dart';
 import 'package:terminasks/ui/board/actions/write_in_queue.dart';
@@ -91,7 +91,11 @@ class TaskActions {
   /// Gives null when it was saved, and otherwise why not, which is for who
   /// asked to show.
   Future<WriteFailure?> create(TaskDraft draft) {
-    return _saveAndLand(() => saveNewTask(_ref, draft), _landing.ofCreation);
+    return saveAndLand(
+      _ref,
+      () => saveNewTask(_ref, draft),
+      _landing.ofCreation,
+    );
   }
 
   /// Changes the task with this [id] to what [draft] says. It keeps its place
@@ -100,14 +104,19 @@ class TaskActions {
   /// Gives null when it was saved or is gone, and otherwise why it was not
   /// saved, which is for who asked to show.
   Future<WriteFailure?> edit(String id, TaskDraft draft) {
-    return _saveAndLand(() => saveEditedTask(_ref, id, draft), _landing.ofEdit);
+    return saveAndLand(
+      _ref,
+      () => saveEditedTask(_ref, id, draft),
+      _landing.ofEdit,
+    );
   }
 
   /// Deletes the task with this [id], and says nothing: that is for who asked.
   ///
   /// Gives null when it is gone, and otherwise why it is not.
   Future<WriteFailure?> remove(String id) async {
-    final failure = await _write(
+    final failure = await writeInQueue(
+      _ref,
       () => _ref.read(tasksRepositoryProvider).delete(id),
     );
     if (failure == null && _ref.mounted) {
@@ -158,26 +167,5 @@ class TaskActions {
     if (after.status != before.status) {
       _landing.ofMove(before, after, openDay: openDay);
     }
-  }
-
-  /// Saves a task by [save], and has [land] tell where it went.
-  Future<WriteFailure?> _saveAndLand(
-    Future<Task?> Function() save,
-    void Function(Task task, Day openDay) land,
-  ) async {
-    // The day the person acted on: another one may open before the write ends.
-    final openDay = _ref.read(openDayProvider);
-    Task? saved;
-    final failure = await _write(() async => saved = await save());
-    final task = saved;
-    if (task != null && _ref.mounted) {
-      land(task, openDay);
-    }
-    return failure;
-  }
-
-  /// Runs [write] in the queue, and gives why nothing was saved.
-  Future<WriteFailure?> _write(Future<void> Function() write) {
-    return writeInQueue(_ref, write);
   }
 }

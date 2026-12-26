@@ -100,6 +100,29 @@ void main() {
     expect(sounds.asked, [AppSound.soundOn]);
   });
 
+  for (final (isOn, text, code, heard) in [
+    (true, 'som ligado', 'on', [AppSound.soundOn]),
+    (false, 'som desligado', 'off', <AppSound>[]),
+  ]) {
+    test('turned ${isOn ? 'on' : 'off'}, it is told, heard and saved the '
+        'same, also when it was so', () async {
+      for (final before in [true, false]) {
+        final settings = FakeSettingsRepository();
+        final container = containerWith(settings, isSoundOn: before);
+        sounds.clear();
+
+        await container.read(soundOnProvider.notifier).turn(isOn: isOn);
+
+        expect(container.read(soundOnProvider), isOn);
+        final message = container.read(statusMessageProvider);
+        expect(message?.text, text);
+        expect(message?.kind, StatusMessageKind.success);
+        expect(sounds.asked, heard);
+        expect(settings.written, [(SettingKey.sound, code)]);
+      }
+    });
+  }
+
   test('stays off when that cannot be saved, and says so', () async {
     final container = containerWith(
       FakeSettingsRepository(failure: Exception('disk full')),

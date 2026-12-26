@@ -11,6 +11,7 @@ import '../support/input/press_character.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_columns.dart';
+import '../support/pump/pump_command_line.dart';
 import '../support/pump/pump_cursor.dart';
 import '../support/pump/pump_filter_bar.dart';
 import '../support/pump/pump_layers.dart';
@@ -51,6 +52,17 @@ void main() {
 
     expect(container.read(searchFocusProvider).hasPrimaryFocus, isTrue);
     expect(await _hold(tester, '/'), isFalse);
+  }, variant: onWindows);
+
+  testWidgets('a held : writes nothing in the command line, and the next : is '
+      'a letter', (tester) async {
+    await pumpCursor(tester);
+
+    expect(await _hold(tester, ':'), isTrue);
+
+    expect(hasFocus(tester, commandLine), isTrue);
+    expect(commandText(tester).text, isEmpty);
+    expect(await _hold(tester, ':'), isFalse);
   }, variant: onWindows);
 
   testWidgets('a held f leaves the list open', (tester) async {

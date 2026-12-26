@@ -56,6 +56,8 @@ class BoardKeyActions {
             .open(const TaskFormLayer(NewTaskTarget()));
       case ShowHelp():
         _ref.read(openLayerProvider.notifier).open(const HelpLayer());
+      case OpenCommandLine():
+        _ref.read(openLayerProvider.notifier).open(const CommandLineLayer());
       case Search():
         _search();
       case FilterByCategory():

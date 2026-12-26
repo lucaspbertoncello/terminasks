@@ -36,7 +36,7 @@ Future<ProviderContainer> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  for (final character in ['b', 'j', 'x', 'n', '/', 'c', '?', '[', '1']) {
+  for (final character in ['b', 'j', 'x', 'n', '/', 'c', '?', '[', '1', ':']) {
     testWidgets('with the focus inside, $character does nothing on the board', (
       tester,
     ) async {

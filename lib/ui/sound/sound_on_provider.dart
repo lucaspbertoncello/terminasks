@@ -24,13 +24,15 @@ class SoundOnNotifier extends Notifier<bool> {
   @override
   bool build() => ref.watch(initialSoundOnProvider);
 
-  /// Turns the sound off when it is on, and on when it is off, says so and saves
-  /// the choice. Turned on, it is heard.
+  /// Turns the sound off when it is on, and on when it is off, as [turn] does.
+  Future<void> toggle() => turn(isOn: !state);
+
+  /// Turns the sound on or off, as [isOn] says, tells it and saves the choice,
+  /// also when it is already so. Turned on, it is heard.
   ///
   /// It changes at once. When the choice cannot be saved, it stays and the
   /// status bar says so.
-  Future<void> toggle() async {
-    final isOn = !state;
+  Future<void> turn({required bool isOn}) async {
     state = isOn;
     if (isOn) {
       ref.read(playSoundProvider)(AppSound.soundOn);

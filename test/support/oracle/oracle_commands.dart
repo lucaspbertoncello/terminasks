@@ -4,6 +4,7 @@ import 'package:terminasks/domain/command/command_hints.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
 
 import 'oracle_categories.dart';
 import 'oracle_file.dart';
@@ -120,7 +121,8 @@ List<({String text, AppView? result})> oracleTypedViews() {
 }
 
 /// A command that today's app ran: what was typed, what was in use, what was
-/// asked for, with which value, and what the status bar told.
+/// asked for, with which value, what the status bar told and for how long, and
+/// what was played.
 typedef OracleRun = ({
   String text,
   AppFont font,
@@ -129,22 +131,39 @@ typedef OracleRun = ({
   String? request,
   Object? value,
   String? notice,
+  bool isError,
+  Duration duration,
+  List<AppSound> sounds,
 });
 
 /// The commands that today's app ran.
 List<OracleRun> oracleRuns() {
   return [
     for (final entry in oracleEntries(_rules()['runs']))
-      (
-        text: entry['text'] as String,
-        font: AppFont.values.byName(entry['font'] as String? ?? 'geist'),
-        tone: Tone.values.byName(entry['tone'] as String? ?? 'dark'),
-        isSoundOn: entry['isSoundOn'] as bool? ?? true,
-        request: entry['request'] as String?,
-        value: entry['value'],
-        notice: (entry['notice'] as Map<String, Object?>?)?['text'] as String?,
-      ),
+      _run(entry, notice: entry['notice'] as Map<String, Object?>?),
   ];
+}
+
+OracleRun _run(
+  Map<String, Object?> entry, {
+  required Map<String, Object?>? notice,
+}) {
+  return (
+    text: entry['text'] as String,
+    font: AppFont.values.byName(entry['font'] as String? ?? 'geist'),
+    tone: Tone.values.byName(entry['tone'] as String? ?? 'dark'),
+    isSoundOn: entry['isSoundOn'] as bool? ?? true,
+    request: entry['request'] as String?,
+    value: entry['value'],
+    notice: notice?['text'] as String?,
+    isError: notice?['isError'] as bool? ?? false,
+    duration: Duration(milliseconds: notice?['milliseconds'] as int? ?? 0),
+    sounds: [
+      for (final sound in entry['sounds'] as List<Object?>)
+        // After the plus sign, how much later it plays.
+        AppSound.values.byName((sound as String).split('+').first),
+    ],
+  );
 }
 
 Map<String, Object?> _rules() {

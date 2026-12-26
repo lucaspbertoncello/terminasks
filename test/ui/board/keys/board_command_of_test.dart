@@ -1,45 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 
+import '../../../support/input/command_words.dart';
 import '../../../support/input/key_press.dart';
 import '../../../support/input/press_character.dart';
 
 final Set<LogicalKeyboardKey> _shift = {LogicalKeyboardKey.shiftLeft};
-
-/// What a [command] asks for, in words.
-String? _wordsOf(BoardCommand? command) {
-  return switch (command) {
-    null => null,
-    MoveCursor(:final move) => 'cursor ${move.name}',
-    GoDays(:final count) => 'days $count',
-    GoToWeekday(:final weekday) => 'weekday $weekday',
-    MoveTask(:final isForward) => isForward ? 'task on' : 'task back',
-    ToggleTask() => 'toggle',
-    EditTask() => 'edit',
-    NewTask() => 'new',
-    AskToDelete() => 'delete',
-    GoToToday() => 'today',
-    Search() => 'search',
-    FilterByCategory() => 'category',
-    ClearFilters() => 'clear',
-    ToggleNotes() => 'notes',
-    SwitchTone() => 'tone',
-    SwitchSound() => 'sound',
-    ShowHelp() => 'help',
-    LetGo() => 'let go',
-    SwitchView(:final isForward) => isForward ? 'view on' : 'view back',
-  };
-}
 
 String? _askedByKey(
   LogicalKeyboardKey key, {
   String? character,
   Set<LogicalKeyboardKey> pressed = const {},
 }) {
-  return _wordsOf(
+  return wordsOf(
     boardCommandOf(
       keyPress(key, character: character),
       pressed: {...pressed, key},
@@ -89,6 +64,7 @@ void main() {
     'c': 'tone',
     'm': 'sound',
     '?': 'help',
+    ':': 'command',
     'v': 'view on',
     'V': 'view back',
   };
@@ -114,15 +90,21 @@ void main() {
     });
   }
 
-  test('Shift turns the arrows to the sides into moves of the task', () {
+  test('Shift turns the arrows to the sides into moves of the task, and the '
+      'semicolon into the command line', () {
     String? withShift(LogicalKeyboardKey key) {
       return _askedByKey(key, pressed: _shift);
     }
 
     expect(withShift(LogicalKeyboardKey.arrowLeft), 'task back');
     expect(withShift(LogicalKeyboardKey.arrowRight), 'task on');
+    expect(withShift(LogicalKeyboardKey.semicolon), 'command');
     expect(withShift(LogicalKeyboardKey.arrowUp), 'cursor up');
     expect(withShift(LogicalKeyboardKey.arrowDown), 'cursor down');
+  });
+
+  test('the semicolon alone asks for nothing', () {
+    expect(_askedByKey(LogicalKeyboardKey.semicolon, character: ';'), isNull);
   });
 
   test('every other character asks for nothing', () {

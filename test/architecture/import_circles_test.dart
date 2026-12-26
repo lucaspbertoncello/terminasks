@@ -25,6 +25,7 @@ const List<Set<String>> _known = [
     'lib/ui/board/actions/task_landing.dart',
     'lib/ui/board/day/day_turn_provider.dart',
     'lib/ui/board/layer/open_layer_provider.dart',
+    'lib/ui/board/selection/arriving_card_provider.dart',
     'lib/ui/shell/dragging_provider.dart',
     'lib/ui/views/view_provider.dart',
   },
