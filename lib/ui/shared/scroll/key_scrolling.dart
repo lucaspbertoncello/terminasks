@@ -40,7 +40,8 @@ class _KeyScrollingState extends State<KeyScrolling> {
   @override
   Widget build(BuildContext context) {
     return Actions(
-      // Flutter scrolls with Ctrl and an arrow, by steps of its own.
+      // Flutter scrolls with Page Up and Page Down, by steps of its own: also
+      // with the repeats that are not of the box.
       actions: {ScrollIntent: DoNothingAction()},
       child: HearKeys(onKey: _hear, child: widget.builder(_controller)),
     );

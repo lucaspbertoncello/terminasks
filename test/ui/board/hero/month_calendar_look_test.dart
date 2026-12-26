@@ -17,7 +17,6 @@ void main() {
       tester,
     ) async {
       await pumpBoard(tester, 'calendar', tone: tone);
-      await clickOnDate(tester);
 
       final differences = await lookDifferences(
         tester,
@@ -40,7 +39,6 @@ void main() {
     ) async {
       await withShadows(() async {
         await pumpBoard(tester, 'calendar', tone: tone);
-        await clickOnDate(tester);
       });
 
       final box = tester.getRect(calendarPanel);

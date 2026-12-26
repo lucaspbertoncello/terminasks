@@ -11,7 +11,7 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 /// When a task is due and how far that is, as `15:00–16:00 em 24 min`.
 ///
 /// It never breaks: in a room that is too short, it goes on past the end of it,
-/// and whoever is around cuts it.
+/// and over the border of the card. Only the card of an extreme cuts it.
 class DueLine extends StatelessWidget {
   /// Creates the line of [task] at [now].
   const DueLine({required this.task, required this.now, super.key});

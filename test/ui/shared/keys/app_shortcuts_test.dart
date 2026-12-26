@@ -18,8 +18,9 @@ void main() {
     TargetPlatform.linux,
     TargetPlatform.macOS,
   ]) {
-    test('on ${platform.name}, the four arrows do nothing, and every other '
-        'shortcut is the one of Flutter', () {
+    test('on ${platform.name}, the four arrows do nothing, alone or with '
+        '${platform == TargetPlatform.macOS ? 'Command' : 'Ctrl'}, and every '
+        'other shortcut is the one of Flutter', () {
       runOn(platform);
       final usual = WidgetsApp.defaultShortcuts;
 
@@ -31,11 +32,27 @@ void main() {
           if (value != usual[key]) key: value,
       };
       expect(changed.values, everyElement(isA<DoNothingIntent>()));
-      expect(changed.keys, everyElement(isA<SingleActivator>()));
-      expect({
-        for (final key in changed.keys) (key as SingleActivator).trigger,
-      }, _arrows);
+      final activators = changed.keys.cast<SingleActivator>();
+      final isMac = platform == TargetPlatform.macOS;
+      expect(activators, hasLength(2 * _arrows.length));
+      for (final isHeld in [false, true]) {
+        expect({
+          for (final SingleActivator(:trigger, :control, :meta) in activators)
+            if ((isMac ? meta : control) == isHeld) trigger,
+        }, _arrows);
+      }
+      expect(
+        activators.where((it) => it.alt || it.shift || (isMac && it.control)),
+        isEmpty,
+      );
       expect(ours.values, isNot(contains(isA<DirectionalFocusIntent>())));
+      expect(
+        {
+          for (final MapEntry(:key, :value) in ours.entries)
+            if (value is ScrollIntent) (key as SingleActivator).trigger,
+        },
+        {LogicalKeyboardKey.pageUp, LogicalKeyboardKey.pageDown},
+      );
     });
   }
 }

@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/due/due_kind.dart';
 import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/due/task_label.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/card/card_frame.dart';
 import 'package:terminasks/ui/board/card/card_pointer.dart';
 import 'package:terminasks/ui/board/card/task_card_body.dart';
@@ -126,6 +127,8 @@ class _TaskCardState extends State<TaskCard> {
                     isHovered: isHovered,
                     isSkipped: dueKind(task, now: now) == DueKind.skipped,
                     isLifted: widget.isLifted,
+                    // As in today's app, whatever its state.
+                    cutsOverflow: task.priority == TaskPriority.extreme,
                     fuse: Fuse.of(task, now: now),
                     child: TaskCardBody(
                       task: task,

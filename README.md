@@ -2,9 +2,39 @@
 
 Day-by-day kanban dressed as a terminal session. Native desktop app for Windows, Linux and macOS, built with Flutter.
 
-Status: the board, the agenda, the heatmap and the list of the notes. The app shows the tasks of the open day in their columns, the ones of the whole week by the hour, or the year as a map of its days, with the filters and the search on the board; `v` and `V` go from one view to the next and to the one before. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen.
+Status: the day, the week and the year of the tasks, and the notes. The board shows the open day in columns, with filters and a search; the agenda, the whole week by the hour; the heatmap, the year as a map of its days. The mouse and the keyboard create, edit, complete, move on and delete a task, and a fixed one repeats by itself on the days of the week that are chosen. The notes are read and written in a panel, in folders. The categories are edited in the app, which has a light and a dark mode and ten fonts, and keeps [copies of the data](#data-and-secrets).
 
 A link of a note opens with a click while the note is read, and while it is written with a click on its arrow or with Ctrl and a click on its word (Cmd on macOS); the right button on it opens, copies or changes it.
+
+## Keys
+
+What acts on a task is for the one with the cursor. While a text is written, the letters are of the text. In the app, `?` opens this list, with the commands that are typed after `:`.
+
+| Keys | What they do |
+| --- | --- |
+| `↑` `↓` or `k` `j` | Go to the task above or below |
+| `←` `→` or `h` `l` | Go to the column beside, or to the day beside in the agenda |
+| `g` `G` | Go to the first or the last task of the column, or of the day in the agenda |
+| `Shift` + `←` `→`, or `H` `L` | Move the task to the column beside |
+| `x` or `Space` | Complete the task, or open it again |
+| `Enter` or `e` | Edit the task |
+| `n` or `a` | New task |
+| `d` or `Delete` | Delete the task; a fixed one, only on that day |
+| `[` `]` | Previous or next day |
+| `{` `}` | Previous or next week |
+| `1` to `7` | Day of the open week, from Monday |
+| `t` | Back to today |
+| `v` `V` | Next or previous view |
+| `/` | Board: search in the tasks of the day |
+| `f` `F` | Board: filter by category, or take every filter away |
+| `+` `-` `0` | Agenda: taller or shorter hours, or the standard size |
+| Arrows, then `Enter` | Heatmap: change the open day, and show it on the board |
+| `b` | Open the notes, or close them from outside of their panel; in it, `Esc` closes them |
+| `c` | Light or dark mode |
+| `:` | Command line |
+| `Ctrl` + `Enter` (Cmd on macOS) | Save the form |
+| `Esc` | Close or cancel |
+| `?` | Help |
 
 ## Install
 
