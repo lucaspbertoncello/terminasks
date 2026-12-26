@@ -1,4 +1,9 @@
+import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/command/command_hints.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
+import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 
 import 'oracle_categories.dart';
 import 'oracle_file.dart';
@@ -15,7 +20,7 @@ typedef OracleQuickLine = ({
 
 /// The lines of `command_rules.json` that today's app read as a task.
 List<OracleQuickLine> oracleQuickLines() {
-  final file = readOracleFile('command_rules.json') as Map<String, Object?>;
+  final file = _rules();
   final categories = oracleCategories(file['categories']);
   return [
     for (final entry in oracleEntries(file['quickTasks']))
@@ -30,11 +35,120 @@ List<OracleQuickLine> oracleQuickLines() {
 /// The fonts of today's app, in its order: what is typed for each one, and its
 /// name.
 List<({String code, String name})> oracleFonts() {
-  final file = readOracleFile('command_rules.json') as Map<String, Object?>;
   return [
-    for (final entry in oracleEntries(file['fonts']))
+    for (final entry in oracleEntries(_rules()['fonts']))
       (code: entry['code'] as String, name: entry['name'] as String),
   ];
+}
+
+/// The commands of today's app, in its order.
+List<({String code, String usage, String note})> oracleCommands() {
+  return [
+    for (final entry in oracleEntries(_rules()['commands']))
+      (
+        code: entry['name'] as String,
+        usage: entry['usage'] as String,
+        note: entry['note'] as String,
+      ),
+  ];
+}
+
+/// What today's app suggested for a line, in the tone and the font it had.
+List<({String text, Tone tone, AppFont font, List<CommandHint> rows})>
+oracleHints() {
+  return [
+    for (final entry in oracleEntries(_rules()['hints']))
+      (
+        text: entry['text'] as String,
+        tone: Tone.values.byName(entry['tone'] as String),
+        font: AppFont.values.byName(entry['font'] as String),
+        rows: [
+          for (final row in oracleEntries(entry['rows']))
+            (
+              name: row['name'] as String,
+              note: row['note'] as String,
+              isChosen: row['isChosen'] as bool,
+            ),
+        ],
+      ),
+  ];
+}
+
+/// What today's app left in the line when Tab was pressed.
+List<({String text, String result})> oracleCompletions() {
+  return [
+    for (final entry in oracleEntries(_rules()['completions']))
+      (text: entry['text'] as String, result: entry['result'] as String),
+  ];
+}
+
+/// The days that today's app read, null where the text was no day.
+List<({String text, Day openDay, Day today, Day? result})> oracleTypedDays() {
+  return [
+    for (final entry in oracleEntries(_rules()['days']))
+      (
+        text: entry['text'] as String,
+        openDay: oracleDay(entry['openDay']),
+        today: oracleDay(entry['today']),
+        result: oracleDayOrNull(entry['result']),
+      ),
+  ];
+}
+
+/// The views that today's app read, null where the text was no view.
+List<({String text, AppView? result})> oracleTypedViews() {
+  return [
+    for (final entry in oracleEntries(_rules()['views']))
+      (
+        text: entry['text'] as String,
+        result: switch (entry['result']) {
+          final String name => AppView.values.byName(name),
+          _ => null,
+        },
+      ),
+  ];
+}
+
+/// What today's app had on screen when it ran the commands.
+({Day today, Day openDay, List<Category> categories}) oracleCommandScene() {
+  final file = _rules();
+  return (
+    today: oracleDay(file['today']),
+    openDay: oracleDay(file['openDay']),
+    categories: oracleCategories(file['categories']),
+  );
+}
+
+/// A command that today's app ran: what was typed, what was in use, what was
+/// asked for, with which value, and what the status bar told.
+typedef OracleRun = ({
+  String text,
+  AppFont font,
+  Tone tone,
+  bool isSoundOn,
+  String? request,
+  Object? value,
+  String? notice,
+});
+
+/// The commands that today's app ran.
+List<OracleRun> oracleRuns() {
+  return [
+    for (final entry in oracleEntries(_rules()['runs']))
+      (
+        text: entry['text'] as String,
+        font: AppFont.values.byName(entry['font'] as String? ?? 'geist'),
+        tone: Tone.values.byName(entry['tone'] as String? ?? 'dark'),
+        isSoundOn: entry['isSoundOn'] as bool? ?? true,
+        request: entry['request'] as String?,
+        value: entry['value'],
+        notice: (entry['notice'] as Map<String, Object?>?)?['text'] as String?,
+      ),
+  ];
+}
+
+Map<String, Object?> _rules() {
+  return readOracleFile('command_rules.json') as Map<String, Object?>;
 }
 
 Object _task(Object? json) {

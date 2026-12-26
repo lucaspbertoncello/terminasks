@@ -1,6 +1,7 @@
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/shared/plain_text/plain_text.dart';
+import 'package:terminasks/domain/shared/words/words_of.dart';
 import 'package:terminasks/domain/tasks/quick_add/quick_times.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
@@ -36,8 +37,6 @@ const String missingTitleText = 'falta o título';
 
 const String _longTitleText = 'use até $maxTaskTitleLength letras no título';
 
-final RegExp _spaces = RegExp(r'\s+');
-
 /// Reads [text] as a task of [day]. A word that starts with `+`, `!` or `@`
 /// chooses the category, the priority or the hours; the others are the title.
 ///
@@ -49,7 +48,7 @@ QuickAdd readQuickAdd(
   required List<Category> categories,
 }) {
   final reading = _Reading(categories);
-  for (final word in text.split(_spaces).where((word) => word.isNotEmpty)) {
+  for (final word in wordsOf(text)) {
     final problem = reading.take(word);
     if (problem != null) {
       return QuickProblem(problem);

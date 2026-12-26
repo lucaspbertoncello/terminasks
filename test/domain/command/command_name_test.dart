@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/command/command_name.dart';
+
+import '../../support/oracle/oracle_commands.dart';
+
+void main() {
+  final today = oracleCommands();
+
+  test('there are the 12 commands of today app, in its order', () {
+    expect(today, hasLength(12));
+    expect(
+      [for (final name in CommandName.values) name.code],
+      [for (final command in today) command.code],
+    );
+  });
+
+  for (final (index, command) in today.indexed) {
+    test('${command.code} has the usage and the note of today', () {
+      final name = CommandName.values[index];
+
+      expect(
+        (usage: name.usage, note: name.note),
+        (usage: command.usage, note: command.note),
+      );
+    });
+  }
+
+  test('a name that is whole or cut short finds its command', () {
+    expect(commandNamed('notas'), CommandName.notes);
+    expect(commandNamed('NÓ'), CommandName.add);
+    expect(commandNamed('not'), CommandName.notes);
+  });
+
+  test('one letter alone names no command', () {
+    expect(commandNamed('h'), isNull);
+    expect(commandNamed('n'), isNull);
+  });
+
+  test('a word that starts no name finds no command', () {
+    expect(commandNamed('novas'), isNull);
+    expect(commandsStartingWith('zz'), isEmpty);
+  });
+
+  test('the commands that start with a word come in their order', () {
+    expect(commandsStartingWith('F'), [CommandName.routines, CommandName.font]);
+  });
+
+  test('every command starts with nothing', () {
+    expect(commandsStartingWith(''), CommandName.values);
+  });
+}

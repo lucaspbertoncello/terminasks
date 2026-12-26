@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
@@ -109,7 +110,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final messages = ref.read(statusMessageProvider.notifier);
     if (widget.unknownTone case final unknownTone?) {
       messages.show(
-        'E187: modo desconhecido: $unknownTone · use claro ou escuro',
+        unknownToneText(unknownTone),
         kind: StatusMessageKind.failure,
       );
     }
