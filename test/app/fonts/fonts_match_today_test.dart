@@ -19,17 +19,8 @@ final Map<String, FontExceptions> _states = {
     '${font.code}Smallest': FontExceptions(font, isSmallest: true),
 };
 
-/// The cap of the arrows, and what waits for the command line.
-const Set<String> _hints = {
-  'hint:2',
-  'hint:2/key:1',
-  'hint:8',
-  'hint:8/key:0',
-  'hint:8/name',
-  'hint:9',
-  'hint:9/key:0',
-  'hint:9/name',
-};
+/// The cap of the arrows.
+const Set<String> _hints = {'hint:2', 'hint:2/key:1'};
 
 /// What of the late cards today's app draws wider in Inconsolata, in the
 /// smallest window.

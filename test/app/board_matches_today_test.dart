@@ -33,7 +33,7 @@ const double _arrows = 1.3;
 /// What has the arrows in it: the hint and their cap.
 const List<String> _withArrows = ['hint:2', 'hint:2/key:1'];
 
-final RegExp _afterArrows = RegExp('^hint:(2/name|[3-8])');
+final RegExp _afterArrows = RegExp('^hint:(2/name|[3-9])');
 
 void main() {
   for (final tone in Tone.values) {

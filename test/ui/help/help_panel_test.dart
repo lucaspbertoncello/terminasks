@@ -26,6 +26,7 @@ void main() {
       isSemantics(label: 'Atalhos', role: SemanticsRole.dialog),
     );
     expect(find.bySemanticsLabel(RegExp('^t\nvoltar para hoje')), findsOne);
+    expect(find.bySemanticsLabel(RegExp('^:nova\ncriar uma tarefa')), findsOne);
     expect(find.bySemanticsLabel('esc fecha'), findsOne);
   });
 
@@ -54,13 +55,22 @@ void main() {
 
     final box = tester.getRect(helpPart());
     expect(box.height, 344);
-    expect(tester.getRect(helpPart('line:22')).bottom, greaterThan(box.bottom));
+    expect(tester.getRect(helpPart('line:37')).bottom, greaterThan(box.bottom));
 
-    await turnWheel(tester, box.center, const Offset(0, 500));
+    await turnWheel(tester, box.center, const Offset(0, 2000));
     await tester.pumpAndSettle();
 
-    expect(tester.getRect(helpPart('line:22')).bottom, lessThan(box.bottom));
+    expect(tester.getRect(helpPart('line:37')).bottom, lessThan(box.bottom));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('in a window of 1920 x 1080 all its lines fit, with no '
+      'scrollbar', (tester) async {
+    await pumpHelp(tester);
+
+    final box = tester.getRect(helpPart());
+    expect(tester.getRect(helpPart('line:37')).bottom, lessThan(box.bottom));
+    expect(tester.getSize(helpPart('scrollbar')).isEmpty, isTrue);
   });
 
   for (final pixelRatio in [1.25, 1.5, 1.75]) {
