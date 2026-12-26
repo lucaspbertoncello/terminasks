@@ -1,20 +1,24 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_tints.dart';
 
-import '../support/heatmap/cell_edges.dart';
-import '../support/heatmap/shown_heatmap.dart';
+import '../support/cursor/drawn_cursor.dart';
 import '../support/pixels/capture_pixels.dart';
+import '../support/pixels/compare_colors.dart';
+import '../support/pixels/rows_of.dart';
+import '../support/pixels/with_shadows.dart';
 import '../support/platform/on_windows.dart';
-import '../support/pump/heatmap_steps.dart';
 import '../support/pump/pump_board.dart';
 import '../support/pump/pump_cards.dart';
-import '../support/pump/pump_heatmap_tools.dart';
+import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_shell.dart';
 
 const double _pixelRatio = 1.25;
+
+// Of the 255 of each channel: the ring is a color over another one.
+const int _ringSlack = 2;
 
 void main() {
   for (final tone in Tone.values) {
@@ -30,7 +34,7 @@ void main() {
       expect((pixels.width, pixels.height), (1920, 1080));
       final column = pixels.column(5);
       expect(column.toSet(), {colors.bg1, colors.line, colors.bg});
-      expect(_rowsOf(colors.line, column), [50, 1037]);
+      expect(rowsOf(colors.line, column), [50, 1037]);
       expect(column[49], colors.bg1);
       expect(column[51], colors.bg);
       expect(column[1036], colors.bg);
@@ -66,43 +70,42 @@ void main() {
       }
     }, variant: onWindows);
 
-    testWidgets('at 125% the lines of the heatmap are one clean pixel, in '
+    testWidgets('at 125% the border of the form is one clean pixel, in '
         '${tone.code}', (tester) async {
-      await pumpHeatmapState(
-        tester,
-        'heatmap',
-        tone: tone,
-        pixelRatio: _pixelRatio,
+      await withShadows(
+        () => pumpBoard(tester, 'formNew', tone: tone, pixelRatio: _pixelRatio),
       );
 
-      final pixels = await capturePixels(tester);
-
-      for (final part in ['tools', 'map']) {
-        final box = tester.getRect(toolsPart(part));
-        final foot = (box.bottom * _pixelRatio).round();
-        // Beside the names of the weekdays, where nothing else is.
-        final column = pixels.column((box.left * _pixelRatio).round() + 5);
-        expect(column.sublist(foot - 3, foot + 2), [
-          colors.bg,
-          colors.bg,
-          colors.line,
-          colors.bg,
-          colors.bg,
-        ], reason: part);
-      }
-      final toCome = physicalCellOf(
-        tester,
-        Day(2026, 12, 30),
-        pixelRatio: _pixelRatio,
+      _expectCleanBorder(
+        await capturePixels(tester),
+        tester.getRect(formBox),
+        colors: (
+          outside: isNot(anyOf(colors.line2, colors.bg1)),
+          border: colors.line2,
+          inside: colors.bg1,
+        ),
       );
-      for (final side in edgesOf(pixels, toCome)) {
-        expect(side, (colors.line, colors.bg));
-      }
-      _expectCleanBrackets(
-        pixels,
-        physicalCellOf(tester, Day(2026, 12, 24), pixelRatio: _pixelRatio),
-        ink: colors.fg,
-        ground: colors.bg,
+    }, variant: onWindows);
+
+    testWidgets('at 125% the border of the cursor is one clean pixel, in '
+        '${tone.code}', (tester) async {
+      await pumpBoard(tester, 'cursor', tone: tone, pixelRatio: _pixelRatio);
+
+      final ring = Color.alphaBlend(
+        TerminalTints(colors, tone).cursorRing,
+        colors.bg,
+      );
+      _expectCleanBorder(
+        await capturePixels(tester),
+        drawnCursor(tester)!.border,
+        colors: (
+          outside: predicate<Color>(
+            (found) => isCloseColor(found, ring, _ringSlack),
+            'is close to ${colorCode(ring)}',
+          ),
+          border: colors.accent,
+          inside: colors.bg,
+        ),
       );
     }, variant: onWindows);
 
@@ -117,64 +120,69 @@ void main() {
       // the same color.
       final bar = column.sublist(1038);
       expect(bar.toSet(), {colors.bg1, colors.accent});
-      final block = _rowsOf(colors.accent, bar);
+      final block = rowsOf(colors.accent, bar);
       expect(block, hasLength(25));
       expect(block.last - block.first, 24);
     });
   }
 }
 
-/// Expects the brackets around [cell] to have one pixel of [ink] at each side,
-/// above and below. Between two cells, where they are looked at, there is
-/// nothing else but the [ground].
-void _expectCleanBrackets(
+/// What is outside of a border, the border and what is inside: colors, or what
+/// says of one whether it is right.
+typedef _BorderColors = ({Object outside, Object border, Object inside});
+
+/// Expects the border of [box] to be one pixel at its four sides, in the middle
+/// of each one.
+void _expectCleanBorder(
   ScreenPixels pixels,
-  PhysicalCell cell, {
-  required Color ink,
-  required Color ground,
+  Rect box, {
+  required _BorderColors colors,
 }) {
-  final (:left, :top, :right, :bottom) = cell;
-  final row = [
-    for (var x = left - 8; x < right + 8; x++) pixels.at(x, top - 2),
-  ];
-  final column = pixels.column(left - 2).sublist(top - 6, bottom + 6);
-  final (width, height) = (right - left, bottom - top);
-  for (final (line, first, last) in [
-    (row, 2, width + 13),
-    (column, 2, height + 9),
-  ]) {
-    expect(line.toSet(), {ink, ground});
-    expect(_rowsOf(ink, line), [first, last]);
-  }
+  final Offset(:dx, :dy) = box.center * _pixelRatio;
+  _expectCleanSides(pixels, box, y: dy.round(), colors: colors);
+  _expectCleanEnds(
+    pixels.column(dx.round()),
+    (from: box.top, to: box.bottom),
+    colors: colors,
+    reason: 'top and bottom of $box',
+  );
 }
 
-/// The rows of [column] that have exactly [color].
-List<int> _rowsOf(Color color, List<Color> column) {
-  return [
-    for (final (row, found) in column.indexed)
-      if (found == color) row,
-  ];
-}
-
-/// Expects the border of [box] to be one pixel at each side, in the row [y],
-/// between what is outside and what is inside.
+/// Expects the border of [box] to be one pixel at the left and at the right, in
+/// the row [y].
 void _expectCleanSides(
   ScreenPixels pixels,
   Rect box, {
   required int y,
-  required ({Color outside, Color border, Color inside}) colors,
+  required _BorderColors colors,
 }) {
-  final left = (box.left * _pixelRatio).round();
-  final right = (box.right * _pixelRatio).round();
+  _expectCleanEnds(
+    [for (var x = 0; x < pixels.width; x++) pixels.at(x, y)],
+    (from: box.left, to: box.right),
+    colors: colors,
+    reason: 'left and right of $box',
+  );
+}
+
+/// Expects one pixel of border at each end of [box] in [line], a row or a
+/// column of the screen.
+void _expectCleanEnds(
+  List<Color> line,
+  ({double from, double to}) box, {
+  required _BorderColors colors,
+  required String reason,
+}) {
+  final first = (box.from * _pixelRatio).round();
+  final end = (box.to * _pixelRatio).round();
   final (:outside, :border, :inside) = colors;
-  expect(
-    [for (var x = left - 1; x <= left + 1; x++) pixels.at(x, y)],
-    [outside, border, inside],
-    reason: 'left of $box',
-  );
-  expect(
-    [for (var x = right - 2; x <= right; x++) pixels.at(x, y)],
-    [inside, border, outside],
-    reason: 'right of $box',
-  );
+  expect(line.sublist(first - 1, first + 2), [
+    outside,
+    border,
+    inside,
+  ], reason: reason);
+  expect(line.sublist(end - 2, end + 1), [
+    inside,
+    border,
+    outside,
+  ], reason: reason);
 }

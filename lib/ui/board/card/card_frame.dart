@@ -15,6 +15,7 @@ class CardFrame extends StatefulWidget {
     required this.isHovered,
     required this.isSkipped,
     required this.isLifted,
+    required this.cutsOverflow,
     required this.fuse,
     required this.child,
     super.key,
@@ -39,6 +40,10 @@ class CardFrame extends StatefulWidget {
   /// Whether the card is lifted from the board: the accent goes around it, and
   /// it casts a shadow.
   final bool isLifted;
+
+  /// Whether what goes past the border is cut inside it, and not seen over it
+  /// and beyond.
+  final bool cutsOverflow;
 
   /// What burns until the deadline; null when nothing does.
   final Fuse? fuse;
@@ -67,12 +72,12 @@ class _CardFrameState extends State<CardFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final CardFrame(:fuse, :child) = widget;
+    final CardFrame(:cutsOverflow, :fuse, :child) = widget;
     final theme = TerminalTheme.of(context);
     final TerminalThemeData(:metrics, :motion) = theme;
-    // What goes past the edge ends inside the border. Nothing reaches the
-    // corners, so they need no round cut.
     final inside = ClipRect(
+      // Nothing reaches the corners, so they need no round cut.
+      clipBehavior: cutsOverflow ? Clip.hardEdge : Clip.none,
       child: Stack(
         children: [
           Padding(

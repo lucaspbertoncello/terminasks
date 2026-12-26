@@ -5,6 +5,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
@@ -109,27 +110,39 @@ void main() {
     expect(runs.map((run) => run.text).join(), '// uma duas três');
   });
 
-  testWidgets('the due line is cut inside the border of a narrow card', (
-    tester,
-  ) async {
+  testWidgets('the due line goes over the border of a narrow card and past it, '
+      'and is cut inside the border of an extreme one', (tester) async {
     final task = sampleTask().copyWith(
       status: TaskStatus.late,
       dueDay: Day(2026, 1, 20),
       lateFromDay: () => Day(2026, 1, 20),
     );
     await pumpCards(tester, [testCard(task, isNarrow: true)], width: _narrow);
-
     final due = tester.getRect(cardPart('t1', 'due'));
     expect(due.right, greaterThan(_narrow));
     expect(due.height, 20);
-    final photo = await capturePixels(tester);
-    final rows = (due.top.round(), due.bottom.round());
-    List<Color> column(int x) => photo.column(x).sublist(rows.$1, rows.$2);
+    Future<List<List<Color>>> columnsFrom(int left, int right) async {
+      final photo = await capturePixels(tester);
+      return [
+        for (var x = left; x < right; x++)
+          photo.column(x).sublist(due.top.round(), due.bottom.round()),
+      ];
+    }
+
+    final past = await columnsFrom(211, due.right.floor());
+    expect(past.expand((column) => column).toSet().length, greaterThan(1));
+
+    final extreme = task.copyWith(priority: TaskPriority.extreme);
+    await pumpCards(tester, [
+      testCard(extreme, isNarrow: true),
+    ], width: _narrow);
+    expect(tester.getRect(cardPart('t1', 'due')), due);
     // The letters go on until the border, which stays whole.
-    final inside = [for (var x = 200; x < 210; x++) ...column(x)];
-    expect(inside.toSet(), hasLength(greaterThan(1)));
-    expect(column(210).toSet(), {_colors.line});
-    expect(column(211).toSet(), {_colors.bg});
+    final inside = await columnsFrom(200, 210);
+    expect(inside.expand((column) => column).toSet().length, greaterThan(1));
+    final [border, outside] = await columnsFrom(210, 212);
+    expect(border.toSet(), {_colors.line});
+    expect(outside.toSet(), {_colors.bg});
   });
 
   testWidgets('the height of a card is known without drawing it', (

@@ -29,9 +29,7 @@ void main() {
       tester,
     ) async {
       final look = TodayLook.read('cursor');
-      final container = await pumpBoard(tester, 'cursor', tone: tone);
-      container.read(selectedTaskProvider.notifier).select('budget');
-      await tester.pump();
+      await pumpBoard(tester, 'cursor', tone: tone);
 
       await expectCursorOfToday(tester, look, tone: tone);
       expect(

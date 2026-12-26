@@ -33,7 +33,15 @@ void main() {
     ('boardSmallest', 'smallest', Tone.dark),
     ('formNew', 'form', Tone.dark),
     ('formNew', 'form', Tone.light),
+    ('pickDay', 'pick_day', Tone.dark),
+    ('pickStart', 'pick_start', Tone.dark),
+    ('pickEnd', 'pick_end', Tone.dark),
+    ('pickCategory', 'pick_category', Tone.dark),
+    ('pickCategoryNew', 'pick_new_category', Tone.dark),
+    ('calendar', 'calendar', Tone.dark),
+    ('cursor', 'cursor', Tone.dark),
     ('help', 'help', Tone.dark),
+    ('help', 'help', Tone.light),
     ('deleteQuestion', 'question', Tone.dark),
     ('dragging', 'drag', Tone.dark),
     ('dragging', 'drag', Tone.light),
@@ -41,7 +49,7 @@ void main() {
     testWidgets('draws the portrait of the $name in ${tone.code}', (
       tester,
     ) async {
-      await pumpBoard(tester, state, tone: tone);
+      await withShadows(() => pumpBoard(tester, state, tone: tone));
 
       await _savePortrait(tester, '${name}_${tone.code}');
     }, variant: onWindows);
