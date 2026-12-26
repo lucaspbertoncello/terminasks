@@ -72,7 +72,8 @@ class _FormFootState extends State<FormFoot> {
         start: form.task == null
             ? null
             : DeleteZone(
-                onDelete: widget.onDelete,
+                // A whole routine has no day to delete.
+                onDelete: form.isWholeRoutine ? null : widget.onDelete,
                 onStop: form.isRoutine ? widget.onStop : null,
                 onAsking: (isAsking) => setState(() => _isAsking = isAsking),
               ),
@@ -112,6 +113,9 @@ class _FormFootState extends State<FormFoot> {
     }
     if (!task.isRoutine) {
       return 'salvar';
+    }
+    if (widget.form.isWholeRoutine) {
+      return 'salvar em todos';
     }
     return task.day.isBefore(widget.today)
         ? 'em todos, desde hoje'

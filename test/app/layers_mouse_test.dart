@@ -31,6 +31,7 @@ void main() {
     ('form', const TaskFormLayer(NewTaskTarget())),
     ('help', const HelpLayer()),
     ('panel of the categories', const CategoriesLayer()),
+    ('list of the fixed tasks', const RoutineListLayer()),
   ]) {
     testWidgets('under the $name, the bar at the top only moves the window', (
       tester,

@@ -12,15 +12,24 @@ import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
+import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
-/// A routine as the writes before left it, on `today`: its `parts`, and the
-/// task `open` of the day from which on it changes.
-typedef _WholeRoutine = ({Task open, List<RoutinePart> parts, Day today});
+/// A routine as the writes before left it, on `today`: its `parts`, the task
+/// `open` of the day from which on it changes, and the priority the list
+/// `shown`, which is the one of the part, not of that task.
+typedef _WholeRoutine = ({
+  Task open,
+  List<RoutinePart> parts,
+  Day today,
+  TaskPriority shown,
+});
 
 /// Changes and stops a routine as a whole, whatever became of its day of today.
 ///
@@ -39,17 +48,30 @@ class WholeRoutineActions {
     TaskDraft draft,
     Weekdays? weekdays,
   ) {
-    return _change(routineId, (whole) {
-      final (:open, :parts, :today) = whole;
-      // The day may have turned since the form opened.
-      final asked = draft.onDay(open.day);
-      return _saver.change(open, asked, weekdays, parts: parts, today: today);
-    });
+    return _change(
+      routineId,
+      (whole) {
+        final (:open, :parts, :today, shown: _) = whole;
+        // The day may have turned since the form opened.
+        final asked = draft.onDay(open.day);
+        return _saver.change(open, asked, weekdays, parts: parts, today: today);
+      },
+      sounds: (whole) => [
+        AppSound.save,
+        if (draft.priority == TaskPriority.extreme &&
+            whole.shown != TaskPriority.extreme)
+          AppSound.ignite,
+      ],
+    );
   }
 
   /// Does `RoutineActions.stopWhole`.
   Future<WriteFailure?> stop(String routineId) {
-    return _change(routineId, (whole) => _saver.apply(_stopOf(whole)));
+    return _change(
+      routineId,
+      (whole) => _saver.apply(_stopOf(whole)),
+      sounds: _deleted,
+    );
   }
 
   /// Does `RoutineActions.stopFromList`.
@@ -57,7 +79,7 @@ class WholeRoutineActions {
     final failure = await _change(routineId, (whole) {
       final stop = (change: _stopOf(whole).change, notice: stoppedFromListText);
       return _saver.apply(stop, barTime: wholeRoutineNotice);
-    });
+    }, sounds: _deleted);
     if (failure != null && _ref.mounted) {
       _ref
           .read(statusMessageProvider.notifier)
@@ -66,22 +88,35 @@ class WholeRoutineActions {
     return failure == null;
   }
 
+  List<AppSound> _deleted(_WholeRoutine whole) => const [AppSound.delete];
+
   RoutineSave _stopOf(_WholeRoutine whole) {
     return stopRoutine(whole.open, parts: whole.parts, today: whole.today);
   }
 
-  /// Saves by [change], given the routine [routineId] as it is. When it is over
-  /// or gone, nothing is saved and nothing is told.
+  /// Saves by [change], given the routine [routineId] as it is, and once it is
+  /// saved plays [sounds]. When it is over or gone, nothing is saved, told or
+  /// heard.
   Future<WriteFailure?> _change(
     String routineId,
-    Future<RoutineNews> Function(_WholeRoutine whole) change,
-  ) {
+    Future<RoutineNews> Function(_WholeRoutine whole) change, {
+    required List<AppSound> Function(_WholeRoutine whole) sounds,
+  }) async {
     // The day the person acted on: another one may open before the write ends.
     final openDay = _ref.read(openDayProvider);
-    return _saver.saveAndTell(() async {
+    var heard = const <AppSound>[];
+    final failure = await _saver.saveAndTell(() async {
       final whole = await _read(routineId);
-      return whole == null ? null : change(whole);
+      if (whole == null) {
+        return null;
+      }
+      heard = sounds(whole);
+      return change(whole);
     }, openDay: openDay);
+    if (failure == null && _ref.mounted) {
+      heard.forEach(_ref.read(playSoundProvider));
+    }
+    return failure;
   }
 
   Future<_WholeRoutine?> _read(String routineId) async {
@@ -101,6 +136,11 @@ class WholeRoutineActions {
     final saved = dayTasks
         .where((task) => task.routineId == routineId)
         .firstOrNull;
-    return (open: saved ?? asked, parts: parts, today: today);
+    return (
+      open: saved ?? asked,
+      parts: parts,
+      today: today,
+      shown: asked.priority,
+    );
   }
 }

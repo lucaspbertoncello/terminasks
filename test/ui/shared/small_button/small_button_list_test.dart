@@ -1,26 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../../../support/input/add_mouse.dart';
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/style_of.dart';
-import '../../../support/pump/pump_notes_chip.dart';
+import '../../../support/pump/pump_small_button.dart';
 
 const String _label = 'pasta: casa';
 
-final Finder _chip = find.byType(NotesChip);
+final Finder _chip = find.byType(SmallButton);
 final Finder _arrow = find.byType(TerminalGlyph);
 
 void main() {
   testWidgets('one that opens a list ends with the arrow, a letter after the '
       'words', (tester) async {
-    await pumpNotesChip(tester, label: _label, opensList: true);
+    await pumpSmallButton(tester, label: _label, opensList: true);
 
     final word = tester.getRect(find.text(_label));
     final arrow = tester.getRect(_arrow);
@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets('any other has no arrow', (tester) async {
-    await pumpNotesChip(tester, label: _label);
+    await pumpSmallButton(tester, label: _label);
 
     expect(_arrow, findsNothing);
   });
@@ -46,7 +46,7 @@ void main() {
     tester,
   ) async {
     final colors = clayPalette(Tone.dark);
-    await pumpNotesChip(tester, label: _label, opensList: true);
+    await pumpSmallButton(tester, label: _label, opensList: true);
     Color? ink() => DefaultTextStyle.of(tester.element(_arrow)).style.color;
     expect(ink(), colors.fg2);
 
@@ -61,10 +61,10 @@ void main() {
   for (final pixelRatio in [1.0, 1.25]) {
     testWidgets('in a room that is too short the words are cut, and the arrow '
         'stays whole, at $pixelRatio', (tester) async {
-      await pumpNotesChip(tester, label: _label, opensList: true);
+      await pumpSmallButton(tester, label: _label, opensList: true);
       final whole = tester.getSize(_arrow).width;
 
-      await pumpNotesChip(
+      await pumpSmallButton(
         tester,
         label: '$_label ' * 5,
         opensList: true,
@@ -90,7 +90,7 @@ void main() {
   testWidgets('the screen reader hears whether the list is open, and not the '
       'arrow', (tester) async {
     for (final isExpanded in [true, false]) {
-      await pumpNotesChip(
+      await pumpSmallButton(
         tester,
         label: _label,
         opensList: true,
@@ -110,7 +110,7 @@ void main() {
   });
 
   testWidgets('and nothing of a list of one that opens none', (tester) async {
-    await pumpNotesChip(tester, label: _label);
+    await pumpSmallButton(tester, label: _label);
 
     expect(tester.getSemantics(_chip), isSemantics(hasExpandedState: false));
   });

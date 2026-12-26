@@ -1,15 +1,14 @@
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
-import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/small_button/words_and_arrow.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-/// What a small button of the notes does, which is how it looks.
-enum NotesChipKind {
+/// What a small button does, which is how it looks.
+enum SmallButtonKind {
   /// An action like any other.
   plain,
 
@@ -23,13 +22,13 @@ enum NotesChipKind {
   head,
 }
 
-/// A small button of the panel of the notes.
-class NotesChip extends StatelessWidget {
+/// A small button of a panel: of the notes, or of the list of the routines.
+class SmallButton extends StatelessWidget {
   /// Creates a button that says [label].
-  const NotesChip({
+  const SmallButton({
     required this.label,
     required this.onPressed,
-    this.kind = NotesChipKind.plain,
+    this.kind = SmallButtonKind.plain,
     this.semanticLabel,
     this.focusNode,
     this.opensList = false,
@@ -37,7 +36,7 @@ class NotesChip extends StatelessWidget {
     super.key,
   });
 
-  /// The height of a button of the kind [NotesChipKind.head].
+  /// The height of a button of the kind [SmallButtonKind.head].
   static const double headHeight = 28;
 
   /// The height of a button of the other kinds.
@@ -53,7 +52,7 @@ class NotesChip extends StatelessWidget {
   final VoidCallback onPressed;
 
   /// What the button does, which is how it looks.
-  final NotesChipKind kind;
+  final SmallButtonKind kind;
 
   /// What the screen reader says in place of [label].
   final String? semanticLabel;
@@ -73,7 +72,7 @@ class NotesChip extends StatelessWidget {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
     final motion = theme.motion;
-    final isHead = kind == NotesChipKind.head;
+    final isHead = kind == SmallButtonKind.head;
     final tall = isHead ? headHeight : height;
     final time = isHead ? motion.button : motion.option;
     final typography = theme.typography;
@@ -117,7 +116,7 @@ class NotesChip extends StatelessWidget {
               curve: motion.soft,
               style: style.copyWith(color: ink),
               child: opensList
-                  ? _WordsAndArrow(label, style: style)
+                  ? WordsAndArrow(label, style: style)
                   : WholeWidth(child: Text(label, softWrap: false)),
             ),
           ),
@@ -132,73 +131,36 @@ class NotesChip extends StatelessWidget {
   ) {
     final colors = theme.colors;
     return switch ((kind, isHovered)) {
-      (NotesChipKind.plain, false) || (NotesChipKind.delete, false) => (
+      (SmallButtonKind.plain, false) || (SmallButtonKind.delete, false) => (
         ground: colors.bg1,
         border: colors.line2,
         ink: colors.fg2,
       ),
-      (NotesChipKind.plain, true) => (
+      (SmallButtonKind.plain, true) => (
         ground: colors.bg2,
         border: colors.fg3,
         ink: colors.fg,
       ),
-      (NotesChipKind.delete, true) => (
+      (SmallButtonKind.delete, true) => (
         ground: colors.bg2,
         border: colors.red,
         ink: colors.red,
       ),
-      (NotesChipKind.confirm, _) => (
+      (SmallButtonKind.confirm, _) => (
         ground: colors.red,
         border: colors.red,
         ink: colors.onAccent,
       ),
-      (NotesChipKind.head, false) => (
+      (SmallButtonKind.head, false) => (
         ground: null,
         border: colors.line2,
         ink: colors.fg,
       ),
-      (NotesChipKind.head, true) => (
+      (SmallButtonKind.head, true) => (
         ground: colors.bg3,
         border: colors.fg3,
         ink: colors.fg,
       ),
     };
-  }
-}
-
-/// The words of a button that opens a list, and the arrow after a space.
-class _WordsAndArrow extends StatelessWidget {
-  const _WordsAndArrow(this.words, {required this.style});
-
-  final String words;
-
-  /// The style of [words].
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:metrics, :typography) = TerminalTheme.of(context);
-    // The arrow is drawn on a line of the small text.
-    final lower = typography.rowOf(style) - typography.rowOf(typography.small);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Flexible(
-          child: WholeWidth(
-            child: Text(
-              words,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-        SizedBox(width: metrics.snap(metrics.smallCharacter)),
-        Padding(
-          padding: EdgeInsets.only(top: metrics.snap(lower)),
-          child: const TerminalGlyph(TerminalGlyphShape.expand),
-        ),
-      ],
-    );
   }
 }

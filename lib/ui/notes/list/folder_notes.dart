@@ -4,7 +4,7 @@ import 'package:terminasks/domain/notes/book/note.dart';
 import 'package:terminasks/ui/notes/list/note_row.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
-import 'package:terminasks/ui/notes/text/tall_small_text.dart';
+import 'package:terminasks/ui/shared/small_text/tall_small_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The notes of an open folder, moved in, with a line beside them.

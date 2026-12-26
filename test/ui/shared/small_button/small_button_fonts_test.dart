@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 import '../../../support/fonts/letters_row.dart';
 import '../../../support/fonts/load_app_fonts.dart';
@@ -18,9 +18,9 @@ void main() {
 
     for (final (kind, row) in [
       // The line of 24 px starts right below the border.
-      (NotesChipKind.plain, 1 + rows['13/24']!),
+      (SmallButtonKind.plain, 1 + rows['13/24']!),
       // It fits here, 1 px below the border.
-      (NotesChipKind.head, 2 + rows['13/24']!),
+      (SmallButtonKind.head, 2 + rows['13/24']!),
     ]) {
       testWidgets('the letters of ${kind.name} stand where a browser has them, '
           'in ${font.name}', (tester) async {
@@ -28,7 +28,7 @@ void main() {
           tester,
           Align(
             alignment: Alignment.topLeft,
-            child: NotesChip(label: 'excluir', kind: kind, onPressed: () {}),
+            child: SmallButton(label: 'excluir', kind: kind, onPressed: () {}),
           ),
           font: font,
         );

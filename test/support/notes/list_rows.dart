@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 import '../pump/pump_notes_list.dart';
 
@@ -10,7 +10,7 @@ final Finder houseRow = listPart('folder:house', 'row');
 
 /// The labels of the chips on the screen.
 List<String> chipLabels(WidgetTester tester) => [
-  for (final chip in tester.widgetList<NotesChip>(find.byType(NotesChip)))
+  for (final chip in tester.widgetList<SmallButton>(find.byType(SmallButton)))
     chip.label,
 ];
 

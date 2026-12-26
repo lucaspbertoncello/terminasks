@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
@@ -18,6 +17,7 @@ import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
 import 'package:terminasks/ui/shared/motion/entrance.dart';
 import 'package:terminasks/ui/shared/motion/sliding_fade.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// What the open panel shows: the list, or the open note once the book has it.
@@ -106,9 +106,9 @@ class _HeadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return NotesFocusSpot(
       place: place,
-      builder: (_, focus) => NotesChip(
+      builder: (_, focus) => SmallButton(
         label: label,
-        kind: NotesChipKind.head,
+        kind: SmallButtonKind.head,
         focusNode: focus,
         onPressed: onPressed,
       ),

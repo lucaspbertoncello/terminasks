@@ -10,6 +10,7 @@ import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_categories_panel.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/pump/pump_layers.dart';
+import '../../../support/pump/pump_routine_list.dart';
 
 final Color _scrim = clayPalette(Tone.dark).scrim;
 
@@ -25,6 +26,7 @@ void main() {
   for (final (name, layer, box) in [
     ('help', const HelpLayer(), helpBox),
     ('categories', const CategoriesLayer(), categoriesBox),
+    ('fixed tasks', const RoutineListLayer(), routineBox),
   ]) {
     testWidgets('the box of the $name comes from 8 px below in 260 ms, over a '
         'ground that is there at once', (tester) async {

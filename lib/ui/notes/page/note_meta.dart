@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/book/note.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
@@ -11,6 +10,7 @@ import 'package:terminasks/ui/notes/middle/notes_middle.dart';
 import 'package:terminasks/ui/notes/page/note_folder_menu.dart';
 import 'package:terminasks/ui/notes/page/note_page_actions.dart';
 import 'package:terminasks/ui/notes/page/note_title_field.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -72,7 +72,7 @@ class NoteMeta extends StatelessWidget {
           SizedBox(width: metrics.snap(_gap)),
           NotesMiddle(
             room: NoteTitleField.height,
-            height: NotesChip.height,
+            height: SmallButton.height,
             child: KeyedSubtree(
               key: const ValueKey('ask'),
               child: isAsking ? _Question(actions) : _DeleteButton(actions),
@@ -127,7 +127,7 @@ class _TitleAndFolder extends StatelessWidget {
             ),
             child: NotesMiddle(
               room: NoteTitleField.height,
-              height: NotesChip.height,
+              height: SmallButton.height,
               child: NoteFolderMenu(
                 folders: folders,
                 folderId: note.folderId,
@@ -150,10 +150,10 @@ class _DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return NotesFocusSpot(
       place: (spot: NotesSpot.deleteOpenNote, id: null),
-      builder: (_, focus) => NotesChip(
+      builder: (_, focus) => SmallButton(
         key: const ValueKey('delete'),
         label: deleteWord,
-        kind: NotesChipKind.delete,
+        kind: SmallButtonKind.delete,
         focusNode: focus,
         onPressed: () => actions.ask(isAsking: true),
       ),

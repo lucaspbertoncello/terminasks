@@ -1,15 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 
 import 'pump_themed.dart';
 
-/// Shows a chip of the notes alone, at the top left of the screen, in a room as
+/// Shows a small button alone, at the top left of the screen, in a room as
 /// wide as [maxWidth].
-Future<void> pumpNotesChip(
+Future<void> pumpSmallButton(
   WidgetTester tester, {
-  NotesChipKind kind = NotesChipKind.plain,
+  SmallButtonKind kind = SmallButtonKind.plain,
   Tone tone = Tone.dark,
   String label = 'excluir',
   String? semanticLabel,
@@ -26,7 +26,7 @@ Future<void> pumpNotesChip(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth ?? double.infinity),
-        child: NotesChip(
+        child: SmallButton(
           label: label,
           kind: kind,
           semanticLabel: semanticLabel,

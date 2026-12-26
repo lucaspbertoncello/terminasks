@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/fakes/fake_notes_list_actions.dart';
@@ -75,7 +75,7 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('casa')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NotesChip), findsNWidgets(2));
+    expect(find.byType(SmallButton), findsNWidgets(2));
     expect(
       find.descendant(
         of: listPart('folder:house', 'row'),

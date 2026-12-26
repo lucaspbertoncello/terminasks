@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/input/add_mouse.dart';
@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final row = tester.getRect(listPart('folder:archive', 'row'));
-    final first = tester.getRect(find.byType(NotesChip).first);
+    final first = tester.getRect(find.byType(SmallButton).first);
     final (top, middle) = (row.top.toInt(), row.center.dy.toInt());
     final (left, end) = (row.left.toInt(), first.left.toInt());
     final photo = await capturePixels(tester);
@@ -129,7 +129,7 @@ void main() {
     await pressTab(tester);
     await tester.pumpAndSettle();
 
-    final chip = tester.getRect(find.byType(NotesChip).first);
+    final chip = tester.getRect(find.byType(SmallButton).first);
     final photo = await capturePixels(tester);
     expect(
       photo.at(chip.left.toInt() - 3, chip.center.dy.toInt()),
@@ -168,12 +168,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSemantics(find.byType(NotesChip)),
+      tester.getSemantics(find.byType(SmallButton)),
       isSemantics(label: 'Excluir a nota mudança', isButton: true),
     );
     await mouse.moveTo(tester.getCenter(find.text('casa')));
     await tester.pumpAndSettle();
-    final chips = find.byType(NotesChip);
+    final chips = find.byType(SmallButton);
     expect(
       [for (var at = 0; at < 3; at++) tester.getSemantics(chips.at(at)).label],
       ['Nova nota em casa', 'Renomear a pasta casa', 'Excluir a pasta casa'],

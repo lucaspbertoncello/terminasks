@@ -16,7 +16,9 @@ typedef FoundPart = ({RenderBox box, Rect rect, List<WrittenRun> runs});
 /// Each name of the path is a `ValueKey<String>` inside the one before it, with
 /// no other in between: the title of a card is not that of its column. Only a
 /// key that is itself a part of the same owner may be there, since today's app
-/// draws some parts inside others (`date/today` is inside `date/weekday`).
+/// draws some parts inside others (`date/today` is inside `date/weekday`). Not
+/// one that has a part of the same name: the title of a line of the list is not
+/// that of the panel.
 ///
 /// The `extra` of a card has no key: it is a piece of the text of its `due`.
 List<FoundPart> findLookPart(WidgetTester tester, TodayLook look, String path) {
@@ -78,7 +80,11 @@ bool _follow(List<String> names, List<String> keys, TodayLook look) {
   for (final key in keys) {
     if (known < names.length && key == names[known]) {
       known++;
-    } else if (!look.parts.containsKey([...names.take(known), key].join('/'))) {
+      continue;
+    }
+    final between = [...names.take(known), key].join('/');
+    if (!look.parts.containsKey(between) ||
+        look.parts.containsKey('$between/${names.last}')) {
       return false;
     }
   }

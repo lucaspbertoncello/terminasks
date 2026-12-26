@@ -5,7 +5,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Deletes the task, after asking once. The question of a fixed task asks
-/// whether only its day goes or the routine stops.
+/// whether only its day goes or the routine stops; the one of a whole routine,
+/// which has no day, only whether it stops.
 class DeleteZone extends StatefulWidget {
   /// Creates the zone.
   const DeleteZone({
@@ -16,8 +17,8 @@ class DeleteZone extends StatefulWidget {
   });
 
   /// Deletes the task, the one of a routine only from its day: the answer to
-  /// the question was yes.
-  final VoidCallback onDelete;
+  /// the question was yes. Null when there is no day, only a routine to stop.
+  final VoidCallback? onDelete;
 
   /// Stops the routine of the task; null when it has none.
   final VoidCallback? onStop;
@@ -65,7 +66,7 @@ class _DeleteZoneState extends State<DeleteZone> {
           )
         : TerminalButton(
             key: const ValueKey('delete'),
-            label: 'excluir',
+            label: widget.onDelete == null ? 'parar de repetir' : 'excluir',
             kind: TerminalButtonKind.quiet,
             focusNode: _deleteFocus,
             onPressed: () => _ask(true),
@@ -83,7 +84,7 @@ class _Question extends StatelessWidget {
   });
 
   final FocusNode confirmFocus;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final VoidCallback? onStop;
   final VoidCallback onKeep;
 
@@ -93,6 +94,7 @@ class _Question extends StatelessWidget {
       context,
     );
     final gap = SizedBox(width: metrics.snap(metrics.smallCharacter));
+    final delete = onDelete;
     final stop = onStop;
     final isRoutine = stop != null;
     return Row(
@@ -101,27 +103,34 @@ class _Question extends StatelessWidget {
       children: [
         WholeWidth(
           child: Text(
-            isRoutine ? 'Excluir:' : 'Excluir de vez?',
+            delete == null
+                ? 'Parar de repetir?'
+                : isRoutine
+                ? 'Excluir:'
+                : 'Excluir de vez?',
             softWrap: false,
             style: typography.small.copyWith(color: colors.fg2),
           ),
         ),
         gap,
-        TerminalButton(
-          key: ValueKey(isRoutine ? 'deleteDay' : 'deleteConfirm'),
-          label: isRoutine ? 'só este dia' : 'excluir',
-          kind: TerminalButtonKind.danger,
-          isSmall: true,
-          focusNode: confirmFocus,
-          onPressed: onDelete,
-        ),
-        gap,
+        if (delete != null) ...[
+          TerminalButton(
+            key: ValueKey(isRoutine ? 'deleteDay' : 'deleteConfirm'),
+            label: isRoutine ? 'só este dia' : 'excluir',
+            kind: TerminalButtonKind.danger,
+            isSmall: true,
+            focusNode: confirmFocus,
+            onPressed: delete,
+          ),
+          gap,
+        ],
         if (stop != null) ...[
           TerminalButton(
             key: const ValueKey('deleteStop'),
-            label: 'parar de repetir',
+            label: delete == null ? 'parar' : 'parar de repetir',
             kind: TerminalButtonKind.danger,
             isSmall: true,
+            focusNode: delete == null ? confirmFocus : null,
             onPressed: stop,
           ),
           gap,

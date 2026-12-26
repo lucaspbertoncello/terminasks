@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/book/delete_folder_question.dart';
 import 'package:terminasks/domain/notes/book/note_folder.dart';
-import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/notes/chip/notes_question.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
@@ -11,6 +10,7 @@ import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_row_button.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
 import 'package:terminasks/ui/notes/middle/notes_middle.dart';
+import 'package:terminasks/ui/shared/small_button/small_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The line of a folder: its name, and how many notes it has or what can be
@@ -88,7 +88,7 @@ class FolderRow extends StatelessWidget {
               if (isAsking && !asksBelow)
                 NotesMiddle(
                   room: NotesRowFrame.height,
-                  height: NotesChip.height,
+                  height: SmallButton.height,
                   child: question,
                 )
               else if (!isAsking && isLit)
