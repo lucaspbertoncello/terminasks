@@ -31,6 +31,26 @@ void main() {
     );
   });
 
+  test('what is wrong with a copy just made is of the data only when it is '
+      'damaged', () {
+    expect(
+      {
+        for (final problem in RestoreProblem.values)
+          problem: BackupProblem.ofNewCopy(problem),
+      },
+      {
+        RestoreProblem.damaged: BackupProblem.damaged,
+        RestoreProblem.newer: BackupProblem.damaged,
+        RestoreProblem.gone: BackupProblem.folder,
+        RestoreProblem.incomplete: BackupProblem.folder,
+        RestoreProblem.unreachable: BackupProblem.folder,
+        RestoreProblem.diskFull: BackupProblem.diskFull,
+        RestoreProblem.folder: BackupProblem.folder,
+        RestoreProblem.inUse: BackupProblem.folder,
+      },
+    );
+  });
+
   test('a failure tells the problem and its cause', () {
     const cause = FormatException('the first error');
     const failure = BackupFailure(BackupProblem.folder, cause: cause);
