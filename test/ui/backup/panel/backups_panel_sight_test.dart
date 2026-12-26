@@ -48,7 +48,7 @@ void main() {
       saved.complete(problem == null);
       await tester.pumpAndSettle();
 
-      expectFocusInSight(tester, backupsPart(part));
+      expectFocusInSight(tester, backupsPart(part), box: backupsBox);
     });
   }
 
@@ -69,6 +69,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expectFocusInSight(tester, copyPart(0, 'restore'));
+    expectFocusInSight(tester, copyPart(0, 'restore'), box: backupsBox);
   });
 }

@@ -3,6 +3,7 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../../../../support/input/add_mouse.dart';
+import '../../../../support/input/click_and_stay.dart';
 import '../../../../support/look/command_scene.dart';
 import '../../../../support/look/look_differences.dart';
 import '../../../../support/look/pump_look.dart';
@@ -50,16 +51,6 @@ Future<List<String>> _differences(
   );
 }
 
-/// Clicks `excluir` of [id] with a mouse that stays there, over `manter`.
-Future<void> _ask(WidgetTester tester, String id) async {
-  final mouse = await addMouse(tester);
-  final button = tester.getCenter(rowPart(id, 'delete'));
-  await mouse.moveTo(button);
-  await mouse.down(button);
-  await mouse.up();
-  await tester.pumpAndSettle();
-}
-
 void main() {
   final categories = _scene.categories;
   final withUnused = [...categories, _scene.unused];
@@ -95,7 +86,7 @@ void main() {
           isUsed: isUsed,
         );
 
-        await _ask(tester, id);
+        await clickAndStay(tester, rowPart(id, 'delete'));
 
         expect(await _differences(tester, look, tone), isEmpty);
       }, variant: onWindows);

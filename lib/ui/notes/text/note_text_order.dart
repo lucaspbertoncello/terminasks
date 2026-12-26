@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/notes/links/link_menu.dart';
 import 'package:terminasks/ui/shared/keys/is_writing.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
 
 /// Takes Tab from the text of a note itself to its links and boxes, in the order
 /// in which they are written. The one to which a key takes the focus comes into

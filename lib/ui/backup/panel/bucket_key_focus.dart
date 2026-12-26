@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/backup/bucket_key.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
-import 'package:terminasks/ui/board/layer/panel_focus.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 
 /// The focus of the fields of the key, and of the two buttons where it stays
 /// when what is wrong is in no field.

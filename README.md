@@ -37,6 +37,19 @@ What acts on a task is for the one with the cursor. While a text is written, the
 | `Esc` | Close or cancel |
 | `?` | Help |
 
+## Command line
+
+`:` opens the command line, in the status bar. Its commands are in Portuguese, as the app: the list over it says what each one does and narrows while it is typed. Tab completes, Enter runs and Esc closes it.
+
+| To | Commands |
+| --- | --- |
+| Create a task | `nova <título>` |
+| Go to a day or a view | `hoje`, `dia <dd/mm>`, `ver <quadro\|agenda\|heatmap>` |
+| Change how the app looks and sounds | `tema <nome>`, `fonte <nome>`, `modo <claro\|escuro>`, `som <on\|off>` |
+| Open a panel | `notas`, `categorias`, `fixas`, `copia`, `ajuda` |
+
+Two of the panels change what the tasks are made of. `categorias` creates, renames, colors and deletes the categories. `fixas` lists the tasks that repeat, to edit one, to stop it or to create another.
+
 ## Install
 
 ### Windows

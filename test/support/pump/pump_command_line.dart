@@ -56,8 +56,8 @@ List<String> hintNames(WidgetTester tester) {
 
 /// What the suggestions on the screen say of each name, in order.
 List<String?> hintNotes(WidgetTester tester) {
-  final notes = tester.widgetList<Text>(_ofHints('note'));
-  return [for (final note in notes) note.data];
+  final notes = tester.widgetList<TitleText>(_ofHints('note'));
+  return [for (final note in notes) note.text];
 }
 
 Finder _ofHints(String part) {

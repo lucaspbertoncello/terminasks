@@ -1,12 +1,10 @@
 @Tags(['portrait'])
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
-import '../support/pixels/capture_pixels.dart';
+import '../support/pixels/save_portrait.dart';
 import '../support/pixels/with_shadows.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/agenda_steps.dart';
@@ -22,7 +20,7 @@ void main() {
     ) async {
       await pumpShell(tester, tone: tone);
 
-      await _savePortrait(tester, 'shell_${tone.code}');
+      await savePortrait(tester, 'shell_${tone.code}');
     });
   }
 
@@ -51,7 +49,7 @@ void main() {
     ) async {
       await withShadows(() => pumpBoard(tester, state, tone: tone));
 
-      await _savePortrait(tester, '${name}_${tone.code}');
+      await savePortrait(tester, '${name}_${tone.code}');
     }, variant: onWindows);
   }
 
@@ -64,7 +62,7 @@ void main() {
     testWidgets('draws the portrait of $name in ${tone.code}', (tester) async {
       await pumpRoutines(tester, state, tone: tone);
 
-      await _savePortrait(tester, '${name}_${tone.code}');
+      await savePortrait(tester, '${name}_${tone.code}');
     }, variant: onWindows);
   }
 
@@ -80,7 +78,7 @@ void main() {
       await withShadows(() async {
         await walkToAgendaState(tester, state, tone: tone);
 
-        await _savePortrait(tester, '${name}_${tone.code}');
+        await savePortrait(tester, '${name}_${tone.code}');
       });
     }, variant: onWindows);
   }
@@ -97,17 +95,8 @@ void main() {
       await withShadows(() async {
         await pumpHeatmapState(tester, state, tone: tone);
 
-        await _savePortrait(tester, '${name}_${tone.code}');
+        await savePortrait(tester, '${name}_${tone.code}');
       });
     }, variant: onWindows);
   }
-}
-
-Future<void> _savePortrait(WidgetTester tester, String name) async {
-  final portrait = await capturePng(tester);
-
-  final file = File('build/portraits/$name.png')
-    ..createSync(recursive: true)
-    ..writeAsBytesSync(portrait);
-  expect(file.lengthSync(), greaterThan(0));
 }

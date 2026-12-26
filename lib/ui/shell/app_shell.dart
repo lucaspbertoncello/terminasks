@@ -9,7 +9,9 @@ import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
 import 'package:terminasks/ui/board/focus/focus_selected_card.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel.dart';
 import 'package:terminasks/ui/notice/toast_provider.dart';
@@ -74,6 +76,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.initState();
     ref
       ..listenManual(statusMessageProvider, (_, message) => _hear(message))
+      ..listenManual(openLayerProvider, (_, layer) => _coverBar(layer))
       // The day turns for as long as the shell is on the screen.
       ..listenManual(dayTurnProvider, (_, _) {})
       ..read(dayTurnProvider).follow();
@@ -108,6 +111,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
       ),
     );
+  }
+
+  /// What waits its turn does not pass unseen under a layer that takes the
+  /// place of the messages.
+  void _coverBar(BoardLayer? layer) {
+    final messages = ref.read(statusMessageProvider.notifier);
+    if (layer?.coversMessages ?? false) {
+      messages.cover();
+    } else {
+      messages.uncover();
+    }
   }
 
   void _hear(StatusMessage? message) {

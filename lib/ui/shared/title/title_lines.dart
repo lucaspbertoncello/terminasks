@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/even_lines.dart';
 import 'package:terminasks/ui/shared/title/title_pieces.dart';
+import 'package:terminasks/ui/shared/title/title_wrap.dart';
 
 /// What a title that goes on ends in.
 const String titleEllipsis = '…';
@@ -20,20 +21,21 @@ const int _fewestPieces = 4;
 typedef TitleLines = ({List<String> lines, bool isCut});
 
 /// The lines of the title [text], broken as today's app breaks them: a short
-/// word is not left alone on the last one.
+/// word is not left alone on the last one, unless [wrap] does not even the end.
 ///
 /// The [edges] are where each character of [text] starts, in pixels, with
 /// everything on one line, plus where the last one ends. Each line is at most
 /// [width] wide. A word that is wider goes on in the next line with
-/// [splitsWords]; without it, the word has a line of its own, whole.
+/// [TitleWrap.splitsWords]; without it, the word has a line of its own, whole.
 ///
 /// The letters are [letterSize] high, on a screen with [pixelRatio] pixels in
 /// each one of the app: when two ways of breaking the title are as good, the
 /// rounding decides.
 ///
-/// With [maxLines], a title that goes on ends in [titleEllipsis], which is
-/// [ellipsis] wide. With [fillsLine], there is one line only, which takes as
-/// many letters as fit before that ellipsis, and none of the rules above.
+/// With [TitleWrap.maxLines], a title that goes on ends in [titleEllipsis],
+/// which is [ellipsis] wide. With [TitleWrap.fillsLine], there is one line only,
+/// which takes as many letters as fit before that ellipsis, and none of the
+/// rules above.
 TitleLines titleLines(
   String text, {
   required List<double> edges,
@@ -41,26 +43,24 @@ TitleLines titleLines(
   required double ellipsis,
   required double letterSize,
   required double pixelRatio,
-  required bool splitsWords,
-  int? maxLines,
-  bool fillsLine = false,
+  TitleWrap wrap = const TitleWrap(),
 }) {
   final letters = text.characters.toList();
   String written(int start, int end) => letters.sublist(start, end).join();
   final room = _Room(edges, width);
-  if (fillsLine) {
+  if (wrap.fillsLine) {
     return _filledLine(letters, room, ellipsis);
   }
   final pieces = titlePieces(letters);
   if (pieces.isEmpty) {
     return const (lines: [''], isCut: false);
   }
-  final all = room.fill(pieces, splitsWords: splitsWords);
-  final kept = all.take(maxLines ?? all.length).toList();
+  final all = room.fill(pieces, splitsWords: wrap.splitsWords);
+  final kept = all.take(wrap.maxLines ?? all.length).toList();
   // For the last word to be short, the title ends where the lines do.
   final end = kept.last.last.end;
   final seen = pieces.takeWhile((piece) => piece.start < end);
-  final again = seen.every((piece) => room.fits([piece]))
+  final again = wrap.evensEnd && seen.every((piece) => room.fits([piece]))
       ? room.linesToEven(kept)
       : 0;
   final lines = [

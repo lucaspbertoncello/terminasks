@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/floating/dialog_box.dart';
 import 'package:terminasks/ui/shared/floating/dialog_place.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 import 'package:terminasks/ui/shared/scroll/key_scrolling.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
@@ -12,7 +13,8 @@ import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 /// the height of the window. Read aloud as a dialog.
 ///
 /// The keys scroll it while the focus is in it. It holds the focus that nothing
-/// in it has: when it opens, and after a click on a blank of it.
+/// in it has: when it opens, and after a click on a blank of it. What Tab
+/// reaches in it is seen whole, with its ring.
 class PanelBox extends StatelessWidget {
   /// Creates the box of [title].
   const PanelBox({
@@ -48,25 +50,40 @@ class PanelBox extends StatelessWidget {
       name: '${title[0].toUpperCase()}${title.substring(1)}',
       width: width,
       mostOfHeight: _mostOfHeight,
-      child: KeyScrolling(
-        builder: (controller) => FocusScope(
-          autofocus: true,
-          includeSemantics: false,
-          child: Focus(
-            focusNode: focusNode,
-            canRequestFocus: focusNode != null,
-            skipTraversal: true,
+      child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(requestFocusCallback: _show),
+        child: KeyScrolling(
+          builder: (controller) => FocusScope(
+            autofocus: true,
             includeSemantics: false,
-            child: _Box(
-              key: boxKey,
-              title: title,
-              controller: controller,
-              child: child,
+            child: Focus(
+              focusNode: focusNode,
+              canRequestFocus: focusNode != null,
+              skipTraversal: true,
+              includeSemantics: false,
+              child: _Box(
+                key: boxKey,
+                title: title,
+                controller: controller,
+                child: child,
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// How Tab gives the focus here: always with the whole of the ring in sight,
+  /// so it does not matter from which side the control was reached.
+  static void _show(
+    FocusNode node, {
+    ScrollPositionAlignmentPolicy? alignmentPolicy,
+    double? alignment,
+    Duration? duration,
+    Curve? curve,
+  }) {
+    giveFocusInSight(node);
   }
 }
 

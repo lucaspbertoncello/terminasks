@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/categories/panel/categories_focus.dart';
 import 'package:terminasks/ui/board/categories/panel/category_row.dart';
 import 'package:terminasks/ui/board/categories/panel/new_category_row.dart';
 import 'package:terminasks/ui/board/layer/panel_focus.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';

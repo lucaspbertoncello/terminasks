@@ -6,6 +6,7 @@ import 'package:terminasks/domain/routines/list/listed_routines.dart';
 import 'package:terminasks/ui/board/layer/panel_focus.dart';
 import 'package:terminasks/ui/board/routines/list/routine_list_body.dart';
 import 'package:terminasks/ui/board/routines/list/routine_list_focus.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 

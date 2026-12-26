@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/columns/place_names.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/cursor/places_of.dart';

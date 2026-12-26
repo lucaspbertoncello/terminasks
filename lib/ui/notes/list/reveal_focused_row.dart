@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus.dart';
 import 'package:terminasks/ui/notes/list/notes_row_frame.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
 
 /// Scrolls the list until the row that gets the focus is seen whole, when a key
 /// took it there or it was given. A click scrolls nothing.

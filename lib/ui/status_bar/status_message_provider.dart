@@ -26,6 +26,12 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
   /// The one on the bar, when it is one that waits for its turn.
   _Waiting? _shown;
 
+  // Whether something else takes the place of the messages on the bar.
+  bool _isCovered = false;
+
+  // What brings back the ones that wait, a moment after the bar is uncovered.
+  Timer? _resume;
+
   /// Hears the window, but only since the first message that waited: [show]
   /// does not care whether it is seen.
   AppLifecycleListener? _lifecycle;
@@ -34,6 +40,7 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
   StatusMessage? build() {
     ref.onDispose(() {
       _timer?.cancel();
+      _resume?.cancel();
       _lifecycle?.dispose();
     });
     return null;
@@ -52,9 +59,8 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
   /// Shows [text] once the bar is free, for what is born by itself: it waits
   /// for the message on the bar to leave, and for the ones that came before it.
   ///
-  /// One that [show] or a hidden window cuts short comes back, before the
-  /// others, for the whole [duration]. The question of whether to delete a task
-  /// only covers it: its time goes on meanwhile.
+  /// One that [show], a hidden window or [cover] cuts short comes back, before
+  /// the others, for the whole [duration].
   void showWhenFree(
     String text, {
     StatusMessageKind kind = StatusMessageKind.info,
@@ -68,8 +74,27 @@ class StatusMessageNotifier extends Notifier<StatusMessage?> {
     _showNext();
   }
 
+  /// Holds the ones that wait while something else takes the place of the
+  /// messages on the bar, until [uncover].
+  void cover() {
+    _isCovered = true;
+    _hide();
+  }
+
+  /// The messages are seen again. The ones that wait come only a moment later:
+  /// what was run from what covered the bar is told first, when it answers at
+  /// once.
+  void uncover() {
+    _isCovered = false;
+    if (_waiting.isNotEmpty) {
+      _resume?.cancel();
+      _resume = Timer(Duration.zero, _showNext);
+    }
+  }
+
   void _showNext() {
-    if (state != null || _waiting.isEmpty || isWindowHidden()) {
+    final isUnseen = _isCovered || isWindowHidden();
+    if (state != null || _waiting.isEmpty || isUnseen) {
       return;
     }
     final next = _shown = _waiting.removeAt(0);

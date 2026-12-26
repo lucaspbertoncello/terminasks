@@ -55,12 +55,13 @@ void main() {
       expectFocusInSight(
         tester,
         line < 0 ? backupsPart('change') : copyPart(line, 'restore'),
+        box: backupsBox,
       );
     }
     for (var line = 22; line >= 0; line--) {
       await pressWithShift(tester, LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expectFocusInSight(tester, copyPart(line, 'restore'));
+      expectFocusInSight(tester, copyPart(line, 'restore'), box: backupsBox);
     }
   });
 }

@@ -8,6 +8,9 @@ sealed class BoardLayer {
 
   /// Whether it darkens the whole window, and nothing behind it answers.
   bool get coversWindow => true;
+
+  /// Whether it takes the place of the messages on the status bar.
+  bool get coversMessages => false;
 }
 
 /// The form of a task.
@@ -52,6 +55,9 @@ final class CommandLineLayer extends BoardLayer {
 
   @override
   bool get coversWindow => false;
+
+  @override
+  bool get coversMessages => true;
 }
 
 /// The calendar of the month, under the date. The board stays alive under it.
@@ -74,4 +80,7 @@ final class DeleteQuestionLayer extends BoardLayer {
 
   @override
   bool get coversWindow => false;
+
+  @override
+  bool get coversMessages => true;
 }

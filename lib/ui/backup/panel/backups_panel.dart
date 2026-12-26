@@ -9,7 +9,7 @@ import 'package:terminasks/ui/backup/panel/backups_focus.dart';
 import 'package:terminasks/ui/backup/panel/backups_key_section.dart';
 import 'package:terminasks/ui/backup/panel/panel_bucket.dart';
 import 'package:terminasks/ui/backup/panel/swap_question.dart';
-import 'package:terminasks/ui/board/layer/panel_focus.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 
@@ -68,17 +68,6 @@ class _BackupsPanelState extends State<BackupsPanel> {
 
   final BackupsFocus _focus = BackupsFocus();
   final SwapQuestion _question = SwapQuestion();
-
-  // Tab shows what it reaches with the ring around it.
-  final FocusTraversalPolicy _traversal = ReadingOrderTraversalPolicy(
-    requestFocusCallback: (
-      node, {
-      alignmentPolicy,
-      alignment,
-      duration,
-      curve,
-    }) => giveFocusInSight(node),
-  );
 
   late List<ListedBackup> _copies = linesOf(widget.state);
 
@@ -157,37 +146,34 @@ class _BackupsPanelState extends State<BackupsPanel> {
   Widget build(BuildContext context) {
     return HearKeys(
       onKey: _hearKey,
-      child: FocusTraversalGroup(
-        policy: _traversal,
-        child: PanelBox(
-          boxKey: const ValueKey('backups'),
-          title: 'cópias de segurança',
-          width: _width,
-          focusNode: _focus.box,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BackupsKeySection(
-                state: widget.state,
-                today: widget.today,
-                isFocusTaken: () => _focus.isInLines,
-                onSave: widget.onSave,
-                onGiveUp: widget.onGiveUp,
-                onForget: widget.onForget,
-              ),
-              BackupList(
-                copies: _copies,
-                state: widget.state,
-                today: widget.today,
-                focus: _focus,
-                asked: _question.copy,
-                onAsk: _ask,
-                onKeep: _hearKeep,
-                onRestore: _hearSwap,
-              ),
-            ],
-          ),
+      child: PanelBox(
+        boxKey: const ValueKey('backups'),
+        title: 'cópias de segurança',
+        width: _width,
+        focusNode: _focus.box,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BackupsKeySection(
+              state: widget.state,
+              today: widget.today,
+              isFocusTaken: () => _focus.isInLines,
+              onSave: widget.onSave,
+              onGiveUp: widget.onGiveUp,
+              onForget: widget.onForget,
+            ),
+            BackupList(
+              copies: _copies,
+              state: widget.state,
+              today: widget.today,
+              focus: _focus,
+              asked: _question.copy,
+              onAsk: _ask,
+              onKeep: _hearKeep,
+              onRestore: _hearSwap,
+            ),
+          ],
         ),
       ),
     );

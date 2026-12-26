@@ -12,6 +12,8 @@ import '../../support/pump/pump_task_form.dart';
 import '../../support/pump/pump_until_done.dart';
 import '../../support/sound/moment_acts.dart';
 import '../../support/sound/recorded_sounds.dart';
+import '../../support/sound/sound_moments.dart';
+import '../../support/sound/steps/category_steps.dart';
 import '../../support/sound/steps/routine_list_steps.dart';
 import '../../support/sound/test_moments.dart';
 
@@ -37,6 +39,13 @@ Future<List<AppSound>> _heard(
 
 void main() {
   testMoments('panels', routineListSteps);
+
+  test('every moment of the panels that was measured is compared', () {
+    expect([
+      ...categoryStepsInARow.keys,
+      ...routineListSteps.keys,
+    ], unorderedEquals(soundMoments('panels').keys));
+  });
 
   // What was not measured.
   for (final (name, routine, leave, heard)
