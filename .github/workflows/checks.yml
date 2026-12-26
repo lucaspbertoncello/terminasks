@@ -88,6 +88,25 @@ jobs:
         run: >-
           dart tool/ci/failed_tests.dart
           "failed tests (${{ matrix.system }})" build/tests.json
+      # The only test that writes in the vault of passwords of the computer: the
+      # tests above skip it.
+      - name: Test the vault of the system
+        if: matrix.system != 'linux'
+        run: >-
+          bash tool/ci/report.sh "vault (${{ matrix.system }})"
+          flutter test --run-skipped --tags vault
+          test/app/secrets/real_vault_test.dart
+      # A machine without a screen has no vault open: this one is made for the
+      # test, in a session of its own, with an empty line as its password.
+      - name: Test the vault of Linux
+        if: matrix.system == 'linux'
+        run: |
+          bash tool/ci/report.sh "apt install vault" sudo apt-get install -y \
+            libsecret-tools gnome-keyring
+          bash tool/ci/report.sh "vault (linux)" dbus-run-session -- bash -c '
+            echo | gnome-keyring-daemon --unlock >/dev/null &&
+              flutter test --run-skipped --tags vault \
+                test/app/secrets/real_vault_test.dart'
       - name: Build
         run: >-
           bash tool/ci/report.sh "build (${{ matrix.system }})"

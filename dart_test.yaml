@@ -2,3 +2,7 @@ tags:
   # They draw the app for a person to look at, and check almost nothing.
   portrait:
     skip: "Run it with: flutter test --run-skipped --tags portrait test/app/portrait_test.dart"
+  # They write in the vault of passwords of the computer: only in the checks of
+  # GitHub, never on the computer of a person.
+  vault:
+    skip: "Only GitHub runs it: flutter test --run-skipped --tags vault test/app/secrets/real_vault_test.dart"

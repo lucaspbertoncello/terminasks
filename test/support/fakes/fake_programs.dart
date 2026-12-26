@@ -8,8 +8,17 @@ final class FakePrograms {
   /// The names of the ones that this computer does not have.
   final Set<String> missing = {};
 
+  /// The code with which the system refuses to start any program, if it does.
+  int? startError;
+
   /// Whether the processes that begin have broken input and outputs.
   bool isBroken = false;
+
+  /// What the processes that begin write in their output.
+  String output = '';
+
+  /// What the processes that begin write in their output of errors.
+  String error = '';
 
   /// While it is there, every start waits for it.
   Completer<void>? gate;
@@ -28,7 +37,15 @@ final class FakePrograms {
     if (missing.contains(program)) {
       throw ProcessException(program, arguments, 'No such file', 2);
     }
-    final process = FakeProcess([program, ...arguments], isBroken: isBroken);
+    if (startError case final code?) {
+      throw ProcessException(program, arguments, 'Refused', code);
+    }
+    final process = FakeProcess(
+      [program, ...arguments],
+      isBroken: isBroken,
+      output: output,
+      error: error,
+    );
     processes.add(process);
     return process;
   }

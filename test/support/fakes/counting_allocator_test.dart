@@ -31,6 +31,18 @@ void main() {
     ]);
   });
 
+  test('CountingAllocator remembers what was in a piece given back', () {
+    final piece = allocator<Uint8>(2);
+    piece.asTypedList(2).setAll(0, [7, 8]);
+    expect(allocator.givenBack, isEmpty);
+
+    allocator.free(piece);
+
+    expect(allocator.givenBack, [
+      [7, 8],
+    ]);
+  });
+
   test('CountingAllocator tells a piece that is given back twice', () {
     final piece = allocator<Uint8>();
     allocator.free(piece);
