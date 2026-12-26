@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Makes the disk image of the Mac from the app that
-# `flutter build macos --release` left in build/: the app beside a link to the
-# folder of the applications, to drag one onto the other.
+# `bash tool/release/build_app.sh macos` left in build/, with the identifier of its
+# version: the app beside a link to the folder of the applications, to drag one onto
+# the other.
 #
 # Usage: bash tool/release/macos/build_dmg.sh
 # The version and the name of the file come from the environment, where
@@ -38,8 +39,21 @@ confirm_universal() {
   echo "${1#"$app"/}: $found"
 }
 
+# With the identifier of the other version, the two would be one app for the Mac,
+# and share the place that it keeps for the window.
+confirm_identifier() {
+  local found
+  found=$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
+  if [ "$found" != "$APPLICATION_ID" ]; then
+    echo "identifier of $TITLE.app: expected $APPLICATION_ID, found $found"
+    exit 1
+  fi
+  echo "identifier: $found"
+}
+
 confirm_app() {
   local framework
+  confirm_identifier
   codesign --verify --deep --strict "$app"
   confirm_universal "$app/Contents/MacOS/terminasks"
   # With no framework there, this goes on with the pattern and lipo fails.

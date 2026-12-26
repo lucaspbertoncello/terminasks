@@ -85,14 +85,21 @@ void main() {
       expect(_packageNamesOf('0.0.0')['APPLICATION_ID'], '$identifier$ending');
     });
 
-    test('the published version has the name that the Mac shows', () {
-      final [name] = namesIn(
-        'macos/Runner/Configs/AppInfo.xcconfig',
-        '^PRODUCT_NAME = (.+)',
-      );
+    test(
+      'the published version has the name and the identifier of the Mac',
+      () {
+        const project = 'macos/Runner/Configs/AppInfo.xcconfig';
+        final [name] = namesIn(project, '^PRODUCT_NAME = (.+)');
+        final [identifier] = namesIn(
+          project,
+          '^PRODUCT_BUNDLE_IDENTIFIER = (.+)',
+        );
 
-      expect(_packageNamesOf('1.2.0')['TITLE'], name);
-    });
+        final names = _packageNamesOf('1.2.0');
+        expect(names['TITLE'], name);
+        expect(names['APPLICATION_ID'], identifier);
+      },
+    );
 
     test('something after the three numbers changes nothing', () {
       expect(_packageNamesOf('0.0.0+7'), _packageNamesOf('0.0.0'));
