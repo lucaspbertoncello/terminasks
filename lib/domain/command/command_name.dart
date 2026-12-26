@@ -71,6 +71,13 @@ enum CommandName {
     note: 'troca entre o modo claro e o escuro',
   ),
 
+  /// Opens the panel of the copies of the data.
+  backup(
+    code: 'copia',
+    usage: 'copia',
+    note: 'lista as cópias de segurança, para restaurar',
+  ),
+
   /// Opens the help.
   help(code: 'ajuda', usage: 'ajuda', note: 'mostra os atalhos');
 

@@ -67,6 +67,17 @@ class _BackupsPanelState extends State<BackupsPanel> {
 
   final BackupsFocus _focus = BackupsFocus();
 
+  // Tab shows what it reaches with the ring around it.
+  final FocusTraversalPolicy _traversal = ReadingOrderTraversalPolicy(
+    requestFocusCallback: (
+      node, {
+      alignmentPolicy,
+      alignment,
+      duration,
+      curve,
+    }) => giveFocusInSight(node),
+  );
+
   late List<ListedBackup> _copies = _listedIn(widget.state);
 
   // The only question that may be open, by the file name of its copy.
@@ -84,10 +95,15 @@ class _BackupsPanelState extends State<BackupsPanel> {
     super.didUpdateWidget(oldWidget);
     final before = [for (final line in _copies) line.copy.fileName];
     _copies = _listedIn(widget.state);
+    final left = [for (final line in _copies) line.copy.fileName];
     _question = _focus.followLines(
       before: before,
-      left: [for (final line in _copies) line.copy.fileName],
+      left: left,
       asked: _question,
+    );
+    _focus.followRestore(
+      failed: widget.state.copyProblem?.copy.fileName,
+      lines: left,
     );
   }
 
@@ -118,6 +134,7 @@ class _BackupsPanelState extends State<BackupsPanel> {
 
   void _restore(BackupCopy copy) {
     setState(() => _question = null);
+    _focus.waitForRestore();
     widget.onRestore(copy);
   }
 
@@ -137,33 +154,37 @@ class _BackupsPanelState extends State<BackupsPanel> {
   Widget build(BuildContext context) {
     return HearKeys(
       onKey: _hearKey,
-      child: PanelBox(
-        boxKey: const ValueKey('backups'),
-        title: 'cópias de segurança',
-        width: _width,
-        focusNode: _focus.box,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BackupsKeySection(
-              state: widget.state,
-              today: widget.today,
-              onSave: widget.onSave,
-              onGiveUp: widget.onGiveUp,
-              onForget: widget.onForget,
-            ),
-            BackupList(
-              copies: _copies,
-              state: widget.state,
-              today: widget.today,
-              focus: _focus,
-              asked: _question,
-              onAsk: _ask,
-              onKeep: _keep,
-              onRestore: _restore,
-            ),
-          ],
+      child: FocusTraversalGroup(
+        policy: _traversal,
+        child: PanelBox(
+          boxKey: const ValueKey('backups'),
+          title: 'cópias de segurança',
+          width: _width,
+          focusNode: _focus.box,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BackupsKeySection(
+                state: widget.state,
+                today: widget.today,
+                isFocusTaken: () => _focus.isInLines,
+                onSave: widget.onSave,
+                onGiveUp: widget.onGiveUp,
+                onForget: widget.onForget,
+              ),
+              BackupList(
+                copies: _copies,
+                state: widget.state,
+                today: widget.today,
+                focus: _focus,
+                asked: _question,
+                onAsk: _ask,
+                onKeep: _keep,
+                onRestore: _restore,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -22,6 +22,7 @@ final class BackupsState {
     this.isFolderUnreadable = false,
     this.isChecking = false,
     this.keyProblem,
+    this.isRestoring = false,
     this.fetching,
     this.copyProblem,
   }) : onDisk = List.unmodifiable(onDisk);
@@ -45,6 +46,10 @@ final class BackupsState {
   /// Why the vault is not as the person asked, or null when nothing is wrong.
   final KeyProblem? keyProblem;
 
+  /// Whether a copy was asked to take the place of the data, and nothing stopped
+  /// it yet. Until it ends, no other one may be asked for.
+  final bool isRestoring;
+
   /// The copy that is on its way from the bucket, or null when none is.
   final BackupCopy? fetching;
 
@@ -60,6 +65,7 @@ final class BackupsState {
     bool? isFolderUnreadable,
     bool? isChecking,
     KeyProblem? Function()? keyProblem,
+    bool? isRestoring,
     BackupCopy? Function()? fetching,
     CopyProblem? Function()? copyProblem,
   }) {
@@ -70,6 +76,7 @@ final class BackupsState {
       isFolderUnreadable: isFolderUnreadable ?? this.isFolderUnreadable,
       isChecking: isChecking ?? this.isChecking,
       keyProblem: keyProblem == null ? this.keyProblem : keyProblem(),
+      isRestoring: isRestoring ?? this.isRestoring,
       fetching: fetching == null ? this.fetching : fetching(),
       copyProblem: copyProblem == null ? this.copyProblem : copyProblem(),
     );
@@ -84,6 +91,7 @@ final class BackupsState {
         other.isFolderUnreadable == isFolderUnreadable &&
         other.isChecking == isChecking &&
         other.keyProblem == keyProblem &&
+        other.isRestoring == isRestoring &&
         other.fetching == fetching &&
         other.copyProblem == copyProblem;
   }
@@ -96,6 +104,7 @@ final class BackupsState {
     isFolderUnreadable,
     isChecking,
     keyProblem,
+    isRestoring,
     fetching,
     copyProblem,
   );
@@ -104,7 +113,8 @@ final class BackupsState {
   String toString() {
     return 'BackupsState($onDisk, problem: ${problem?.name}, bucket: $bucket, '
         'isFolderUnreadable: $isFolderUnreadable, isChecking: $isChecking, '
-        'keyProblem: ${keyProblem?.text}, fetching: $fetching, '
+        'keyProblem: ${keyProblem?.text}, isRestoring: $isRestoring, '
+        'fetching: $fetching, '
         'copyProblem: ${copyProblem?.copy}, ${copyProblem?.text})';
   }
 }

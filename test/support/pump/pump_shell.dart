@@ -23,6 +23,7 @@ import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
+import '../backup/fake_backups.dart';
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_settings_repository.dart';
@@ -39,7 +40,8 @@ import 'pump_themed.dart';
 /// of the shell. The system does not ask for less motion, whatever the computer
 /// says, unless [asksForLessMotion] does. The sounds go to [playSound], which is
 /// silent by default, unless [isSoundOn] is false. Who asks for a [font] other
-/// than Geist Mono loads it first, with `loadAppFonts`.
+/// than Geist Mono loads it first, with `loadAppFonts`. The copies of the data are
+/// the ones of [backups], by default with none due and no key.
 Future<FakeAppWindow> pumpShell(
   WidgetTester tester, {
   Tone tone = Tone.dark,
@@ -54,6 +56,7 @@ Future<FakeAppWindow> pumpShell(
   bool Function()? asksForLessMotion,
   SoundPlayer playSound = playNothing,
   bool isSoundOn = true,
+  FakeBackups? backups,
   List<Override> overrides = const [],
 }) async {
   final now = readNow ?? () => measuredMoment;
@@ -80,6 +83,7 @@ Future<FakeAppWindow> pumpShell(
         soundPlayerProvider.overrideWithValue(playSound),
         initialSoundOnProvider.overrideWithValue(isSoundOn),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+        ...(backups ?? FakeBackups()).overrides,
         ...overrides,
       ],
       child: RepaintBoundary(

@@ -85,7 +85,10 @@ BackupsState drawnBackups(String state) {
     'backupsLooking' => full.copyWith(
       bucket: const BucketLooking(bucket: drawnBucket),
     ),
-    'backupsFetching' => full.copyWith(fetching: () => mondayCopy),
+    'backupsFetching' => full.copyWith(
+      isRestoring: true,
+      fetching: () => mondayCopy,
+    ),
     'backupsNotRestored' => full.copyWith(
       copyProblem: () => (copy: mondayCopy, text: RestoreProblem.newer.text),
     ),

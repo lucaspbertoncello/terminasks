@@ -14,8 +14,8 @@ final _scene = oracleCommandScene();
 void main() {
   final runs = oracleRuns();
 
-  test('there are 106 commands of today app to compare with', () {
-    expect(runs, hasLength(106));
+  test('there are 111 commands that were measured to compare with', () {
+    expect(runs, hasLength(111));
   });
 
   for (final (index, run) in runs.indexed) {
@@ -140,6 +140,7 @@ Object? _answerOf(CommandRequest? request, OracleRun run) {
       'setTone',
       (tone ?? run.tone.opposite) == Tone.light ? 'light' : 'dark',
     ),
+    BackupsRequest() => ('openBackups', null),
     HelpRequest() => ('openHelp', null),
   };
 }

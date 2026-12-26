@@ -48,6 +48,8 @@ class CommandRunner {
         _open(const CategoriesLayer());
       case RoutinesRequest():
         _open(const RoutineListLayer());
+      case BackupsRequest():
+        _open(const BackupsLayer());
       case HelpRequest():
         _open(const HelpLayer());
       case SchemeRequest(:final isNamed):

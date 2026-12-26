@@ -43,6 +43,7 @@ CommandRequest? readCommand(
     CommandName.view => _view(argument),
     CommandName.font => _font(argument),
     CommandName.tone => _tone(argument),
+    CommandName.backup => const BackupsRequest(),
     CommandName.help => const HelpRequest(),
   };
 }

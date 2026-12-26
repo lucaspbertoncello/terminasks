@@ -16,6 +16,9 @@ base class LineFocuses<L extends LineFocus> {
   /// Whether the focus is in the line [id].
   bool isIn(String id) => _lines[id]?.line.hasFocus ?? false;
 
+  /// Whether the focus is in one of the lines.
+  bool get isInLines => _lines.values.any((focus) => focus.line.hasFocus);
+
   /// Lets go of the line [id], which is on the screen until this frame ends.
   void forget(String id) {
     final gone = _lines.remove(id);

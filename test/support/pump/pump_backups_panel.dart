@@ -49,6 +49,9 @@ Widget loggedBackupsPanel(
 /// change.
 typedef ShownBackups = ({List<String> log, ValueNotifier<BackupsState> state});
 
+/// The lowest and narrowest window.
+const Size smallestWindow = Size(980, 640);
+
 /// Shows the panel of [state] alone, as [loggedBackupsPanel] makes it.
 Future<ShownBackups> pumpBackupsPanel(
   WidgetTester tester,
@@ -56,6 +59,7 @@ Future<ShownBackups> pumpBackupsPanel(
   SaveKey? save,
   bool isSaved = true,
   Future<bool> Function()? forget,
+  Size physicalSize = const Size(1920, 1080),
 }) async {
   final log = <String>[];
   final shown = ValueNotifier(state);
@@ -72,6 +76,7 @@ Future<ShownBackups> pumpBackupsPanel(
         forget: forget,
       ),
     ),
+    physicalSize: physicalSize,
   );
   await tester.pumpAndSettle();
   return (log: log, state: shown);

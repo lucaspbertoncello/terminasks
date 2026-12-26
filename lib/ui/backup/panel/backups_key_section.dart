@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
@@ -8,6 +6,7 @@ import 'package:terminasks/ui/backup/panel/backups_status.dart';
 import 'package:terminasks/ui/backup/panel/backups_status_values.dart';
 import 'package:terminasks/ui/backup/panel/bucket_key_form.dart';
 import 'package:terminasks/ui/backup/panel/panel_bucket.dart';
+import 'package:terminasks/ui/board/layer/panel_focus.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The top of the panel: where the copies are, and the fields of the key when
@@ -17,6 +16,7 @@ class BackupsKeySection extends StatefulWidget {
   const BackupsKeySection({
     required this.state,
     required this.today,
+    required this.isFocusTaken,
     required this.onSave,
     required this.onGiveUp,
     required this.onForget,
@@ -31,6 +31,9 @@ class BackupsKeySection extends StatefulWidget {
 
   /// The day of today.
   final Day today;
+
+  /// Whether the person took the focus to a line of the list, where it stays.
+  final bool Function() isFocusTaken;
 
   /// Saves the key that was typed; true when it was saved.
   final Future<bool> Function({
@@ -51,6 +54,8 @@ class BackupsKeySection extends StatefulWidget {
 }
 
 class _BackupsKeySectionState extends State<BackupsKeySection> {
+  final FocusNode _changeFocus = FocusNode();
+
   late StatusLines _lines = statusLines(widget.state, today: widget.today);
 
   // Whether the fields are of a key that is being changed: `trocar a chave`
@@ -60,6 +65,23 @@ class _BackupsKeySectionState extends State<BackupsKeySection> {
   // How many keys left with the panel open. Each one gets new fields: the old
   // ones would bring back with Ctrl+Z what was typed in them.
   int _forgotten = 0;
+
+  // Whether the fields were there the last time.
+  bool _hadFields = false;
+
+  bool get _hasFields {
+    final BackupsState(:bucket, :isChecking, :keyProblem) = widget.state;
+    return bucket is BucketWithoutKey ||
+        _isChanging ||
+        isChecking ||
+        keyProblem != null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _hadFields = _hasFields;
+  }
 
   @override
   void didUpdateWidget(BackupsKeySection oldWidget) {
@@ -71,18 +93,41 @@ class _BackupsKeySectionState extends State<BackupsKeySection> {
         _forgotten++;
       }
     }
+    _followFields();
+  }
+
+  @override
+  void dispose() {
+    _changeFocus.dispose();
+    super.dispose();
+  }
+
+  /// Gives the focus to `trocar a chave` when it takes the place of the fields.
+  void _followFields() {
+    final isGone = _hadFields && !_hasFields;
+    _hadFields = _hasFields;
+    if (isGone &&
+        bucketOfKey(widget.state.bucket) != null &&
+        !widget.isFocusTaken()) {
+      giveFocusInSight(_changeFocus);
+    }
+  }
+
+  void _change({required bool isChanging}) {
+    setState(() => _isChanging = isChanging);
+    _followFields();
   }
 
   void _giveUp() {
     widget.onGiveUp();
-    setState(() => _isChanging = false);
+    _change(isChanging: false);
   }
 
-  void _forget() {
+  Future<bool> _forget() {
     // What is wrong and what is on its way leave before the vault answers: the
     // fields stay, with what is typed in them.
-    setState(() => _isChanging = true);
-    unawaited(widget.onForget());
+    _change(isChanging: true);
+    return widget.onForget();
   }
 
   @override
@@ -90,20 +135,17 @@ class _BackupsKeySectionState extends State<BackupsKeySection> {
     final metrics = TerminalTheme.of(context).metrics;
     final BackupsState(:bucket, :isChecking, :keyProblem) = widget.state;
     final name = bucketOfKey(bucket);
-    final hasFields =
-        bucket is BucketWithoutKey ||
-        _isChanging ||
-        isChecking ||
-        keyProblem != null;
+    final hasFields = _hasFields;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BackupsStatus(
           lines: _lines,
+          changeFocus: _changeFocus,
           onChange: name == null || hasFields
               ? null
-              : () => setState(() => _isChanging = true),
+              : () => _change(isChanging: true),
         ),
         SizedBox(height: metrics.snap(BackupsKeySection._stateGap)),
         if (hasFields)
@@ -112,8 +154,9 @@ class _BackupsKeySectionState extends State<BackupsKeySection> {
             bucket: name,
             isChecking: isChecking,
             problem: keyProblem,
+            isFocusTaken: widget.isFocusTaken,
             onSave: widget.onSave,
-            onSaved: () => setState(() => _isChanging = false),
+            onSaved: () => _change(isChanging: false),
             onCancel: _giveUp,
             onForget: _forget,
           ),

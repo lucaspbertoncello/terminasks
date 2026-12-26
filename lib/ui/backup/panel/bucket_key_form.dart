@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/backup/bucket_key.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/backup/panel/bucket_key_field_line.dart';
+import 'package:terminasks/ui/backup/panel/bucket_key_focus.dart';
 import 'package:terminasks/ui/backup/panel/bucket_key_foot.dart';
 import 'package:terminasks/ui/backup/panel/bucket_key_texts.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
@@ -20,6 +21,7 @@ class BucketKeyForm extends StatefulWidget {
     required this.bucket,
     required this.isChecking,
     required this.problem,
+    required this.isFocusTaken,
     required this.onSave,
     required this.onSaved,
     required this.onCancel,
@@ -37,6 +39,9 @@ class BucketKeyForm extends StatefulWidget {
   /// Why the vault is not as it was asked; null when nothing is wrong.
   final KeyProblem? problem;
 
+  /// Whether the person took the focus to a line of the list, where it stays.
+  final bool Function() isFocusTaken;
+
   /// Saves the key of these texts; true when it was saved.
   final Future<bool> Function({
     required String bucket,
@@ -51,8 +56,8 @@ class BucketKeyForm extends StatefulWidget {
   /// Hears `cancelar`.
   final VoidCallback onCancel;
 
-  /// Hears `esquecer`.
-  final VoidCallback onForget;
+  /// Forgets the key; true when it left the vault.
+  final Future<bool> Function() onForget;
 
   @override
   State<BucketKeyForm> createState() => _BucketKeyFormState();
@@ -66,15 +71,17 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
   static const double _footTop = 4;
 
   final BucketKeyTexts _typed = BucketKeyTexts();
+  late final BucketKeyFocus _focus = BucketKeyFocus(
+    isTaken: () => widget.isFocusTaken(),
+  );
 
   @override
   void initState() {
     super.initState();
-    _typed
-      ..writeBucket(widget.bucket)
-      ..goTo(
-        widget.problem?.field ?? _typed.firstEmpty ?? BucketKeyField.bucket,
-      );
+    _typed.writeBucket(widget.bucket);
+    _focus.goTo(
+      widget.problem?.field ?? _typed.firstEmpty ?? BucketKeyField.bucket,
+    );
   }
 
   @override
@@ -91,18 +98,19 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
   @override
   void dispose() {
     _typed.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   void _goToProblem() {
-    if (widget.problem?.field case final field?) {
-      _typed.goTo(field);
+    if (widget.problem case final problem?) {
+      unawaited(_focus.goToProblem(problem));
     }
   }
 
   /// Enter has just let the focus of [field] go.
   void _enter(BucketKeyField field) {
-    _typed.focusOf(field).requestFocus();
+    _focus.of(field).requestFocus();
     unawaited(_save());
   }
 
@@ -110,6 +118,7 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
     if (widget.isChecking) {
       return;
     }
+    _focus.askToSave();
     final isSaved = await widget.onSave(
       bucket: _typed.textOf(BucketKeyField.bucket).text,
       id: _typed.textOf(BucketKeyField.id).text,
@@ -123,6 +132,14 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
       widget.onSaved();
     } else {
       // The same thing may be wrong as before, which changes nothing above.
+      _goToProblem();
+    }
+  }
+
+  Future<void> _forget() async {
+    _focus.askToForget();
+    final isForgotten = await widget.onForget();
+    if (mounted && !isForgotten) {
       _goToProblem();
     }
   }
@@ -155,7 +172,7 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
               BucketKeyFieldLine(
                 field: field,
                 controller: _typed.textOf(field),
-                focusNode: _typed.focusOf(field),
+                focusNode: _focus.of(field),
                 onSubmitted: () => _enter(field),
               ),
             Padding(
@@ -164,7 +181,8 @@ class _BucketKeyFormState extends State<BucketKeyForm> {
                 isChanging: widget.bucket != null,
                 isChecking: widget.isChecking,
                 problem: widget.problem?.text,
-                onForget: widget.onForget,
+                focus: _focus,
+                onForget: _forget,
                 onCancel: widget.onCancel,
                 onSave: _save,
               ),

@@ -30,6 +30,8 @@ void main() {
     expect(mode(), AppMode.insert);
     layers.open(const RoutineListLayer());
     expect(mode(), AppMode.insert);
+    layers.open(const BackupsLayer());
+    expect(mode(), AppMode.insert);
     layers.open(const CommandLineLayer());
     expect(mode(), AppMode.command);
     layers.open(const MonthCalendarLayer());

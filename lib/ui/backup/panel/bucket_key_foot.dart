@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/backup/panel/bucket_key_focus.dart';
 import 'package:terminasks/ui/backup/panel/reason_sentence.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -12,6 +13,7 @@ class BucketKeyFoot extends StatelessWidget {
     required this.isChanging,
     required this.isChecking,
     required this.problem,
+    required this.focus,
     required this.onForget,
     required this.onCancel,
     required this.onSave,
@@ -27,6 +29,9 @@ class BucketKeyFoot extends StatelessWidget {
   /// Why the vault is not as it was asked, without a period; null when nothing
   /// is wrong.
   final String? problem;
+
+  /// Where the focus of `esquecer` and of `guardar` goes.
+  final BucketKeyFocus focus;
 
   /// Hears `esquecer`.
   final VoidCallback onForget;
@@ -66,6 +71,7 @@ class BucketKeyFoot extends StatelessWidget {
             key: const ValueKey('forget'),
             label: 'esquecer',
             kind: TerminalButtonKind.quiet,
+            focusNode: focus.forget,
             onPressed: onForget,
           ),
           TerminalButton(
@@ -74,11 +80,17 @@ class BucketKeyFoot extends StatelessWidget {
             onPressed: isChecking ? null : onCancel,
           ),
         ],
-        TerminalButton(
-          key: const ValueKey('save'),
-          label: 'guardar',
-          kind: TerminalButtonKind.primary,
-          onPressed: isChecking ? null : onSave,
+        Focus(
+          focusNode: focus.waiting,
+          skipTraversal: true,
+          includeSemantics: false,
+          child: TerminalButton(
+            key: const ValueKey('save'),
+            label: 'guardar',
+            kind: TerminalButtonKind.primary,
+            focusNode: focus.save,
+            onPressed: isChecking ? null : onSave,
+          ),
         ),
       ],
     );

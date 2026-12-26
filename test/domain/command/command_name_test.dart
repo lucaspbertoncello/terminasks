@@ -6,8 +6,8 @@ import '../../support/oracle/oracle_commands.dart';
 void main() {
   final today = oracleCommands();
 
-  test('there are the 12 commands of today app, in its order', () {
-    expect(today, hasLength(12));
+  test('there are the 13 commands that were measured, in their order', () {
+    expect(today, hasLength(13));
     expect(
       [for (final name in CommandName.values) name.code],
       [for (final command in today) command.code],
@@ -43,6 +43,16 @@ void main() {
 
   test('the commands that start with a word come in their order', () {
     expect(commandsStartingWith('F'), [CommandName.routines, CommandName.font]);
+  });
+
+  test('`copia` is a whole name, and with `c` alone the categories win', () {
+    expect(commandNamed('cópia'), CommandName.backup);
+    expect(commandNamed('co'), CommandName.backup);
+    expect(commandNamed('copias'), isNull);
+    expect(commandsStartingWith('c'), [
+      CommandName.categories,
+      CommandName.backup,
+    ]);
   });
 
   test('every command starts with nothing', () {

@@ -6,7 +6,6 @@ import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/backup/backups_provider.dart';
 import 'package:terminasks/ui/backup/backups_state.dart';
-import 'package:terminasks/ui/backup/restore_backup_provider.dart';
 import 'package:terminasks/ui/font/initial_font_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/tone/initial_tone_provider.dart';
@@ -19,6 +18,7 @@ import '../pump/pump_until_done.dart';
 import 'backup_container.dart';
 import 'day_copies.dart';
 import 'example_key.dart';
+import 'fake_backups.dart';
 import 'vault_with.dart';
 
 /// How long the app waits to try again a copy that was not made or not sent.
@@ -26,9 +26,6 @@ const Duration backupPause = Duration(minutes: 15);
 
 /// How long the bar says that a key was saved, or forgotten.
 const Duration keyNotice = Duration(milliseconds: 2600);
-
-/// What the startup was given to restore.
-typedef HandedCopy = ({BackupCopy copy, Tone tone, AppFont font});
 
 /// The app with one task, its copies and its bucket, in the light tone and in
 /// IBM Plex Mono.
@@ -60,16 +57,10 @@ final class BackupScene {
       errors: errors,
       vault: vault,
       bucket: bucket,
+      handed: handed,
       overrides: [
         initialToneProvider.overrideWithValue(Tone.light),
         initialFontProvider.overrideWithValue(AppFont.plex),
-        restoreBackupProvider.overrideWithValue((
-          copy, {
-          required tone,
-          required font,
-        }) async {
-          handed.add((copy: copy, tone: tone, font: font));
-        }),
       ],
     );
     final scene = BackupScene._(

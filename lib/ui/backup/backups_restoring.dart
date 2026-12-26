@@ -34,8 +34,6 @@ final class BackupsRestoring {
   final BackupsState Function() _read;
   final void Function(BackupsState state) _publish;
 
-  bool _isUnderWay = false;
-
   /// Brings [copy], checks it and hands it to the startup. Why it did not is in
   /// the state, unless [isWanted] says no: then nothing is told.
   ///
@@ -44,11 +42,10 @@ final class BackupsRestoring {
     BackupCopy copy, {
     required bool Function() isWanted,
   }) async {
-    if (_isUnderWay) {
+    if (_read().isRestoring) {
       return;
     }
-    _isUnderWay = true;
-    _publish(_read().copyWith(copyProblem: () => null));
+    _publish(_read().copyWith(isRestoring: true, copyProblem: () => null));
     bool goesOn() => _ref.mounted && isWanted();
     final report = _ref.read(reportErrorProvider);
     try {
@@ -63,7 +60,9 @@ final class BackupsRestoring {
         _publish(_read().copyWith(copyProblem: () => (copy: copy, text: text)));
       }
     } finally {
-      _isUnderWay = false;
+      if (_ref.mounted) {
+        _publish(_read().copyWith(isRestoring: false));
+      }
     }
   }
 

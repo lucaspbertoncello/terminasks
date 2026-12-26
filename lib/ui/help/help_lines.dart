@@ -40,6 +40,7 @@ const List<HelpLine> helpLines = [
   (keys: [':ver'], text: 'trocar a visualização'),
   (keys: [':fonte'], text: 'trocar a fonte'),
   (keys: [':modo'], text: 'modo claro ou escuro'),
+  (keys: [':copia'], text: 'cópias de segurança'),
   (keys: [':ajuda'], text: 'esta ajuda'),
   (keys: ['esc'], text: 'fechar ou cancelar'),
   (keys: ['?'], text: 'esta ajuda'),
