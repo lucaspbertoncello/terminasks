@@ -1,7 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category_name.dart';
 import 'package:terminasks/ui/shared/button/terminal_button.dart';
 import 'package:terminasks/ui/shared/field_box/line_field_box.dart';
+import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -37,11 +40,23 @@ class _NewCategoryRowState extends State<NewCategoryRow> {
     super.dispose();
   }
 
+  /// The focus stays in the field, for one more: Enter and the button had taken
+  /// it away.
   Future<void> _create() async {
-    final isCreated = await widget.onCreate(_controller.text);
-    if (isCreated && mounted) {
+    widget.focusNode.requestFocus();
+    final written = _controller.text;
+    final isCreated = await widget.onCreate(written);
+    // Something else may have been written in the meantime.
+    if (isCreated && mounted && _controller.text == written) {
       _controller.clear();
     }
+  }
+
+  /// Keeps the repeats of a held Enter from the field, which would ask again.
+  KeyEventResult _stopRepeats(KeyEvent event) {
+    return event is KeyRepeatEvent && isEnter(event)
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
   }
 
   @override
@@ -63,14 +78,17 @@ class _NewCategoryRowState extends State<NewCategoryRow> {
             child: LineFieldBox.panel(
               key: const ValueKey('field'),
               focusNode: widget.focusNode,
-              child: TerminalTextField(
-                controller: _controller,
-                focusNode: widget.focusNode,
-                semanticLabel: 'Nova categoria',
-                style: typography.body.copyWith(color: colors.fg),
-                hint: 'nova categoria',
-                maxLength: maxCategoryNameLength,
-                onSubmitted: (_) => _create(),
+              child: HearKeys(
+                onKey: _stopRepeats,
+                child: TerminalTextField(
+                  controller: _controller,
+                  focusNode: widget.focusNode,
+                  semanticLabel: 'Nova categoria',
+                  style: typography.body.copyWith(color: colors.fg),
+                  hint: 'nova categoria',
+                  maxLength: maxCategoryNameLength,
+                  onSubmitted: (_) => _create(),
+                ),
               ),
             ),
           ),

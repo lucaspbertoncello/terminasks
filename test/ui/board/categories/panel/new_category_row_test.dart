@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,4 +46,20 @@ void main() {
       });
     }
   }
+
+  testWidgets('what is written while a category is created stays', (
+    tester,
+  ) async {
+    final answer = Completer<bool>();
+    final log = await pumpLoggedPanel(tester, create: (_) => answer.future);
+    await writeIn(tester, panelPart('field'), 'Quintal');
+    await pressEnterInField(tester);
+    await writeIn(tester, panelPart('field'), 'Rua');
+
+    answer.complete(true);
+    await tester.pumpAndSettle();
+
+    expect(log, ['create Quintal']);
+    expect(textIn(tester, panelPart('field')), 'Rua');
+  });
 }

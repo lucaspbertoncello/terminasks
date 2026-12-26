@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
+import 'package:terminasks/ui/board/categories/panel/categories_focus.dart';
 import 'package:terminasks/ui/board/categories/panel/category_row.dart';
-import 'package:terminasks/ui/board/categories/panel/category_row_focus.dart';
 import 'package:terminasks/ui/board/categories/panel/new_category_row.dart';
 import 'package:terminasks/ui/shared/panel/panel_box.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -51,46 +51,93 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
   static const double _rowGap = 8;
   static const double _listGap = 14;
 
-  final Map<String, CategoryRowFocus> _rows = {};
-  final FocusNode _newName = FocusNode();
+  final CategoriesFocus _focus = CategoriesFocus();
 
   // The only question that may be open.
   ({String id, bool isUsed})? _question;
 
+  // The last category asked about, until it is known whether it is used.
+  String? _asked;
+
+  @override
+  void initState() {
+    super.initState();
+    // The focus arrives when the field is on the screen.
+    final first = widget.categories.firstOrNull;
+    (first == null ? _focus.newName : _focus.of(first.id).name).requestFocus();
+  }
+
   @override
   void didUpdateWidget(CategoriesPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final ids = {for (final category in widget.categories) category.id};
-    for (final id in _rows.keys.toList()) {
-      if (ids.contains(id)) {
+    final CategoriesPanel(categories: before) = oldWidget;
+    final left = widget.categories;
+    if (_focus.newName.hasFocus && left.length != before.length) {
+      _focus.keepInSight(_focus.newName);
+    }
+    for (final Category(:id) in before) {
+      if (left.any((category) => category.id == id)) {
         continue;
       }
-      final gone = _rows.remove(id);
-      // Its line is still on the screen until this frame ends.
-      WidgetsBinding.instance.addPostFrameCallback((_) => gone?.dispose());
+      _passFocusOf(id, () => _focus.heirOf(id, before: before, left: left));
+      if (_question?.id == id) {
+        _question = null;
+      }
+      _focus.forget(id);
     }
   }
 
   @override
   void dispose() {
-    for (final row in _rows.values) {
-      row.dispose();
-    }
-    _newName.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   Future<void> _ask(String id) async {
+    if (_asked == id) {
+      return;
+    }
+    _asked = id;
     final isUsed = await widget.onAsk(id);
-    if (mounted) {
+    // Another one was asked about later, or this one was answered already.
+    if (!mounted || _asked != id) {
+      return;
+    }
+    _asked = null;
+    if (widget.categories.any((category) => category.id == id)) {
       setState(() => _question = (id: id, isUsed: isUsed));
+      _focus.give(_focus.of(id).keep);
     }
   }
 
+  void _keep(String id) {
+    setState(() => _question = null);
+    _focus.give(_focus.of(id).delete);
+  }
+
   Future<void> _delete(String id) async {
-    await widget.onDelete(id);
-    if (mounted && _question?.id == id) {
-      setState(() => _question = null);
+    final isDeleted = await widget.onDelete(id);
+    // The line may be gone by now, and its question with it.
+    if (!mounted || _question?.id != id) {
+      return;
+    }
+    final categories = widget.categories;
+    _passFocusOf(
+      id,
+      () => isDeleted
+          ? _focus.heirOf(id, before: categories, left: categories)
+          : _focus.of(id).delete,
+    );
+    setState(() => _question = null);
+  }
+
+  /// Gives the focus of the line [id] to who [findHeir] finds, unless it is
+  /// somewhere else by now. A click on `excluir` of the question leaves it
+  /// nowhere.
+  void _passFocusOf(String id, FocusNode Function() findHeir) {
+    final isOfQuestion = _question?.id == id && _focus.isNowhere;
+    if (isOfQuestion || _focus.isIn(id)) {
+      _focus.give(findHeir());
     }
   }
 
@@ -121,7 +168,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
                   CategoryRow(
                     key: ValueKey('category:${category.id}'),
                     category: category,
-                    focus: _rows.putIfAbsent(category.id, CategoryRowFocus.new),
+                    focus: _focus.of(category.id),
                     isUsed: _question?.id == category.id
                         ? _question?.isUsed
                         : null,
@@ -129,12 +176,12 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
                     onRecolor: (color) => widget.onRecolor(category.id, color),
                     onAsk: () => _ask(category.id),
                     onDelete: () => _delete(category.id),
-                    onKeep: () => setState(() => _question = null),
+                    onKeep: () => _keep(category.id),
                   ),
               ],
             ),
           SizedBox(height: metrics.snap(_listGap)),
-          NewCategoryRow(focusNode: _newName, onCreate: widget.onCreate),
+          NewCategoryRow(focusNode: _focus.newName, onCreate: widget.onCreate),
         ],
       ),
     );

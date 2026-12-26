@@ -3,8 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/layer/layer_ground.dart';
 import 'package:terminasks/ui/board/layer/layer_transition.dart';
 
-/// What the form and the help have around their box: the dark ground, the way
-/// in and out, and the focus, which hears the keys also with no field focused.
+/// What the form, the help and the panels have around their box: the dark
+/// ground, the way in and out, and the focus, which hears the keys also with no
+/// field focused.
 ///
 /// While it shows, the screen reader finds nothing behind it. On its way out it
 /// is only a drawing: it takes no key, no mouse and no focus.
@@ -21,6 +22,9 @@ class LayerFrame extends StatelessWidget {
     this.onGone,
     super.key,
   });
+
+  /// The [way] of the help and of the panels.
+  static const double panelWay = 8;
 
   /// How long the box takes to arrive.
   final Duration arrival;

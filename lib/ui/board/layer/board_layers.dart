@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/board/categories/panel/categories_panel_view.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
@@ -16,7 +17,8 @@ import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// The form and the help over the board, each over its dark ground.
+/// The form, the help and the panels over the board, each over its dark
+/// ground.
 ///
 /// It fills the window. The calendar is not here: it hangs from the date.
 class BoardLayers extends ConsumerStatefulWidget {
@@ -85,6 +87,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         onGone: () => setState(() => _leaving.remove(shown)),
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
+      CategoriesLayer() => CategoriesPanelView(onClose: () => _close(shown)),
       MonthCalendarLayer() || DeleteQuestionLayer() => const SizedBox.shrink(),
     };
   }
@@ -120,7 +123,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         TerminalTheme.of(context).motion.backdropOut > Duration.zero;
     final left = _open;
     setState(() {
-      // The help goes at once.
+      // The help and the panels go at once.
       if (left != null && left.layer is TaskFormLayer && takesTime) {
         _leaving.add(left);
       }
@@ -146,6 +149,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       // These two open from the list of the routines, which is closed by then.
       case TaskFormLayer(target: NewTaskTarget() || RoutineTarget()):
       case HelpLayer():
+      case CategoriesLayer():
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));
         }

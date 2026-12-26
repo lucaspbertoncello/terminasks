@@ -39,8 +39,8 @@ class CategoryRow extends StatelessWidget {
   /// nothing is asked.
   final bool? isUsed;
 
-  /// Hears Enter on the name, with what is written.
-  final ValueChanged<String> onRename;
+  /// Gives the category another name; false when it was refused.
+  final Future<bool> Function(String name) onRename;
 
   /// Hears the color that is chosen.
   final ValueChanged<CategoryColor> onRecolor;
@@ -60,47 +60,54 @@ class CategoryRow extends StatelessWidget {
     final height = metrics.snap(LineFieldBox.panelHeight);
     final gap = SizedBox(width: metrics.snap(_gap * metrics.bodyCharacter));
     final isUsed = this.isUsed;
-    return SizedBox(
-      height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: CategoryNameField(
-              name: category.name,
-              focusNode: focus.name,
-              onSubmitted: onRename,
-            ),
-          ),
-          gap,
-          if (isUsed == null) ...[
-            WholeMiddle(
-              child: CategoryColors(
+    return Focus(
+      focusNode: focus.line,
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: CategoryNameField(
                 name: category.name,
-                value: category.color,
-                onChanged: onRecolor,
+                focusNode: focus.name,
+                onRename: onRename,
               ),
             ),
             gap,
-            WholeMiddle(
-              child: TerminalButton(
-                key: const ValueKey('delete'),
-                label: 'excluir',
-                kind: TerminalButtonKind.quiet,
-                focusNode: focus.delete,
-                onPressed: onAsk,
+            if (isUsed == null) ...[
+              WholeMiddle(
+                child: CategoryColors(
+                  name: category.name,
+                  value: category.color,
+                  onChanged: onRecolor,
+                ),
               ),
-            ),
-          ] else
-            WholeMiddle(
-              child: CategoryQuestion(
-                isUsed: isUsed,
-                keepFocus: focus.keep,
-                onDelete: onDelete,
-                onKeep: onKeep,
+              gap,
+              WholeMiddle(
+                child: TerminalButton(
+                  key: const ValueKey('delete'),
+                  label: 'excluir',
+                  semanticLabel: 'Excluir ${category.name}',
+                  kind: TerminalButtonKind.quiet,
+                  focusNode: focus.delete,
+                  onPressed: onAsk,
+                ),
               ),
-            ),
-        ],
+            ] else
+              WholeMiddle(
+                child: CategoryQuestion(
+                  isUsed: isUsed,
+                  keepFocus: focus.keep,
+                  onDelete: onDelete,
+                  onKeep: onKeep,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

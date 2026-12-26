@@ -7,6 +7,7 @@ import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/opacity_around.dart';
 import '../../../support/platform/on_windows.dart';
+import '../../../support/pump/pump_categories_panel.dart';
 import '../../../support/pump/pump_day.dart';
 import '../../../support/pump/pump_layers.dart';
 
@@ -21,50 +22,55 @@ void _reduceMotion(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the box of the help comes from 8 px below in 260 ms, over a '
-      'ground that is there at once', (tester) async {
-    await pumpDay(tester);
-    layersOf(tester).open(const HelpLayer());
-    await tester.pump();
-    final start = tester.getRect(helpBox);
-    expect(_ground(tester), _scrim);
-    expect(opacityAround(tester, helpBox), 0);
+  for (final (name, layer, box) in [
+    ('help', const HelpLayer(), helpBox),
+    ('categories', const CategoriesLayer(), categoriesBox),
+  ]) {
+    testWidgets('the box of the $name comes from 8 px below in 260 ms, over a '
+        'ground that is there at once', (tester) async {
+      await pumpDay(tester);
+      layersOf(tester).open(layer);
+      await tester.pump();
+      final start = tester.getRect(box);
+      expect(_ground(tester), _scrim);
+      expect(opacityAround(tester, box), 0);
 
-    await tester.pump(const Duration(milliseconds: 130));
-    final gone = const Cubic(0.16, 1, 0.3, 1).transform(0.5);
-    final middle = tester.getRect(helpBox);
-    expect(
-      opacityAround(tester, helpBox),
-      moreOrLessEquals(gone, epsilon: 0.001),
-    );
-    await tester.pump(const Duration(milliseconds: 120));
-    expect(opacityAround(tester, helpBox), lessThan(1));
-    await tester.pump(const Duration(milliseconds: 10));
-    expect(opacityAround(tester, helpBox), 1);
+      await tester.pump(const Duration(milliseconds: 130));
+      final gone = const Cubic(0.16, 1, 0.3, 1).transform(0.5);
+      final middle = tester.getRect(box);
+      expect(
+        opacityAround(tester, box),
+        moreOrLessEquals(gone, epsilon: 0.001),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(opacityAround(tester, box), lessThan(1));
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(opacityAround(tester, box), 1);
 
-    final place = tester.getRect(helpBox);
-    expect(start.width, moreOrLessEquals(place.width * 0.985, epsilon: 0.01));
-    expect(
-      start.center.dy - place.center.dy,
-      moreOrLessEquals(8, epsilon: 0.01),
-    );
-    expect(
-      middle.center.dy - place.center.dy,
-      moreOrLessEquals(8 * (1 - gone), epsilon: 0.01),
-    );
-  }, variant: onWindows);
+      final place = tester.getRect(box);
+      expect(start.width, moreOrLessEquals(place.width * 0.985, epsilon: 0.01));
+      expect(
+        start.center.dy - place.center.dy,
+        moreOrLessEquals(8, epsilon: 0.01),
+      );
+      expect(
+        middle.center.dy - place.center.dy,
+        moreOrLessEquals(8 * (1 - gone), epsilon: 0.01),
+      );
+    }, variant: onWindows);
 
-  testWidgets('the help leaves at once, with its ground', (tester) async {
-    await pumpDay(tester);
-    layersOf(tester).open(const HelpLayer());
-    await settleLayer(tester);
+    testWidgets('the $name leaves at once, with its ground', (tester) async {
+      await pumpDay(tester);
+      layersOf(tester).open(layer);
+      await settleLayer(tester);
 
-    layersOf(tester).close();
-    await tester.pump();
+      layersOf(tester).close();
+      await tester.pump();
 
-    expect(helpBox, findsNothing);
-    expect(backdrop, findsNothing);
-  }, variant: onWindows);
+      expect(box, findsNothing);
+      expect(backdrop, findsNothing);
+    }, variant: onWindows);
+  }
 
   for (final (name, layer, box) in [
     ('form', const TaskFormLayer(NewTaskTarget()), formBox),
