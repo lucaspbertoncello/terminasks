@@ -76,8 +76,8 @@ void main() {
     ('measure:hours', const HeatChoice(measure: HeatMeasure.hours)),
     ('unit:year', const HeatChoice(unit: HeatUnit.year)),
   ]) {
-    testWidgets('a click on $part changes the choice and the map, without a '
-        'sound', (tester) async {
+    testWidgets('a click on $part changes the choice and the map, and is '
+        'heard, also when it is already chosen', (tester) async {
       final sounds = RecordedSounds();
       final container = await _pumpHouse(tester, sounds: sounds);
 
@@ -86,7 +86,11 @@ void main() {
       expect(container.read(heatChoiceProvider), choice);
       expect(heatmapOnScreen(tester)?.choice, choice);
       expect(toolsOnScreen(tester).choice, choice);
-      expect(sounds.asked, isEmpty);
+      expect(sounds.asked, [AppSound.tick]);
+
+      await clickInHeatmap(tester, toolsPart(part));
+      expect(container.read(heatChoiceProvider), choice);
+      expect(sounds.asked, [AppSound.tick, AppSound.tick]);
     });
   }
 
@@ -109,12 +113,18 @@ void main() {
     await clickOn(tester, filterOption(0));
     await tester.pump();
     expect(_doneOnScreen(tester), '1');
-    expect(sounds.asked, [AppSound.open]);
+    expect(sounds.asked, [AppSound.open, AppSound.tick, AppSound.tick]);
+
+    // Also when every category already counts.
+    await clickOn(tester, filterOption(0));
+    await tester.pump();
+    expect(sounds.asked.skip(3), [AppSound.tick]);
 
     await clickOn(tester, toolsPart('categories'));
     await tester.pump(_listMotion);
     expect(container.read(openFacetProvider), isNull);
     expect(filterList, findsNothing);
+    expect(sounds.asked, hasLength(4));
   });
 
   testWidgets('a chosen category that is deleted leaves the map and the '

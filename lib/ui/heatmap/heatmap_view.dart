@@ -13,6 +13,8 @@ import 'package:terminasks/ui/heatmap/heat_choice_provider.dart';
 import 'package:terminasks/ui/heatmap/heatmap_focus_provider.dart';
 import 'package:terminasks/ui/heatmap/heatmap_pane.dart';
 import 'package:terminasks/ui/heatmap/heatmap_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
@@ -24,6 +26,9 @@ typedef _ShownHeatmap = ({Heatmap heatmap, List<Category> categories});
 /// While another year does not arrive from the database, and after a failure,
 /// the whole of it goes on showing the last map that was read. It still
 /// answers, about the day that is open and what is chosen by then.
+///
+/// It plays what a press does here and nobody else tells: another day, another
+/// view and the list that opens are already heard.
 class HeatmapView extends ConsumerStatefulWidget {
   /// Creates the heatmap, which fills its room.
   const HeatmapView({super.key});
@@ -39,9 +44,6 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
   _ShownHeatmap? _shown;
 
   bool _hasFailed = false;
-
-  // Only for what the person does: the build watches what it shows.
-  HeatChoiceNotifier get _choice => ref.read(heatChoiceProvider.notifier);
 
   @override
   void initState() {
@@ -73,10 +75,12 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
         gridFocusNode: ref.watch(heatmapFocusProvider),
         onOpenFacet: _openFacet,
         onStepYear: _stepYear,
-        onMeasure: (measure) => _choice.chooseMeasure(measure),
-        onUnit: (unit) => _choice.chooseUnit(unit),
-        onToggleCategory: (code) => _choice.toggleCategory(code),
-        onClearCategories: () => _choice.clearCategories(),
+        onMeasure: (measure) =>
+            _choose((choice) => choice.chooseMeasure(measure)),
+        onUnit: (unit) => _choose((choice) => choice.chooseUnit(unit)),
+        onToggleCategory: (code) =>
+            _choose((choice) => choice.toggleCategory(code)),
+        onClearCategories: () => _choose((choice) => choice.clearCategories()),
         onChooseMonth: _chooseMonth,
         onOpenDay: _openDay,
         onOpenBoard: () => ref.read(viewProvider.notifier).show(AppView.board),
@@ -109,24 +113,29 @@ class _HeatmapViewState extends ConsumerState<HeatmapView> {
     openFacet.open(facet.facet, isByKeyboard: facet.isByKeyboard);
   }
 
+  /// Does [change] to what is chosen. It is heard also when nothing changes.
+  void _choose(void Function(HeatChoiceNotifier choice) change) {
+    change(ref.read(heatChoiceProvider.notifier));
+    _tick();
+  }
+
   /// Opens the same day [years] away from the open one, which may already be of
-  /// another year than the map.
+  /// another year than the map. Out of the years there are, it is only heard.
   void _stepYear(int years) {
     final day = ref.read(openDayProvider);
     final there = sameDayInYear(day, year: day.year + years);
-    if (there != null) {
-      _openDay(there);
-    }
+    there == null ? _tick() : _openDay(there);
   }
 
   /// Chooses the month that starts on [first], without leaving the open day
   /// when it is of that month.
   void _chooseMonth(Day first) {
-    _choice.chooseUnit(HeatUnit.month);
-    if (ref.read(openDayProvider).monthStart != first) {
-      _openDay(first);
-    }
+    ref.read(heatChoiceProvider.notifier).chooseUnit(HeatUnit.month);
+    final isOpen = ref.read(openDayProvider).monthStart == first;
+    isOpen ? _tick() : _openDay(first);
   }
+
+  void _tick() => ref.read(playSoundProvider)(AppSound.tick);
 
   void _openDay(Day day) => ref.read(openDayProvider.notifier).open(day);
 }

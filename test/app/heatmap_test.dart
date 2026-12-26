@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/tasks/tasks_repository_provider.dart';
-import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/heatmap/heat_unit.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
@@ -10,13 +9,12 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
+import '../support/heatmap/heatmap_keys.dart';
 import '../support/input/click_on.dart';
 import '../support/input/focus_task.dart';
 import '../support/input/is_with_frame.dart';
-import '../support/input/press_character.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
@@ -27,16 +25,7 @@ import '../support/pump/pump_heatmap_tools.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_notes.dart';
 import '../support/pump/pump_until_done.dart';
-import '../support/sound/recorded_sounds.dart';
 import '../support/tasks/sample_task.dart';
-
-final Day _wednesday = Day(2026, 5, 13);
-
-/// Presses the key that writes [character], and waits for what it changes.
-Future<void> _press(WidgetTester tester, String character) async {
-  await pressCharacter(tester, character);
-  await settleLayer(tester);
-}
 
 void main() {
   testWidgets('V lets the selected task and its focus go', (tester) async {
@@ -44,7 +33,7 @@ void main() {
     await focusTask(tester, 't1');
     expect(container.read(selectedTaskProvider), 't1');
 
-    await _press(tester, 'V');
+    await pressInApp(tester, writes('V'));
 
     expect(container.read(viewProvider), AppView.heatmap);
     expect(heatmapBox, findsOneWidget);
@@ -56,13 +45,13 @@ void main() {
       'nothing', (tester) async {
     final container = await pumpDay(tester, tasks: [sampleTask()]);
     await focusTask(tester, 't1');
-    await _press(tester, 'd');
+    await pressInApp(tester, writes('d'));
     expect(container.read(openLayerProvider), isNotNull);
 
     container.read(viewProvider.notifier).show(AppView.heatmap);
     await settleLayer(tester);
     expect(container.read(openLayerProvider), isNull);
-    await _press(tester, 's');
+    await pressInApp(tester, writes('s'));
 
     final task = await pumpUntilDone(
       tester,
@@ -74,10 +63,10 @@ void main() {
   testWidgets('the list of a filter of the board is not open on the heatmap, '
       'nor the one of the heatmap on the board', (tester) async {
     final container = await pumpDay(tester, tasks: [sampleTask()]);
-    await _press(tester, 'f');
+    await pressInApp(tester, writes('f'));
     expect(filterList, findsOneWidget);
 
-    await _press(tester, 'V');
+    await pressInApp(tester, writes('V'));
     expect(container.read(viewProvider), AppView.heatmap);
     expect(filterList, findsNothing);
 
@@ -99,39 +88,35 @@ void main() {
       tester,
       tasks: [
         sampleTask().copyWith(
-          day: _wednesday,
-          dueDay: _wednesday,
+          day: mapWednesday,
+          dueDay: mapWednesday,
           status: TaskStatus.done,
-          doneOnDay: () => _wednesday,
+          doneOnDay: () => mapWednesday,
         ),
       ],
       overrides: [opensOnHeatmap],
     );
-    await clickOnDay(tester, _wednesday);
+    await clickOnDay(tester, mapWednesday);
 
     await clickOn(tester, detailPart('openBoard'));
     await settleLayer(tester);
 
     expect(container.read(viewProvider), AppView.board);
-    expect(container.read(openDayProvider), _wednesday);
+    expect(container.read(openDayProvider), mapWednesday);
     expect(heatmapBox, findsNothing);
     expect(cardPart('t1'), findsOneWidget);
   }, variant: onWindows);
 
-  testWidgets('no task is selected by the keys, which are heard as in the '
-      'agenda, and the ones of a task do nothing', (tester) async {
-    final sounds = RecordedSounds();
+  testWidgets('no task is selected by the keys, and the ones of a task do '
+      'nothing to it', (tester) async {
     final container = await pumpDay(
       tester,
       tasks: [sampleTask()],
-      playSound: sounds.play,
       overrides: [opensOnHeatmap],
     );
 
-    await _press(tester, 'j');
-    expect(sounds.asked, [AppSound.tick]);
-    for (final character in ['x', 'd', 'e']) {
-      await _press(tester, character);
+    for (final character in ['j', 'x', 'L', 'd']) {
+      await pressInApp(tester, writes(character));
     }
 
     expect(container.read(selectedTaskProvider), isNull);
@@ -148,13 +133,13 @@ void main() {
     await pumpNotes(tester, isOpen: false, overrides: [opensOnHeatmap]);
     final box = tester.getRect(heatmapBox);
 
-    await _press(tester, 'b');
+    await pressInApp(tester, writes('b'));
     expect(notesPanel, findsOneWidget);
     expect(tester.getRect(heatmapBox), box);
 
     await tester.tapAt(blankOfPanel);
     await settleLayer(tester);
-    await _press(tester, 'b');
+    await pressInApp(tester, writes('b'));
     expect(notesPanel, findsNothing);
     expect(heatmapBox, findsOneWidget);
   }, variant: onWindows);
@@ -169,7 +154,7 @@ void main() {
     );
     final before = heatmapOnScreen(tester);
 
-    await _press(tester, 'n');
+    await pressInApp(tester, writes('n'));
     expect(formBox, findsOneWidget);
     await writeText(tester, 'Podar a roseira');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
