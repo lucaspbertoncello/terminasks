@@ -54,9 +54,13 @@ Two of the panels change what the tasks are made of. `categorias` creates, renam
 
 ## Install
 
+Uninstalling the app leaves [the data](#data-and-secrets) in its folder and, for whoever keeps copies in an S3 bucket, the key in the password vault of the system. To take the key away, press `esquecer` in the panel that `:copia` opens, before uninstalling.
+
 ### Windows
 
-Open the installer, `terminasks-<version>-windows-x64-setup.exe`. It is not signed, so the first time Windows covers it with a blue screen: click `Mais informações` and then `Executar assim mesmo`. Where Smart App Control is on, Windows 11 blocks an app that is not signed, with no exception for a single app.
+For Windows 10 or 11, on 64-bit Intel or AMD. Open the installer, `terminasks-<version>-windows-x64-setup.exe`. It is not signed, so the first time Windows covers it with a blue screen: click `Mais informações` and then `Executar assim mesmo`. Where Smart App Control is on, Windows 11 blocks an app that is not signed, with no exception for a single app.
+
+To uninstall it, use the list of apps in the settings of Windows.
 
 ### Linux
 
@@ -66,17 +70,17 @@ The package is for Ubuntu 24.04 or newer, on 64-bit Intel or AMD. In the folder 
 sudo apt install ./terminasks-<version>-linux-amd64.deb
 ```
 
-`sudo apt remove terminasks` uninstalls it. The data stays.
+`sudo apt remove terminasks` uninstalls it.
 
 ### macOS
 
-Open the image, `terminasks-<version>-macos-universal.dmg`, and drag the app onto `Applications`. It is not signed by a developer that Apple knows, so the first time macOS refuses to open it. Close that warning with `OK`, never with the button that moves the app to the trash. Then, within an hour:
+For macOS 13 or newer. Open the image, `terminasks-<version>-macos-universal.dmg`, and drag the app onto `Applications`. It is not signed by a developer that Apple knows, so the first time macOS refuses to open it. Close that warning with `OK`, never with the button that moves the app to the trash. Then, within an hour:
 
 1. Open the Apple menu, `Ajustes do Sistema`, `Privacidade e Segurança`, and go down to `Segurança`.
 2. Click `Abrir`, and then `Abrir Mesmo Assim`.
 3. Type the password of the computer and click `OK`.
 
-To uninstall it, move the app to the trash. The data stays.
+To uninstall it, move the app to the trash.
 
 ### Builds for tests
 
@@ -86,8 +90,12 @@ The published versions are in [the releases](../../releases). While that page is
 
 - Flutter 3.50.4 (stable channel), exactly: `pubspec.yaml` pins it, and the checks install the same one
 - Windows: Visual Studio with the "Desktop development with C++" workload
+- Linux: `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev`
+- macOS: Xcode
 
 ## Commands
+
+In the place of `windows`, `linux` and `macos` run the app on the other systems.
 
 ```
 flutter pub get
@@ -191,3 +199,13 @@ A published version asks GitHub, once each time it opens, whether there is a new
 Once a day, the app puts a copy of the data in `copias`, inside that folder, and keeps the 14 newest. With the key of an S3 bucket, typed in the panel that `:copia` opens, the copies go there too. When the data do not open, press `restaurar uma cópia` on the screen that says so: the chosen copy takes their place, and they stay among the copies, as `antes de restaurar`. The key stays only in the password vault of the system, never in a file, in a log or in a message, and its secret never leaves the computer: it only signs the requests.
 
 No credential, personal data or database file belongs in the code, in the tests or in the history.
+
+## Licenses of what comes with the app
+
+| What | License | Where its text is |
+| --- | --- | --- |
+| Nine of the fonts | SIL Open Font License 1.1 | `OFL.txt`, in the folder of each one in `assets/fonts/` |
+| Ubuntu Mono | Ubuntu Font Licence 1.0 | `assets/fonts/ubuntu_mono/UFL.txt` |
+| Flutter, SQLite and the other libraries | Of each one | `NOTICES.Z`, a text packed with gzip that the build writes |
+
+The installed app has all of them, in its folder `flutter_assets`.
