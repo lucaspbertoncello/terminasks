@@ -9,13 +9,16 @@ import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// What the panel of the notes shows. It lives as long as the app: closed, the
 /// panel keeps the open note and the folded folders for the next time.
 final NotifierProvider<NotesPanelNotifier, NotesPanelState> notesPanelProvider =
     NotifierProvider(NotesPanelNotifier.new);
 
-/// Opens and closes the panel, and changes what it shows.
+/// Opens and closes the panel, which is heard, and changes what it shows. A note
+/// that opens or goes is not heard here, but by who hears the click or the key.
 class NotesPanelNotifier extends Notifier<NotesPanelState> {
   // The last book that was read.
   NoteBook? _book;
@@ -59,10 +62,12 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
   /// Goes from the note back to the list.
   void back() => _show(isOpen: state.isOpen);
 
-  /// Shuts the folder [id] when it is open, and opens it when it is shut.
+  /// Shuts the folder [id] when it is open, and opens it when it is shut, which
+  /// is heard.
   void toggleFolder(String id) {
     final folded = state.foldedFolders;
     _fold(folded.contains(id) ? folded.difference({id}) : {...folded, id});
+    ref.read(playSoundProvider)(AppSound.tick);
   }
 
   /// Shows the notes of the folder [id].
@@ -113,7 +118,8 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     bool isNoteChosen = false,
     int? openings,
   }) {
-    if (state.isOpen && (!isOpen || noteId != state.noteId)) {
+    final wasOpen = state.isOpen;
+    if (wasOpen && (!isOpen || noteId != state.noteId)) {
       unawaited(ref.read(noteWritesProvider.notifier).flush());
     }
     state = NotesPanelState(
@@ -123,6 +129,9 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
       foldedFolders: state.foldedFolders,
       openings: openings ?? state.openings,
     );
+    if (isOpen != wasOpen) {
+      ref.read(playSoundProvider)(isOpen ? AppSound.open : AppSound.close);
+    }
   }
 
   void _fold(Set<String> folders) {

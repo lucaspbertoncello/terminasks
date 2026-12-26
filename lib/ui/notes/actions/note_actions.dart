@@ -7,11 +7,13 @@ import 'package:terminasks/domain/notes/note_name.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
-/// What is asked of the notes, each one in the queue of what is saved. A refusal
-/// says why in the status bar.
+/// What is asked of the notes, each one in the queue of what is saved. It is
+/// heard once it is saved, and a refusal says why in the status bar.
 class NoteActions {
   /// Creates the actions over the providers of the app.
   NoteActions(this._ref);
@@ -34,6 +36,7 @@ class NoteActions {
     try {
       return await _write(
         () => notes.add(note, folderId: folderId),
+        sound: AppSound.create,
         saved: note.id,
         refused: null,
       );
@@ -51,6 +54,7 @@ class NoteActions {
     final cleaned = cleanNoteName(name, whenEmpty: unnamedFolder);
     return _write(
       () => notes.addFolder(id: id, name: cleaned),
+      sound: AppSound.create,
       saved: id,
       refused: null,
     );
@@ -67,6 +71,7 @@ class NoteActions {
     final notes = _ref.read(notesRepositoryProvider);
     return _write(
       () => notes.renameFolder(id, name: cleaned),
+      sound: AppSound.save,
       saved: true,
       refused: false,
     );
@@ -78,6 +83,7 @@ class NoteActions {
     final notes = _ref.read(notesRepositoryProvider);
     return _write(
       () => notes.move(id, folderId: folderId),
+      sound: AppSound.tick,
       saved: true,
       refused: false,
     );
@@ -95,6 +101,7 @@ class NoteActions {
           _ref.read(noteWritesProvider.notifier).forget(id);
         }
       },
+      sound: AppSound.delete,
       saved: true,
       refused: false,
     );
@@ -104,19 +111,28 @@ class NoteActions {
   /// was refused.
   Future<bool> deleteFolder(String id) {
     final notes = _ref.read(notesRepositoryProvider);
-    return _write(() => notes.deleteFolder(id), saved: true, refused: false);
+    return _write(
+      () => notes.deleteFolder(id),
+      sound: AppSound.delete,
+      saved: true,
+      refused: false,
+    );
   }
 
-  /// Runs [write] in the queue, and gives [saved], or [refused] when the
-  /// database did not take it.
+  /// Runs [write] in the queue, plays [sound] and gives [saved], or gives
+  /// [refused] when the database did not take it.
   Future<T> _write<T>(
     Future<void> Function() write, {
+    required AppSound sound,
     required T saved,
     required T refused,
   }) async {
     final status = _ref.read(statusMessageProvider.notifier);
     try {
       await _ref.read(writeQueueProvider).run(write);
+      if (_ref.mounted) {
+        _ref.read(playSoundProvider)(sound);
+      }
       return saved;
     } on WriteFailure catch (failure) {
       if (_ref.mounted) {

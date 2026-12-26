@@ -11,6 +11,8 @@ import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/notes/text/note_typing.dart';
 import 'package:terminasks/ui/notes/text/note_void_area.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -67,6 +69,7 @@ class NoteFieldState extends ConsumerState<NoteField> {
     _typing,
     _field,
     onLinkChanged: _tellLinkChanged,
+    onBoxTurned: () => ref.read(playSoundProvider)(AppSound.tick),
   );
   late final NoteFieldKeys _keys = NoteFieldKeys(
     _actions,
@@ -175,5 +178,6 @@ class NoteFieldState extends ConsumerState<NoteField> {
           kind: StatusMessageKind.success,
           duration: _linkChangedTime,
         );
+    ref.read(playSoundProvider)(AppSound.save);
   }
 }

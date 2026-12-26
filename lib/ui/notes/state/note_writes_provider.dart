@@ -8,6 +8,8 @@ import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/state/note_write.dart';
 import 'package:terminasks/ui/notes/state/note_writes_state.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// Writes over a note what is not null.
 typedef _Write = Future<void> Function(
@@ -145,7 +147,8 @@ class NoteWritesNotifier extends Notifier<NoteWritesState> {
     }
   }
 
-  /// Shows [status], and tells it to the screen reader when it is another one.
+  /// Shows [status], and tells it to the screen reader when it is another one. A
+  /// failure is also heard: no message of the status bar says it.
   void _say(NoteSaveStatus status, {Map<String, String>? titles}) {
     // A write may end after the app let the providers go.
     if (!ref.mounted) {
@@ -155,6 +158,9 @@ class NoteWritesNotifier extends Notifier<NoteWritesState> {
     state = NoteWritesState(status: status, titles: titles ?? state.titles);
     if (isNews && status != NoteSaveStatus.none) {
       ref.read(announceProvider)(status.text);
+    }
+    if (isNews && status == NoteSaveStatus.failed) {
+      ref.read(playSoundProvider)(AppSound.error);
     }
   }
 }

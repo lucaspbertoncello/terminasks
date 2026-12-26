@@ -2,7 +2,7 @@
 
 Day-by-day kanban dressed as a terminal session. Native desktop app for Windows, Linux and macOS, built with Flutter.
 
-Status: the board, the agenda, the heatmap, the notes, the fixed tasks and the copies of the data work. The app shows the tasks of the open day in their columns, the ones of the whole week by the hour, or the year as a map of its days, with the filters and the search on the board. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen. In the agenda, the mouse also takes a block to another hour or another day, stretches it by its foot, and drags the borders of the days and the column of the hours to size them.
+Status: the board, the agenda, the heatmap, the notes, the fixed tasks and the copies of the data work. The app shows the tasks of the open day in their columns, the ones of the whole week by the hour, or the year as a map of its days, with the filters and the search on the board. The mouse and the keyboard create, edit, complete, move on and delete them, and a fixed task repeats by itself on the days of the week that are chosen. In the agenda, the mouse also takes a block to another hour or another day, stretches it by its foot, and drags the borders of the days and the column of the hours to size them. Short sounds answer what is done and what could not be done.
 
 ## Keys
 

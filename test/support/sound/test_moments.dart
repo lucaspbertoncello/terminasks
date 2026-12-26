@@ -53,7 +53,7 @@ void testMoments(String group, MomentSteps steps) {
       final sounds = RecordedSounds();
       await step.open(tester, sounds);
 
-      expect(await _soundsOf(step, tester, sounds), today[name]);
+      expect(await soundsOf(step, tester, sounds), today[name]);
     }, variant: onWindows);
   }
 }
@@ -74,15 +74,27 @@ void testMomentsInARow(String group, MomentSteps steps) {
 
     final heard = {
       for (final MapEntry(key: name, value: step) in steps.entries)
-        name: await _soundsOf(step, tester, sounds),
+        name: await soundsOf(step, tester, sounds),
     };
 
     expect(heard, {for (final name in steps.keys) name: today[name]});
   }, variant: onWindows);
 }
 
-/// What [step] asks for, once what leads to it is over.
-Future<List<AppSound>> _soundsOf(
+/// What [act] asks for in the app that is on the screen and whose sounds go to
+/// [sounds], once [before] is over.
+Future<List<AppSound>> heardOn(
+  WidgetTester tester,
+  RecordedSounds sounds,
+  MomentAct act, {
+  MomentAct? before,
+}) {
+  return soundsOf(MomentStep(act, before: before), tester, sounds);
+}
+
+/// What [step] asks for in the app that is on the screen, once what leads to it
+/// is over.
+Future<List<AppSound>> soundsOf(
   MomentStep step,
   WidgetTester tester,
   RecordedSounds sounds,

@@ -8,6 +8,7 @@ import 'package:terminasks/data/notes/notes_repository_provider.dart';
 import 'package:terminasks/ui/notes/panel/note_save_status.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/fill_notes.dart';
 import '../database/sample_rows.dart';
@@ -16,11 +17,18 @@ import '../fakes/recorded_errors.dart';
 import '../fakes/watched_notes_repository.dart';
 import '../look/notes_scene.dart';
 import '../pump/pump_day.dart';
+import '../sound/recorded_sounds.dart';
 
 /// The saving of the notes without a screen, over a database in memory that has
 /// those of [notesScene]. The clock is the one of the test.
 final class NoteWritesScene {
-  NoteWritesScene._(this._tester, this.container, this.announced, this.errors);
+  NoteWritesScene._(
+    this._tester,
+    this.container,
+    this.announced,
+    this.errors,
+    this.sounds,
+  );
 
   /// Creates the scene.
   static Future<NoteWritesScene> of(WidgetTester tester) async {
@@ -32,6 +40,7 @@ final class NoteWritesScene {
     );
     final announced = <String>[];
     final errors = RecordedErrors();
+    final sounds = RecordedSounds();
     final container = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
@@ -39,10 +48,11 @@ final class NoteWritesScene {
         readNowProvider.overrideWithValue(() => notes.now),
         announceProvider.overrideWithValue(announced.add),
         reportErrorProvider.overrideWithValue(errors.report),
+        soundPlayerProvider.overrideWithValue(sounds.play),
         watchedNotesRepository(),
       ],
     );
-    return NoteWritesScene._(tester, container, announced, errors);
+    return NoteWritesScene._(tester, container, announced, errors, sounds);
   }
 
   final WidgetTester _tester;
@@ -55,6 +65,9 @@ final class NoteWritesScene {
 
   /// What was told to the log.
   final RecordedErrors errors;
+
+  /// The sounds that were asked for.
+  final RecordedSounds sounds;
 
   /// Who saves the notes.
   NoteWritesNotifier get writes => container.read(noteWritesProvider.notifier);

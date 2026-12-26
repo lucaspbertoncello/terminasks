@@ -2,6 +2,12 @@ import 'package:terminasks/ui/sound/app_sound.dart';
 
 import '../oracle/oracle_file.dart';
 
+/// The groups of moments that were measured in today's app.
+Set<String> soundGroups() {
+  final measured = readOracleFile('sound_moments.json') as Map<String, Object?>;
+  return measured.keys.toSet();
+}
+
 /// What today's app plays in each moment of [group], by the name of the moment.
 ///
 /// Throws an [ArgumentError] when the group was not measured.

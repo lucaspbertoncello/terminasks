@@ -15,6 +15,8 @@ import 'package:terminasks/ui/notes/panel/open_new_note.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// What the list on the screen does with what is asked of it. The focus moves
 /// before a row leaves: what has it cannot leave the screen with it.
@@ -33,7 +35,10 @@ class ViewListActions implements NotesListActions {
   NoteBook get _book => _ref.read(lastBookProvider) ?? NoteBook.empty;
 
   @override
-  void openNote(String id) => _panel.openNote(id);
+  void openNote(String id) {
+    _ref.read(playSoundProvider)(AppSound.navigate);
+    _panel.openNote(id);
+  }
 
   @override
   void toggleFolder(String id) {
