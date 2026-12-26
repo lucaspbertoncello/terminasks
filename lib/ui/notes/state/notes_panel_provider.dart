@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
 
 /// What the panel of the notes shows. It lives as long as the app: closed, the
@@ -61,16 +64,22 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
     );
   }
 
-  /// Closes what the panel would cover, or what a key would still answer.
+  /// Closes what the panel would cover, or what a key would still answer. What
+  /// was said of the saving the last time goes too.
   void _makeRoom() {
     closeFilterList(ref);
     if (ref.read(openLayerProvider) is DeleteQuestionLayer) {
       ref.read(openLayerProvider.notifier).close();
     }
+    ref.read(noteWritesProvider.notifier).clearStatus();
   }
 
-  /// Another screen has nothing waiting for a name or an answer.
+  /// Another screen has nothing waiting for a name or an answer. What was
+  /// written in the one that is left is saved at once.
   void _show({bool isOpen = true, String? noteId}) {
+    if (state.isOpen && (!isOpen || noteId != state.noteId)) {
+      unawaited(ref.read(noteWritesProvider.notifier).flush());
+    }
     state = NotesPanelState(
       isOpen: isOpen,
       noteId: noteId,

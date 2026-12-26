@@ -12,9 +12,9 @@ import 'package:terminasks/ui/notes/list/folder_naming.dart';
 import 'package:terminasks/ui/notes/list/notes_list_actions.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/panel/open_new_note.dart';
+import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
-import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 
 /// What the list on the screen does with what is asked of it. The focus moves
 /// before a row leaves: what has it cannot leave the screen with it.
@@ -30,7 +30,7 @@ class ViewListActions implements NotesListActions {
 
   NotesFocusState? get _focus => NotesFocus.maybeOf(_context);
 
-  NoteBook get _book => _ref.read(savedBookProvider).value ?? NoteBook.empty;
+  NoteBook get _book => _ref.read(lastBookProvider) ?? NoteBook.empty;
 
   @override
   void openNote(String id) => _panel.openNote(id);

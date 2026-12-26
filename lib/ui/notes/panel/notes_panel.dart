@@ -10,10 +10,10 @@ import 'package:terminasks/ui/notes/focus/place_after.dart';
 import 'package:terminasks/ui/notes/keys/notes_panel_keys.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel_view.dart';
+import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
-import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The panel of the notes while it is open. It comes from the right as it
@@ -42,10 +42,7 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
     // the last card that had it.
     ref
       ..listenManual(notesPanelProvider, _followPanel)
-      ..listenManual<NoteBook?>(
-        savedBookProvider.select((book) => book.value),
-        _followBook,
-      );
+      ..listenManual<NoteBook?>(lastBookProvider, _followBook);
   }
 
   @override
@@ -91,7 +88,7 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
       return;
     }
     if (to.isOpen) {
-      final book = ref.read(savedBookProvider).value ?? NoteBook.empty;
+      final book = ref.read(lastBookProvider) ?? NoteBook.empty;
       _give(placeAfter(from, to, book: book));
     } else if (from.isOpen) {
       _giveBack();
