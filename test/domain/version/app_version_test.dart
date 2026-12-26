@@ -68,6 +68,23 @@ void main() {
       });
     }
 
+    for (final (lower, higher) in const [
+      (AppVersion(1, 9, 9), AppVersion(1, 10, 0)),
+      (AppVersion(1, 2, 3), AppVersion(1, 2, 4)),
+      (AppVersion(1, 2, 9), AppVersion(1, 3, 0)),
+      (AppVersion(1, 99, 99), AppVersion(2, 0, 0)),
+      (AppVersion(9, 0, 0), AppVersion(10, 0, 0)),
+    ]) {
+      test('$higher comes after $lower', () {
+        expect(lower.compareTo(higher), isNegative);
+        expect(higher.compareTo(lower), isPositive);
+      });
+    }
+
+    test('comes neither before nor after the same number', () {
+      expect(const AppVersion(1, 2, 3).compareTo(const AppVersion(1, 2, 3)), 0);
+    });
+
     test('is written as it is read', () {
       expect(const AppVersion(1, 2, 0).toString(), '1.2.0');
       expect(const AppVersion(10, 0, 3).toString(), '10.0.3');

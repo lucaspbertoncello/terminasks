@@ -4,11 +4,13 @@ import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/domain/backup/bucket_failure.dart';
 
 import '../../../support/backup/bucket_on.dart';
-import '../../../support/backup/bucket_replies.dart';
 import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/example_key.dart';
-import '../../../support/backup/real_network.dart';
 import '../../../support/backup/sample_copy.dart';
+import '../../../support/http/answer.dart';
+import '../../../support/http/cut_after.dart';
+import '../../../support/http/real_network.dart';
+import '../../../support/http/reply.dart';
 
 /// Something that is only in the body of the answers.
 const String _bodyMark = 'only-in-the-body';

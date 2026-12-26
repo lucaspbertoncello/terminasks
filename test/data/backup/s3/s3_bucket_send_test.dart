@@ -11,8 +11,10 @@ import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/is_backup_failure.dart';
 import '../../../support/backup/is_bucket_failure.dart';
-import '../../../support/backup/real_network.dart';
 import '../../../support/backup/sample_copy.dart';
+import '../../../support/http/answer.dart';
+import '../../../support/http/hotel_page.dart';
+import '../../../support/http/real_network.dart';
 
 void main() {
   useRealNetwork();
