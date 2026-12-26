@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=@TITLE@
+Exec=@PACKAGE@
+Icon=@APPLICATION_ID@
+StartupWMClass=@APPLICATION_ID@
+Categories=Office;
+Terminal=false
