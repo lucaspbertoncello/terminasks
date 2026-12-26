@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'read_imports.dart';
 
 const String _self = 'package:terminasks/';
 
@@ -42,12 +42,6 @@ const Map<String, List<String>> _forbiddenByLayer = {
   ],
 };
 
-final RegExp _directive = RegExp(
-  r'''^\s*(?:import|export)\s*(['"][^;]*);''',
-  multiLine: true,
-);
-final RegExp _address = RegExp(r'''['"]([^'"]+)['"]''');
-
 /// Lists the [imports] that the file at [path] is not allowed to have.
 ///
 /// The [path] starts at the root of the project and uses `/`. Each entry names
@@ -62,26 +56,9 @@ List<String> importViolations(String path, List<String> imports) {
 
 /// Lists the violations of every Dart file in the `lib/` folder under [root].
 List<String> violationsInProject(String root) {
-  final files = Directory('$root/lib')
-      .listSync(recursive: true)
-      .whereType<File>();
   return [
-    for (final file in files)
-      if (file.path.endsWith('.dart'))
-        ...importViolations(
-          file.path.substring(root.length + 1).replaceAll(r'\', '/'),
-          _importsIn(file.readAsStringSync()),
-        ),
-  ];
-}
-
-/// Every address in the import and export directives of [source], including the
-/// alternatives of a conditional import.
-List<String> _importsIn(String source) {
-  return [
-    for (final directive in _directive.allMatches(source))
-      for (final address in _address.allMatches(directive[1] ?? ''))
-        ?address[1],
+    for (final MapEntry(key: path, value: imports) in readImports(root).entries)
+      ...importViolations(path, imports),
   ];
 }
 
