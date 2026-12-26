@@ -3,30 +3,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/backup/data_folder.dart';
-
-/// The bash of Git: on Windows, the first one found may be another.
-final String _bash = Platform.isWindows ? _bashOfGit() : 'bash';
-
-String _bashOfGit() {
-  // <Git>/<system>/libexec/git-core
-  final programs = Process.runSync('git', ['--exec-path']).stdout as String;
-  return '${File(programs.trim()).parent.parent.parent.path}/bin/bash.exe';
-}
+import '../../support/smoke/run_bash.dart';
 
 /// What the script did in a push of [ref]: how it ended, what it said and what
 /// it left to the steps after it.
 ({int code, String said, String left}) _versionOf(String ref) {
   final left = File('${newDataFolder().path}/env')..writeAsStringSync('');
-  final done = Process.runSync(
-    _bash,
+  final done = runBash(
     ['tool/ci/version.sh'],
     environment: {'GITHUB_REF': ref, 'GITHUB_ENV': left.path},
   );
-  return (
-    code: done.exitCode,
-    said: '${done.stdout}${done.stderr}',
-    left: left.readAsStringSync(),
-  );
+  return (code: done.code, said: done.said, left: left.readAsStringSync());
 }
 
 void main() {

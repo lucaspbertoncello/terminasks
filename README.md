@@ -10,7 +10,29 @@ Status: the board, the agenda and the list of the notes. The app shows the tasks
 
 Open the installer, `terminasks-<version>-windows-x64-setup.exe`. It is not signed, so the first time Windows covers it with a blue screen: click `Mais informações` and then `Executar assim mesmo`. Where Smart App Control is on, Windows 11 blocks an app that is not signed, with no exception for a single app.
 
-There is no published version yet. Each run of the checks keeps the installer of the build for tests, as `terminasks-installer-windows`, at the foot of its page on GitHub, for whoever is signed in.
+### Linux
+
+The package is for Ubuntu 24.04 or newer, on 64-bit Intel or AMD. In the folder where it was saved:
+
+```
+sudo apt install ./terminasks-<version>-linux-amd64.deb
+```
+
+`sudo apt remove terminasks` uninstalls it. The data stays.
+
+### macOS
+
+Open the image, `terminasks-<version>-macos-universal.dmg`, and drag the app onto `Applications`. It is not signed by a developer that Apple knows, so the first time macOS refuses to open it. Close that warning with `OK`, never with the button that moves the app to the trash. Then, within an hour:
+
+1. Open the Apple menu, `Ajustes do Sistema`, `Privacidade e Segurança`, and go down to `Segurança`.
+2. Click `Abrir`, and then `Abrir Mesmo Assim`.
+3. Type the password of the computer and click `OK`.
+
+To uninstall it, move the app to the trash. The data stays.
+
+### Builds for tests
+
+There is no published version yet. Each run of the checks keeps the installers of the build for tests, as `terminasks-installer-windows`, `terminasks-installer-linux` and `terminasks-installer-macos`, at the foot of its page on GitHub, for whoever is signed in. That build is another app: it has a name and [data](#data-and-secrets) of its own, and stays beside the published one. On Linux its package is `terminasks-teste`.
 
 ## Requirements
 

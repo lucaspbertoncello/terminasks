@@ -15,21 +15,6 @@ $DatabaseLimitMs = 10000
 # How many lines of what an installer wrote go to the checks.
 $LogLines = 15
 
-# Prints one line, also about what goes wrong. It never creates the file.
-$ReadDatabaseCode = @'
-import pathlib, sqlite3, sys
-try:
-    address = pathlib.Path(sys.argv[1]).as_uri() + '?mode=ro'
-    database = sqlite3.connect(address, uri=True)
-    created = [moment for moment, in database.execute(
-        'SELECT created_at FROM categories ORDER BY position')]
-    check = database.execute('PRAGMA quick_check').fetchone()[0]
-    first = created[0] if created else 'nothing'
-    print(f'{len(created)} categories, the first of {first}, check {check}')
-except Exception as error:
-    print(f'not read: {error}')
-'@
-
 # Runs an installer or an uninstaller with nobody to answer it. Returns its exit
 # code and the end of what it wrote.
 function Invoke-Setup([string]$Path) {
@@ -120,7 +105,7 @@ function Clear-AppData($Names) {
 function Confirm-Database([string]$Case, $Names) {
   $read = @{ Text = '' }
   [void](Wait-Until $DatabaseLimitMs {
-    $read.Text = [string](python -I -c $ReadDatabaseCode $Names.Database)
+    $read.Text = [string](python -I "$PSScriptRoot/read_database.py" $Names.Database)
     $read.Text -notlike 'not read*'
   })
   if ($read.Text -notlike '5 categories, *, check ok') {
