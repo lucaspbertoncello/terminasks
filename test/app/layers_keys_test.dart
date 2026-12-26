@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 
 import '../support/input/click_on.dart';
@@ -149,7 +150,7 @@ void main() {
   }, variant: onWindows);
 
   for (final layer in const [
-    TaskFormLayer(),
+    TaskFormLayer(NewTaskTarget()),
     HelpLayer(),
     MonthCalendarLayer(),
   ]) {

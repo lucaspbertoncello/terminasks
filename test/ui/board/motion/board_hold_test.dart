@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/drag/card_in_hand.dart';
 import '../../../support/motion/change_board.dart';
@@ -10,7 +11,7 @@ import '../../../support/tasks/sample_task.dart';
 
 void main() {
   for (final (layer, isHeld) in [
-    (const TaskFormLayer(), true),
+    (const TaskFormLayer(NewTaskTarget()), true),
     (const MonthCalendarLayer(), false),
     (const HelpLayer(), false),
     (DeleteQuestionLayer(sampleTask(id: 'task1')), false),

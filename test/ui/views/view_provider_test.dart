@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
@@ -107,7 +108,10 @@ void main() {
     expect(settings.written, isEmpty);
   });
 
-  for (final layer in [const TaskFormLayer(), const HelpLayer()]) {
+  for (final layer in [
+    const TaskFormLayer(NewTaskTarget()),
+    const HelpLayer(),
+  ]) {
     test('under ${layer.runtimeType}, neither show nor step does '
         'anything', () async {
       final (container, settings) = await _onBoard();

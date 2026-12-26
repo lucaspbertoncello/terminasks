@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 /// What is open above the board, one at a time.
 sealed class BoardLayer {
@@ -11,11 +12,11 @@ sealed class BoardLayer {
 
 /// The form of a task.
 final class TaskFormLayer extends BoardLayer {
-  /// Creates the form of the task [taskId], or of a new one without it.
-  const TaskFormLayer({this.taskId});
+  /// Creates the form of [target].
+  const TaskFormLayer(this.target);
 
-  /// The task to edit, or null for a new one.
-  final String? taskId;
+  /// What the form opens on.
+  final TaskFormTarget target;
 }
 
 /// The help with the keys of the app.

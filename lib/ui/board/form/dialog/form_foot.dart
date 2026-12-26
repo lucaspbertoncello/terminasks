@@ -87,7 +87,7 @@ class _FormFootState extends State<FormFoot> {
               onPressed: widget.onClose,
             ),
             gap,
-            if (form.isRoutine) ...[
+            if (form.isRoutine && !form.isWholeRoutine) ...[
               _OnlyThisDay(
                 isLocked: form.hasNewRepetition,
                 onPressed: widget.onSaveOnlyThisDay,

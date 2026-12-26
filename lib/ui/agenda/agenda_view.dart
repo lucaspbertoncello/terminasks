@@ -23,6 +23,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -193,6 +194,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     }
     ref.read(selectedTaskProvider.notifier).select(id);
     revealInAgenda(ref.read(cardFocusProvider(id)));
-    ref.read(openLayerProvider.notifier).open(TaskFormLayer(taskId: id));
+    ref.read(openLayerProvider.notifier).open(TaskFormLayer(TaskTarget(id)));
   }
 }

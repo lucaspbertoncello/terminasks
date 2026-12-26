@@ -108,6 +108,26 @@ void main() {
     expect('${opened(daily)}', isNot('${opened(Repetition.none)}'));
   });
 
+  test('is of a whole routine only when it is told so, and differs by '
+      'that', () {
+    TaskFormState opened({required bool isWholeRoutine}) {
+      return TaskFormState.of(
+        sampleTask(),
+        category: null,
+        isWholeRoutine: isWholeRoutine,
+      );
+    }
+
+    final whole = opened(isWholeRoutine: true);
+    final single = opened(isWholeRoutine: false);
+    expect(whole.isWholeRoutine, isTrue);
+    expect(whole.copyWith(title: 'Podar').isWholeRoutine, isTrue);
+    expect(single.isWholeRoutine, isFalse);
+    expect(_blank().isWholeRoutine, isFalse);
+    expect(whole, isNot(single));
+    expect('$whole', isNot('$single'));
+  });
+
   test('differs by the task alone', () {
     final task = sampleTask();
     final state = TaskFormState.of(task, category: null);

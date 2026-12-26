@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../support/input/has_focus.dart';
@@ -119,7 +120,7 @@ void main() {
 
       expect(writtenInForm(tester, 'titleField'), isEmpty);
       expect(hasFocus(tester, formPart('titleField')), isTrue);
-      expect(container.read(taskFormProvider(null)).day, day);
+      expect(container.read(taskFormProvider(const NewTaskTarget())).day, day);
     }, variant: onWindows);
   }
 

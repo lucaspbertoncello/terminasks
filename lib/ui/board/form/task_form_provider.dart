@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/calendar/clock_time.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/categories/category.dart';
-import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/form/day_preset.dart';
@@ -14,24 +13,27 @@ import 'package:terminasks/ui/board/form/task_form_opening.dart';
 import 'package:terminasks/ui/board/form/task_form_requests.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
 import 'package:terminasks/ui/board/form/task_form_writes.dart';
+import 'package:terminasks/ui/board/form/tell_missing_days.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/notice/announce_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
-import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
-/// The form of a task, by its id, or of a new one, by null.
+/// The form of a task, by what it opens on.
 ///
 /// It is let go when the form closes, and with it what was not saved.
 final taskFormProvider = NotifierProvider.autoDispose
-    .family<TaskFormNotifier, TaskFormState, String?>(TaskFormNotifier.new);
+    .family<TaskFormNotifier, TaskFormState, TaskFormTarget>(
+      TaskFormNotifier.new,
+    );
 
 /// Keeps what is written in the form, and saves, deletes and stops what it is of.
 class TaskFormNotifier extends Notifier<TaskFormState>
     implements TaskFormChanges {
-  /// Creates the one of the task [_taskId], or of a new one when it is null.
-  TaskFormNotifier(this._taskId);
+  /// Creates the one of the form of [_target].
+  TaskFormNotifier(this._target);
 
-  final String? _taskId;
+  final TaskFormTarget _target;
 
   // Closed, the form takes a moment to be let go: it is not on screen by then.
   bool _isOnScreen = true;
@@ -50,7 +52,7 @@ class TaskFormNotifier extends Notifier<TaskFormState>
     ref
       ..onCancel(() => _isOnScreen = false)
       ..onResume(() => _isOnScreen = true);
-    final opened = openTaskForm(ref, _taskId);
+    final opened = openTaskForm(ref, _target);
     _heldMinutes = blockMinutes(opened.start, opened.end);
     return opened;
   }
@@ -165,9 +167,7 @@ class TaskFormNotifier extends Notifier<TaskFormState>
       return TaskFormOutcome.titleMissing;
     }
     if (request == TaskFormRequest.save && state.repetition.isMissingDays) {
-      ref
-          .read(statusMessageProvider.notifier)
-          .show(missingDaysText, kind: StatusMessageKind.failure);
+      tellMissingDays(ref);
       return TaskFormOutcome.daysMissing;
     }
     return null;

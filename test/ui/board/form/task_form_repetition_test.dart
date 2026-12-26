@@ -6,6 +6,7 @@ import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/tasks/day_tasks_provider.dart';
 
 import '../../../support/database/actions_scene.dart';
@@ -16,10 +17,15 @@ import '../../../support/routines/sample_part.dart';
 import '../../../support/routines/water_category.dart';
 import '../../../support/tasks/sample_task.dart';
 
+const List<(String, TaskFormTarget)> _withNoRoutine = [
+  ('a new', NewTaskTarget()),
+  ('an ordinary', TaskTarget('t1')),
+];
+
 void main() {
-  for (final (name, taskId) in [('a new', null), ('an ordinary', 't1')]) {
+  for (final (name, target) in _withNoRoutine) {
     test('$name task opens with no repetition', () async {
-      final scene = await routineFormScene(taskId: taskId);
+      final scene = await routineFormScene(target: target);
 
       expect(scene.state.repetition, Repetition.none);
       expect(scene.state.hasNewRepetition, isFalse);
@@ -52,7 +58,7 @@ void main() {
     expect(today.state.hasNewRepetition, isFalse);
 
     final before = await routineFormScene(
-      taskId: 'r1@2026-12-23',
+      target: const TaskTarget('r1@2026-12-23'),
       parts: parts,
     );
     expect(before.state.repetition, Repetition.of(Weekdays.everyDay));
@@ -66,7 +72,7 @@ void main() {
     ).copyWith(status: TaskStatus.done, doneOnDay: () => Day(2026, 12, 24));
     final scene = await FormScene.of(
       [done],
-      taskId: done.id,
+      target: TaskTarget(done.id),
       parts: [samplePart()],
       categories: [waterCategory],
       overrides: [answeredRoutinesRepository(watched: () => Stream.value([]))],
@@ -107,17 +113,18 @@ void main() {
       expect(board.container.read(dayTasksProvider).value, hasLength(2));
     });
 
-    for (final (name, taskId) in [('a new', null), ('an ordinary', 't1')]) {
+    for (final (name, target) in _withNoRoutine) {
       test('the form of $name task opens', () {
-        final state = board.container.read(taskFormProvider(taskId));
+        final state = board.container.read(taskFormProvider(target));
 
         expect(state.repetition, Repetition.none);
       });
     }
 
     test('the one of a routine is a mistake in the code', () {
+      final form = taskFormProvider(const TaskTarget(todayRoutineId));
       expect(
-        () => board.container.read(taskFormProvider(todayRoutineId)),
+        () => board.container.read(form),
         throwsA(
           isA<ProviderException>().having(
             (error) => error.exception,
@@ -149,7 +156,7 @@ void main() {
 
   test('they start with the day that took the place of the one of the '
       'task', () async {
-    final scene = await routineFormScene(taskId: 't1');
+    final scene = await routineFormScene(target: const TaskTarget('t1'));
 
     scene.form
       ..setDay(Day(2026, 12, 26))

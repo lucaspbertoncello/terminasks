@@ -6,6 +6,7 @@ import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../../../support/input/click_on.dart';
@@ -75,7 +76,11 @@ void main() {
     await tester.pump();
     expect(
       container.read(openLayerProvider),
-      isA<TaskFormLayer>().having((form) => form.taskId, 'taskId', 't2'),
+      isA<TaskFormLayer>().having(
+        (form) => form.target,
+        'target',
+        const TaskTarget('t2'),
+      ),
     );
   });
 

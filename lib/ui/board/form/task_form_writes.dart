@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/ui/board/actions/routine_actions.dart';
 import 'package:terminasks/ui/board/actions/routine_actions_provider.dart';
 import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_requests.dart';
@@ -12,7 +13,8 @@ import 'package:terminasks/ui/notice/toast_provider.dart';
 /// when it was done, and otherwise why not.
 ///
 /// Throws a [StateError] when there is nothing to delete, or no routine to
-/// change on a single day or to stop.
+/// change on a single day or to stop, and when a single day is asked for in the
+/// form of a whole routine.
 Future<WriteFailure?> writeTaskForm(
   Ref ref,
   TaskFormRequest request,
@@ -20,6 +22,12 @@ Future<WriteFailure?> writeTaskForm(
 ) {
   final routines = ref.read(routineActionsProvider);
   return switch ((request, form.task)) {
+    (_, Task(:final routineId?)) when form.isWholeRoutine => _writeWhole(
+      routines,
+      request,
+      form,
+      routineId,
+    ),
     (TaskFormRequest.save, final task) => _save(ref, form, task),
     (TaskFormRequest.delete, final task?) => _delete(ref, task),
     (TaskFormRequest.saveOnlyThisDay, Task(:final id, isRoutine: true)) =>
@@ -27,6 +35,25 @@ Future<WriteFailure?> writeTaskForm(
     (TaskFormRequest.stopRepeating, Task(:final id, isRoutine: true)) =>
       routines.stop(id),
     _ => throw StateError('This form has nothing to ${request.name}.'),
+  };
+}
+
+/// Does what [request] asks for the whole of the routine [routineId].
+Future<WriteFailure?> _writeWhole(
+  RoutineActions routines,
+  TaskFormRequest request,
+  TaskFormState form,
+  String routineId,
+) {
+  return switch (request) {
+    TaskFormRequest.save => routines.saveWhole(
+      routineId,
+      form.draft,
+      form.repetition.weekdays,
+    ),
+    TaskFormRequest.stopRepeating => routines.stopWhole(routineId),
+    TaskFormRequest.saveOnlyThisDay || TaskFormRequest.delete =>
+      throw StateError('A whole routine has nothing to ${request.name}.'),
   };
 }
 

@@ -10,6 +10,7 @@ import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 
 import '../support/input/click_on.dart';
@@ -124,7 +125,7 @@ void main() {
     await tester.pump();
 
     for (final (layer, mode) in const [
-      (TaskFormLayer(), 'INSERIR'),
+      (TaskFormLayer(NewTaskTarget()), 'INSERIR'),
       (HelpLayer(), 'AJUDA'),
       (MonthCalendarLayer(), 'INSERIR'),
     ]) {

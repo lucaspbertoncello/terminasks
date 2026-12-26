@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/board/week/week_layout.dart';
@@ -58,7 +59,7 @@ class BoardTopBar extends ConsumerWidget {
                   focusNode: ref.watch(newTaskFocusProvider),
                   onPressed: () => ref
                       .read(openLayerProvider.notifier)
-                      .open(const TaskFormLayer()),
+                      .open(const TaskFormLayer(NewTaskTarget())),
                 ),
               ],
             ),

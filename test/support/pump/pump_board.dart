@@ -9,6 +9,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../input/add_mouse.dart';
@@ -59,7 +60,7 @@ Future<ProviderContainer> pumpBoard(
       await tester.pump();
       tester.testTextInput.enterText('xyz');
     case 'formNew':
-      layersOf(tester).open(const TaskFormLayer());
+      layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
       await settleLayer(tester);
     case 'help':
       layersOf(tester).open(const HelpLayer());

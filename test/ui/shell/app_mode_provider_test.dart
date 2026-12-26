@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shell/app_mode_provider.dart';
 import 'package:terminasks/ui/status_bar/app_mode.dart';
@@ -18,7 +19,7 @@ void main() {
     AppMode mode() => container.read(appModeProvider);
     expect(mode(), AppMode.normal);
 
-    layers.open(const TaskFormLayer());
+    layers.open(const TaskFormLayer(NewTaskTarget()));
     expect(mode(), AppMode.insert);
     layers.open(const HelpLayer());
     expect(mode(), AppMode.help);
@@ -42,7 +43,7 @@ void main() {
     expect(mode(), AppMode.insert);
     layers.open(DeleteQuestionLayer(sampleTask()));
     expect(mode(), AppMode.insert);
-    layers.open(const TaskFormLayer());
+    layers.open(const TaskFormLayer(NewTaskTarget()));
     expect(mode(), AppMode.insert);
     layers.open(const HelpLayer());
     expect(mode(), AppMode.help);

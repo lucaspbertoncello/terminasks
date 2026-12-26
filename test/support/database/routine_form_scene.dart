@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/routines/routine_part.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../routines/sample_part.dart';
 import '../routines/water_category.dart';
@@ -8,16 +9,16 @@ import 'form_scene.dart';
 /// The id of the one of today of the routine of [samplePart].
 const String todayRoutineId = 'r1@2026-12-24';
 
-/// The form of the task [taskId], or of a new one when it is null, over a board
-/// with the ordinary `t1` and the routine that has [parts], by default one that
-/// repeats every day.
+/// The form of [target], the one of today of the routine when it is not given,
+/// over a board with the ordinary `t1` and the routine that has [parts], by
+/// default one that repeats every day.
 Future<FormScene> routineFormScene({
-  String? taskId = todayRoutineId,
+  TaskFormTarget target = const TaskTarget(todayRoutineId),
   List<RoutinePart>? parts,
 }) {
   return FormScene.of(
     [sampleTask()],
-    taskId: taskId,
+    target: target,
     parts: parts ?? [samplePart()],
     categories: [waterCategory],
   );

@@ -11,6 +11,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/board/week/day_pulse_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
@@ -122,7 +123,7 @@ void main() {
   test('a deleted task is told as on the board', () async {
     final scene = await FormScene.of(
       [sampleTask()],
-      taskId: 't1',
+      target: const TaskTarget('t1'),
       overrides: [_onAgenda],
     );
 

@@ -14,6 +14,7 @@ import 'package:terminasks/ui/board/keys/task_deletion_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
@@ -45,7 +46,9 @@ class BoardKeyActions {
           _runOn(task, command);
         }
       case NewTask():
-        _ref.read(openLayerProvider.notifier).open(const TaskFormLayer());
+        _ref
+            .read(openLayerProvider.notifier)
+            .open(const TaskFormLayer(NewTaskTarget()));
       case ShowHelp():
         _ref.read(openLayerProvider.notifier).open(const HelpLayer());
       case Search():
@@ -79,7 +82,7 @@ class BoardKeyActions {
       case EditTask():
         _ref
             .read(openLayerProvider.notifier)
-            .open(TaskFormLayer(taskId: task.id));
+            .open(TaskFormLayer(TaskTarget(task.id)));
       case AskToDelete():
         _ref.read(taskDeletionProvider).ask(task);
     }

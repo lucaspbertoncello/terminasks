@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../../../support/drag/card_in_hand.dart';
@@ -101,7 +102,9 @@ void main() {
       tester.getCenter(cardPart('task1', 'title')),
       kind: PointerDeviceKind.mouse,
     );
-    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    container
+        .read(openLayerProvider.notifier)
+        .open(const TaskFormLayer(NewTaskTarget()));
 
     await mouse.moveBy(const Offset(0, 60));
     await tester.pump();

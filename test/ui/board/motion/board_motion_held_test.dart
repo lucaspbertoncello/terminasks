@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/motion/change_board.dart';
 import '../../../support/motion/moving_card.dart';
@@ -24,7 +25,9 @@ Future<ProviderContainer> _pumpWithForm(WidgetTester tester) async {
     tester,
     tasks: tasksInARow(TaskStatus.doing, 4),
   );
-  container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+  container
+      .read(openLayerProvider.notifier)
+      .open(const TaskFormLayer(NewTaskTarget()));
   await tester.pump();
   return container;
 }
@@ -114,7 +117,9 @@ void main() {
     final top = topOf(tester, 'task0');
     await changeBoard(tester, container, (tasks) => tasks.delete('task0'));
 
-    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    container
+        .read(openLayerProvider.notifier)
+        .open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump(_exit + _instant);
     expect(cardPart('task0'), findsNothing);
     await tester.pump(_whole);

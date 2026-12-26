@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/database/form_scene.dart';
 import '../../../support/database/refused_writes.dart';
@@ -24,7 +25,9 @@ extension on FormScene {
 void main() {
   for (final title in ['', '   ']) {
     test('the title "$title" is missing: nothing is saved', () async {
-      final scene = await FormScene.of([sampleTask()], taskId: 't1');
+      final scene = await FormScene.of([
+        sampleTask(),
+      ], target: const TaskTarget('t1'));
       scene.form
         ..setTitle(title)
         ..setDescription('A alta.');
@@ -77,7 +80,9 @@ void main() {
   });
 
   test('an edited task is changed, and no other is born', () async {
-    final scene = await FormScene.of([sampleTask()], taskId: 't1');
+    final scene = await FormScene.of([
+      sampleTask(),
+    ], target: const TaskTarget('t1'));
     scene.form.setTitle('Podar a roseira');
 
     expect(await scene.form.save(), TaskFormOutcome.saved);
@@ -87,10 +92,13 @@ void main() {
     ]);
   });
 
-  for (final (name, taskId) in [('new', null), ('edited', 't1')]) {
+  for (final (name, target) in [
+    ('new', const NewTaskTarget()),
+    ('edited', const TaskTarget('t1')),
+  ]) {
     test('a refused $name task leaves the form as it was, with the reason, '
         'and may be saved later', () async {
-      final scene = await FormScene.of([sampleTask()], taskId: taskId);
+      final scene = await FormScene.of([sampleTask()], target: target);
       final database = scene.board.database;
       scene.form.setTitle('Podar a roseira');
       final written = scene.state;
@@ -148,7 +156,7 @@ void main() {
     scene.form.setTitle('Podar');
     await scene.form.save();
 
-    container.invalidate(taskFormProvider(null));
+    container.invalidate(taskFormProvider(const NewTaskTarget()));
     expect(scene.state.title, isEmpty);
     scene.form.setTitle('Regar');
     await scene.form.save();

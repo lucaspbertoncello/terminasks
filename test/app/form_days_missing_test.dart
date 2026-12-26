@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../support/input/has_focus.dart';
 import '../support/input/press_tab.dart';
@@ -19,7 +20,7 @@ void main() {
     final container = await pumpDay(tester);
     await openNewTask(tester);
     await writeText(tester, 'Podar a roseira');
-    container.read(taskFormProvider(null).notifier)
+    container.read(taskFormProvider(const NewTaskTarget()).notifier)
       ..chooseRepetition(RepetitionKind.chosen)
       ..toggleWeekday(DateTime.thursday);
     await tester.pump();
