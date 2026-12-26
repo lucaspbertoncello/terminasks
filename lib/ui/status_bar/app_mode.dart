@@ -10,7 +10,10 @@ enum AppMode {
   help('AJUDA'),
 
   /// A card is being dragged.
-  move('MOVER');
+  move('MOVER'),
+
+  /// A command is being written.
+  command('COMANDO');
 
   const AppMode(this.label);
 

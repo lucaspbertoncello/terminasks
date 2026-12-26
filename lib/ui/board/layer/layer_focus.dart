@@ -19,6 +19,12 @@ void releaseFocus(FocusScopeNode frame) {
   (scope ?? focused).unfocus();
 }
 
+/// Whether the focus is somewhere inside a [T].
+bool isFocusIn<T extends Widget>() {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  return focused?.findAncestorWidgetOfExactType<T>() != null;
+}
+
 /// Gives the focus to [node], unless what it was in left the screen. A card
 /// takes it without its column scrolling.
 void giveFocus(FocusNode node) {

@@ -77,6 +77,7 @@ void main() {
         AppMode.insert: colors.green,
         AppMode.help: colors.yellow,
         AppMode.move: colors.orange,
+        AppMode.command: colors.violet,
       };
       for (final MapEntry(key: mode, value: ground) in grounds.entries) {
         await pumpBarPart(tester, _blockOf(mode), tone: tone);

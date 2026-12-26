@@ -37,6 +37,16 @@ final class RoutineListLayer extends BoardLayer {
   const RoutineListLayer();
 }
 
+/// The line at the foot of the window where a command is written, with what it
+/// suggests above it. The board stays alive behind them.
+final class CommandLineLayer extends BoardLayer {
+  /// Creates the command line.
+  const CommandLineLayer();
+
+  @override
+  bool get coversWindow => false;
+}
+
 /// The calendar of the month, under the date. The board stays alive under it.
 final class MonthCalendarLayer extends BoardLayer {
   /// Creates the calendar.

@@ -21,6 +21,7 @@ final Provider<AppMode> appModeProvider = Provider((ref) {
     CategoriesLayer() ||
     RoutineListLayer() => AppMode.insert,
     HelpLayer() => AppMode.help,
+    CommandLineLayer() => AppMode.command,
     MonthCalendarLayer() || DeleteQuestionLayer() || null =>
       ref.watch(notesPanelProvider.select((panel) => panel.isOpen))
           ? AppMode.insert

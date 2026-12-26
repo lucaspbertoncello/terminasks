@@ -65,6 +65,7 @@ void main() {
     for (final layer in [
       const TaskFormLayer(NewTaskTarget()),
       const HelpLayer(),
+      const CommandLineLayer(),
       DeleteQuestionLayer(sampleTask()),
     ]) {
       test('${layer.runtimeType} opens and closes aloud, and is silent once '

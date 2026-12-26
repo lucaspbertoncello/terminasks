@@ -97,6 +97,25 @@ void main() {
     expect(_focused, outside);
   });
 
+  testWidgets('the focus is in what is around it, and in nothing else', (
+    tester,
+  ) async {
+    final (inside, outside) = (_node(), _node());
+    await _pumpFrame(tester, [
+      Center(child: _holder(inside)),
+      _holder(outside),
+    ]);
+    expect(isFocusIn<Center>(), isFalse);
+
+    inside.requestFocus();
+    await tester.pump();
+    expect(isFocusIn<Center>(), isTrue);
+
+    outside.requestFocus();
+    await tester.pump();
+    expect(isFocusIn<Center>(), isFalse);
+  });
+
   testWidgets('a control that is on the screen takes the focus', (
     tester,
   ) async {

@@ -30,6 +30,8 @@ void main() {
     expect(mode(), AppMode.insert);
     layers.open(const RoutineListLayer());
     expect(mode(), AppMode.insert);
+    layers.open(const CommandLineLayer());
+    expect(mode(), AppMode.command);
     layers.open(const MonthCalendarLayer());
     expect(mode(), AppMode.normal);
     layers.open(DeleteQuestionLayer(sampleTask()));
@@ -38,7 +40,8 @@ void main() {
     expect(mode(), AppMode.normal);
   });
 
-  test('with the notes open it is INSERIR, and only the help matters more', () {
+  test('with the notes open it is INSERIR, and only the help and the '
+      'command line matter more', () {
     final container = ProviderContainer.test();
     final layers = container.read(openLayerProvider.notifier);
     final notes = container.read(notesPanelProvider.notifier);
@@ -54,6 +57,8 @@ void main() {
     expect(mode(), AppMode.insert);
     layers.open(const HelpLayer());
     expect(mode(), AppMode.help);
+    layers.open(const CommandLineLayer());
+    expect(mode(), AppMode.command);
     layers.close();
     expect(mode(), AppMode.insert);
     notes.close();
@@ -104,7 +109,7 @@ void main() {
   test('the modes are named as the status bar shows them', () {
     expect(
       [for (final mode in AppMode.values) mode.label],
-      ['NORMAL', 'INSERIR', 'AJUDA', 'MOVER'],
+      ['NORMAL', 'INSERIR', 'AJUDA', 'MOVER', 'COMANDO'],
     );
   });
 }

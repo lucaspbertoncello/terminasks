@@ -58,7 +58,7 @@ class TerminalTextField extends StatefulWidget {
   /// opens a line.
   final ValueChanged<String>? onSubmitted;
 
-  /// Follows how far the text is scrolled, when somebody draws a bar for it.
+  /// How far the text is scrolled, for who draws a bar for it or scrolls it.
   final ScrollController? scrollController;
 
   @override

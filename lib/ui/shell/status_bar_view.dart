@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/board/command/command_line.dart';
+import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/shell/app_mode_provider.dart';
@@ -7,17 +10,21 @@ import 'package:terminasks/ui/shell/status_line_provider.dart';
 import 'package:terminasks/ui/status_bar/notes_button.dart';
 import 'package:terminasks/ui/status_bar/status_bar.dart';
 
-/// The status bar of the app, which follows the mode, what there is to say and
-/// the panel of the notes.
+/// The status bar of the app, which follows the mode, what there is to say, the
+/// command line and the panel of the notes.
 class StatusBarView extends ConsumerWidget {
   /// Creates the bar.
   const StatusBarView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isLineOpen = ref.watch(
+      openLayerProvider.select((layer) => layer is CommandLineLayer),
+    );
     return StatusBar(
       mode: ref.watch(appModeProvider),
       message: ref.watch(statusLineProvider),
+      line: isLineOpen ? CommandLine(onRun: (_) {}) : null,
       notesButton: NotesButton(
         isOpen: ref.watch(notesPanelProvider.select((panel) => panel.isOpen)),
         hasNotes: ref.watch(
