@@ -21,6 +21,7 @@ class TerminalTextField extends StatefulWidget {
     this.hintWeight,
     this.maxLength,
     this.isMultiline = false,
+    this.isObscured = false,
     this.onChanged,
     this.onSubmitted,
     this.scrollController,
@@ -50,6 +51,10 @@ class TerminalTextField extends StatefulWidget {
 
   /// Whether the text goes on in other lines.
   final bool isMultiline;
+
+  /// Whether a dot takes the place of each letter, also for the screen reader,
+  /// and nothing of the text can be copied or cut. Of a single line only.
+  final bool isObscured;
 
   /// Hears each change that the person makes.
   final ValueChanged<String>? onChanged;
@@ -166,6 +171,8 @@ class _Editable extends StatelessWidget {
       selectionColor: field.focusNode.hasFocus ? tints.selection : null,
       selectAllOnFocus: false,
       maxLines: field.isMultiline ? null : 1,
+      obscureText: field.isObscured,
+      obscuringCharacter: '•',
       inputFormatters: [
         if (field.maxLength case final maxLength?) TextLengthLimit(maxLength),
       ],

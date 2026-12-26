@@ -19,10 +19,17 @@ class SmallQuestion extends StatelessWidget {
     required this.onKeep,
     this.confirmFocus,
     this.keepFocus,
+    this.startRoom = defaultStartRoom,
+    this.endRoom = defaultEndRoom,
     super.key,
   });
 
-  static const double _start = 10;
+  /// The room before the question when nothing is said.
+  static const double defaultStartRoom = 10;
+
+  /// The room after the answers when nothing is said.
+  static const double defaultEndRoom = 6;
+
   static const double _gap = 6;
 
   /// What is asked.
@@ -46,6 +53,12 @@ class SmallQuestion extends StatelessWidget {
   /// The focus of the answer that keeps, when who uses it needs to give it.
   final FocusNode? keepFocus;
 
+  /// The room before the question.
+  final double startRoom;
+
+  /// The room after the answers.
+  final double endRoom;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
@@ -53,8 +66,8 @@ class SmallQuestion extends StatelessWidget {
     final gap = SizedBox(width: metrics.snap(_gap));
     return Padding(
       padding: EdgeInsets.only(
-        left: metrics.snap(_start),
-        right: metrics.snap(_gap),
+        left: metrics.snap(startRoom),
+        right: metrics.snap(endRoom),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

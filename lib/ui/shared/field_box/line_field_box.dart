@@ -14,7 +14,8 @@ class LineFieldBox extends StatelessWidget {
     : _height = _formHeight;
 
   /// Creates the box of a panel, lower. It is written in
-  /// [TerminalTypography.body], with the letters in the middle.
+  /// [TerminalTypography.body], with the letters in the middle, or in
+  /// [TerminalTypography.field] where they were measured a row lower.
   const LineFieldBox.panel({
     required this.focusNode,
     required this.child,

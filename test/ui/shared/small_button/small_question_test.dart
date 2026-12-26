@@ -12,12 +12,16 @@ Future<void> _pump(
   VoidCallback? onConfirm,
   VoidCallback? onKeep,
   FocusNode? keepFocus,
+  double? startRoom,
+  double? endRoom,
 }) {
   return pumpThemed(
     tester,
     Align(
       alignment: Alignment.topLeft,
       child: SmallQuestion(
+        startRoom: startRoom ?? SmallQuestion.defaultStartRoom,
+        endRoom: endRoom ?? SmallQuestion.defaultEndRoom,
         text: 'parar de repetir?',
         confirmLabel: 'parar',
         keepLabel: 'manter',
@@ -62,5 +66,21 @@ void main() {
 
     expect(heard, ['parar', 'manter']);
     expect(hasFocus(tester, find.byKey(const ValueKey('keep'))), isTrue);
+  });
+
+  testWidgets('leaves the room around itself that it is told, or 10 px before '
+      'and 6 after', (tester) async {
+    Future<(double, double)> roomAround() async {
+      final all = tester.getRect(find.byType(SmallQuestion));
+      final asked = tester.getRect(find.text('parar de repetir?'));
+      final keep = tester.getRect(find.byKey(const ValueKey('keep')));
+      return (asked.left - all.left, all.right - keep.right);
+    }
+
+    await _pump(tester);
+    expect(await roomAround(), (10, 6));
+
+    await _pump(tester, startRoom: 0, endRoom: 0);
+    expect(await roomAround(), (0, 0));
   });
 }

@@ -28,6 +28,13 @@ final class TodayLook {
     );
   }
 
+  /// The parts of [base] with those measured here in their place, for a state
+  /// in which only some parts were measured: the others say what is around
+  /// them.
+  TodayLook over(TodayLook base) {
+    return TodayLook._(window: window, parts: {...base.parts, ...parts});
+  }
+
   /// The size of the window that was measured.
   final Size window;
 
