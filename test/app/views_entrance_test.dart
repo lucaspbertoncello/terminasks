@@ -7,7 +7,7 @@ import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/card/task_card.dart';
 import 'package:terminasks/ui/board/card/task_card_view.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/fakes/slow_tasks_repository.dart';
 import '../support/motion/moving_card.dart';
@@ -39,7 +39,7 @@ List<Task> _tasks() => [
 ];
 
 Future<void> _showBoard(WidgetTester tester) {
-  tester.container().read(viewProvider.notifier).show(AppView.board);
+  tester.container().read(viewActionsProvider).show(AppView.board);
   return tester.pump();
 }
 

@@ -4,7 +4,7 @@ import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/sound/sound_on_provider.dart';
+import 'package:terminasks/ui/sound/sound_actions_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../../support/fakes/fake_settings_repository.dart';
@@ -45,13 +45,13 @@ void main() {
       'on', () async {
     final container = containerWith(isSoundOn: true);
     final play = container.read(playSoundProvider);
-    final notifier = container.read(soundOnProvider.notifier);
+    final sound = container.read(soundActionsProvider);
 
-    await notifier.toggle();
+    await sound.toggle();
     play(AppSound.tick);
     expect(sounds.asked, isEmpty);
 
-    await notifier.toggle();
+    await sound.toggle();
     sounds.clear();
     play(AppSound.tick);
     expect(sounds.asked, [AppSound.tick]);

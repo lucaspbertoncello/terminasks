@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 
 import '../../../support/drag/card_in_hand.dart';
 import '../../../support/fakes/fake_day_turn.dart';
@@ -14,7 +14,7 @@ void main() {
   ) async {
     final container = await pumpCursor(
       tester,
-      overrides: [dayTurnProvider.overrideWith(FakeDayTurn.new)],
+      overrides: [dayTurningProvider.overrideWith(FakeDayTurn.new)],
     );
 
     final idle = await CardInHand.take(tester, 'task1');

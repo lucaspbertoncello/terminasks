@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/calendar/spoken_day.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/ui/board/hero/date_digits.dart';
 import 'package:terminasks/ui/board/hero/date_text.dart';
 import 'package:terminasks/ui/shared/motion/entrance.dart';

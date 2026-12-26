@@ -13,31 +13,6 @@ const List<Set<String>> _known = [
     'lib/data/categories/category_rows.dart',
     'lib/data/database/app_database.dart',
   },
-  // The others are to be cut, and leave the list then.
-  {
-    'lib/ui/agenda/drag/agenda_drag_provider.dart',
-    'lib/ui/board/actions/change_on_trip.dart',
-    'lib/ui/board/actions/deselect_deleted.dart',
-    'lib/ui/board/actions/lands_on_board.dart',
-    'lib/ui/board/actions/save_on_trip.dart',
-    'lib/ui/board/actions/task_actions.dart',
-    'lib/ui/board/actions/task_actions_provider.dart',
-    'lib/ui/board/actions/task_landing.dart',
-    'lib/ui/board/day/day_turn_provider.dart',
-    'lib/ui/board/layer/open_layer_provider.dart',
-    'lib/ui/board/selection/arriving_card_provider.dart',
-    'lib/ui/shell/dragging_provider.dart',
-    'lib/ui/views/view_provider.dart',
-  },
-  {'lib/ui/agenda/agenda_body.dart', 'lib/ui/agenda/agenda_pane.dart'},
-  {
-    'lib/ui/agenda/item/agenda_block_face.dart',
-    'lib/ui/agenda/item/agenda_task_block.dart',
-  },
-  {
-    'lib/ui/sound/play_sound_provider.dart',
-    'lib/ui/sound/sound_on_provider.dart',
-  },
 ];
 
 /// The imports of a small project: each file, by its name, and the names of what

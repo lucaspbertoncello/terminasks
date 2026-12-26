@@ -2,13 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/views/app_view.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/database/board_with_settings.dart';
@@ -26,7 +27,7 @@ void main() {
       container.read(selectedTaskProvider.notifier).select('t1');
       container.read(openLayerProvider.notifier).open(layer);
 
-      final views = container.read(viewProvider.notifier);
+      final views = container.read(viewActionsProvider);
       views.show(AppView.agenda);
       expect(container.read(viewProvider), AppView.board);
       views.step(isForward: true);
@@ -50,7 +51,7 @@ void main() {
         isNarrow: false,
         place: 0,
       );
-    final views = container.read(viewProvider.notifier)..show(AppView.agenda);
+    final views = container.read(viewActionsProvider)..show(AppView.agenda);
     expect(container.read(viewProvider), AppView.board);
 
     drag
@@ -62,9 +63,9 @@ void main() {
 
   test('the day that turns holds the view until it ends', () async {
     final (container, _) = await boardWithSettings(
-      overrides: [dayTurnProvider.overrideWith(FakeDayTurn.new)],
+      overrides: [dayTurningProvider.overrideWith(FakeDayTurn.new)],
     );
-    final views = container.read(viewProvider.notifier)..show(AppView.agenda);
+    final views = container.read(viewActionsProvider)..show(AppView.agenda);
     expect(container.read(viewProvider), AppView.board);
 
     endDayTurn(container);
@@ -77,7 +78,7 @@ void main() {
     const calendar = MonthCalendarLayer();
     container.read(openLayerProvider.notifier).open(calendar);
 
-    container.read(viewProvider.notifier).show(AppView.agenda);
+    container.read(viewActionsProvider).show(AppView.agenda);
 
     expect(container.read(viewProvider), AppView.agenda);
     expect(container.read(openLayerProvider), calendar);

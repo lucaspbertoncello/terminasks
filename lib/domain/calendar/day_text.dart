@@ -17,3 +17,15 @@ String dayMonthDigits(Day day) {
 String noticeDate(Day day) {
   return '${weekdayShort(day.weekday)}, ${dayAndMonth(day)}';
 }
+
+/// What the screen reader says of [day] without its year, as
+/// `quinta-feira, 24 de dezembro`.
+String weekdayAndDay(Day day) {
+  return '${weekdayLong(day.weekday)}, ${dayAndMonth(day)}';
+}
+
+/// What the screen reader says of the date of the open [day].
+String openDateLabel(Day day, {required bool isToday}) {
+  final date = '${weekdayAndDay(day)} de ${day.year}';
+  return isToday ? '$date, hoje' : date;
+}

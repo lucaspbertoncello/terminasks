@@ -9,7 +9,7 @@ import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/selection/arriving_card_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../support/fakes/slow_tasks_repository.dart';
 import '../../support/input/has_focus.dart';
@@ -89,7 +89,7 @@ void main() {
     final container = await _pumpWaiting(tester);
 
     for (final view in [AppView.agenda, AppView.board]) {
-      container.read(viewProvider.notifier).show(view);
+      container.read(viewActionsProvider).show(view);
       await tester.pump();
       expect(container.read(arrivingCardProvider), isNull);
     }

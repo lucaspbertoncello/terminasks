@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/calendar/spoken_day.dart';
+import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/ui/board/form/fields/day_words.dart';
 import 'package:terminasks/ui/board/form/fields/picker_button.dart';
 import 'package:terminasks/ui/board/form/pickers/day_picker.dart';

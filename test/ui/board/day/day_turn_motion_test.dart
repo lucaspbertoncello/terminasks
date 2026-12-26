@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
@@ -40,7 +40,7 @@ void main() {
     final motion = FakeTurnMotion(
       onAsked: (name) => asked.add((name, scene.today, scene.openDay)),
     );
-    scene.container.read(dayTurnProvider.notifier).attach(motion);
+    scene.container.read(dayTurningProvider.notifier).attach(motion);
 
     await scene.reach(_midnight);
     expect(motion.left?.ids, ['task0', 'doing0']);
@@ -73,7 +73,9 @@ void main() {
       (const HelpLayer(), isA<HelpLayer>()),
     ]) {
       final scene = await DayTurnScene.of(_tasks, parts: [samplePart()]);
-      scene.container.read(dayTurnProvider.notifier).attach(FakeTurnMotion());
+      scene.container
+          .read(dayTurningProvider.notifier)
+          .attach(FakeTurnMotion());
       scene.container.read(openLayerProvider.notifier).open(layer);
 
       await scene.reach(_midnight);
@@ -87,7 +89,7 @@ void main() {
       'today is open', () async {
     final scene = await DayTurnScene.of(_tasks, parts: [samplePart()]);
     final motion = FakeTurnMotion();
-    scene.container.read(dayTurnProvider.notifier).attach(motion);
+    scene.container.read(dayTurningProvider.notifier).attach(motion);
     await scene.reach(_midnight);
 
     scene.container.read(openDayProvider.notifier).open(Day(2026, 12, 28));
@@ -127,7 +129,7 @@ void main() {
       'with a stage that left the screen',
       (scene) {
         final motion = FakeTurnMotion();
-        scene.container.read(dayTurnProvider.notifier)
+        scene.container.read(dayTurningProvider.notifier)
           ..attach(motion)
           ..detach(motion);
       },
@@ -138,7 +140,7 @@ void main() {
         'told', () async {
       final scene = await DayTurnScene.of(_tasks, parts: [samplePart()]);
       final motion = FakeTurnMotion();
-      scene.container.read(dayTurnProvider.notifier).attach(motion);
+      scene.container.read(dayTurningProvider.notifier).attach(motion);
       arrange(scene);
 
       await scene.reach(_midnight);
@@ -156,7 +158,7 @@ void main() {
       'it', () async {
     final scene = await DayTurnScene.of(_tasks, parts: [samplePart()]);
     final (first, second) = (FakeTurnMotion(), FakeTurnMotion());
-    scene.container.read(dayTurnProvider.notifier)
+    scene.container.read(dayTurningProvider.notifier)
       ..attach(first)
       ..attach(second)
       ..detach(first);

@@ -127,21 +127,52 @@ class AgendaPane extends StatelessWidget {
                     onRestore: size == AgendaSize.standard ? null : onRestore,
                   ),
                 ),
-                Expanded(
-                  child: Listener(
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (_) => onTouched(),
-                    onPointerPanZoomStart: (_) => onTouched(),
-                    onPointerSignal: (event) {
-                      if (event is PointerScrollEvent) {
-                        onTouched();
-                      }
-                    },
-                    child: FocusPlace(1, child: AgendaBody(pane: this)),
-                  ),
-                ),
+                _Scrolled(pane: this),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// What is below the bar: it tells when it is touched, and takes the room left.
+class _Scrolled extends StatelessWidget {
+  const _Scrolled({required this.pane});
+
+  final AgendaPane pane;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (_) => pane.onTouched(),
+        onPointerPanZoomStart: (_) => pane.onTouched(),
+        onPointerSignal: (event) {
+          if (event is PointerScrollEvent) {
+            pane.onTouched();
+          }
+        },
+        child: FocusPlace(
+          1,
+          child: AgendaBody(
+            week: pane.week,
+            openDay: pane.openDay,
+            today: pane.today,
+            now: pane.now,
+            size: pane.size,
+            controller: pane.controller,
+            onOpenDay: pane.onOpenDay,
+            onHourHeight: pane.onHourHeight,
+            onDayWidths: pane.onDayWidths,
+            onResizeStart: pane.onResizeStart,
+            onResizeEnd: pane.onResizeEnd,
+            blockBuilder: pane.blockBuilder,
+            chipBuilder: pane.chipBuilder,
+            isSizing: pane.isSizing,
+            overDays: pane.overDays,
           ),
         ),
       ),

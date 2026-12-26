@@ -1,8 +1,8 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/board/board_labels.dart';
 import 'package:terminasks/domain/board/day_marks.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/calendar/spoken_day.dart';
 import 'package:terminasks/ui/shared/button/arrow_button.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/month_grid/month_grid.dart';

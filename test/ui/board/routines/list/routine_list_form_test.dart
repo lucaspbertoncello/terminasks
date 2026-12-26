@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
@@ -90,7 +90,7 @@ void main() {
       parts: [samplePart()],
       categories: [_house],
       playSound: sounds.play,
-      overrides: [dayTurnProvider.overrideWith(FakeDayTurn.new)],
+      overrides: [dayTurningProvider.overrideWith(FakeDayTurn.new)],
     );
     await openRoutineList(tester);
     sounds.clear();

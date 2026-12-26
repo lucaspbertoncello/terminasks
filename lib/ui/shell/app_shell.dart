@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag_layer.dart';
+import 'package:terminasks/ui/board/focus/focus_selected_card.dart';
 import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel.dart';
@@ -75,7 +76,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       ..listenManual(statusMessageProvider, (_, message) => _hear(message))
       // The day turns for as long as the shell is on the screen.
       ..listenManual(dayTurnProvider, (_, _) {})
-      ..read(dayTurnProvider.notifier).follow();
+      ..read(dayTurnProvider).follow();
     // A provider cannot change while the screen is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) => _tellOpening());
   }
@@ -91,7 +92,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: WindowFrame(
                 titleContent: BoardTopBar(),
                 body: BoardScreen(),
-                side: NotesPanel(),
+                side: NotesPanel(giveFocusBack: focusSelectedCard),
                 footer: StatusBarView(),
                 // The cards go over the board and the bars, and under what
                 // opens.

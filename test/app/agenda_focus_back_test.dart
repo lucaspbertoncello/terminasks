@@ -13,7 +13,7 @@ import 'package:terminasks/ui/board/actions/task_actions_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../support/fakes/watched_tasks_repository.dart';
 import '../support/input/focus_task.dart';
@@ -72,7 +72,7 @@ void main() {
       final container = await pumpDay(tester, tasks: [_done]);
       container.read(openDayProvider.notifier).open(_lastThursday);
       await waitForDatabase(tester);
-      container.read(viewProvider.notifier).show(AppView.agenda);
+      container.read(viewActionsProvider).show(AppView.agenda);
       await tester.pumpAndSettle();
 
       await _reopen(tester);

@@ -10,7 +10,7 @@ import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/arriving_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../../support/database/board_container.dart';
 import '../../../support/tasks/sample_task.dart';
@@ -46,10 +46,7 @@ void main() {
       'another day',
       (it) => it.read(openDayProvider.notifier).open(Day(2026, 12, 25)),
     ),
-    (
-      'another view',
-      (it) => it.read(viewProvider.notifier).show(AppView.agenda),
-    ),
+    ('another view', (it) => it.read(viewActionsProvider).show(AppView.agenda)),
     (
       'a layer that opens',
       (it) => it.read(openLayerProvider.notifier).open(const HelpLayer()),

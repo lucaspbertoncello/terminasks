@@ -10,7 +10,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../../support/database/board_container.dart';
 import '../../../support/fakes/watched_tasks_repository.dart';
@@ -33,7 +33,7 @@ void main() {
       tasks: [_block, _chip, _late],
       overrides: [watchedTasksRepository()],
     );
-    container.read(viewProvider.notifier).show(AppView.agenda);
+    container.read(viewActionsProvider).show(AppView.agenda);
     selected = container.listen(selectedCardProvider, (_, _) {});
     await boardLoaded(container);
   });
@@ -89,7 +89,7 @@ void main() {
 
     expect(selected.read(), _late);
 
-    container.read(viewProvider.notifier).show(AppView.board);
+    container.read(viewActionsProvider).show(AppView.board);
     await pumpEventQueue();
     expect(selected.read(), isNull);
   });

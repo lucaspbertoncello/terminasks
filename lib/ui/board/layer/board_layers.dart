@@ -5,7 +5,7 @@ import 'package:terminasks/ui/backup/panel/backups_panel_view.dart';
 import 'package:terminasks/ui/board/categories/panel/categories_panel_view.dart';
 import 'package:terminasks/ui/board/command/command_hints_view.dart';
 import 'package:terminasks/ui/board/command/command_line.dart';
-import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
+import 'package:terminasks/ui/board/focus/focus_selected_card.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_view.dart';
@@ -17,7 +17,6 @@ import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/routines/list/routine_list_view.dart';
-import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -165,9 +164,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
       case RoutineListLayer():
       case BackupsLayer():
       case CommandLineLayer():
-        if (ref.read(selectedCardProvider) case final task?) {
-          giveFocus(ref.read(cardFocusProvider(task.id)));
-        }
+        focusSelectedCard(ref);
       case MonthCalendarLayer() || DeleteQuestionLayer() || null:
         break;
     }

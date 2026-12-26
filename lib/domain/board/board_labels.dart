@@ -1,5 +1,4 @@
 import 'package:terminasks/domain/board/day_marks.dart';
-import 'package:terminasks/domain/calendar/calendar_names.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/domain/tasks/day_progress.dart';
@@ -24,24 +23,12 @@ String monthDayLabel(Day day, DayMark? mark) {
   return [dayAndMonth(day), if (openCount > 0) _openText(openCount)].join(', ');
 }
 
-/// What the screen reader says of the date of the open [day].
-String openDateLabel(Day day, {required bool isToday}) {
-  final date = '${weekdayAndDay(day)} de ${day.year}';
-  return isToday ? '$date, hoje' : date;
-}
-
 /// What the screen reader says of the bar of the progress of a day.
 String progressLabel(DayProgress progress) {
   final DayProgress(:done, :doing, :total) = progress;
   // Today's app says `1 feitas`.
   final finished = done == 1 ? 'feita' : 'feitas';
   return '$done $finished e $doing em progresso, de $total';
-}
-
-/// What the screen reader says of [day] without its year, as
-/// `quinta-feira, 24 de dezembro`.
-String weekdayAndDay(Day day) {
-  return '${weekdayLong(day.weekday)}, ${dayAndMonth(day)}';
 }
 
 String _openText(int count) => '$count em aberto';

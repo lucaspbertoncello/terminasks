@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
@@ -19,7 +19,7 @@ class OpenLayerNotifier extends Notifier<BoardLayer?> {
   /// The list of a filter closes: it would show over the layer. While the day
   /// turns on the screen no form of a task opens, whoever asks for it.
   void open(BoardLayer layer) {
-    if (layer is TaskFormLayer && ref.read(dayTurnProvider)) {
+    if (layer is TaskFormLayer && ref.read(dayTurningProvider)) {
       return;
     }
     ref.read(openFacetProvider.notifier).close();

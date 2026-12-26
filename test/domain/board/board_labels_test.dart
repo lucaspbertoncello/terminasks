@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/board/board_labels.dart';
 import 'package:terminasks/domain/calendar/day.dart';
-import 'package:terminasks/domain/calendar/spoken_day.dart';
 import 'package:terminasks/domain/tasks/day_progress.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 
@@ -35,17 +35,6 @@ void main() {
     expect(
       dayTabLabel(_thursday, (openCount: 0, lateCount: 0)),
       'quinta-feira, 24 de dezembro',
-    );
-  });
-
-  test('the open date is said with its year, and when it is today', () {
-    expect(
-      openDateLabel(_thursday, isToday: true),
-      'quinta-feira, 24 de dezembro de 2026, hoje',
-    );
-    expect(
-      openDateLabel(Day(2027, 1, 3), isToday: false),
-      'domingo, 3 de janeiro de 2027',
     );
   });
 

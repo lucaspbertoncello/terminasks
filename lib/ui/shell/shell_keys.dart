@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/tasks/task.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/keys/board_command.dart';
 import 'package:terminasks/ui/board/keys/board_command_of.dart';
 import 'package:terminasks/ui/board/keys/board_key_actions_provider.dart';
@@ -143,7 +143,7 @@ class _ShellKeysState extends ConsumerState<ShellKeys> {
   }
 
   /// Whether something is dragged, or the day turns on the screen.
-  bool _isBusy() => ref.read(draggingProvider) || ref.read(dayTurnProvider);
+  bool _isBusy() => ref.read(draggingProvider) || ref.read(dayTurningProvider);
 
   /// Whether the keys do anything now, the answer to the question included. All
   /// that silences every one of them is here.

@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/agenda/agenda_block.dart';
+import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
+import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/agenda/item/agenda_block_foot.dart';
@@ -8,7 +11,6 @@ import 'package:terminasks/ui/agenda/item/agenda_extreme_tag.dart';
 import 'package:terminasks/ui/agenda/item/agenda_ink.dart';
 import 'package:terminasks/ui/agenda/item/agenda_item_frame.dart';
 import 'package:terminasks/ui/agenda/item/agenda_tag_and_title.dart';
-import 'package:terminasks/ui/agenda/item/agenda_task_block.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_box.dart';
 import 'package:terminasks/ui/agenda/item/agenda_title.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -16,17 +18,33 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// What a block looks like: its ground, its box, its title, and at its foot the
 /// hours, the grip and the fuse.
 class AgendaBlockFace extends StatelessWidget {
-  /// Draws [item] with its things in [places].
+  /// Draws [block] with its things in [places].
   const AgendaBlockFace({
-    required this.item,
+    required this.block,
+    required this.category,
+    required this.now,
+    required this.isPopping,
+    required this.onToggle,
     required this.places,
     required this.isHovered,
     required this.isRinged,
     super.key,
   });
 
-  /// The block that is drawn.
-  final AgendaTaskBlock item;
+  /// The task and where it is in its day.
+  final AgendaBlock block;
+
+  /// The category of the task, or null when it has none.
+  final Category? category;
+
+  /// The moment that tells how the task stands before its deadline.
+  final DateTime now;
+
+  /// The box pops when this turns true, also when the block is born with it.
+  final bool isPopping;
+
+  /// Completes the task, or reopens it.
+  final VoidCallback onToggle;
 
   /// Where each thing goes.
   final AgendaBlockPlaces places;
@@ -40,9 +58,8 @@ class AgendaBlockFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
-    final ink = agendaInk(item.category, theme.colors);
+    final ink = agendaInk(category, theme.colors);
     final agenda = theme.tints.agenda;
-    final block = item.block;
     final isDone = block.task.status == TaskStatus.done;
     return AgendaItemFrame(
       ground: block.isMoving
@@ -55,16 +72,16 @@ class AgendaBlockFace extends StatelessWidget {
           if (places.boxArea case final area?)
             Positioned.fromRect(
               rect: area,
-              child: _Box(item: item, ink: ink),
+              child: _Box(face: this, ink: ink),
             ),
           Positioned.fromRect(
             rect: places.textArea,
-            child: _Text(item: item, places: places, ink: ink),
+            child: _Text(task: block.task, places: places, ink: ink),
           ),
           Positioned.fill(
             child: AgendaBlockFoot(
               block: block,
-              now: item.now,
+              now: now,
               ink: ink,
               isHovered: isHovered,
             ),
@@ -76,35 +93,34 @@ class AgendaBlockFace extends StatelessWidget {
 }
 
 class _Box extends StatelessWidget {
-  const _Box({required this.item, required this.ink});
+  const _Box({required this.face, required this.ink});
 
-  final AgendaTaskBlock item;
+  final AgendaBlockFace face;
   final Color ink;
 
   @override
   Widget build(BuildContext context) {
-    final task = item.block.task;
+    final task = face.block.task;
     return AgendaTaskBox(
       title: task.title,
       ink: ink,
       isDone: task.status == TaskStatus.done,
-      isOverdue: dueKind(task, now: item.now).isOverdue,
-      isPopping: item.isPopping,
-      onPressed: item.onToggle,
+      isOverdue: dueKind(task, now: face.now).isOverdue,
+      isPopping: face.isPopping,
+      onPressed: face.onToggle,
     );
   }
 }
 
 class _Text extends StatelessWidget {
-  const _Text({required this.item, required this.places, required this.ink});
+  const _Text({required this.task, required this.places, required this.ink});
 
-  final AgendaTaskBlock item;
+  final Task task;
   final AgendaBlockPlaces places;
   final Color ink;
 
   @override
   Widget build(BuildContext context) {
-    final task = item.block.task;
     final isDone = task.status == TaskStatus.done;
     final (:isShort, :lines) = places.text;
     return AgendaTagAndTitle(

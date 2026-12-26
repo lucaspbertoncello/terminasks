@@ -1,9 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/notes/book/note_book.dart';
-import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
-import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/focus/place_after.dart';
@@ -19,11 +17,14 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// The panel of the notes while it is open. It comes from the right as it
 /// appears, and leaves at once.
 ///
-/// It takes the focus as it opens, moves it as it changes, and gives it to the
-/// selected card as it closes.
+/// It takes the focus as it opens, moves it as it changes, and has it given back
+/// as it closes.
 class NotesPanel extends ConsumerStatefulWidget {
   /// Creates the panel, which takes no room while it is closed.
-  const NotesPanel({super.key});
+  const NotesPanel({required this.giveFocusBack, super.key});
+
+  /// Gives the focus to where the person was, once the panel let it go.
+  final void Function(WidgetRef ref) giveFocusBack;
 
   @override
   ConsumerState<NotesPanel> createState() => _NotesPanelState();
@@ -141,8 +142,6 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
   void _giveBack() {
     _focus.currentState?.forget();
     releaseFocus(FocusScope.of(context, createDependency: false));
-    if (ref.read(selectedCardProvider) case final task?) {
-      giveFocus(ref.read(cardFocusProvider(task.id)));
-    }
+    widget.giveFocusBack(ref);
   }
 }

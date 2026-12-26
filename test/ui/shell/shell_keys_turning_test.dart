@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
@@ -22,7 +22,7 @@ Future<ProviderContainer> _pumpTurning(WidgetTester tester) {
   return pumpCursor(
     tester,
     selected: 'task1',
-    overrides: [dayTurnProvider.overrideWith(FakeDayTurn.new)],
+    overrides: [dayTurningProvider.overrideWith(FakeDayTurn.new)],
   );
 }
 

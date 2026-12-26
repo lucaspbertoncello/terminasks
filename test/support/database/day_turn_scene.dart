@@ -6,6 +6,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/clock/now_provider.dart';
@@ -43,7 +44,7 @@ final class DayTurnScene {
     await boardLoaded(board.container);
     board.container
       ..listen(dayTurnProvider, (_, _) {})
-      ..read(dayTurnProvider.notifier).follow();
+      ..read(dayTurnProvider).follow();
     return DayTurnScene._(board);
   }
 
@@ -60,7 +61,7 @@ final class DayTurnScene {
   Day get openDay => container.read(openDayProvider);
 
   /// Whether the day is turning on the screen.
-  bool get isTurning => container.read(dayTurnProvider);
+  bool get isTurning => container.read(dayTurningProvider);
 
   /// Takes the clock to [moment], and does not wait for what comes of it.
   void go(DateTime moment) {

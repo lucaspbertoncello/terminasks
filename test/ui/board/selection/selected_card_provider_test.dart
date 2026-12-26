@@ -10,7 +10,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
-import 'package:terminasks/ui/views/view_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 
 import '../../../support/database/board_container.dart';
 import '../../../support/tasks/sample_task.dart';
@@ -72,13 +72,13 @@ void main() {
   });
 
   test('is null with the heatmap on screen, which has no card', () async {
-    container.read(viewProvider.notifier).show(AppView.heatmap);
+    container.read(viewActionsProvider).show(AppView.heatmap);
     select('t1');
     await pumpEventQueue();
 
     expect(container.read(selectedCardProvider), isNull);
 
-    container.read(viewProvider.notifier).show(AppView.board);
+    container.read(viewActionsProvider).show(AppView.board);
     select('t1');
     expect(container.read(selectedCardProvider), sampleTask());
   });

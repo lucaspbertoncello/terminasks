@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 
 import '../../../support/fakes/fake_turn_motion.dart';
 import '../../../support/motion/last_minute.dart';
@@ -13,7 +13,7 @@ Future<ProviderContainer> _strikeWith(
   FakeTurnMotion motion,
 ) async {
   final (container, clock) = await pumpLastMinute(tester);
-  container.read(dayTurnProvider.notifier).attach(motion);
+  container.read(dayTurningProvider.notifier).attach(motion);
   await strike(tester, clock);
   return container;
 }

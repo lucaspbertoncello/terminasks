@@ -23,8 +23,9 @@ import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/sound/sound_on_provider.dart';
+import 'package:terminasks/ui/sound/sound_actions_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 /// Does what the keys ask of the board. What acts on a task is only heard while
@@ -54,7 +55,7 @@ class BoardKeyActions {
       case GoToToday():
         _open(_ref.read(todayProvider));
       case EditTask() when _isOnHeatmap:
-        _ref.read(viewProvider.notifier).show(AppView.board);
+        _ref.read(viewActionsProvider).show(AppView.board);
       case TaskCommand():
         if (_ref.read(selectedCardProvider) case final task?) {
           _runOn(task, command);
@@ -80,7 +81,7 @@ class BoardKeyActions {
       case ToggleNotes():
         _ref.read(notesPanelProvider.notifier).toggle();
       case SwitchView(:final isForward):
-        _ref.read(viewProvider.notifier).step(isForward: isForward);
+        _ref.read(viewActionsProvider).step(isForward: isForward);
       case SizeHours(:final steps):
         _ref.read(agendaSizeProvider.notifier).taller(steps);
       case RestoreAgenda():
@@ -88,7 +89,7 @@ class BoardKeyActions {
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
       case SwitchSound():
-        _ref.read(soundOnProvider.notifier).toggle();
+        _ref.read(soundActionsProvider).toggle();
       case LetGo():
         _ref.read(cursorWalkProvider).letGo();
     }

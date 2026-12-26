@@ -24,7 +24,7 @@ String heatTimeText(int minutes) => minutes == 0 ? '0h' : lengthText(minutes);
 String stretchTitle(HeatUnit unit, Day day) {
   final stretch = unit.stretchOf(day);
   return switch (unit) {
-    HeatUnit.day => '${weekdayLong(day.weekday)}, ${dayAndMonth(day)}',
+    HeatUnit.day => weekdayAndDay(day),
     HeatUnit.week =>
       'semana de ${_shortDate(stretch.first)} a ${_shortDate(stretch.last)}',
     HeatUnit.month => monthTitle(day),

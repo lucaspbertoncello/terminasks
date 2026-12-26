@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/views/view_actions_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 import 'package:terminasks/ui/views/view_switcher.dart';
 
@@ -12,7 +13,7 @@ class ViewSwitcherView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ViewSwitcher(
       shown: ref.watch(viewProvider),
-      onShow: (view) => ref.read(viewProvider.notifier).show(view),
+      onShow: (view) => ref.read(viewActionsProvider).show(view),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/columns/board_provider.dart';
-import 'package:terminasks/ui/board/day/day_turn_provider.dart';
+import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/drag/card_drag.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
@@ -56,7 +56,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   late final DayChange _day;
   late final BoardStage _stage;
   late final StageTurn _turn;
-  late final DayTurnNotifier _turns;
+  late final DayTurningNotifier _turns;
   late final BoardTrips _trips;
   late final TripSounds _sounds = TripSounds(ref);
   late final StageDrag _drag = StageDrag(ref, _sounds);
@@ -78,7 +78,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
       change: setState,
     );
     _day = DayChange(() => setState(_stage.enterDay), turn: _turn);
-    _turns = ref.read(dayTurnProvider.notifier)..attach(_turn);
+    _turns = ref.read(dayTurningProvider.notifier)..attach(_turn);
     final picture = ref.read(boardPictureProvider);
     _stage = BoardStage(context, picture, flights, _day);
     _trips = BoardTrips(ref, flights, () => _stage.picture.columns);
