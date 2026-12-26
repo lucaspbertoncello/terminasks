@@ -11,6 +11,8 @@ import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -26,6 +28,7 @@ class HourField extends StatefulWidget {
     required this.isOpen,
     required this.onShow,
     required this.onTime,
+    required this.onSound,
     this.blockStart,
     this.onFocus,
     super.key,
@@ -51,6 +54,9 @@ class HourField extends StatefulWidget {
 
   /// Hears the hour that was written or chosen, when it is another one.
   final ValueChanged<ClockTime> onTime;
+
+  /// Plays the hour that is chosen, and the one that is not an hour.
+  final SoundPlayer onSound;
 
   /// Hears that the field took the focus.
   final VoidCallback? onFocus;
@@ -101,7 +107,15 @@ class _HourFieldState extends State<HourField> {
 
   ClockTime? get _written => parseTypedTime(_controller.text) ?? widget.time;
 
-  void _accept() => _take(_written);
+  /// Takes what is written. What is not an hour is heard, unless nobody touched
+  /// the field: one that was always empty is left as it is.
+  void _accept() {
+    final isTouched = _controller.text != (widget.time?.code ?? '');
+    if (isTouched && parseTypedTime(_controller.text) == null) {
+      widget.onSound(AppSound.error);
+    }
+    _take(_written);
+  }
 
   /// Writes [time] and, when it is another one, tells it.
   void _take(ClockTime? time) {
@@ -113,6 +127,7 @@ class _HourFieldState extends State<HourField> {
 
   void _choose(ClockTime time) {
     _take(time);
+    widget.onSound(AppSound.tick);
     widget.onShow(isOpen: false);
   }
 
@@ -131,15 +146,12 @@ class _HourFieldState extends State<HourField> {
     if (isEnter(event)) {
       return event is KeyDownEvent ? _hearEnter() : KeyEventResult.ignored;
     }
-    final isLater = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown => true,
-      LogicalKeyboardKey.arrowUp => false,
-      _ => null,
-    };
-    if (isLater == null) {
+    final isLater = event.logicalKey == LogicalKeyboardKey.arrowDown;
+    if (!isLater && event.logicalKey != LogicalKeyboardKey.arrowUp) {
       return KeyEventResult.ignored;
     }
     _take(steppedTime(_written, isLater: isLater));
+    widget.onSound(AppSound.tick);
     return KeyEventResult.handled;
   }
 

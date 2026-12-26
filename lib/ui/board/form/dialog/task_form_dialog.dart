@@ -10,6 +10,7 @@ import 'package:terminasks/ui/board/form/dialog/save_from_form.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 /// The form of a task, new or not, as a dialog in the middle of the window.
 ///
@@ -28,6 +29,7 @@ class TaskFormDialog extends StatefulWidget {
     required this.onDelete,
     required this.onSaveOnlyThisDay,
     required this.onStop,
+    required this.onSound,
     super.key,
   });
 
@@ -62,6 +64,10 @@ class TaskFormDialog extends StatefulWidget {
 
   /// Stops the routine of a fixed task, from `parar de repetir`.
   final VoidCallback onStop;
+
+  /// Plays what only a field knows of: an hour or a day that is chosen, another
+  /// month, and an hour that is not one.
+  final SoundPlayer onSound;
 
   @override
   State<TaskFormDialog> createState() => _TaskFormDialogState();
@@ -128,6 +134,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
               picker: _picker,
               onShow: _show,
               onSubmit: _save,
+              onSound: widget.onSound,
             ),
             foot: FormFoot(
               form: form,

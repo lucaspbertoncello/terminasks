@@ -6,6 +6,8 @@ import 'package:terminasks/domain/calendar/day_text.dart';
 import 'package:terminasks/ui/shared/button/arrow_button.dart';
 import 'package:terminasks/ui/shared/month_grid/month_grid.dart';
 import 'package:terminasks/ui/shared/month_grid/month_head.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The calendar of the form, a month at a time. It opens on the month of the
@@ -20,6 +22,7 @@ class DayPicker extends StatefulWidget {
     required this.today,
     required this.ownerFocus,
     required this.onChoose,
+    required this.onSound,
     super.key,
   });
 
@@ -34,6 +37,10 @@ class DayPicker extends StatefulWidget {
 
   /// Hears the day that is pressed.
   final ValueChanged<Day> onChoose;
+
+  /// Plays the month that is turned by a button. The one that comes with the day
+  /// is not: the day was heard.
+  final SoundPlayer onSound;
 
   @override
   State<DayPicker> createState() => _DayPickerState();
@@ -97,7 +104,10 @@ class _DayPickerState extends State<DayPicker> {
     );
   }
 
-  void _show(Day day) => setState(() => _month = day.monthStart);
+  void _show(Day day) {
+    widget.onSound(AppSound.navigate);
+    setState(() => _month = day.monthStart);
+  }
 
   /// The owner lets its focus go in this same event, because the press is
   /// outside of it, and takes it back before anybody hears.

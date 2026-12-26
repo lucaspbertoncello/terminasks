@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../support/input/has_focus.dart';
 import '../../../../support/input/press_tab.dart';
 import '../../../../support/platform/on_windows.dart';
+import '../../../../support/pump/form_body_rect.dart';
 import '../../../../support/pump/pump_task_form.dart';
 import '../../../../support/scroll/scroll_in.dart';
 

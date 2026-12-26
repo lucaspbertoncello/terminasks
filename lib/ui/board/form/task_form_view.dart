@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/layer/layer_frame.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The form of a task over the board, with the focus on its title.
@@ -99,6 +100,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
       onDelete: _delete,
       onSaveOnlyThisDay: _saveOnlyThisDay,
       onStop: _stop,
+      onSound: (sound) => ref.read(playSoundProvider)(sound),
     );
   }
 

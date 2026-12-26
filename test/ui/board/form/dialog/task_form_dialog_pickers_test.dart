@@ -7,6 +7,7 @@ import '../../../../support/input/has_focus.dart';
 import '../../../../support/input/scroll_with_two_fingers.dart';
 import '../../../../support/input/turn_wheel.dart';
 import '../../../../support/platform/on_windows.dart';
+import '../../../../support/pump/form_body_rect.dart';
 import '../../../../support/pump/pump_task_form.dart';
 
 const Size _smallest = Size(980, 640);

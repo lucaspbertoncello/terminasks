@@ -14,6 +14,7 @@ import '../fakes/fake_form_changes.dart';
 import '../input/click_on.dart';
 import '../look/today_scene.dart';
 import '../pixels/capture_pixels.dart';
+import '../sound/recorded_sounds.dart';
 import 'pump_themed.dart';
 
 /// The day of the screens of today's app.
@@ -40,11 +41,12 @@ TaskFormState essayForm() {
   return TaskFormState.of(task, category: category);
 }
 
-/// A dialog on the screen, and what it asked.
+/// A dialog on the screen, what it asked and the sounds that it asked for.
 typedef ShownTaskForm = ({
   ValueNotifier<TaskFormState> form,
   List<String> log,
   FocusNode titleFocus,
+  RecordedSounds sounds,
 });
 
 /// Shows the dialog of [form] over the ground of the app, ready to be captured.
@@ -67,6 +69,7 @@ Future<ShownTaskForm> pumpTaskForm(
     form: ValueNotifier(form ?? newForm()),
     log: <String>[],
     titleFocus: FocusNode(),
+    sounds: RecordedSounds(),
   );
   addTearDown(shown.form.dispose);
   addTearDown(shown.titleFocus.dispose);
@@ -118,6 +121,7 @@ Widget _dialogOf(
     onDelete: () => shown.log.add('delete'),
     onSaveOnlyThisDay: () => _save(shown, outcome, 'saveOnlyThisDay'),
     onStop: () => shown.log.add('stop'),
+    onSound: shown.sounds.play,
   );
 }
 
@@ -182,16 +186,4 @@ Future<void> pressInForm(WidgetTester tester, LogicalKeyboardKey key) async {
 /// What is written in the field [name].
 String writtenInForm(WidgetTester tester, String name) {
   return tester.widget<EditableText>(formEditable(name)).controller.text;
-}
-
-/// The part of the body that shows, between the lines of the head and the foot.
-Rect formBodyRect(WidgetTester tester) {
-  return tester.getRect(
-    find
-        .ancestor(
-          of: formPart('descriptionField'),
-          matching: find.byType(SingleChildScrollView),
-        )
-        .last,
-  );
 }
