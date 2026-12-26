@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
 
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_columns.dart';

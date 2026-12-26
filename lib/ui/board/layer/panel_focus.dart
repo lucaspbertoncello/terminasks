@@ -1,31 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 
-// What the panels with lines that leave share: where the focus of a line goes,
-// and how who gets it is seen.
-
-// The rest of the box of a field around its text, with the ring.
-const EdgeInsets _roomAround = EdgeInsets.all(8);
-
-/// Gives the focus to [node], on the screen now or in the next frame, and
-/// brings it into sight.
-void giveFocusInSight(FocusNode node) {
-  node.requestFocus();
-  keepInSight(node);
-}
-
-/// Scrolls the panel until [node] is seen whole, once it has its place.
-void keepInSight(FocusNode node) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (node.context case final place? when place.mounted) {
-      unawaited(
-        revealCard(place, duration: Duration.zero, margin: _roomAround),
-      );
-    }
-  });
-}
+// What the panels with lines that leave share: where the focus of a line goes.
 
 /// Gives the focus of a line to who [findHeir] finds, unless it is somewhere
 /// else by now.

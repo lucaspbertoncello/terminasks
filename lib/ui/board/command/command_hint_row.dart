@@ -64,10 +64,15 @@ class CommandHintRow extends StatelessWidget {
                 ),
                 SizedBox(width: placeOf(_side + _nameWidth + _gap) - nameEnd),
                 Expanded(
-                  child: Text(
-                    hint.note,
-                    key: const ValueKey('note'),
-                    style: style.copyWith(color: colors.fg3),
+                  // What it does is not a title: each line is filled in turn.
+                  child: Semantics(
+                    label: hint.note,
+                    child: TitleText(
+                      hint.note,
+                      key: const ValueKey('note'),
+                      style: style.copyWith(color: colors.fg3),
+                      evensEnd: false,
+                    ),
                   ),
                 ),
               ],

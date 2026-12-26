@@ -3,6 +3,7 @@ import 'package:terminasks/ui/shared/single_spaces/single_spaces.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
 import 'package:terminasks/ui/shared/title/title_measures.dart';
 import 'package:terminasks/ui/shared/title/title_strikes.dart';
+import 'package:terminasks/ui/shared/title/title_wrap.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 
 /// Breaks a title into lines, measures it and paints it.
@@ -14,18 +15,14 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
   RenderTitle({
     required this._text,
     required this._style,
-    required this._maxLines,
-    required this._splitsWords,
-    required this._fillsLine,
+    required this._wrap,
     required this._textScaler,
     required this._metrics,
   });
 
   String _text;
   TextStyle _style;
-  int? _maxLines;
-  bool _splitsWords;
-  bool _fillsLine;
+  TitleWrap _wrap;
   TextScaler _textScaler;
   TerminalMetrics _metrics;
 
@@ -46,6 +43,9 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     }
   }
 
+  /// The lines in which the last layout wrote the title.
+  List<String> get lines => _painter.plainText.split('\n');
+
   /// How the letters look.
   TextStyle get style => _style;
 
@@ -60,26 +60,10 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     }
   }
 
-  /// How many lines the title may have.
-  set maxLines(int? value) {
-    if (value != _maxLines) {
-      _maxLines = value;
-      markNeedsLayout();
-    }
-  }
-
-  /// Whether a word that is wider than the line goes on in the next one.
-  set splitsWords(bool value) {
-    if (value != _splitsWords) {
-      _splitsWords = value;
-      markNeedsLayout();
-    }
-  }
-
-  /// Whether it is one line that takes as many letters as fit.
-  set fillsLine(bool value) {
-    if (value != _fillsLine) {
-      _fillsLine = value;
+  /// How the title is broken into lines.
+  set wrap(TitleWrap value) {
+    if (value != _wrap) {
+      _wrap = value;
       markNeedsLayout();
     }
   }
@@ -128,7 +112,8 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_splitsWords && !_fillsLine || _painter.width <= size.width) {
+    final isWhole = _wrap.splitsWords && !_wrap.fillsLine;
+    if (isWhole || _painter.width <= size.width) {
       _draw(context.canvas, offset);
       return;
     }
@@ -178,9 +163,7 @@ class RenderTitle extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
       ellipsis: _known.ellipsis,
       letterSize: _known.size,
       pixelRatio: _metrics.pixelRatio,
-      splitsWords: _splitsWords,
-      maxLines: _maxLines,
-      fillsLine: _fillsLine,
+      wrap: _wrap,
     );
   }
 

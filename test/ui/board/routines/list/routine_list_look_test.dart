@@ -4,6 +4,7 @@ import 'package:terminasks/domain/routines/list/listed_routines.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
 import '../../../../support/input/add_mouse.dart';
+import '../../../../support/input/click_and_stay.dart';
 import '../../../../support/look/look_differences.dart';
 import '../../../../support/look/pump_look.dart';
 import '../../../../support/look/today_look.dart';
@@ -49,16 +50,6 @@ Future<List<String>> _differences(
   );
 }
 
-/// Clicks `parar` of [id] with a mouse that stays there, over `manter`.
-Future<void> _ask(WidgetTester tester, String id) async {
-  final mouse = await addMouse(tester);
-  final button = tester.getCenter(routinePart(id, 'stop'));
-  await mouse.moveTo(button);
-  await mouse.down(button);
-  await mouse.up();
-  await tester.pumpAndSettle();
-}
-
 void main() {
   for (final tone in Tone.values) {
     for (final (state, routines) in <(String, List<ListedRoutine>?)>[
@@ -77,7 +68,7 @@ void main() {
     testWidgets('is as today in routinesAsk, in ${tone.code}', (tester) async {
       final look = await _pump(tester, 'routinesAsk', tone: tone);
 
-      await _ask(tester, 'gym');
+      await clickAndStay(tester, routinePart('gym', 'stop'));
 
       expect(await _differences(tester, look, tone), isEmpty);
     }, variant: onWindows);

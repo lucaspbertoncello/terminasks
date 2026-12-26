@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/render_title.dart';
+import 'package:terminasks/ui/shared/title/title_wrap.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// The title of a card or of a block of the agenda, or the name of a suggestion
+/// The title of a card or of a block of the agenda, or a text of a suggestion
 /// of the command line, broken as in today's app.
 ///
 /// It takes all the width it is given, which has to have an end, and as many
@@ -17,8 +18,9 @@ class TitleText extends LeafRenderObjectWidget {
     this.maxLines,
     this.splitsWords = true,
     this.fillsLine = false,
+    this.evensEnd = true,
     super.key,
-  }) : assert(maxLines == null || maxLines > 0, 'A title has a line');
+  });
 
   /// What it says. Spaces in a row are shown as one, as in a browser.
   final String text;
@@ -26,25 +28,33 @@ class TitleText extends LeafRenderObjectWidget {
   /// How its letters look.
   final TextStyle style;
 
-  /// How many lines it may have. A title that goes on ends in `…`.
+  /// As [TitleWrap.maxLines].
   final int? maxLines;
 
-  /// Whether a word that is wider than the line goes on in the next one, as in
-  /// a card. Otherwise it is cut at the edge, as in the agenda.
+  /// As [TitleWrap.splitsWords].
   final bool splitsWords;
 
-  /// Whether it is one line only, which takes as many letters as fit before
-  /// `…`, as a browser cuts a line that does not wrap.
+  /// As [TitleWrap.fillsLine].
   final bool fillsLine;
+
+  /// As [TitleWrap.evensEnd].
+  final bool evensEnd;
+
+  TitleWrap get _wrap {
+    return TitleWrap(
+      maxLines: maxLines,
+      splitsWords: splitsWords,
+      fillsLine: fillsLine,
+      evensEnd: evensEnd,
+    );
+  }
 
   @override
   RenderTitle createRenderObject(BuildContext context) {
     return RenderTitle(
       text: text,
       style: style,
-      maxLines: maxLines,
-      splitsWords: splitsWords,
-      fillsLine: fillsLine,
+      wrap: _wrap,
       textScaler: MediaQuery.textScalerOf(context),
       metrics: TerminalTheme.of(context).metrics,
     );
@@ -55,9 +65,7 @@ class TitleText extends LeafRenderObjectWidget {
     renderObject
       ..text = text
       ..style = style
-      ..maxLines = maxLines
-      ..splitsWords = splitsWords
-      ..fillsLine = fillsLine
+      ..wrap = _wrap
       ..textScaler = MediaQuery.textScalerOf(context)
       ..metrics = TerminalTheme.of(context).metrics;
   }

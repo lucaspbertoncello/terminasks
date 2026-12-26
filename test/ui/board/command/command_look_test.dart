@@ -4,24 +4,12 @@ import 'package:terminasks/domain/settings/tone.dart';
 
 import '../../../support/database/fill_notes.dart';
 import '../../../support/look/command_scene.dart';
+import '../../../support/look/command_states.dart';
 import '../../../support/look/look_differences.dart';
 import '../../../support/look/today_look.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_command_line.dart';
 import '../../../support/pump/pump_day.dart';
-import '../../../support/pump/pump_layers.dart';
-
-// What was written in the line in each state of `command_look.json`.
-const Map<String, String> _written = {
-  'command': '',
-  'commandWord': 'no',
-  'commandNew': 'nova Ligar para o contador +pes !alta @16:30',
-  'commandFont': 'fonte ',
-  'commandFontWord': 'fonte s',
-  'commandScheme': 'tema ',
-  'commandUnknown': 'zz',
-  'commandSmallest': '',
-};
 
 /// How much narrower the window is in [tone] than the one measured, in the dark.
 ///
@@ -33,7 +21,7 @@ void main() {
   final scene = commandScene();
 
   for (final tone in Tone.values) {
-    for (final MapEntry(key: state, value: text) in _written.entries) {
+    for (final MapEntry(key: state, value: text) in lineStates.entries) {
       testWidgets('$state is the one of today, in ${tone.code}', (
         tester,
       ) async {
@@ -51,8 +39,7 @@ void main() {
             look.window.height,
           ),
         );
-        await openCommandLine(tester);
-        await writeText(tester, text);
+        await writeCommand(tester, text);
         await tester.pump();
 
         final differences = await lookDifferences(

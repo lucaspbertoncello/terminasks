@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/cursor/reveal_card.dart';
 import 'package:terminasks/ui/board/focus/card_focus_node.dart';
+import 'package:terminasks/ui/shared/scroll/reveal_card.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 

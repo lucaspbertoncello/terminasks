@@ -6,7 +6,7 @@ import 'package:terminasks/ui/backup/panel/backups_status.dart';
 import 'package:terminasks/ui/backup/panel/backups_status_values.dart';
 import 'package:terminasks/ui/backup/panel/bucket_key_form.dart';
 import 'package:terminasks/ui/backup/panel/panel_bucket.dart';
-import 'package:terminasks/ui/board/layer/panel_focus.dart';
+import 'package:terminasks/ui/shared/focus/focus_in_sight.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The top of the panel: where the copies are, and the fields of the key when

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/title/title_lines.dart';
+import 'package:terminasks/ui/shared/title/title_wrap.dart';
 
 // The part of its size that a letter of most fonts of the app is wide.
 const double _letterPart = 0.6;
@@ -23,8 +24,10 @@ List<String> titleLinesOf(
     ellipsis: letter,
     letterSize: letterSize ?? letter / _letterPart,
     pixelRatio: pixelRatio,
-    splitsWords: splitsWords,
-    maxLines: maxLines,
-    fillsLine: fillsLine,
+    wrap: TitleWrap(
+      splitsWords: splitsWords,
+      maxLines: maxLines,
+      fillsLine: fillsLine,
+    ),
   );
 }
