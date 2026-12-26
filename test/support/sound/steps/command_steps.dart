@@ -52,6 +52,7 @@ final MomentSteps commandSteps = {
   'commandSoundOff': MomentStep(_run('som')),
   'commandSoundOn': MomentStep(_run('som'), open: _openSilent),
   'commandCategories': MomentStep(_run('categorias')),
+  'commandNotes': MomentStep(_run('notas')),
   'commandFixed': MomentStep(_run('fixas')),
   'commandView': MomentStep(_run('ver agenda')),
   'commandFont': MomentStep(_run('fonte')),

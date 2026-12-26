@@ -24,6 +24,7 @@ final class NoteFieldActions {
     this._typing,
     this._field, {
     required this._onLinkChanged,
+    required this._onBoxTurned,
   });
 
   final NoteTextController _controller;
@@ -32,6 +33,9 @@ final class NoteFieldActions {
 
   // Hears that the word of a link has another address.
   final VoidCallback _onLinkChanged;
+
+  // Hears that a box was turned, or made.
+  final VoidCallback _onBoxTurned;
 
   /// What takes the place of the actions of any field.
   late final Map<Type, Action<Intent>> byIntent = {
@@ -64,8 +68,8 @@ final class NoteFieldActions {
   void turnBox() {
     final TextEditingValue(:text, :selection) = _controller.value;
     final edit = toggleAtCaret(text, selection.start);
-    if (edit != null) {
-      _settle(edit);
+    if (edit != null && _settle(edit)) {
+      _onBoxTurned();
     }
   }
 
@@ -85,7 +89,8 @@ final class NoteFieldActions {
     );
   }
 
-  void _settle(NoteEdit edit) {
+  /// Leaves the text as [edit] says. False when it would not fit in a note.
+  bool _settle(NoteEdit edit) {
     final settled = settleEdit(_controller.text, edit, _controller.marks);
     if (settled case (:final text, :final caret)) {
       _put(
@@ -93,7 +98,9 @@ final class NoteFieldActions {
         TextSelection.collapsed(offset: caret),
         SelectionChangedCause.keyboard,
       );
+      return true;
     }
+    return false;
   }
 
   void _copy(CopySelectionTextIntent intent) {

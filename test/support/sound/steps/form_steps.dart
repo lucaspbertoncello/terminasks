@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
+import '../../pump/pump_choice_list.dart';
 import '../../pump/pump_command_app.dart';
 import '../../pump/pump_layers.dart';
 import '../../pump/pump_task_form.dart';
@@ -32,6 +33,12 @@ final MomentSteps newFormStepsInARow = {
     before: inOrder([click(formPart('categoryField')), _write('Casa')]),
   ),
   'formCategoryRefused': const MomentStep(_createWithLongName),
+  'formNoteOpen': MomentStep(click(formPart('noteField'))),
+  'formNoteChoose': MomentStep(_changing(click(choiceAt(2)))),
+  'formNoteCreate': MomentStep(
+    _changing(click(formPart('create'))),
+    before: click(formPart('noteField')),
+  ),
   'formRepeat': MomentStep(_changing(click(formPart('repeat:every')))),
   'formWeekday': MomentStep(
     _changing(click(formPart('weekday:2'))),

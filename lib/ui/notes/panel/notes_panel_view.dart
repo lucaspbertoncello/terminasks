@@ -8,6 +8,7 @@ import 'package:terminasks/ui/notes/focus/notes_place.dart';
 import 'package:terminasks/ui/notes/list/notes_list_view.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/page/note_page_view.dart';
+import 'package:terminasks/ui/notes/panel/back_to_list.dart';
 import 'package:terminasks/ui/notes/panel/notes_head.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel_frame.dart';
 import 'package:terminasks/ui/notes/panel/open_new_note.dart';
@@ -47,7 +48,7 @@ class NotesPanelView extends ConsumerWidget {
       head: NotesHead(
         title: note == null ? _listTitle : _noteTitle,
         status: status,
-        onBack: note == null ? null : panel.back,
+        onBack: note == null ? null : () => backToList(ref),
         onClose: panel.close,
         actions: [
           if (note == null) ...[

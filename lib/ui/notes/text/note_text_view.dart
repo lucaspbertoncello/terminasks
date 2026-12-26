@@ -11,6 +11,7 @@ import 'package:terminasks/ui/notes/text/note_text_frame.dart';
 import 'package:terminasks/ui/notes/text/note_text_links.dart';
 import 'package:terminasks/ui/notes/text/note_text_saver.dart';
 import 'package:terminasks/ui/notes/text/note_unread.dart';
+import 'package:terminasks/ui/notes/text/turn_note_box.dart';
 
 /// The text of an open note, read or written. It comes from the database once,
 /// and from then on it is here: what changes it is saved in a while.
@@ -95,12 +96,11 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
   /// Goes to the writing with the address of the link number [link], from 0,
   /// out into sight and selected, to be changed.
   void editLink(int link) {
-    if (_text == null) {
-      return;
+    if (_text != null) {
+      _startWriting();
+      _fieldFocus.requestFocus();
+      _links.edit(link);
     }
-    _startWriting();
-    _fieldFocus.requestFocus();
-    _links.edit(link);
   }
 
   @override
@@ -163,12 +163,11 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
   }
 
   void _stopWriting() {
-    if (!_isWriting) {
-      return;
+    if (_isWriting) {
+      _text?.foldAll();
+      _fieldFocus.canRequestFocus = false;
+      setState(() => _isWriting = false);
     }
-    _text?.foldAll();
-    _fieldFocus.canRequestFocus = false;
-    setState(() => _isWriting = false);
   }
 
   /// Follows the person out of the field, who took the focus somewhere else or,
@@ -193,9 +192,8 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
 
   void _toggle(int line) {
     final text = _text;
-    if (text != null && _saver.isInBook && text.toggleLine(line)) {
+    if (text != null && turnNoteBox(ref, text, _saver, line)) {
       setState(() {});
-      _saver.save(text.body);
     }
   }
 }

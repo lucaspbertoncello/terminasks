@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -15,8 +17,9 @@ class LinkActions {
 
   final Ref _ref;
 
-  /// Opens [address] out of the app.
+  /// Opens [address] out of the app, which is heard before the system answers.
   Future<void> open(String address) async {
+    _ref.read(playSoundProvider)(AppSound.navigate);
     final isOpen = await _ref.read(linkOpenerProvider)(address);
     if (!isOpen) {
       _tell('não deu para abrir o link', StatusMessageKind.failure, _openTime);
@@ -33,6 +36,9 @@ class LinkActions {
       return;
     }
     _tell('link copiado', StatusMessageKind.success, _copyTime);
+    if (_ref.mounted) {
+      _ref.read(playSoundProvider)(AppSound.save);
+    }
   }
 
   void _tell(String text, StatusMessageKind kind, Duration duration) {

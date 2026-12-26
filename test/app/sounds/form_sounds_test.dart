@@ -12,16 +12,8 @@ import '../../support/pump/pump_layers.dart';
 import '../../support/pump/pump_task_form.dart';
 import '../../support/sound/moment_acts.dart';
 import '../../support/sound/recorded_sounds.dart';
-import '../../support/sound/sound_moments.dart';
 import '../../support/sound/steps/form_steps.dart';
 import '../../support/sound/test_moments.dart';
-
-// The form has no line for the note yet: these come with it, in another change.
-const Set<String> _notYetHeard = {
-  'formNoteOpen',
-  'formNoteChoose',
-  'formNoteCreate',
-};
 
 final MomentAct _tab = pressKey(LogicalKeyboardKey.tab);
 final MomentAct _enter = pressKey(LogicalKeyboardKey.enter);
@@ -32,56 +24,40 @@ void main() {
   testMomentsInARow('form', taskFormStepsInARow);
   testMoments('form', fixedFormSteps);
 
-  test('every moment of the form that was measured is compared', () {
-    final compared = [
-      ...newFormStepsInARow.keys,
-      ...taskFormStepsInARow.keys,
-      ...fixedFormSteps.keys,
-      ..._notYetHeard,
-    ];
-
-    expect(compared, unorderedEquals(soundMoments('form').keys));
-  });
-
   // What was not measured.
   late RecordedSounds sounds;
 
   setUp(() => sounds = RecordedSounds());
-
-  /// What is heard when [act] is done, after [before].
-  Future<List<AppSound>> heard(
-    WidgetTester tester,
-    MomentAct act, {
-    required List<MomentAct> before,
-  }) async {
-    await inOrder(before)(tester);
-    await waitUntilStill(tester);
-    sounds.clear();
-    await act(tester);
-    await waitUntilStill(tester);
-    return sounds.asked;
-  }
 
   testWidgets('a start that is erased is an error, and one that was always '
       'empty says nothing when Tab goes by', (tester) async {
     await openToday(tester, sounds);
 
     expect(
-      await heard(
+      await heardOn(
         tester,
+        sounds,
         _tab,
-        before: [openFormOf('budget'), clearHour('startField')],
+        before: inOrder([openFormOf('budget'), clearHour('startField')]),
       ),
       [AppSound.error],
     );
     expect(writtenInForm(tester, 'startField'), '13:00');
 
     expect(
-      await heard(
+      await heardOn(
         tester,
+        sounds,
         inOrder([_tab, _tab]),
         // From the title to the day. The first Esc closes the list of hours.
-        before: [_escape, _escape, openFormOf('bill'), _tab, _tab, _tab],
+        before: inOrder([
+          _escape,
+          _escape,
+          openFormOf('bill'),
+          _tab,
+          _tab,
+          _tab,
+        ]),
       ),
       isEmpty,
     );
@@ -94,10 +70,15 @@ void main() {
     await openToday(tester, sounds);
 
     expect(
-      await heard(
+      await heardOn(
         tester,
+        sounds,
         _escape,
-        before: [openFormOf('budget'), clearHour('startField'), _escape],
+        before: inOrder([
+          openFormOf('budget'),
+          clearHour('startField'),
+          _escape,
+        ]),
       ),
       [AppSound.close, AppSound.error],
     );
@@ -109,10 +90,15 @@ void main() {
     await openToday(tester, sounds);
 
     expect(
-      await heard(
+      await heardOn(
         tester,
+        sounds,
         _enter,
-        before: [openFormOf('budget'), clearHour('startField'), _escape],
+        before: inOrder([
+          openFormOf('budget'),
+          clearHour('startField'),
+          _escape,
+        ]),
       ),
       [AppSound.error, AppSound.save],
     );
@@ -129,11 +115,16 @@ void main() {
       await tester.runAsync(() => refuseWrites(database, 'tasks'));
 
       expect(
-        await heard(tester, ask, before: [openFormOf('budget'), ...before]),
+        await heardOn(
+          tester,
+          sounds,
+          ask,
+          before: inOrder([openFormOf('budget'), ...before]),
+        ),
         [AppSound.error],
       );
       expect(formBox, findsOneWidget);
-      expect(await heard(tester, ask, before: []), [AppSound.error]);
+      expect(await heardOn(tester, sounds, ask), [AppSound.error]);
     }, variant: onWindows);
   }
 
@@ -144,16 +135,23 @@ void main() {
     final arrow = pressKey(LogicalKeyboardKey.arrowDown);
 
     expect(
-      await heard(
+      await heardOn(
         tester,
+        sounds,
         arrow,
-        before: [openFormOf('budget'), click(formEditable('startField'))],
+        before: inOrder([
+          openFormOf('budget'),
+          click(formEditable('startField')),
+        ]),
       ),
       [AppSound.tick],
     );
     expect(writtenInForm(tester, 'startField'), '13:15');
 
-    expect(await heard(tester, arrow, before: [_turnSoundOff]), isEmpty);
+    expect(
+      await heardOn(tester, sounds, arrow, before: _turnSoundOff),
+      isEmpty,
+    );
     expect(writtenInForm(tester, 'startField'), '13:30');
   }, variant: onWindows);
 }

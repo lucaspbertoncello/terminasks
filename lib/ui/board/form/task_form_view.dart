@@ -113,7 +113,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
   void _openNote() {
     if (ref.read(taskFormProvider(widget.target)).note?.id case final id?) {
       final panel = ref.read(notesPanelProvider.notifier);
-      widget.onDone();
+      widget.onClose();
       panel.openNote(id);
     }
   }

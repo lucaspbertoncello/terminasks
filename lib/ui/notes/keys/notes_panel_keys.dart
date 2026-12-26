@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/ui/notes/panel/back_to_list.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
@@ -48,7 +49,7 @@ class NotesPanelKeys extends ConsumerWidget {
     if (state.prompt != null) {
       panel.ask(null);
     } else if (shownNoteOf(state, ref.read(lastBookProvider)) != null) {
-      panel.back();
+      backToList(ref);
     } else {
       panel.close();
     }
