@@ -11,6 +11,7 @@ void main() {
   late FocusNode reading;
   late FocusNode inside;
   late int edits;
+  late int focuses;
 
   /// Shows the keys around something that also takes the focus, with the focus
   /// on them.
@@ -22,11 +23,14 @@ void main() {
     addTearDown(inside.dispose);
     addTearDown(controller.dispose);
     edits = 0;
+    focuses = 0;
     await pumpThemed(
       tester,
       NoteReadingKeys(
         focusNode: reading,
         controller: controller,
+        isReading: true,
+        onFocus: () => focuses++,
         onEdit: () => edits++,
         child: SingleChildScrollView(
           controller: controller,
@@ -69,6 +73,20 @@ void main() {
       expect(edits, 0);
     });
   }
+
+  testWidgets('it tells when the reading gets the focus, and not when what is '
+      'inside does', (tester) async {
+    await pump(tester);
+    expect(focuses, 1);
+
+    inside.requestFocus();
+    await tester.pump();
+    expect(focuses, 1);
+
+    reading.requestFocus();
+    await tester.pump();
+    expect(focuses, 2);
+  });
 
   testWidgets('a held key goes there once, and is used', (tester) async {
     await pump(tester);

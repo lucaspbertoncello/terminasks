@@ -47,7 +47,13 @@ String? _waitingText(ProviderContainer container, String id) {
 
 void main() {
   final body = notesScene().bodies['moving']!;
-  final turned = body.replaceFirst('[ ] avisar', '[x] avisar');
+  // A loose address goes along as it is kept.
+  final turned = body
+      .replaceFirst('[ ] avisar', '[x] avisar')
+      .replaceFirst(
+        'https://www.frete.example.com/rastreio/2026',
+        '[frete.example.com](https://www.frete.example.com/rastreio/2026)',
+      );
 
   testWidgets('a box that turns is saved 700 ms later, and nothing else of the '
       'text changes', (tester) async {
@@ -179,15 +185,5 @@ void main() {
     await tester.pump();
 
     expect(cursorOfMouse(), SystemMouseCursors.text);
-  }, variant: onWindows);
-
-  testWidgets('an empty note says that it is', (tester) async {
-    await pumpOpenNote(tester, id: 'packing');
-
-    expect(
-      shownTexts(tester).single.text.toPlainText(),
-      'vazia. clique aqui ou aperte enter para escrever.',
-    );
-    expect(placeInFocus(tester), textPlace);
   }, variant: onWindows);
 }

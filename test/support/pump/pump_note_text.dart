@@ -27,9 +27,10 @@ Future<ScrollPosition> pumpNoteText(
     physicalSize: physicalSize,
     overrides: [noteTextProvider.overrideWith((_, _) => body)],
   );
-  final area = find.descendant(
+  // An empty note opens to be written, and its field is one more.
+  final areas = find.descendant(
     of: noteTextPlace,
     matching: find.byType(Scrollable),
   );
-  return tester.state<ScrollableState>(area).position;
+  return tester.state<ScrollableState>(areas.first).position;
 }

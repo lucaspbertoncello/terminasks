@@ -95,26 +95,6 @@ void main() {
     expect(isWithFrame(), isTrue);
   }, variant: onWindows);
 
-  testWidgets('on the text, Enter, i and e are used, and turn nothing', (
-    tester,
-  ) async {
-    await _pumpOverBoard(tester);
-    expect(placeInFocus(tester), textPlace);
-    final before = [
-      for (final text in shownTexts(tester)) text.text.toPlainText(),
-    ];
-
-    expect(await tester.sendKeyEvent(LogicalKeyboardKey.enter), isTrue);
-    expect(await pressCharacter(tester, 'i'), isTrue);
-    expect(await pressCharacter(tester, 'e'), isTrue);
-    await tester.pump();
-
-    expect([
-      for (final text in shownTexts(tester)) text.text.toPlainText(),
-    ], before);
-    expect(placeInFocus(tester), textPlace);
-  }, variant: onWindows);
-
   testWidgets('Esc on a link and on the text goes back to the list', (
     tester,
   ) async {

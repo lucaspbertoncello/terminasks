@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 
+import '../pump/pump_note_field.dart';
 import '../pump/pump_note_page.dart';
 import '../pump/pump_note_reading.dart';
 import 'notes_scene.dart';
@@ -64,6 +66,33 @@ void main() {
 
     expect(told, contains('line 0 is at'));
     expect(told, contains('the link elevador is at'));
+  });
+
+  testWidgets('a note that is written is compared where it is written', (
+    tester,
+  ) async {
+    Future<List<String>> differences(String body, String state) async {
+      final look = await pumpNotePageLook(
+        tester,
+        state,
+        tone: Tone.dark,
+        page: notePageOf(
+          text: ProviderScope(child: writingOf(writtenNote(body))),
+        ),
+      );
+      return textDifferences(tester, look, tone: Tone.dark);
+    }
+
+    expect(await differences(body, 'noteEditing'), isEmpty);
+    for (final (changed, said) in [
+      (body.replaceFirst('porteiro', 'vizinhos'), 'line 4 is'),
+      (body.replaceFirst('[elevador]', '[elevadoR]'), 'line 5 is'),
+      // Its text is the same, and it has no address.
+      (body.replaceFirst('\n#', '\n'), 'line 7 is'),
+    ]) {
+      final told = await differences(changed, 'noteEditing');
+      expect(told.join('\n'), contains(said));
+    }
   });
 
   testWidgets('a state without a text cannot be compared', (tester) async {

@@ -35,9 +35,8 @@ class ViewPageActions implements NotePageActions {
     _ref.read(noteWritesProvider.notifier).change(_id, title: title);
   }
 
-  // The field where the text is written is still to come.
   @override
-  void write() {}
+  void write() => _text.currentState?.write();
 
   @override
   void read() => _text.currentState?.read();
