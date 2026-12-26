@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/board/filter_options.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/ui/board/filters/filter_option_name.dart';
 import 'package:terminasks/ui/board/filters/filter_option_row.dart';
+import 'package:terminasks/ui/shared/focus/walk_focus.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/list_divider.dart';
 
@@ -93,7 +93,7 @@ class _FilterListState extends State<FilterList> {
       container: true,
       label: widget.facet.label,
       child: HearKeys(
-        onKey: (event) => _walk(nodes, event),
+        onKey: (event) => walkFocus(nodes, event),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,26 +125,5 @@ class _FilterListState extends State<FilterList> {
         ),
       ),
     );
-  }
-
-  /// Moves the focus by one line, which the list scrolls to show.
-  KeyEventResult _walk(List<FocusNode> nodes, KeyEvent event) {
-    final step = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown => 1,
-      LogicalKeyboardKey.arrowUp => -1,
-      _ => 0,
-    };
-    final at = nodes.indexWhere((node) => node.hasPrimaryFocus);
-    if (event is KeyUpEvent || step == 0 || at < 0) {
-      return KeyEventResult.ignored;
-    }
-    final next = (at + step) % nodes.length;
-    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
-      nodes[next],
-      alignmentPolicy: next > at
-          ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-          : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-    );
-    return KeyEventResult.handled;
   }
 }

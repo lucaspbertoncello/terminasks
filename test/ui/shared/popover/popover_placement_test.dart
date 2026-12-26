@@ -38,6 +38,34 @@ void main() {
     expect(place.left, 8);
   });
 
+  group('one at the right of its owner', () {
+    test('ends where the owner ends', () {
+      final place = _place(
+        anchor: const Rect.fromLTWH(600, 200, 120, 36),
+        content: const Size(230, 90),
+        alignsRight: true,
+      );
+
+      expect(place, const Rect.fromLTWH(490, 242, 230, 90));
+    });
+
+    test('stays 8 px or more from the left side', () {
+      final place = _place(content: const Size(230, 90), alignsRight: true);
+
+      expect((place.left, place.width), (8, 230));
+    });
+
+    test('and from the right side', () {
+      final place = _place(
+        anchor: const Rect.fromLTWH(900, 200, 98, 36),
+        content: const Size(230, 90),
+        alignsRight: true,
+      );
+
+      expect(place.right, 992);
+    });
+  });
+
   test('wider than the window, it takes the room between the two sides', () {
     final place = _place(content: const Size(2000, 90));
 
@@ -118,6 +146,7 @@ Rect _place({
   Rect anchor = _anchor,
   double minWidth = 0,
   bool mayOpenUpwards = false,
+  bool alignsRight = false,
 }) {
   return popoverRect(
     anchor: anchor,
@@ -126,5 +155,6 @@ Rect _place({
     gap: 6,
     minWidth: minWidth,
     mayOpenUpwards: mayOpenUpwards,
+    alignsRight: alignsRight,
   );
 }

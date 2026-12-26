@@ -16,6 +16,18 @@ const NotesPlace closePlace = (spot: NotesSpot.close, id: null);
 /// `‹`.
 const NotesPlace backPlace = (spot: NotesSpot.back, id: null);
 
+/// The title of the open note.
+const NotesPlace titlePlace = (spot: NotesSpot.title, id: null);
+
+/// The button of the folder of the open note.
+const NotesPlace folderOfNotePlace = (spot: NotesSpot.folderOfNote, id: null);
+
+/// `excluir` of the open note.
+const NotesPlace deleteOpenPlace = (spot: NotesSpot.deleteOpenNote, id: null);
+
+/// `manter` of the question about the open note.
+const NotesPlace keepOpenPlace = (spot: NotesSpot.keep, id: null);
+
 /// Who gives the focus in the panel.
 NotesFocusState notesFocusOf(WidgetTester tester) {
   return tester.state<NotesFocusState>(find.byType(NotesFocus));

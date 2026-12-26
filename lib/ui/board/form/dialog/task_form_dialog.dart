@@ -7,7 +7,6 @@ import 'package:terminasks/ui/board/form/dialog/form_body.dart';
 import 'package:terminasks/ui/board/form/dialog/form_foot.dart';
 import 'package:terminasks/ui/board/form/dialog/form_head.dart';
 import 'package:terminasks/ui/board/form/dialog/save_from_form.dart';
-import 'package:terminasks/ui/board/form/dialog/select_on_tab_policy.dart';
 import 'package:terminasks/ui/board/form/pickers/form_picker.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
@@ -69,7 +68,7 @@ class TaskFormDialog extends StatefulWidget {
 }
 
 class _TaskFormDialogState extends State<TaskFormDialog> {
-  final SelectOnTabPolicy _traversal = SelectOnTabPolicy();
+  final FocusTraversalPolicy _traversal = ReadingOrderTraversalPolicy();
   FormPicker? _picker;
 
   Future<void> _save() => saveFromForm(widget.onSave, widget.titleFocus);

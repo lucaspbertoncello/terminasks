@@ -14,7 +14,8 @@ const String deleteWord = 'excluir';
 /// In a room that is too narrow for one line, the question goes on in the next
 /// ones, and the answers stay beside its first line.
 class NotesQuestion extends StatelessWidget {
-  /// Asks [text] about the folder or the note [id].
+  /// Asks [text] about the folder or the note [id]; without it, about the open
+  /// note.
   const NotesQuestion({
     required this.id,
     required this.text,
@@ -28,8 +29,8 @@ class NotesQuestion extends StatelessWidget {
 
   static const String _keep = 'manter';
 
-  /// The folder or the note it is about.
-  final String id;
+  /// The folder or the note of the list it is about; null for the open note.
+  final String? id;
 
   /// What is asked.
   final String text;

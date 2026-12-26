@@ -35,6 +35,18 @@ enum NotesSpot {
 
   /// `manter`, the answer that deletes nothing.
   keep,
+
+  /// The title of the open note.
+  title,
+
+  /// The button that says the folder of the open note.
+  folderOfNote,
+
+  /// `excluir` of the open note.
+  deleteOpenNote,
+
+  /// The text of the open note.
+  text,
 }
 
 /// A [NotesSpot] and the id of the folder or the note that it is of, or null
@@ -44,5 +56,14 @@ typedef NotesPlace = ({NotesSpot spot, String? id});
 /// `+ nota` of the head.
 const NotesPlace newNotePlace = (spot: NotesSpot.addNote, id: null);
 
-/// `‹`, where the focus is on an open note.
-const NotesPlace openNotePlace = (spot: NotesSpot.back, id: null);
+/// The title, where the focus is on an open note.
+const NotesPlace openNotePlace = (spot: NotesSpot.title, id: null);
+
+/// The places of the page of a note, which every note has the same.
+const Set<NotesPlace> notePagePlaces = {
+  openNotePlace,
+  (spot: NotesSpot.folderOfNote, id: null),
+  (spot: NotesSpot.deleteOpenNote, id: null),
+  (spot: NotesSpot.keep, id: null),
+  (spot: NotesSpot.text, id: null),
+};

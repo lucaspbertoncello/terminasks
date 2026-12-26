@@ -72,6 +72,17 @@ class NoteActions {
     );
   }
 
+  /// Takes the note [id] to the folder [folderId], or to the root without it.
+  /// Gives false when it was refused.
+  Future<bool> moveNote(String id, {required String? folderId}) {
+    final notes = _ref.read(notesRepositoryProvider);
+    return _write(
+      () => notes.move(id, folderId: folderId),
+      saved: true,
+      refused: false,
+    );
+  }
+
   /// Deletes the note [id], and what was written in it and is not saved yet.
   /// Gives false when it was refused, and then that still waits.
   Future<bool> deleteNote(String id) {

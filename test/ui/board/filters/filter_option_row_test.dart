@@ -51,6 +51,23 @@ void main() {
     expect(styleOf(tester, 'manhã')?.color, colors.fg);
   });
 
+  testWidgets('it lights up in 120 ms', (tester) async {
+    await _open(tester, FilterFacet.shift);
+    final mouse = await addMouse(tester);
+
+    await mouse.moveTo(tester.getCenter(filterOption(1)));
+    await tester.pump();
+    for (final wait in const [60, 50]) {
+      await tester.pump(Duration(milliseconds: wait));
+      final color = styleOf(tester, 'manhã')?.color;
+      expect(color, isNot(anyOf(colors.fg2, colors.fg)));
+    }
+    await tester.pump(const Duration(milliseconds: 11));
+
+    expect(groundOf(tester, filterOption(1)), colors.bg3);
+    expect(styleOf(tester, 'manhã')?.color, colors.fg);
+  });
+
   testWidgets('the one with the focus of the keyboard is lit, with no ring', (
     tester,
   ) async {

@@ -82,7 +82,7 @@ void main() {
     await tabTo(tester, (spot: NotesSpot.note, id: 'gifts'));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(placeInFocus(tester), backPlace);
+    await tabTo(tester, folderOfNotePlace);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
     await tester.pump();

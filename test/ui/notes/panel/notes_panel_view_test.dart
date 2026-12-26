@@ -31,8 +31,8 @@ Override _bookFrom(Stream<NoteBook> answer) {
 }
 
 void main() {
-  testWidgets('a click on a note shows only its head, and ‹ goes back to the '
-      'list', (tester) async {
+  testWidgets('a click on a note shows it in place of the list, and ‹ goes '
+      'back to the list', (tester) async {
     await pumpNotes(tester);
     expect(_titleOfList, findsOneWidget);
     expect(_back, findsNothing);

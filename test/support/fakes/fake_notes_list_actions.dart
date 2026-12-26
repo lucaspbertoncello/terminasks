@@ -31,6 +31,7 @@ class FakeNotesListActions implements NotesListActions {
       NamingFolder(:final id) => 'ask name of $id',
       AskingAboutNote(:final id) => 'ask about note $id',
       AskingAboutFolder(:final id) => 'ask about folder $id',
+      AskingAboutOpenNote() => 'ask about the open note',
     });
   }
 }

@@ -7,8 +7,8 @@ import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 
 /// Creates a note in [folderId], or at the root without it, and opens it, with
-/// the focus on `‹`, which gets it once the note is saved. The folder opens to
-/// show it. While one is on its way, no other is created.
+/// the focus on its title, all selected, which gets it once the note is saved.
+/// The folder opens to show it. While one is on its way, no other is created.
 ///
 /// The focus is awaited from the start: a person who takes it out of the panel
 /// meanwhile keeps it there. A note that is refused, or saved after [context]
@@ -23,7 +23,7 @@ Future<void> openNewNote(
   final actions = ref.read(noteActionsProvider);
   final focus = NotesFocus.maybeOf(context);
   final asker = focus?.current;
-  focus?.give(openNotePlace);
+  focus?.give(openNotePlace, selectsText: true);
   // Asked for again: the click has let the awaited focus go.
   if (actions.isAddingNote) {
     return;
@@ -45,6 +45,6 @@ Future<void> openNewNote(
   }
   panel.openNote(id);
   if (isInPanel) {
-    focus?.give(openNotePlace);
+    focus?.give(openNotePlace, selectsText: true);
   }
 }

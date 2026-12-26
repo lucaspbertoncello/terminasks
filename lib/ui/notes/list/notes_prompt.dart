@@ -52,3 +52,15 @@ final class AskingAboutFolder extends NotesPrompt {
   @override
   int get hashCode => Object.hash(AskingAboutFolder, id);
 }
+
+/// Whether the note that is open is to be deleted is being asked, in its page.
+final class AskingAboutOpenNote extends NotesPrompt {
+  /// Asks about the open note, whichever it is.
+  const AskingAboutOpenNote();
+
+  @override
+  bool operator ==(Object other) => other is AskingAboutOpenNote;
+
+  @override
+  int get hashCode => (AskingAboutOpenNote).hashCode;
+}

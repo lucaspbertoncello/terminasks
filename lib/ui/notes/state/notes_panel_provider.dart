@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/close_filter_list.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
+import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
 
@@ -15,8 +17,20 @@ final NotifierProvider<NotesPanelNotifier, NotesPanelState> notesPanelProvider =
 
 /// Opens and closes the panel, and changes what it shows.
 class NotesPanelNotifier extends Notifier<NotesPanelState> {
+  // The last book that was read.
+  NoteBook? _book;
+
   @override
-  NotesPanelState build() => const NotesPanelState();
+  NotesPanelState build() {
+    // It keeps the book that was read when another cannot be: no note leaves for
+    // that. It already has the new one for who hears this state change.
+    ref.listen(lastBookProvider, fireImmediately: true, (_, book) {
+      if (book != null) {
+        _follow(book);
+      }
+    });
+    return const NotesPanelState();
+  }
 
   /// Opens the panel where it was. Already open, it stays as it is.
   void open() {
@@ -62,6 +76,20 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
       foldedFolders: state.foldedFolders,
       prompt: prompt,
     );
+  }
+
+  /// Lets the open note go when it leaves the book, also with the panel closed.
+  /// One that was not in it yet is still to come.
+  void _follow(NoteBook book) {
+    final before = _book;
+    _book = book;
+    if (before == null) {
+      return;
+    }
+    if (state.noteId case final id?
+        when before.find(id) != null && book.find(id) == null) {
+      back();
+    }
   }
 
   /// Closes what the panel would cover, or what a key would still answer. What

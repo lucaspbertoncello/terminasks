@@ -69,6 +69,7 @@ void main() {
     expect(motion.dialogOut, const Duration(milliseconds: 170));
     expect(motion.helpIn, const Duration(milliseconds: 260));
     expect(motion.panelIn, const Duration(milliseconds: 260));
+    expect(motion.pageIn, const Duration(milliseconds: 200));
   });
 
   test('nothing takes time when motion is reduced', () {
@@ -135,6 +136,7 @@ void main() {
     expect(motion.dialogOut, Duration.zero);
     expect(motion.helpIn, Duration.zero);
     expect(motion.panelIn, Duration.zero);
+    expect(motion.pageIn, Duration.zero);
   });
 
   test('the curves are the ones of today', () {
