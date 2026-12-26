@@ -20,6 +20,7 @@ class Popover extends StatefulWidget {
     required this.child,
     this.gap = 4,
     this.indent = 0,
+    this.alignsRight = false,
     this.minWidth = 0,
     this.mayOpenUpwards = false,
     this.roomNeeded,
@@ -46,8 +47,13 @@ class Popover extends StatefulWidget {
   /// How far from [child] the list starts.
   final double gap;
 
-  /// How far inside the left side of [child] the list starts.
+  /// How far inside the left side of [child] the list starts, or inside the
+  /// right one it ends.
   final double indent;
+
+  /// Whether the list ends at the right side of [child], instead of starting at
+  /// the left one.
+  final bool alignsRight;
 
   /// The least width of the list, which is never narrower than [child].
   final double minWidth;
@@ -161,6 +167,7 @@ class _HangingList extends StatelessWidget {
         window: window,
         gap: asked.gap,
         indent: asked.indent,
+        alignsRight: asked.alignsRight,
         minWidth: asked.minWidth,
         mayOpenUpwards: asked.mayOpenUpwards,
         roomNeeded: asked.roomNeeded,

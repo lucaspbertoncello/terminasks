@@ -88,6 +88,28 @@ void main() {
     expect(await rowsOf(database, 'notes'), hasLength(1));
   });
 
+  test('moveNote takes a note to a folder, or to the root, and leaves its date '
+      'as it was', () async {
+    final (container: _, :database, :actions) = _scene();
+    await insertRows(database, {
+      'note_folders': noteFolderRow,
+      'notes': noteRow,
+    });
+    final before = await rowOf(database, 'notes', 'note-1');
+
+    expect(await actions.moveNote('note-1', folderId: null), isTrue);
+    expect(await rowOf(database, 'notes', 'note-1'), {
+      ...before,
+      'folder_id': null,
+    });
+
+    expect(await actions.moveNote('note-1', folderId: 'folder-1'), isTrue);
+    expect(await rowOf(database, 'notes', 'note-1'), {
+      ...before,
+      'folder_id': 'folder-1',
+    });
+  });
+
   for (final (name, table, refused, ask) in [
     ('addNote', 'notes', null, (NoteActions a) => a.addNote()),
     ('addFolder', 'note_folders', null, (NoteActions a) => a.addFolder('x')),
@@ -96,6 +118,12 @@ void main() {
       'note_folders',
       false,
       (NoteActions a) => a.renameFolder('folder-1', 'x'),
+    ),
+    (
+      'moveNote',
+      'notes',
+      false,
+      (NoteActions a) => a.moveNote('note-1', folderId: null),
     ),
     ('deleteNote', 'notes', false, (NoteActions a) => a.deleteNote('note-1')),
     (

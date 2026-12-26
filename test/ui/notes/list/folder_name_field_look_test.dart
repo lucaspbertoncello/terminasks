@@ -11,7 +11,7 @@ import '../../../support/look/look_differences.dart';
 import '../../../support/look/look_part.dart';
 import '../../../support/pixels/capture_pixels.dart';
 import '../../../support/pixels/color_slack.dart';
-import '../../../support/pixels/compare_colors.dart';
+import '../../../support/pixels/is_around.dart';
 import '../../../support/pixels/style_of.dart';
 import '../../../support/platform/on_windows.dart';
 import '../../../support/pump/pump_folder_naming.dart';
@@ -21,15 +21,6 @@ const String _cutByTheDate = 'note:recipes/name';
 
 // The hint of today has the grey of the browser, and ours the one of the app.
 const String _newField = 'fresh/field';
-
-/// Whether some pixel 1 px around [at] has about the color [color].
-bool _isAround(ScreenPixels photo, Offset at, Color color) {
-  return [
-    for (var x = -1; x <= 1; x++)
-      for (var y = -1; y <= 1; y++)
-        photo.at(at.dx.round() + x, at.dy.round() + y),
-  ].any((found) => isCloseColor(found, color, 3));
-}
 
 void main() {
   for (final tone in Tone.values) {
@@ -78,7 +69,7 @@ void main() {
       expect(today.probes, hasLength(5));
       for (final probe in today.probes) {
         final color = tone == Tone.dark ? probe.dark! : probe.light!;
-        expect(_isAround(photo, probe.at, color), isTrue, reason: probe.side);
+        expect(isAround(photo, probe.at, color), isTrue, reason: probe.side);
       }
     });
 

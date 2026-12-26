@@ -56,16 +56,17 @@ Future<void> _create(WidgetTester tester, ProviderContainer container) async {
 
 void main() {
   testWidgets(
-    'Enter on a note goes to ‹, Esc to the first row of the list, and '
-    'another Esc closes the panel',
+    'Enter on a note goes to its title, Esc on the folder to the first row of '
+    'the list, and another Esc closes the panel',
     (tester) async {
       await pumpNotes(tester);
       await tabTo(tester, (spot: NotesSpot.note, id: 'gifts'));
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(placeInFocus(tester), backPlace);
+      expect(placeInFocus(tester), titlePlace);
 
+      await tabTo(tester, folderOfNotePlace);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       expect(notesPanel, findsOneWidget);
@@ -80,19 +81,20 @@ void main() {
 
   testWidgets(
     '‹ goes to the first row too, and the panel that opens again on a '
-    'note, to ‹',
+    'note, to its title',
     (tester) async {
       await pumpNotes(tester);
       await clickOn(tester, listPart('note:gifts', 'name'));
       await tester.pump();
-      expect(placeInFocus(tester), backPlace);
+      expect(placeInFocus(tester), titlePlace);
 
       await clickOn(tester, notesButton);
       await tester.pump();
       await clickOn(tester, notesButton);
       await settleLayer(tester);
-      expect(placeInFocus(tester), backPlace);
+      expect(placeInFocus(tester), titlePlace);
 
+      await tabTo(tester, backPlace);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(placeInFocus(tester), (spot: NotesSpot.folder, id: 'archive'));
@@ -100,8 +102,10 @@ void main() {
     variant: onWindows,
   );
 
-  testWidgets('a note that opens before it is saved gets the focus on ‹ when '
-      'it is, and the first row gets it when the note goes', (tester) async {
+  testWidgets('a note that opens before it is saved gets the focus on its '
+      'title when it is, and the first row gets it when the note goes', (
+    tester,
+  ) async {
     final container = await pumpNotes(tester);
     container.read(notesPanelProvider.notifier).openNote('late');
     await tester.pump();
@@ -111,7 +115,7 @@ void main() {
     unawaited(notes.add(NewNote(id: 'late')));
     await waitForDatabase(tester);
     await tester.pump();
-    expect(placeInFocus(tester), backPlace);
+    expect(placeInFocus(tester), titlePlace);
 
     unawaited(notes.delete('late'));
     await waitForDatabase(tester);

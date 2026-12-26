@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/option_line/option_line.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
-import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// A line of the list of a facet: the mark, the name and how many tasks it
 /// would bring.
@@ -19,6 +19,8 @@ class FilterOptionRow extends StatelessWidget {
     this.count,
     super.key,
   });
+
+  static const double _height = 30;
 
   /// The name as it is drawn.
   final Widget name;
@@ -52,49 +54,14 @@ class FilterOptionRow extends StatelessWidget {
       hasFocusRing: false,
       focusNode: focusNode,
       cornerRadius: TerminalCorners.control,
-      builder: (_, states) => _Line(
-        this,
+      builder: (_, states) => OptionLine(
+        height: _height,
         isLit:
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.focused),
-      ),
-    );
-  }
-}
-
-/// What is seen of a [FilterOptionRow], lit under the mouse or with the focus.
-class _Line extends StatelessWidget {
-  const _Line(this.row, {required this.isLit});
-
-  static const double _height = 30;
-  static const double _side = 10;
-
-  final FilterOptionRow row;
-  final bool isLit;
-
-  @override
-  Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :motion, :typography) =
-        TerminalTheme.of(context);
-    final room =
-        metrics.snap(_height) - metrics.snap(TerminalTypography.smallLine);
-    final side = metrics.snap(_side);
-    return AnimatedContainer(
-      duration: motion.option,
-      curve: motion.soft,
-      height: metrics.snap(_height),
-      padding: EdgeInsets.fromLTRB(side, metrics.snap(room / 2), side, 0),
-      decoration: BoxDecoration(
-        color: isLit ? colors.bg3 : null,
-        borderRadius: BorderRadius.circular(TerminalCorners.control),
-      ),
-      child: AnimatedDefaultTextStyle(
-        duration: motion.option,
-        curve: motion.soft,
-        style: typography.small.copyWith(
-          color: isLit || row.isChosen ? colors.fg : colors.fg2,
-        ),
-        child: _Parts(row),
+        isChosen: isChosen,
+        duration: TerminalTheme.of(context).motion.option,
+        child: _Parts(this),
       ),
     );
   }

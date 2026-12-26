@@ -166,6 +166,9 @@ final class TerminalMotion {
   /// The panel of the notes that opens.
   Duration get panelIn => _milliseconds(260);
 
+  /// A note that opens in the panel, or the list that comes back.
+  Duration get pageIn => _milliseconds(200);
+
   /// A day of the heatmap that is lit, from half seen to whole.
   Duration get cellLight => _milliseconds(250);
 

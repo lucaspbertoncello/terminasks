@@ -104,6 +104,25 @@ void main() {
     );
   });
 
+  testWidgets('it ends where its owner ends, when that is asked', (
+    tester,
+  ) async {
+    await pumpPopover(
+      tester,
+      const SizedBox(width: 240, height: 50),
+      ownerAt: const Rect.fromLTWH(600, 200, 120, 36),
+      alignsRight: true,
+    );
+
+    await clickOn(tester, popoverOwner);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(popoverPanel),
+      const Rect.fromLTWH(470, 242, 250, 60),
+    );
+  });
+
   testWidgets('it comes in the time, from the height and in the size that are '
       'asked', (tester) async {
     await pumpPopover(

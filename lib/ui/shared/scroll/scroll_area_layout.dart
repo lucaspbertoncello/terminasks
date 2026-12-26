@@ -80,6 +80,21 @@ class _RenderScrollAreaLayout extends RenderBox
     }
   }
 
+  /// The width of the content, and of the bar when the content is higher than
+  /// [height].
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final content = childForSlot(ScrollAreaSlot.content);
+    if (content == null) {
+      return 0;
+    }
+    final width = content.getMaxIntrinsicWidth(height);
+    final hasBar =
+        _axis == Axis.vertical &&
+        content.getMaxIntrinsicHeight(width) > height + precisionErrorTolerance;
+    return hasBar ? width + _metrics.snap(_thickness) : width;
+  }
+
   @override
   void performLayout() {
     final content = childForSlot(ScrollAreaSlot.content);

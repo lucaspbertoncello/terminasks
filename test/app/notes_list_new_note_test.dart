@@ -22,7 +22,7 @@ final Finder _newNote = find.byKey(const ValueKey('newNote'));
 void main() {
   for (final by in ['a click', 'Enter']) {
     testWidgets('$by on + nota creates a note at the root, opens it and gives '
-        'the focus to ‹', (tester) async {
+        'the focus to its title', (tester) async {
       await pumpNotes(
         tester,
         overrides: [newIdProvider.overrideWithValue(() => 'new')],
@@ -41,7 +41,7 @@ void main() {
       expect(note['folder_id'], isNull);
       expect(note['title'], 'sem título');
       expect(_titleOfNote, findsOneWidget);
-      expect(placeInFocus(tester), backPlace);
+      expect(placeInFocus(tester), titlePlace);
     }, variant: onWindows);
   }
 
@@ -62,11 +62,11 @@ void main() {
     expect(note['folder_id'], 'house');
     expect(container.read(notesPanelProvider).foldedFolders, isEmpty);
     expect(_titleOfNote, findsOneWidget);
-    expect(placeInFocus(tester), backPlace);
+    expect(placeInFocus(tester), titlePlace);
   }, variant: onWindows);
 
   testWidgets('two clicks on + nota before the database answers create one '
-      'note, which gets the focus on ‹', (tester) async {
+      'note, which gets the focus on its title', (tester) async {
     await pumpNotes(tester);
     final before = await savedRows(tester, 'notes');
     final turn = holdWrites(tester);
@@ -78,7 +78,7 @@ void main() {
 
     expect(await savedRows(tester, 'notes'), hasLength(before.length + 1));
     expect(_titleOfNote, findsOneWidget);
-    expect(placeInFocus(tester), backPlace);
+    expect(placeInFocus(tester), titlePlace);
 
     // The next one is asked for again.
     await clickOn(tester, find.text('‹'));

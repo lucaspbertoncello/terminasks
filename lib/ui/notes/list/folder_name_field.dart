@@ -1,10 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/note_name.dart';
 import 'package:terminasks/ui/shared/field_box/field_box.dart';
 import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
+import 'package:terminasks/ui/shared/keys/answer_enter_and_escape.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
-import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -84,7 +83,11 @@ class _FolderNameFieldState extends State<FolderNameField> {
     final lower = metrics.hairline;
     // Not `onSubmitted`, which takes the focus away from the field.
     return HearKeys(
-      onKey: _hear,
+      onKey: (event) => answerEnterAndEscape(
+        event,
+        onEnter: () => widget.onSave(_controller.text),
+        onEscape: widget.onCancel,
+      ),
       child: FieldTapArea(
         focusNode: widget.focusNode,
         child: FieldBox(
@@ -108,17 +111,5 @@ class _FolderNameFieldState extends State<FolderNameField> {
         ),
       ),
     );
-  }
-
-  KeyEventResult _hear(KeyEvent event) {
-    final isEscape = event.logicalKey == LogicalKeyboardKey.escape;
-    if ((!isEnter(event) && !isEscape) || event is KeyUpEvent) {
-      return KeyEventResult.ignored;
-    }
-    // A held key is used and does nothing.
-    if (event is KeyDownEvent) {
-      isEscape ? widget.onCancel() : widget.onSave(_controller.text);
-    }
-    return KeyEventResult.handled;
   }
 }

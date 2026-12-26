@@ -13,7 +13,7 @@ import 'package:terminasks/ui/notes/panel/notes_panel_view.dart';
 import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_focus_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
-import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
+import 'package:terminasks/ui/notes/state/shown_note.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The panel of the notes while it is open. It comes from the right as it
@@ -35,14 +35,18 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
 
   final GlobalKey<NotesFocusState> _focus = GlobalKey();
 
+  // What the focus has followed up to now.
+  late NotesView _seen;
+
   @override
   void initState() {
     super.initState();
     // Before the screen changes: what leaves it with the focus would hand it to
     // the last card that had it.
     ref
-      ..listenManual(notesPanelProvider, _followPanel)
-      ..listenManual<NoteBook?>(lastBookProvider, _followBook);
+      ..listenManual(notesPanelProvider, (_, _) => _follow())
+      ..listenManual(lastBookProvider, (_, _) => _follow());
+    _seen = _view;
   }
 
   @override
@@ -74,45 +78,59 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
     );
   }
 
-  void _followPanel(NotesPanelState? from, NotesPanelState to) {
-    if (from == null) {
+  NotesView get _view => (
+    panel: ref.read(notesPanelProvider),
+    book: ref.read(lastBookProvider) ?? NoteBook.empty,
+  );
+
+  /// Takes the focus to where it is in what the panel shows now. A note that
+  /// leaves the book changes the two at once, and is followed once.
+  void _follow() {
+    final to = _view;
+    final from = _seen;
+    if (to == from) {
       return;
     }
+    _seen = to;
+    if (shownNoteOf(to.panel, to.book) != shownNoteOf(from.panel, from.book)) {
+      _focus.currentState?.leavePage();
+    }
+    if (!to.panel.isOpen) {
+      if (from.panel.isOpen) {
+        _giveBack();
+      }
+    } else if (!_isToStay(from, to)) {
+      if (placeAfter(from, to) case final place?) {
+        _focus.currentState?.give(place);
+      }
+    }
+  }
+
+  /// Whether the focus stays where the person took it, or where the page that
+  /// deletes its note has already sent it.
+  bool _isToStay(NotesView from, NotesView to) {
+    final id = from.panel.noteId;
+    final isGone =
+        id != null && from.book.find(id) != null && to.book.find(id) == null;
+    final focus = _focus.currentState;
     // The name of a folder may be saved once the person is back on the board:
     // closing its field takes nothing from there.
     final isNamed =
-        from.prompt is NamingFolder &&
-        to.prompt == null &&
-        to.noteId == from.noteId;
-    if (to.isOpen && isNamed && !ref.read(notesPanelFocusProvider).hasFocus) {
-      return;
+        from.panel.prompt is NamingFolder &&
+        to.panel.prompt == null &&
+        to.panel.noteId == id;
+    if (to.panel == from.panel || isGone || isNamed) {
+      // Only `×` is there with the list and with the note.
+      return !ref.read(notesPanelFocusProvider).hasFocus ||
+          (!isNamed && focus?.current?.spot == NotesSpot.close);
     }
-    if (to.isOpen) {
-      final book = ref.read(lastBookProvider) ?? NoteBook.empty;
-      _give(placeAfter(from, to, book: book));
-    } else if (from.isOpen) {
-      _giveBack();
-    }
-  }
-
-  /// The open note may be saved, or go, while it is open. A person who is on the
-  /// board stays there.
-  void _followBook(NoteBook? from, NoteBook? to) {
-    if (ref.read(notesPanelFocusProvider).hasFocus) {
-      _give(
-        placeAfterBook(
-          from ?? NoteBook.empty,
-          to ?? NoteBook.empty,
-          panel: ref.read(notesPanelProvider),
-        ),
-      );
-    }
-  }
-
-  void _give(NotesPlace? place) {
-    if (place != null) {
-      _focus.currentState?.give(place);
-    }
+    // Back in the list before the note is deleted: it does not count as a row.
+    return id != null &&
+        to.panel.noteId == null &&
+        switch (focus?.awaited.value?.spot) {
+          NotesSpot.folder || NotesSpot.note || NotesSpot.addNote => true,
+          _ => false,
+        };
   }
 
   void _giveBack() {

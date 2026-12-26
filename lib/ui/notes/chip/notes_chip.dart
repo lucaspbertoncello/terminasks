@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
+import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
@@ -30,6 +32,8 @@ class NotesChip extends StatelessWidget {
     this.kind = NotesChipKind.plain,
     this.semanticLabel,
     this.focusNode,
+    this.opensList = false,
+    this.isExpanded,
     super.key,
   });
 
@@ -57,6 +61,13 @@ class NotesChip extends StatelessWidget {
   /// The focus of the button, when who uses it needs to give it.
   final FocusNode? focusNode;
 
+  /// Whether `▾` comes after [label], which is cut before it in a room that is
+  /// too narrow.
+  final bool opensList;
+
+  /// Whether the list that it opens is open; null when it opens none.
+  final bool? isExpanded;
+
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
@@ -71,6 +82,7 @@ class NotesChip extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: semanticLabel ?? label,
       focusNode: focusNode,
+      isExpanded: isExpanded,
       cornerRadius: TerminalCorners.control,
       builder: (_, states) {
         final isHovered = states.contains(WidgetState.hovered);
@@ -95,13 +107,13 @@ class NotesChip extends StatelessWidget {
           child: Align(
             alignment: Alignment.topLeft,
             widthFactor: 1,
-            child: WholeWidth(
-              child: AnimatedDefaultTextStyle(
-                duration: time,
-                curve: motion.soft,
-                style: theme.typography.small.copyWith(color: ink),
-                child: Text(label, softWrap: false),
-              ),
+            child: AnimatedDefaultTextStyle(
+              duration: time,
+              curve: motion.soft,
+              style: theme.typography.small.copyWith(color: ink),
+              child: opensList
+                  ? _WordsAndArrow(label)
+                  : WholeWidth(child: Text(label, softWrap: false)),
             ),
           ),
         );
@@ -146,5 +158,34 @@ class NotesChip extends StatelessWidget {
         ink: colors.fg,
       ),
     };
+  }
+}
+
+/// The words of a button that opens a list, and the arrow after a space.
+class _WordsAndArrow extends StatelessWidget {
+  const _WordsAndArrow(this.words);
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = TerminalTheme.of(context).metrics;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Flexible(
+          child: WholeWidth(
+            child: Text(
+              words,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        SizedBox(width: metrics.snap(metrics.smallCharacter)),
+        const TerminalGlyph(TerminalGlyphShape.expand),
+      ],
+    );
   }
 }

@@ -2,13 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/text_field/paste_as_browser.dart';
+import 'package:terminasks/ui/shared/text_field/select_on_tab.dart';
 import 'package:terminasks/ui/shared/text_field/text_field_hint.dart';
 import 'package:terminasks/ui/shared/text_field/text_length_limit.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
 /// Text that is written: only the text, since the box around it belongs to who
-/// uses it.
+/// uses it. Tab that reaches one of a single line selects all of it.
 class TerminalTextField extends StatefulWidget {
   /// Creates a field over the text of [controller].
   const TerminalTextField({
@@ -17,6 +18,7 @@ class TerminalTextField extends StatefulWidget {
     required this.semanticLabel,
     required this.style,
     this.hint,
+    this.hintWeight,
     this.maxLength,
     this.isMultiline = false,
     this.onChanged,
@@ -39,6 +41,9 @@ class TerminalTextField extends StatefulWidget {
 
   /// What shows while there is no text; the screen reader does not hear it.
   final String? hint;
+
+  /// The weight of the [hint], when it is not the one of the [style].
+  final FontWeight? hintWeight;
 
   /// The most letters that can be written; null has no limit.
   final int? maxLength;
@@ -97,17 +102,20 @@ class _TerminalTextFieldState extends State<TerminalTextField>
                   if (widget.hint case final hint?)
                     TextFieldHint(
                       hint,
-                      style: style,
+                      style: style.copyWith(fontWeight: widget.hintWeight),
                       controller: widget.controller,
                       isMultiline: widget.isMultiline,
                     ),
                   // The selection shows only with the focus, as in a browser.
-                  ListenableBuilder(
-                    listenable: widget.focusNode,
-                    builder: (_, _) => _Editable(
-                      widget,
-                      editableKey: editableTextKey,
-                      style: style,
+                  SelectOnTab(
+                    focusNode: widget.focusNode,
+                    child: ListenableBuilder(
+                      listenable: widget.focusNode,
+                      builder: (_, _) => _Editable(
+                        widget,
+                        editableKey: editableTextKey,
+                        style: style,
+                      ),
                     ),
                   ),
                 ],

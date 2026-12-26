@@ -18,30 +18,34 @@ NotesPanelState _waiting(NotesPrompt prompt) {
 
 void main() {
   final book = notesScene().book;
+  final loose = NoteBook(folders: const [], notes: book.loose);
   NotesPlace? after(
     NotesPanelState from,
     NotesPanelState to, {
     NoteBook? within,
-  }) => placeAfter(from, to, book: within ?? book);
+    NoteBook? then,
+  }) => placeAfter(
+    (panel: from, book: within ?? book),
+    (panel: to, book: then ?? within ?? book),
+  );
 
   const addNote = (spot: NotesSpot.addNote, id: null);
-  const back = (spot: NotesSpot.back, id: null);
+  const title = (spot: NotesSpot.title, id: null);
 
-  test('it opens on + nota, or on the way back of the open note', () {
+  test('it opens on + nota, or on the title of the open note', () {
     expect(after(_closed, _list), addNote);
-    expect(after(_closed, _note('gifts')), back);
+    expect(after(_closed, _note('gifts')), title);
     // Out of the book, the note gives place to the list.
     expect(after(_closed, _note('gone')), addNote);
   });
 
-  test('a note that opens has the focus on its way back, and the list that '
-      'comes back on its first row', () {
-    expect(after(_list, _note('gifts')), back);
+  test('a note that opens has the focus on its title, and the list that comes '
+      'back on its first row', () {
+    expect(after(_list, _note('gifts')), title);
     expect(after(_note('gifts'), _list), (
       spot: NotesSpot.folder,
       id: 'archive',
     ));
-    final loose = NoteBook(folders: const [], notes: book.loose);
     expect(after(_note('gifts'), _list, within: loose), (
       spot: NotesSpot.note,
       id: loose.loose.first.id,
@@ -118,12 +122,56 @@ void main() {
   test('a note that opens while something waits is where the focus goes', () {
     expect(
       after(_waiting(const AskingAboutNote('gifts')), _note('route')),
-      back,
+      title,
     );
+  });
+
+  test('the question about the open note, and its answer', () {
+    const asking = NotesPanelState(
+      isOpen: true,
+      noteId: 'gifts',
+      prompt: AskingAboutOpenNote(),
+    );
+
+    expect(after(_note('gifts'), asking), (spot: NotesSpot.keep, id: null));
+    expect(after(asking, _note('gifts')), (
+      spot: NotesSpot.deleteOpenNote,
+      id: null,
+    ));
+  });
+
+  test('a note that comes to the book has the focus on its title, and one that '
+      'leaves it gives it to the first row', () {
+    expect(
+      after(_note('gifts'), _note('gifts'), then: NoteBook.empty),
+      addNote,
+    );
+    expect(after(_note('gifts'), _list, then: NoteBook.empty), addNote);
+    expect(
+      after(_note('gifts'), _note('gifts'), within: NoteBook.empty, then: book),
+      title,
+    );
+    // The other notes may change as they like.
+    expect(after(_note('gifts'), _note('gifts'), then: loose), isNull);
+    expect(after(_list, _list, then: loose), isNull);
   });
 
   test('a folder that shuts leaves the focus where it is', () {
     const shut = NotesPanelState(isOpen: true, foldedFolders: {'house'});
     expect(after(_list, shut), isNull);
+  });
+
+  test('the first row of the list, not counting a note that leaves it', () {
+    expect(firstRowOf(book, without: 'gifts'), (
+      spot: NotesSpot.folder,
+      id: 'archive',
+    ));
+    final loose = NoteBook(folders: const [], notes: book.loose);
+    expect(firstRowOf(loose, without: 'gifts'), (
+      spot: NotesSpot.note,
+      id: 'recipes',
+    ));
+    final only = NoteBook(folders: const [], notes: [book.loose.first]);
+    expect(firstRowOf(only, without: 'gifts'), addNote);
   });
 }

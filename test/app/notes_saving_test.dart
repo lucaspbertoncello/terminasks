@@ -129,6 +129,7 @@ void main() {
     final turn = holdWrites(tester);
     container.read(noteWritesProvider.notifier).change('gifts', title: 'z');
     await tester.pump();
+    await tabTo(tester, folderOfNotePlace);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
@@ -152,7 +153,7 @@ void main() {
     final container = await _pumpRenamed(tester);
     container.read(notesPanelProvider.notifier).openNote('wine');
     await waitForWrite(tester);
-    expect(placeInFocus(tester), backPlace);
+    expect(placeInFocus(tester), titlePlace);
 
     await onDatabase(
       tester,
