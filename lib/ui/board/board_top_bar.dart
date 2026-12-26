@@ -5,6 +5,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/tasks/day_marks_provider.dart';
@@ -30,9 +31,7 @@ class BoardTopBar extends ConsumerWidget {
     final metrics = TerminalTheme.of(context).metrics;
     return IgnorePointer(
       // Under the dark ground, it only moves the window.
-      ignoring: ref.watch(
-        openLayerProvider.select((layer) => layer?.coversWindow ?? false),
-      ),
+      ignoring: ref.watch(isWindowCoveredProvider),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

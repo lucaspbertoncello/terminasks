@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/agenda/agenda_arrival.dart';
+import 'package:terminasks/ui/agenda/agenda_header.dart';
 import 'package:terminasks/ui/agenda/agenda_shown.dart';
-import 'package:terminasks/ui/agenda/item/agenda_spot.dart';
 import 'package:terminasks/ui/agenda/item/agenda_spot_of.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 
-/// Keeps the focus on the task that has it as the weeks arrive.
+/// Keeps the focus on the task that has it as the weeks arrive, and takes it
+/// from the day of the header that leaves with its week.
 class AgendaFocus {
   /// Starts with nothing to give back. The focus of the task with an id is
   /// what [nodeOf] says.
@@ -34,17 +35,16 @@ class AgendaFocus {
       final id = spot.task.id;
       switch (focusOn(id, before: before.week, after: after.week)) {
         case FocusMove.none:
-          // The day that is no longer the open one gets narrower, and its
-          // blocks may lose their boxes.
-          if (spot is HoursSpot && before.openDay != after.openDay) {
-            giveFocus(nodeOf(id));
-          }
+          break;
         case FocusMove.toTask:
           giveFocus(nodeOf(id));
         case FocusMove.letGo:
           releaseFocus(frame);
           _left = isSameWeek ? id : null;
       }
+    } else if (!isSameWeek && isFocusIn<AgendaHeader>()) {
+      // Its days are others in another week.
+      releaseFocus(frame);
     } else if (left != null && _isWith(frame)) {
       _left = left;
       if (after.week.has(left)) {

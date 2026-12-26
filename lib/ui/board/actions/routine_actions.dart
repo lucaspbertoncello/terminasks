@@ -11,12 +11,12 @@ import 'package:terminasks/domain/routines/notice/routine_notices.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/edit_task.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_draft.dart';
 import 'package:terminasks/ui/board/actions/change_sounds.dart';
 import 'package:terminasks/ui/board/actions/draft_note.dart';
 import 'package:terminasks/ui/board/actions/routine_saver.dart';
+import 'package:terminasks/ui/board/actions/save_draft.dart';
 import 'package:terminasks/ui/board/actions/whole_routine_actions.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
@@ -159,14 +159,7 @@ class RoutineActions {
   }
 
   Future<RoutineNews> _saveDay(Task open, TaskDraft draft, Day today) async {
-    final asked = await withNoteThatIsThere(_ref, draft);
-    final edited = editTask(open, asked, today: today);
-    if (edited == null) {
-      // The form does not let it get here.
-      throw ArgumentError('A routine needs a title.');
-    }
-    final tasks = _ref.read(tasksRepositoryProvider);
-    await tasks.save(edited, note: asked.newNote);
+    await saveEdited(_ref, open, draft, today: today);
     return (
       notice: savedOnlyThisDayText,
       barTime: _oneDayTime,

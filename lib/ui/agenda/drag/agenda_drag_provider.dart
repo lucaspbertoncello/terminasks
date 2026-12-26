@@ -150,25 +150,25 @@ class AgendaDragNotifier extends Notifier<AgendaDrag?> {
     }
   }
 
-  /// Ends with [end], or when what there is to show is not the task as it was:
-  /// neither as the agenda had it, [held], nor as [change] found it in the
-  /// database.
+  /// Ends with [end], or when what there is to show is not the task as it was
+  /// before [change], nor as the agenda had it, [held].
   Future<void> _arrival(
     TaskChange change,
     Task held,
     Completer<void> end,
   ) async {
-    final old = {held, change.before}..remove(change.after);
     final arrived = Completer<void>();
     final following = ref.listen(agendaProvider, (_, agenda) {
-      final isStillOld = switch (agenda) {
-        AsyncData(value: final AgendaWeek week) => old.contains(
-          week.taskOf(held.id),
+      final isWaiting = switch (agenda) {
+        AsyncData(value: final AgendaWeek week) => isStillOld(
+          change,
+          held: held,
+          shown: week.taskOf(held.id),
         ),
         AsyncError() => false,
         AsyncLoading() => true,
       };
-      if (!isStillOld && !arrived.isCompleted) {
+      if (!isWaiting && !arrived.isCompleted) {
         arrived.complete();
       }
     }, fireImmediately: true);

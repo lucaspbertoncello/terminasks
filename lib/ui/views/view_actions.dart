@@ -6,6 +6,7 @@ import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
@@ -66,10 +67,9 @@ class ViewActions {
 
   /// Whether nothing holds the view on screen. All that does is here.
   bool _mayChange() {
-    final layer = _ref.read(openLayerProvider);
     return !_ref.read(draggingProvider) &&
         !_ref.read(dayTurningProvider) &&
-        (layer == null || !layer.coversWindow);
+        !_ref.read(isWindowCoveredProvider);
   }
 
   /// Leaves nothing selected, no list of a filter, no question and no card in

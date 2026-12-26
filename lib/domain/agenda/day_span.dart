@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:terminasks/domain/calendar/clock_time.dart';
+import 'package:terminasks/domain/tasks/form/block_length.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_times.dart';
 
@@ -13,13 +14,13 @@ typedef DaySpan = ({int start, int end});
 /// The minutes that the block of [task] takes.
 DaySpan spanOf(Task task) => _span(task.startTime, task.endTime);
 
-/// The minutes of the block of [times]; without a start, the hour before the
-/// end.
+/// The minutes of the block of [times]; without a start, the usual ones before
+/// the end.
 DaySpan spanOfTimes(TaskTimes times) => _span(times.start, times.end);
 
 // At least one step long, and inside the day.
 DaySpan _span(ClockTime? start, ClockTime end) {
   final last = max(end.minuteOfDay, agendaStepMinutes);
-  final first = start?.minuteOfDay ?? last - Duration.minutesPerHour;
+  final first = start?.minuteOfDay ?? last - usualBlockMinutes;
   return (start: first.clamp(0, last - agendaStepMinutes), end: last);
 }

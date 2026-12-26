@@ -18,9 +18,10 @@ final NotifierProvider<AgendaSizeNotifier, AgendaSize> agendaSizeProvider =
 /// Changes the size of the agenda and remembers it, the hours and the days
 /// apart.
 ///
-/// It changes at once, and only what changed is saved: right away or, between
+/// It changes at once, and what changed is saved: right away or, between
 /// [holdSaves] and [releaseSaves], at the end. A size that cannot be saved stays,
-/// and the status bar says so. It does nothing when the app is gone.
+/// and the status bar says so: [taller] and [restore] save it also when nothing
+/// changes, for who asks again. It does nothing when the app is gone.
 class AgendaSizeNotifier extends Notifier<AgendaSize> {
   static const int _step = 6;
   static const String _failureText = 'não consegui salvar o tamanho da agenda';
@@ -48,9 +49,11 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
   /// Makes each hour [steps] steps of 6 px taller, or shorter when negative. It
   /// is heard also when there is no more to grow.
   void taller(int steps) {
-    _change((size) {
-      return size.withHourHeight((size.hourHeight + steps * _step).toDouble());
-    });
+    _change(
+      (size) =>
+          size.withHourHeight((size.hourHeight + steps * _step).toDouble()),
+      asked: {SettingKey.agendaRowHeight},
+    );
     ref.read(playSoundProvider)(AppSound.tick);
   }
 
@@ -61,7 +64,10 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
 
   /// Goes back to the standard size, which is heard, and says so.
   void restore() {
-    _change((_) => AgendaSize.standard);
+    _change(
+      (_) => AgendaSize.standard,
+      asked: {SettingKey.agendaRowHeight, SettingKey.agendaDayWidth},
+    );
     ref.read(playSoundProvider)(AppSound.tick);
     ref
         .read(statusMessageProvider.notifier)
@@ -92,22 +98,28 @@ class AgendaSizeNotifier extends Notifier<AgendaSize> {
     return state != before;
   }
 
-  void _change(AgendaSize Function(AgendaSize size) sizeFrom) {
+  /// Changes the size, and saves what changed and what was [asked] for.
+  void _change(
+    AgendaSize Function(AgendaSize size) sizeFrom, {
+    Set<SettingKey> asked = const {},
+  }) {
     if (!ref.mounted) {
       return;
     }
     final before = state;
     state = sizeFrom(before);
     if (_held == null) {
-      _saveSince(before);
+      _saveSince(before, asked: asked);
     }
   }
 
-  void _saveSince(AgendaSize before) {
-    if (state.savedHourHeight != before.savedHourHeight) {
+  void _saveSince(AgendaSize before, {Set<SettingKey> asked = const {}}) {
+    if (asked.contains(SettingKey.agendaRowHeight) ||
+        state.savedHourHeight != before.savedHourHeight) {
       unawaited(_heightSaver.save(ref, state.savedHourHeight));
     }
-    if (state.savedDayWidths != before.savedDayWidths) {
+    if (asked.contains(SettingKey.agendaDayWidth) ||
+        state.savedDayWidths != before.savedDayWidths) {
       unawaited(_widthsSaver.save(ref, state.savedDayWidths));
     }
   }

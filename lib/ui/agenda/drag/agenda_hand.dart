@@ -10,8 +10,8 @@ import 'package:terminasks/ui/agenda/drag/agenda_drag_scroll.dart';
 import 'package:terminasks/ui/board/day/day_turning_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
+import 'package:terminasks/ui/board/layer/is_window_covered_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/drag/drag_breaker.dart';
 import 'package:terminasks/ui/shell/window_cursor_provider.dart';
@@ -163,10 +163,9 @@ class AgendaHand {
 
   /// Whether nothing is over the agenda, which has the week that is open.
   bool _mayTake() {
-    final layer = _ref.read(openLayerProvider);
     final shown = readGround().week.days.first.day;
     return !_isBusy &&
-        (layer == null || !layer.coversWindow) &&
+        !_ref.read(isWindowCoveredProvider) &&
         _ref.read(openDayProvider).weekStart == shown;
   }
 
