@@ -16,7 +16,7 @@ Flutter 3.50.4 desktop app (Windows, Linux, macOS). This repository is **public*
 - Tests first. `flutter analyze` with no warnings.
 - No webview, in any form.
 - Never commit a credential, a personal path, personal data or a database file. Add files one by one, never `git add .`.
-- Conventional Commits with scope, title up to 72 characters. Nothing goes to `main` except through a pull request merged with a merge commit.
+- Conventional Commits with scope, title up to 72 characters. Nothing goes to `main` except a branch that is green on the three systems, joined with a merge commit: no squash, no rebase.
 
 ## Checks
 
