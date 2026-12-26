@@ -97,6 +97,7 @@ Future<void> _show(WidgetTester tester, StartupFile file, StartupReady ready) {
       openLink: FakeLinkOpener().open,
       vault: FakeSecretStore(),
       appBuild: const AppBuild.test(),
+      readLatestVersion: () async => null,
     ),
   );
 }

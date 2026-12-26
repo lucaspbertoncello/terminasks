@@ -13,9 +13,12 @@ final class FakeLinkOpener {
   /// Whether it has what to open them with.
   bool canOpen = true;
 
+  /// What it answers in place of [canOpen], for the test that answers late.
+  Future<bool>? held;
+
   /// Takes the place of who opens the links.
-  Future<bool> open(String address) async {
+  Future<bool> open(String address) {
     opened.add(address);
-    return canOpen;
+    return held ?? Future.value(canOpen);
   }
 }

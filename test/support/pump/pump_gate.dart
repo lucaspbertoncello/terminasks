@@ -4,6 +4,7 @@ import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/data/secrets/secret_store.dart';
+import 'package:terminasks/data/version/read_latest_version_provider.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
@@ -40,7 +41,9 @@ StartupFailed get failedStartup => StartupFailed(
 /// [asksForLessMotion] does. What the app reports goes to [errors], when they
 /// are given. The sounds go to [playSound], which is silent by default, and the
 /// links to [openLink], which opens nothing by default. The [vault] is empty
-/// when it is not given: with no key, nothing asks for the network.
+/// when it is not given: with no key, nothing asks for the network. The question
+/// about the last version goes to [readLatestVersion], which by default answers
+/// that there is none.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
@@ -52,6 +55,7 @@ Future<FakeAppWindow> pumpGate(
   LinkOpener? openLink,
   SecretStore? vault,
   AppBuild appBuild = const AppBuild.test(),
+  ReadLatestVersion? readLatestVersion,
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -67,6 +71,7 @@ Future<FakeAppWindow> pumpGate(
       openLink: openLink ?? FakeLinkOpener().open,
       vault: vault ?? FakeSecretStore(),
       appBuild: appBuild,
+      readLatestVersion: readLatestVersion ?? () async => null,
     ),
   );
   return window;

@@ -44,6 +44,7 @@ Future<StartupReady> openSavedApp(WidgetTester tester, File file) async {
       openLink: FakeLinkOpener().open,
       vault: FakeSecretStore(),
       appBuild: const AppBuild.test(),
+      readLatestVersion: () async => null,
     ),
   );
   await tester.pump();

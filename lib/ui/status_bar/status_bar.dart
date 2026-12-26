@@ -10,7 +10,8 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/tone/tone_button.dart';
 
 /// The bar at the bottom of the app: the mode, the clock, what there is to say,
-/// the keys most used, the button of the notes and the switch of the tone.
+/// the keys most used, the button of a new version, that of the notes and the
+/// switch of the tone.
 class StatusBar extends StatelessWidget {
   /// Creates a bar as wide as the room it is given, which names [mode] and says
   /// [message].
@@ -18,6 +19,7 @@ class StatusBar extends StatelessWidget {
     required this.mode,
     required this.message,
     this.line,
+    this.newVersionButton,
     this.notesButton,
     super.key,
   });
@@ -31,6 +33,10 @@ class StatusBar extends StatelessWidget {
   /// The command line while it is open, in place of the clock, of [message] and
   /// of the keys.
   final Widget? line;
+
+  /// The button that downloads a new version, before [notesButton], when there
+  /// is one to download.
+  final Widget? newVersionButton;
 
   /// The button of the notes, before the switch of the tone, when there is one.
   final Widget? notesButton;
@@ -83,6 +89,8 @@ class StatusBar extends StatelessWidget {
                   if (room.maxWidth + 2 * side > _narrow)
                     LayoutId(id: StatusBarPart.hints, child: const KeyHints()),
                 ],
+                if (newVersionButton case final button?)
+                  LayoutId(id: StatusBarPart.newVersion, child: button),
                 if (notesButton case final button?)
                   LayoutId(id: StatusBarPart.notes, child: button),
                 LayoutId(id: StatusBarPart.tone, child: const ToneButton()),
