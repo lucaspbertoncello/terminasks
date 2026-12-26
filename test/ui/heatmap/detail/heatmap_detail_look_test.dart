@@ -43,17 +43,15 @@ Set<String> _partsOfSummary(HeatmapState state) {
   return paths.sublist(paths.indexOf('summary')).toSet();
 }
 
-// The bar of a lone `4` loses more ink than its foot: the file has the row of
-// the bar, 2 px above the one of the letters. The name of its line, on the same
-// row of letters, is compared, and so is the place of the count.
+// The bar of a lone `4` loses more ink than its foot, and each system draws it
+// in its own way: neither the file nor the photo has the row of the letters. The
+// name of its line, on that same row, is compared, and so is the place of the
+// count.
 bool _isFootOfFour(HeatmapState state, String difference) {
   final path = difference.split(': ').first;
-  final part = state.look.parts[path];
-  final bar = part?.baseline;
   return path.endsWith('/count') &&
-      part?.text == '4' &&
-      bar != null &&
-      difference == '$path: letters stand on row ${bar + 2}, not $bar';
+      state.look.parts[path]?.text == '4' &&
+      difference.startsWith('$path: letters stand on row ');
 }
 
 // One line of a count alone, and the text of its [part] as it is laid out.
