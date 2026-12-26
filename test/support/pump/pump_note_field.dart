@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_field.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
 import 'package:terminasks/ui/shared/scroll/terminal_scroll_area.dart';
@@ -29,6 +30,12 @@ final class WrittenNote {
   /// What was told of each change.
   final List<String> told = [];
 
+  /// The numbers of the links that were opened.
+  final List<int> opened = [];
+
+  /// Where the menu of a link was asked for.
+  final List<LinkPlace> menus = [];
+
   /// How many times the person left.
   int leaves = 0;
 }
@@ -46,6 +53,8 @@ Widget writingOf(WrittenNote note, {bool isWriting = true}) {
         isWriting: isWriting,
         onChanged: () => note.told.add(note.text.body),
         onLeave: () => note.leaves++,
+        onLinkMenu: note.menus.add,
+        onOpenLink: note.opened.add,
       ),
     ),
   );

@@ -6,6 +6,7 @@ import 'package:terminasks/domain/notes/lines/toggle_box.dart';
 import 'package:terminasks/domain/notes/lines/writing_lines.dart';
 import 'package:terminasks/domain/notes/links/fold_links.dart';
 import 'package:terminasks/domain/notes/links/link_marks.dart';
+import 'package:terminasks/domain/notes/links/links_in_note.dart';
 import 'package:terminasks/ui/notes/text/kept_lines.dart';
 import 'package:terminasks/ui/notes/text/note_line_span.dart';
 import 'package:terminasks/ui/notes/text/note_text_style.dart';
@@ -40,6 +41,7 @@ class NoteTextController extends TextEditingController {
   final KeptLines<NoteLine> _readLines = KeptLines();
   final KeptLines<TextSpan> _drawnLines = KeptLines();
   ({String text, List<NoteLine> lines})? _read;
+  ({String text, List<LinkInNote> links})? _found;
   ({String text, TerminalThemeData theme, TextSpan span})? _drawn;
 
   /// The text as it is saved, with each address written in full.
@@ -54,6 +56,17 @@ class NoteTextController extends TextEditingController {
     final lines = _readLines.of(text, _lineOf);
     _read = (text: text, lines: lines);
     return lines;
+  }
+
+  /// The links of the text, put away or written in full, in order.
+  List<LinkInNote> get links {
+    final found = _found;
+    if (found != null && found.text == text) {
+      return found.links;
+    }
+    final links = linksInNote(text, marks);
+    _found = (text: text, links: links);
+    return links;
   }
 
   /// What was selected in this text when it last gave place to another. Null

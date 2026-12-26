@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/notes/lines/note_part.dart';
 import 'package:terminasks/domain/notes/lines/reading_lines.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_click_area.dart';
 import 'package:terminasks/ui/notes/text/note_hint.dart';
 import 'package:terminasks/ui/notes/text/note_reading_line.dart';
@@ -15,6 +16,7 @@ class NoteReading extends StatelessWidget {
     required this.body,
     required this.onToggle,
     required this.onOpenLink,
+    required this.onLinkMenu,
     required this.onEdit,
     super.key,
   });
@@ -27,6 +29,9 @@ class NoteReading extends StatelessWidget {
 
   /// Opens a link of [body], by its number from the start, from 0.
   final void Function(int link) onOpenLink;
+
+  /// Asks for the menu of a link of [body].
+  final ValueChanged<LinkPlace> onLinkMenu;
 
   /// Goes to the writing, at the line of [body] that was clicked, from 0; none:
   /// at the end of the note.
@@ -63,6 +68,7 @@ class NoteReading extends StatelessWidget {
           style: style,
           onToggle: onToggle,
           onOpenLink: onOpenLink,
+          onLinkMenu: onLinkMenu,
         ),
       );
       for (final part in line.parts) {

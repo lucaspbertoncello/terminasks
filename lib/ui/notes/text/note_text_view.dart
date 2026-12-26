@@ -1,16 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/focus/notes_focus.dart';
-import 'package:terminasks/ui/notes/focus/notes_focus_spot.dart';
 import 'package:terminasks/ui/notes/focus/notes_place.dart';
-import 'package:terminasks/ui/notes/state/last_book_provider.dart';
+import 'package:terminasks/ui/notes/links/link_menu_area.dart';
 import 'package:terminasks/ui/notes/state/note_text_provider.dart';
-import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
-import 'package:terminasks/ui/notes/text/note_reading_keys.dart';
 import 'package:terminasks/ui/notes/text/note_text_area.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
-import 'package:terminasks/ui/notes/text/note_text_order.dart';
+import 'package:terminasks/ui/notes/text/note_text_frame.dart';
+import 'package:terminasks/ui/notes/text/note_text_links.dart';
+import 'package:terminasks/ui/notes/text/note_text_saver.dart';
 import 'package:terminasks/ui/notes/text/note_unread.dart';
 
 /// The text of an open note, read or written. It comes from the database once,
@@ -40,6 +39,9 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
 
   // Null until the text comes.
   NoteTextController? _text;
+
+  late final NoteTextSaver _saver = NoteTextSaver(ref, widget.noteId);
+  late final NoteTextLinks _links = NoteTextLinks(ref);
 
   bool _isWriting = false;
 
@@ -87,36 +89,49 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
     _fieldFocus.requestFocus();
   }
 
+  /// Goes to the writing with the address of the link number [link], from 0,
+  /// out into sight and selected, to be changed.
+  void editLink(int link) {
+    if (_text == null) {
+      return;
+    }
+    _startWriting();
+    _fieldFocus.requestFocus();
+    _links.edit(link);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isUnread = ref.watch(
       noteTextProvider(widget.noteId).select((text) => text.hasError),
     );
-    return NoteTextOrder(
-      child: NotesFocusSpot(
-        place: openNotePlace,
-        builder: (_, focus) => NoteReadingKeys(
-          focusNode: focus,
-          controller: _scroll,
-          isReading: !_isWriting,
-          onFocus: _passFocus,
-          onEdit: write,
-          child: switch (_text) {
-            final text? => NoteTextArea(
-              text: text,
-              scroll: _scroll,
-              fieldFocus: _fieldFocus,
-              isWriting: _isWriting,
-              onChanged: _save,
-              onLeave: _leave,
-              onToggle: _toggle,
-              onOpenLink: _openLink,
-              onEdit: (line) => write(line: line),
-            ),
-            null when isUnread => const NoteUnread(),
-            null => const SizedBox.expand(),
-          },
-        ),
+    return LinkMenuArea(
+      key: _links.menuKey,
+      scroll: _scroll,
+      onEdit: editLink,
+      onLeave: _links.leaveMenu,
+      child: NoteTextFrame(
+        scroll: _scroll,
+        isReading: !_isWriting,
+        onFocus: _passFocus,
+        onEdit: write,
+        child: switch (_text) {
+          final text? => NoteTextArea(
+            text: text,
+            scroll: _scroll,
+            fieldKey: _links.fieldKey,
+            fieldFocus: _fieldFocus,
+            isWriting: _isWriting,
+            onChanged: () => _saver.save(text.body),
+            onLeave: _leave,
+            onToggle: _toggle,
+            onOpenLink: (link) => _links.open(text, link),
+            onLinkMenu: _links.openMenu,
+            onEdit: (line) => write(line: line),
+          ),
+          null when isUnread => const NoteUnread(),
+          null => const SizedBox.expand(),
+        },
       ),
     );
   }
@@ -128,7 +143,9 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
     if (body == null || _text != null) {
       return;
     }
-    setState(() => _text = NoteTextController(body));
+    final text = NoteTextController(body);
+    _saver.receive(text.body);
+    setState(() => _text = text);
     if (body.trim().isEmpty && ref.read(notesPanelProvider).isNoteChosen) {
       _startWriting();
       if (_isReadingFocused) {
@@ -172,24 +189,10 @@ class NoteTextViewState extends ConsumerState<NoteTextView> {
   }
 
   void _toggle(int line) {
-    if (_isInBook && (_text?.toggleLine(line) ?? false)) {
+    final text = _text;
+    if (text != null && _saver.isInBook && text.toggleLine(line)) {
       setState(() {});
-      _save();
+      _saver.save(text.body);
     }
   }
-
-  void _save() {
-    if (_text case final text? when _isInBook) {
-      ref
-          .read(noteWritesProvider.notifier)
-          .change(widget.noteId, body: text.body);
-    }
-  }
-
-  // A click may come before the frame in which a deleted note leaves.
-  bool get _isInBook =>
-      mounted && ref.read(lastBookProvider)?.find(widget.noteId) != null;
-
-  // The menu of a link is still to come.
-  void _openLink(int link) {}
 }

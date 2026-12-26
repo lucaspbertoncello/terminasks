@@ -64,11 +64,10 @@ final class AreaText {
     required double width,
     required TerminalMetrics metrics,
   }) {
-    final (:line, :foot, :ascent, :descent) = _known;
-    // As in a browser, which rounds the font.
-    final (top, bottom) = area.takesLine
-        ? (0.0, line)
-        : (foot - ascent.round(), foot + descent.round());
+    final line = _known.line;
+    final (:top, :bottom) = area.takesLine
+        ? (top: 0.0, bottom: line)
+        : letterRows(_known);
     return [
       for (final (:row, :left, :right) in _linesOf(area.start, area.end, width))
         _onPixels(

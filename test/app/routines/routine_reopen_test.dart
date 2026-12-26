@@ -13,6 +13,7 @@ import 'package:terminasks/ui/board/tasks/week_tasks_provider.dart';
 import '../../support/database/fill_board.dart';
 import '../../support/database/startup_file.dart';
 import '../../support/fakes/fake_app_window.dart';
+import '../../support/fakes/fake_link_opener.dart';
 import '../../support/fakes/fake_secret_store.dart';
 import '../../support/input/click_on.dart';
 import '../../support/input/press_character.dart';
@@ -93,6 +94,7 @@ Future<void> _show(WidgetTester tester, StartupFile file, StartupReady ready) {
       window: FakeAppWindow(),
       report: file.errors.report,
       playSound: (_) {},
+      openLink: FakeLinkOpener().open,
       vault: FakeSecretStore(),
       appBuild: const AppBuild.test(),
     ),

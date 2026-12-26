@@ -1,8 +1,8 @@
 import 'package:terminasks/domain/notes/lines/note_line.dart';
 import 'package:terminasks/domain/notes/lines/note_part.dart';
-import 'package:terminasks/domain/notes/links/link_address.dart';
 import 'package:terminasks/domain/notes/links/link_marks.dart';
 import 'package:terminasks/domain/notes/links/link_pattern.dart';
+import 'package:terminasks/domain/notes/links/links_in_note.dart';
 
 /// The lines of a note as they are written: everything that the field has in
 /// [text], brackets included.
@@ -23,31 +23,34 @@ Iterable<NotePart> _partsOf(String text, LinkMarks marks) sync* {
 
 List<NotePart> _partsOfLink(RegExpMatch match, LinkMarks marks) {
   final whole = match[0] ?? '';
-  final alone = match.namedGroup('alone');
-  if (alone != null) {
-    return [NotePart(alone, NotePartKind.link)];
-  }
-  final word = match.namedGroup('word');
-  final written = match.namedGroup('address');
-  if (word != null && written != null) {
-    return isOpenable(written)
-        ? _linkParts(word, ']($written)')
-        : [NotePart(whole, NotePartKind.plain)];
-  }
-  final mark = match.namedGroup('mark') ?? whole;
-  final address = marks.addressOf(mark);
-  if (address == null) {
+  final link = linkOf(match, marks);
+  if (link == null) {
     return [NotePart(whole, NotePartKind.plain)];
   }
-  final kept = match.namedGroup('kept');
+  final LinkInNote(:wordStart, :wordEnd, :start, :end) = link;
+  if (wordEnd == end) {
+    return [NotePart(whole, NotePartKind.link)];
+  }
+  final text = match.input;
+  final isAway = isPutAway(text, link, marks);
+  final address = isAway ? link.address : null;
+  final wordClose = isAway ? start : match.end;
   return [
-    if (kept != null) ..._linkParts(kept, ']', address: address),
-    NotePart(mark, NotePartKind.arrow, address: address),
+    // A mark away from its word has none.
+    if (match.start < wordStart) ...[
+      NotePart(text.substring(match.start, wordStart), NotePartKind.bracket),
+      NotePart(
+        text.substring(wordStart, wordEnd),
+        NotePartKind.link,
+        address: address,
+      ),
+      NotePart(text.substring(wordEnd, wordClose), NotePartKind.bracket),
+    ],
+    if (isAway)
+      NotePart(
+        text.substring(start, end),
+        NotePartKind.arrow,
+        address: address,
+      ),
   ];
 }
-
-List<NotePart> _linkParts(String word, String end, {String? address}) => [
-  const NotePart('[', NotePartKind.bracket),
-  NotePart(word, NotePartKind.link, address: address),
-  NotePart(end, NotePartKind.bracket),
-];

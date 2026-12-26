@@ -15,6 +15,7 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/font/initial_font_provider.dart';
+import 'package:terminasks/ui/notes/links/link_opener_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -23,6 +24,7 @@ import 'package:terminasks/ui/window/app_window_provider.dart';
 
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
+import '../fakes/fake_link_opener.dart';
 import '../fakes/fake_settings_repository.dart';
 import '../oracle/measured_moment.dart';
 import '../pixels/capture_pixels.dart';
@@ -36,7 +38,8 @@ import 'pump_themed.dart';
 /// the [database] is a new one when it is not given. A [home] takes the place
 /// of the shell. The system does not ask for less motion, whatever the computer
 /// says, unless [asksForLessMotion] does. The sounds go to [playSound], which is
-/// silent by default, unless [isSoundOn] is false. Who asks for a [font] other
+/// silent by default, unless [isSoundOn] is false. No link leaves the app:
+/// they go to [fakeLinkOpenerProvider]. Who asks for a [font] other
 /// than Geist Mono loads it first, with `loadAppFonts`.
 Future<FakeAppWindow> pumpShell(
   WidgetTester tester, {
@@ -74,6 +77,9 @@ Future<FakeAppWindow> pumpShell(
           asksForLessMotion ?? () => false,
         ),
         soundPlayerProvider.overrideWithValue(playSound),
+        linkOpenerProvider.overrideWith(
+          (ref) => ref.watch(fakeLinkOpenerProvider).open,
+        ),
         initialSoundOnProvider.overrideWithValue(isSoundOn),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         ...overrides,

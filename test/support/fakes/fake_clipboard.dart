@@ -18,15 +18,15 @@ final class FakeClipboard {
   /// What it waits for before it says what is on it.
   Future<void>? delay;
 
-  /// Whether another program holds it, and nobody can read it.
+  /// Whether another program holds it, and nobody can read it nor write on it.
   bool isHeld = false;
 
   Future<Object?> _answer(MethodCall call) async {
     switch (call.method) {
+      case 'Clipboard.setData' || 'Clipboard.getData' when isHeld:
+        throw PlatformException(code: 'Clipboard error');
       case 'Clipboard.setData':
         text = (call.arguments as Map<Object?, Object?>)['text'] as String?;
-      case 'Clipboard.getData' when isHeld:
-        throw PlatformException(code: 'Clipboard error');
       case 'Clipboard.getData':
         await delay;
         return text == null ? null : {'text': text};

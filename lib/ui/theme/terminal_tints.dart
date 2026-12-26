@@ -37,6 +37,7 @@ final class TerminalTints {
       struckNote: fadeColor(colors.fg3, 0.6),
       linkLine: fadeColor(accent, 0.55),
       linkGround: fadeColor(accent, 0.12),
+      linkArrowGround: fadeColor(accent, 0.16),
       heatLevels: List.unmodifiable([
         colors.bg2,
         mixColors(accent, 0.24, colors.bg2),
@@ -68,6 +69,7 @@ final class TerminalTints {
     required this.struckNote,
     required this.linkLine,
     required this.linkGround,
+    required this.linkArrowGround,
     required this.heatLevels,
   });
 
@@ -133,6 +135,10 @@ final class TerminalTints {
 
   /// The ground of a link of a note under the mouse.
   final Color linkGround;
+
+  /// The ground of the arrow of a link under the mouse, in a note that is being
+  /// written.
+  final Color linkArrowGround;
 
   /// The five colors of a day of the heatmap, from an empty one to the
   /// strongest.

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_box_area.dart';
 import 'package:terminasks/ui/notes/text/note_link_area.dart';
 import 'package:terminasks/ui/notes/text/note_link_painter.dart';
@@ -26,6 +27,9 @@ final class ReadingCalls {
   /// The numbers of the links that were opened.
   final List<int> opened = [];
 
+  /// Where the menu of a link was asked for.
+  final List<LinkPlace> menus = [];
+
   /// The lines that were clicked to be written, or null for the end.
   final List<int?> edited = [];
 }
@@ -47,6 +51,7 @@ Widget readingOf(
         body: body,
         onToggle: heard.toggled.add,
         onOpenLink: heard.opened.add,
+        onLinkMenu: heard.menus.add,
         onEdit: heard.edited.add,
       ),
     ),

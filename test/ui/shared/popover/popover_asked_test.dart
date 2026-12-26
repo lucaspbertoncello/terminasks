@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/ui/shared/popover/popover_entrance.dart';
 
 import '../../../support/input/click_on.dart';
 import '../../../support/pixels/opacity_around.dart';
@@ -128,7 +129,11 @@ void main() {
     await pumpPopover(
       tester,
       const SizedBox(width: 190, height: 90),
-      entrance: (time: const Duration(milliseconds: 240), way: 6, scale: 0.5),
+      entrance: const PopoverEntrance(
+        time: Duration(milliseconds: 240),
+        way: 6,
+        scale: 0.5,
+      ),
     );
 
     await clickOn(tester, popoverOwner);
@@ -145,6 +150,32 @@ void main() {
     expect(opacityAround(tester, popoverPanel), inExclusiveRange(0, 1));
 
     await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      tester.getRect(popoverPanel),
+      const Rect.fromLTWH(100, 242, 200, 100),
+    );
+  });
+
+  testWidgets('it grows from the corner that is asked', (tester) async {
+    await pumpPopover(
+      tester,
+      const SizedBox(width: 190, height: 90),
+      entrance: const PopoverEntrance(
+        time: Duration(milliseconds: 240),
+        way: 0,
+        scale: 0.5,
+        from: Alignment.topLeft,
+      ),
+    );
+
+    await clickOn(tester, popoverOwner);
+    await tester.pump();
+    expect(
+      tester.getRect(popoverPanel),
+      const Rect.fromLTWH(100, 242, 100, 50),
+    );
+
+    await tester.pump(const Duration(milliseconds: 240));
     expect(
       tester.getRect(popoverPanel),
       const Rect.fromLTWH(100, 242, 200, 100),

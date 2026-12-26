@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/notes/links/link_place.dart';
 import 'package:terminasks/ui/notes/text/note_field.dart';
 import 'package:terminasks/ui/notes/text/note_reading.dart';
 import 'package:terminasks/ui/notes/text/note_text_controller.dart';
@@ -14,12 +15,14 @@ class NoteTextArea extends StatelessWidget {
   const NoteTextArea({
     required this.text,
     required this.scroll,
+    required this.fieldKey,
     required this.fieldFocus,
     required this.isWriting,
     required this.onChanged,
     required this.onLeave,
     required this.onToggle,
     required this.onOpenLink,
+    required this.onLinkMenu,
     required this.onEdit,
     super.key,
   });
@@ -29,6 +32,9 @@ class NoteTextArea extends StatelessWidget {
 
   /// How far it is scrolled, the same for both.
   final ScrollController scroll;
+
+  /// Reaches the field.
+  final GlobalKey<NoteFieldState> fieldKey;
 
   /// The focus of the field.
   final FocusNode fieldFocus;
@@ -47,6 +53,9 @@ class NoteTextArea extends StatelessWidget {
 
   /// See [NoteReading.onOpenLink].
   final void Function(int link) onOpenLink;
+
+  /// See [NoteReading.onLinkMenu].
+  final ValueChanged<LinkPlace> onLinkMenu;
 
   /// See [NoteReading.onEdit].
   final void Function(int? line) onEdit;
@@ -68,17 +77,21 @@ class NoteTextArea extends StatelessWidget {
                 fit: StackFit.passthrough,
                 children: [
                   NoteField(
+                    key: fieldKey,
                     controller: text,
                     focusNode: fieldFocus,
                     isWriting: isWriting,
                     onChanged: onChanged,
                     onLeave: onLeave,
+                    onLinkMenu: onLinkMenu,
+                    onOpenLink: onOpenLink,
                   ),
                   if (!isWriting)
                     NoteReading(
                       body: text.body,
                       onToggle: onToggle,
                       onOpenLink: onOpenLink,
+                      onLinkMenu: onLinkMenu,
                       onEdit: onEdit,
                     ),
                 ],

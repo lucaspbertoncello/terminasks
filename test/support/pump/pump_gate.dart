@@ -12,11 +12,13 @@ import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/domain/views/app_view.dart';
+import 'package:terminasks/ui/notes/links/link_opener.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_backup_folder.dart';
+import '../fakes/fake_link_opener.dart';
 import '../fakes/fake_secret_store.dart';
 import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
@@ -35,9 +37,9 @@ StartupFailed get failedStartup => StartupFailed(
 /// The clock stands at [measuredMoment], unless [now] gives another one. The
 /// system does not ask for less motion, whatever the computer says, unless
 /// [asksForLessMotion] does. What the app reports goes to [errors], when they
-/// are given. The sounds go to [playSound], which is silent by default. The
-/// [vault] is empty when it is not given: with no key, nothing asks for the
-/// network.
+/// are given. The sounds go to [playSound], which is silent by default, and the
+/// links to [openLink], which opens nothing by default. The [vault] is empty
+/// when it is not given: with no key, nothing asks for the network.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
@@ -46,6 +48,7 @@ Future<FakeAppWindow> pumpGate(
   bool Function()? asksForLessMotion,
   RecordedErrors? errors,
   SoundPlayer playSound = playNothing,
+  LinkOpener? openLink,
   SecretStore? vault,
   AppBuild appBuild = const AppBuild.test(),
 }) async {
@@ -60,6 +63,7 @@ Future<FakeAppWindow> pumpGate(
       window: window,
       report: (errors ?? RecordedErrors()).report,
       playSound: playSound,
+      openLink: openLink ?? FakeLinkOpener().open,
       vault: vault ?? FakeSecretStore(),
       appBuild: appBuild,
     ),

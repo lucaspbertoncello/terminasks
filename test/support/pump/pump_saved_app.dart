@@ -13,6 +13,7 @@ import 'package:terminasks/domain/version/app_build.dart';
 
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_backup_folder.dart';
+import '../fakes/fake_link_opener.dart';
 import '../fakes/fake_secret_store.dart';
 import '../fakes/recorded_errors.dart';
 
@@ -40,6 +41,7 @@ Future<StartupReady> openSavedApp(WidgetTester tester, File file) async {
       window: FakeAppWindow(),
       report: errors.report,
       playSound: (_) {},
+      openLink: FakeLinkOpener().open,
       vault: FakeSecretStore(),
       appBuild: const AppBuild.test(),
     ),
