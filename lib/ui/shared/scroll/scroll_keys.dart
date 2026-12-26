@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_motion.dart';
@@ -7,7 +8,8 @@ import 'package:terminasks/ui/theme/terminal_motion.dart';
 /// Space scrolls, backwards.
 ///
 /// It rests where the physics of the area lets it, which is on a whole pixel in
-/// a `TerminalScrollArea`.
+/// a `TerminalScrollArea`. Who is around it hears a [UserScrollNotification], as
+/// from the wheel.
 class ScrollKeys {
   /// Creates the keys of what [controller] scrolls.
   ScrollKeys(this.controller);
@@ -76,6 +78,13 @@ class ScrollKeys {
       position.minScrollExtent,
       position.maxScrollExtent,
     );
+    if (end != position.pixels) {
+      position.didUpdateScrollDirection(
+        end > position.pixels
+            ? ScrollDirection.reverse
+            : ScrollDirection.forward,
+      );
+    }
     if (motion.isReduced) {
       controller.jumpTo(end);
       return;

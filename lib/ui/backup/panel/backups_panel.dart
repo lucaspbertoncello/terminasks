@@ -137,38 +137,33 @@ class _BackupsPanelState extends State<BackupsPanel> {
   Widget build(BuildContext context) {
     return HearKeys(
       onKey: _hearKey,
-      // Holds the focus that a click on a blank of the box lets go of: above
-      // this listener, the Esc of a question would close the whole panel.
-      child: FocusScope(
-        includeSemantics: false,
-        child: PanelBox(
-          boxKey: const ValueKey('backups'),
-          title: 'cópias de segurança',
-          width: _width,
-          focusNode: _focus.box,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BackupsKeySection(
-                state: widget.state,
-                today: widget.today,
-                onSave: widget.onSave,
-                onGiveUp: widget.onGiveUp,
-                onForget: widget.onForget,
-              ),
-              BackupList(
-                copies: _copies,
-                state: widget.state,
-                today: widget.today,
-                focus: _focus,
-                asked: _question,
-                onAsk: _ask,
-                onKeep: _keep,
-                onRestore: _restore,
-              ),
-            ],
-          ),
+      child: PanelBox(
+        boxKey: const ValueKey('backups'),
+        title: 'cópias de segurança',
+        width: _width,
+        focusNode: _focus.box,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BackupsKeySection(
+              state: widget.state,
+              today: widget.today,
+              onSave: widget.onSave,
+              onGiveUp: widget.onGiveUp,
+              onForget: widget.onForget,
+            ),
+            BackupList(
+              copies: _copies,
+              state: widget.state,
+              today: widget.today,
+              focus: _focus,
+              asked: _question,
+              onAsk: _ask,
+              onKeep: _keep,
+              onRestore: _restore,
+            ),
+          ],
         ),
       ),
     );

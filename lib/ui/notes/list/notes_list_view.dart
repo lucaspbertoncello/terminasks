@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/notes/notice/note_notices.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
-import 'package:terminasks/ui/notes/keys/is_scroll_key.dart';
 import 'package:terminasks/ui/notes/list/folder_naming.dart';
 import 'package:terminasks/ui/notes/list/notes_list.dart';
 import 'package:terminasks/ui/notes/list/notes_list_area.dart';
@@ -14,6 +13,7 @@ import 'package:terminasks/ui/notes/state/note_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/scroll/is_scroll_key.dart';
 import 'package:terminasks/ui/shared/scroll/scroll_keys.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 

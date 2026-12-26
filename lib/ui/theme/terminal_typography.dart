@@ -133,6 +133,17 @@ final class TerminalTypography {
     return (room / 2 + ascent).roundToDouble();
   }
 
+  /// The cursor among the letters of [style], one of these styles, as a browser
+  /// has it on a screen at 100%: from the top of its line, where it starts, and
+  /// how high it is. It goes as far from the row of the letters as they do, and
+  /// not as the line.
+  ({double top, double height}) cursorOf(TextStyle style) {
+    final row = rowOf(style);
+    final (:ascent, :descent) = _lettersAt(style.fontSize ?? _bodySize);
+    final above = ascent.roundToDouble();
+    return (top: row - above, height: above + descent.roundToDouble());
+  }
+
   /// The style of letters of [size] on a [line], which stand where a browser
   /// puts them. In a field of one line, what is left of an odd room goes above
   /// them, and not below.

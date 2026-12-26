@@ -14,6 +14,7 @@ class TerminalGlyph extends StatelessWidget {
 
   // What each one takes today, written in another font.
   static const Size _expand = Size(7.16, 20);
+  static const Size _expandBody = Size(8.26, 24);
   static const Size _check = Size(9.73, 17.55);
   static const Size _forward = Size(7.16, 20);
   static const Size _icon = Size.square(iconSide);
@@ -40,6 +41,7 @@ class TerminalGlyph extends StatelessWidget {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final size = switch (shape) {
       TerminalGlyphShape.expand => _expand,
+      TerminalGlyphShape.expandBody => _expandBody,
       TerminalGlyphShape.check => _check,
       TerminalGlyphShape.forward => _forward,
       TerminalGlyphShape.loop => const Size.square(loopSide),

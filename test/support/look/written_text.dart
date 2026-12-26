@@ -111,7 +111,7 @@ List<WrittenRun> _runsOf(RenderObject drawing) {
 /// draws it too, and says it with a word.
 String _letterOf(TerminalGlyphShape shape) {
   return switch (shape) {
-    TerminalGlyphShape.expand => '▾',
+    TerminalGlyphShape.expand || TerminalGlyphShape.expandBody => '▾',
     TerminalGlyphShape.check => '✓',
     TerminalGlyphShape.forward => '→',
     TerminalGlyphShape.close => '×',

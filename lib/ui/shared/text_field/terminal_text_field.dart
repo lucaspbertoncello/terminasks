@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
 import 'package:terminasks/ui/shared/text_field/paste_as_browser.dart';
 import 'package:terminasks/ui/shared/text_field/select_on_tab.dart';
+import 'package:terminasks/ui/shared/text_field/text_cursor.dart';
 import 'package:terminasks/ui/shared/text_field/text_field_hint.dart';
 import 'package:terminasks/ui/shared/text_field/text_length_limit.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -155,17 +157,21 @@ class _Editable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TerminalThemeData(:colors, :metrics, :tints) = TerminalTheme.of(
-      context,
-    );
+    final theme = TerminalTheme.of(context);
+    final TerminalThemeData(:colors, :metrics, :tints) = theme;
+    final cursor = textCursor(style, theme);
     return EditableText(
       key: editableKey,
       controller: field.controller,
       focusNode: field.focusNode,
       scrollController: field.scrollController,
+      // Flutter follows the middle of the cursor, which may be on half a pixel.
+      scrollPhysics: field.isMultiline ? WholePixelPhysics(metrics) : null,
       style: style,
       cursorColor: colors.accent,
       cursorWidth: metrics.hairline,
+      cursorHeight: cursor.height,
+      cursorOffset: cursor.offset,
       // Only the phones of Apple use it.
       backgroundCursorColor: colors.fg3,
       selectionColor: field.focusNode.hasFocus ? tints.selection : null,

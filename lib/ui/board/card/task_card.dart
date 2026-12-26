@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/tasks/due/due_kind.dart';
@@ -8,7 +7,7 @@ import 'package:terminasks/domain/tasks/due/fuse.dart';
 import 'package:terminasks/domain/tasks/due/task_label.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/card/card_frame.dart';
-import 'package:terminasks/ui/board/card/double_click.dart';
+import 'package:terminasks/ui/board/card/card_pointer.dart';
 import 'package:terminasks/ui/board/card/task_card_body.dart';
 
 /// A task on the board. It takes the width it is given.
@@ -80,12 +79,7 @@ class TaskCard extends StatefulWidget {
 }
 
 class _TaskCardState extends State<TaskCard> {
-  final DoubleClick _clicks = DoubleClick();
   final FocusNode _ownFocus = FocusNode();
-  bool _isHovered = false;
-
-  // The last press on the box or on the button, which come before the card.
-  int? _buttonPointer;
 
   FocusNode get _focus => widget.focusNode ?? _ownFocus;
 
@@ -99,7 +93,6 @@ class _TaskCardState extends State<TaskCard> {
 
   @override
   void dispose() {
-    _clicks.dispose();
     _ownFocus.dispose();
     super.dispose();
   }
@@ -123,19 +116,14 @@ class _TaskCardState extends State<TaskCard> {
                 widget.onSelect();
               }
             },
-            child: MouseRegion(
-              cursor: SystemMouseCursors.grab,
-              onEnter: (_) => setState(() => _isHovered = true),
-              onExit: (_) => setState(() => _isHovered = false),
-              child: Listener(
-                onPointerDown: _press,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTapUp: _tap,
-                  onTapCancel: _clicks.cancel,
-                  child: CardFrame(
-                    isHovered: _isHovered,
+            child: CardPointer(
+              onSelect: _select,
+              onTap: widget.onTap,
+              onEdit: widget.onEdit,
+              onGrab: widget.onGrab,
+              builder: ({required isHovered, required onPressButton}) =>
+                  CardFrame(
+                    isHovered: isHovered,
                     isSkipped: dueKind(task, now: now) == DueKind.skipped,
                     isLifted: widget.isLifted,
                     fuse: Fuse.of(task, now: now),
@@ -148,40 +136,14 @@ class _TaskCardState extends State<TaskCard> {
                       onToggle: () => _act(widget.onToggle),
                       onMoveOn: onMoveOn == null ? null : () => _act(onMoveOn),
                       onReach: widget.onSelect,
-                      onPressButton: (press) => _buttonPointer = press.pointer,
+                      onPressButton: onPressButton,
                     ),
                   ),
-                ),
-              ),
             ),
           ),
         ),
       ),
     );
-  }
-
-  /// Hears every press, also the ones on the buttons.
-  void _press(PointerDownEvent event) {
-    if (event.buttons == kPrimaryButton) {
-      _clicks.press(event.position);
-    }
-    // A finger may be about to scroll: it selects when it taps.
-    if (event.kind == PointerDeviceKind.mouse) {
-      _select();
-    }
-    if (event.pointer != _buttonPointer) {
-      widget.onGrab?.call(event);
-    }
-  }
-
-  void _tap(TapUpDetails details) {
-    if (details.kind != PointerDeviceKind.mouse) {
-      _select();
-    }
-    widget.onTap();
-    if (_clicks.release()) {
-      widget.onEdit();
-    }
   }
 
   /// What a button does. One that a finger or the screen reader pressed selects

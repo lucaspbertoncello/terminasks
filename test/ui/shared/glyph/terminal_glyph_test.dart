@@ -28,6 +28,22 @@ void main() {
     expect(ink.keys, isNot(contains((5, 11))));
   });
 
+  testWidgets('expandBody is the one of 6 x 5 of the text of the app, whose '
+      'letter stands low in its line', (tester) async {
+    await pumpGlyph(tester, TerminalGlyphShape.expandBody);
+
+    // Today it has 8.26 px, of another font.
+    expect(tester.getSize(shownGlyph), const Size(8, 24));
+    final ink = await glyphInk(tester);
+    // The middle of the line would have it from 9.5.
+    expect(boundsOf(ink), const Rect.fromLTWH(1, 11, 6, 5));
+    expect([
+      for (final x in [2, 3, 4, 5]) ink[(x, 11)],
+    ], everyElement(1));
+    expect(ink.keys, isNot(contains((1, 15))));
+    expect(ink.keys, isNot(contains((6, 15))));
+  });
+
   testWidgets('check is a line of 1.3 px, as in the photo of today', (
     tester,
   ) async {

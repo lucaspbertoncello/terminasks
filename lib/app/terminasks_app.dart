@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/app/motion/system_motion_provider.dart';
 import 'package:terminasks/ui/font/font_provider.dart';
+import 'package:terminasks/ui/shared/keys/app_shortcuts.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -50,6 +51,7 @@ class _TerminasksAppState extends ConsumerState<TerminasksApp> {
       title: 'terminasks',
       color: clayPalette(tone).bg,
       debugShowCheckedModeBanner: false,
+      shortcuts: appShortcuts(),
       // The sizes are part of the design, in whole pixels: the scale of the
       // screen is what enlarges them.
       builder: (context, _) => MediaQuery.withNoTextScaling(

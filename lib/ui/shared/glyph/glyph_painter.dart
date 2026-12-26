@@ -17,7 +17,11 @@ class GlyphPainter extends CustomPainter {
 
   // The room that the ink of each one takes.
   static const Size _triangle = Size(5, 4);
+  static const Size _bodyTriangle = Size(6, 5);
   static const double _arrowWidth = 7;
+
+  // Where the letter of the text of the app has its ink: below the middle.
+  static const double _bodyTriangleTop = 11;
 
   // How far the head of the arrow goes above its line, and below it.
   static const double _wing = 2;
@@ -49,7 +53,11 @@ class GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     switch (shape) {
       case TerminalGlyphShape.expand:
-        _drawTriangle(canvas, size);
+        final room = _snapped(_triangle);
+        _drawTriangle(canvas, size, room, _middleOf(size, room));
+      case TerminalGlyphShape.expandBody:
+        final top = metrics.snap(_bodyTriangleTop);
+        _drawTriangle(canvas, size, _snapped(_bodyTriangle), top);
       case TerminalGlyphShape.check:
         _drawCheck(canvas, size);
       case TerminalGlyphShape.forward:
@@ -85,10 +93,10 @@ class GlyphPainter extends CustomPainter {
     canvas.drawPath(Path()..addPolygon(ends, true), Paint()..color = color);
   }
 
-  void _drawTriangle(Canvas canvas, Size size) {
-    final room = _snapped(_triangle);
+  /// It fills [room], from [top], in the middle of the width of [size].
+  void _drawTriangle(Canvas canvas, Size size, Size room, double top) {
     final left = metrics.snap((size.width - room.width) / 2);
-    final at = Offset(left, _middleOf(size, room)) & room;
+    final at = Offset(left, top) & room;
     canvas.drawPath(
       Path()..addPolygon([at.topLeft, at.topRight, at.bottomCenter], true),
       Paint()..color = color,
