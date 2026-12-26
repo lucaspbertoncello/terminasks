@@ -14,7 +14,7 @@ final Provider<AppMode> appModeProvider = Provider((ref) {
     return AppMode.move;
   }
   return switch (ref.watch(openLayerProvider)) {
-    TaskFormLayer() => AppMode.insert,
+    TaskFormLayer() || CategoriesLayer() => AppMode.insert,
     HelpLayer() => AppMode.help,
     MonthCalendarLayer() || DeleteQuestionLayer() || null =>
       ref.watch(notesPanelProvider.select((panel) => panel.isOpen))

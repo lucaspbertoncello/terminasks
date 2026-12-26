@@ -30,6 +30,7 @@ void main() {
   for (final (name, layer) in [
     ('form', const TaskFormLayer(NewTaskTarget())),
     ('help', const HelpLayer()),
+    ('panel of the categories', const CategoriesLayer()),
   ]) {
     testWidgets('under the $name, the bar at the top only moves the window', (
       tester,

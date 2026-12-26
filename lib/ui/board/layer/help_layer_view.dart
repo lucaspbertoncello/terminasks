@@ -9,8 +9,6 @@ class HelpLayerView extends StatelessWidget {
   /// Creates the help.
   const HelpLayerView({required this.onClose, super.key});
 
-  static const double _way = 8;
-
   // The letters and not the keys: `?` is not in the same place everywhere.
   static const Set<String> _closers = {'?', 'q'};
 
@@ -21,7 +19,7 @@ class HelpLayerView extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayerFrame(
       arrival: TerminalTheme.of(context).motion.helpIn,
-      way: _way,
+      way: LayerFrame.panelWay,
       onClose: onClose,
       onKey: _hearKey,
       child: const HelpPanel(),

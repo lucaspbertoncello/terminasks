@@ -8,6 +8,8 @@ import 'package:terminasks/domain/categories/category_name.dart';
 import 'package:terminasks/domain/categories/next_category_color.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -21,7 +23,7 @@ typedef _Change = Future<bool> Function(
 );
 
 /// What changes the categories, in the queue of the other writes. What was
-/// refused is told on the status bar.
+/// saved is heard, and what was refused is told on the status bar.
 ///
 /// Each one reads the list from the database when its turn comes, so that two
 /// asked in a row do not run over each other.
@@ -46,6 +48,7 @@ class CategoryActions {
         color: nextCategoryColor(existing),
       );
       await _ref.read(categoriesRepositoryProvider).add(category);
+      _play(AppSound.create);
       return category;
     });
   }
@@ -64,6 +67,7 @@ class CategoryActions {
         return false;
       }
       await _ref.read(categoriesRepositoryProvider).save(renamed);
+      _play(AppSound.save);
       return true;
     });
   }
@@ -75,6 +79,7 @@ class CategoryActions {
       if (category.color != color) {
         final recolored = Category(id: id, name: category.name, color: color);
         await _ref.read(categoriesRepositoryProvider).save(recolored);
+        _play(AppSound.tick);
       }
       return true;
     });
@@ -85,6 +90,7 @@ class CategoryActions {
   Future<bool> delete(String id) {
     return _change(id, (_, _) async {
       await _ref.read(categoriesRepositoryProvider).delete(id);
+      _play(AppSound.delete);
       return true;
     });
   }
@@ -121,6 +127,8 @@ class CategoryActions {
       return refused;
     }
   }
+
+  void _play(AppSound sound) => _ref.read(playSoundProvider)(sound);
 
   void _tell(String why) {
     _ref

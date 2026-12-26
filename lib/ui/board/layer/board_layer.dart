@@ -25,6 +25,12 @@ final class HelpLayer extends BoardLayer {
   const HelpLayer();
 }
 
+/// The panel where the categories are renamed, recolored, deleted and created.
+final class CategoriesLayer extends BoardLayer {
+  /// Creates the panel.
+  const CategoriesLayer();
+}
+
 /// The calendar of the month, under the date. The board stays alive under it.
 final class MonthCalendarLayer extends BoardLayer {
   /// Creates the calendar.

@@ -4,7 +4,9 @@ import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/categories/category_color.dart';
 import 'package:terminasks/ui/board/categories/category_actions.dart';
 import 'package:terminasks/ui/board/categories/category_actions_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../sound/play_nothing.dart';
 import 'actions_scene.dart';
 import 'board_container.dart';
 
@@ -23,13 +25,19 @@ final Category health = Category(
 );
 
 /// A board that has loaded, with [house] and [health] as its categories. The
-/// new ones get the ids `new1`, `new2` and so on.
-Future<ActionsScene> categoryScene() async {
+/// new ones get the ids `new1`, `new2` and so on, and the sounds go to
+/// [playSound].
+Future<ActionsScene> categoryScene({
+  SoundPlayer playSound = playNothing,
+}) async {
   var made = 0;
   final scene = await ActionsScene.of(
     [],
     categories: [house, health],
-    overrides: [newIdProvider.overrideWithValue(() => 'new${++made}')],
+    overrides: [
+      newIdProvider.overrideWithValue(() => 'new${++made}'),
+      soundPlayerProvider.overrideWithValue(playSound),
+    ],
   );
   await boardLoaded(scene.container);
   return scene;

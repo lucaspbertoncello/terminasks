@@ -23,6 +23,7 @@ void main() {
   for (final (layer, name) in [
     (const TaskFormLayer(NewTaskTarget()), 'Nova tarefa'),
     (const HelpLayer(), 'Atalhos'),
+    (const CategoriesLayer(), 'Categorias'),
   ]) {
     testWidgets('with $name open, the screen reader finds nothing behind it', (
       tester,
