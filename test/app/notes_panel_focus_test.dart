@@ -141,7 +141,7 @@ void main() {
     (
       'gone to a note',
       (NotesPanelNotifier panel) => panel.openNote('gifts'),
-      titlePlace,
+      textPlace,
     ),
   ]) {
     testWidgets('$name with the name of a folder being written, it does not '

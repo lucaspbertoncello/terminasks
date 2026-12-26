@@ -28,6 +28,7 @@ Future<void> pumpScrollArea(
   double pixelRatio = 1,
   Widget content = const SizedBox.expand(),
   Widget? header,
+  bool keepsBarRoom = false,
 }) {
   final isVertical = axis == Axis.vertical;
   return pumpThemed(
@@ -44,6 +45,7 @@ Future<void> pumpScrollArea(
                 axis: axis,
                 controller: controller,
                 header: header,
+                keepsBarRoom: keepsBarRoom,
                 child: SizedBox(
                   key: _contentKey,
                   width: isVertical ? null : length,

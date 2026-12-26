@@ -23,7 +23,7 @@ Future<void> openNewNote(
   final actions = ref.read(noteActionsProvider);
   final focus = NotesFocus.maybeOf(context);
   final asker = focus?.current;
-  focus?.give(openNotePlace, selectsText: true);
+  focus?.give(noteTitlePlace, selectsText: true);
   // Asked for again: the click has let the awaited focus go.
   if (actions.isAddingNote) {
     return;
@@ -34,7 +34,7 @@ Future<void> openNewNote(
   }
   if (id == null) {
     // Still awaited: the person has not taken the focus somewhere else.
-    if (focus?.awaited.value == openNotePlace) {
+    if (focus?.awaited.value == noteTitlePlace) {
       asker == null ? focus?.forget() : focus?.give(asker);
     }
     return;
@@ -45,6 +45,6 @@ Future<void> openNewNote(
   }
   panel.openNote(id);
   if (isInPanel) {
-    focus?.give(openNotePlace, selectsText: true);
+    focus?.give(noteTitlePlace, selectsText: true);
   }
 }

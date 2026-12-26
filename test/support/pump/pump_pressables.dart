@@ -23,6 +23,8 @@ Pressable testPressable({
   bool hasFocusRing = true,
   FocusNode? focusNode,
   double cornerRadius = 3,
+  bool isLink = false,
+  bool Function(Offset local)? isInside,
 }) {
   return Pressable(
     onPressed: onPressed,
@@ -34,6 +36,8 @@ Pressable testPressable({
     hasFocusRing: hasFocusRing,
     focusNode: focusNode,
     cornerRadius: cornerRadius,
+    isLink: isLink,
+    isInside: isInside,
     builder: (_, states) {
       seen?.add(states);
       // The text takes only the middle: nothing is drawn in the corners.

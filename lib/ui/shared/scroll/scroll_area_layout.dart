@@ -15,7 +15,8 @@ enum ScrollAreaSlot {
   bar,
 }
 
-/// Puts a scrollbar beside its content, only when the content does not fit.
+/// Puts a scrollbar beside its content, only when the content does not fit. Its
+/// room may be there also without it.
 ///
 /// The content is measured before anything is drawn, so that the bar appears in
 /// the same frame in which it is needed. Without it, the bar has no size.
@@ -26,6 +27,7 @@ class ScrollAreaLayout
     required this.axis,
     required this.content,
     required this.bar,
+    this.keepsBarRoom = false,
     super.key,
   });
 
@@ -37,6 +39,9 @@ class ScrollAreaLayout
 
   /// The scrollbar, which goes to the right of the content or below it.
   final Widget bar;
+
+  /// Whether the content leaves room for the bar also when there is none.
+  final bool keepsBarRoom;
 
   @override
   Iterable<ScrollAreaSlot> get slots => ScrollAreaSlot.values;
@@ -50,38 +55,44 @@ class ScrollAreaLayout
   @override
   SlottedContainerRenderObjectMixin<ScrollAreaSlot, RenderBox>
   createRenderObject(BuildContext context) {
-    return _RenderScrollAreaLayout(axis, TerminalTheme.of(context).metrics);
+    return _RenderScrollAreaLayout(_rulesIn(context));
   }
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
-    (renderObject as _RenderScrollAreaLayout).update(
-      axis,
-      TerminalTheme.of(context).metrics,
-    );
+    (renderObject as _RenderScrollAreaLayout).rules = _rulesIn(context);
   }
+
+  _Rules _rulesIn(BuildContext context) => (
+    axis: axis,
+    metrics: TerminalTheme.of(context).metrics,
+    keepsBarRoom: keepsBarRoom,
+  );
 }
+
+/// What decides the places, besides the content.
+typedef _Rules = ({Axis axis, TerminalMetrics metrics, bool keepsBarRoom});
 
 class _RenderScrollAreaLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<ScrollAreaSlot, RenderBox> {
-  _RenderScrollAreaLayout(this._axis, this._metrics);
+  _RenderScrollAreaLayout(this._rules);
 
   // What the bar takes from the content.
   static const double _thickness = 11;
 
-  Axis _axis;
-  TerminalMetrics _metrics;
+  _Rules _rules;
 
-  void update(Axis axis, TerminalMetrics metrics) {
-    if (axis != _axis || metrics != _metrics) {
-      _axis = axis;
-      _metrics = metrics;
+  set rules(_Rules value) {
+    if (value != _rules) {
+      _rules = value;
       markNeedsLayout();
     }
   }
 
+  Axis get _axis => _rules.axis;
+
   /// The width of the content, and of the bar when the content is higher than
-  /// [height].
+  /// [height] or the bar keeps its room.
   @override
   double computeMaxIntrinsicWidth(double height) {
     final content = childForSlot(ScrollAreaSlot.content);
@@ -91,8 +102,10 @@ class _RenderScrollAreaLayout extends RenderBox
     final width = content.getMaxIntrinsicWidth(height);
     final hasBar =
         _axis == Axis.vertical &&
-        content.getMaxIntrinsicHeight(width) > height + precisionErrorTolerance;
-    return hasBar ? width + _metrics.snap(_thickness) : width;
+        (_rules.keepsBarRoom ||
+            content.getMaxIntrinsicHeight(width) >
+                height + precisionErrorTolerance);
+    return hasBar ? width + _rules.metrics.snap(_thickness) : width;
   }
 
   @override
@@ -104,7 +117,7 @@ class _RenderScrollAreaLayout extends RenderBox
       return;
     }
     final (:across, :along, :overflows) = _roomFor(content);
-    final taken = overflows ? min(_metrics.snap(_thickness), across) : 0.0;
+    final taken = overflows || _rules.keepsBarRoom ? _barIn(across) : 0.0;
     content.layout(
       BoxConstraints.tight(_sizeOf(along: along, across: across - taken)),
     );
@@ -122,13 +135,18 @@ class _RenderScrollAreaLayout extends RenderBox
     size = _sizeOf(along: along, across: across);
   }
 
+  /// What the bar takes from a room [across] wide.
+  double _barIn(double across) => min(_rules.metrics.snap(_thickness), across);
+
   /// The room there is, and whether [content] is longer than it, with the whole
-  /// room across for itself.
+  /// room across for itself, or what a bar that keeps its room leaves.
   ({double across, double along, bool overflows}) _roomFor(RenderBox content) {
     final BoxConstraints(maxWidth: width, maxHeight: height) = constraints;
-    final (across, length) = switch (_axis) {
-      Axis.vertical => (width, content.getMaxIntrinsicHeight(width)),
-      Axis.horizontal => (height, content.getMaxIntrinsicWidth(height)),
+    final across = _axis == Axis.vertical ? width : height;
+    final free = _rules.keepsBarRoom ? across - _barIn(across) : across;
+    final length = switch (_axis) {
+      Axis.vertical => content.getMaxIntrinsicHeight(free),
+      Axis.horizontal => content.getMaxIntrinsicWidth(free),
     };
     final along = switch (_axis) {
       Axis.vertical => constraints.constrainHeight(length),

@@ -56,7 +56,7 @@ Future<void> _create(WidgetTester tester, ProviderContainer container) async {
 
 void main() {
   testWidgets(
-    'Enter on a note goes to its title, Esc on the folder to the first row of '
+    'Enter on a note goes to its text, Esc on the folder to the first row of '
     'the list, and another Esc closes the panel',
     (tester) async {
       await pumpNotes(tester);
@@ -64,7 +64,7 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(placeInFocus(tester), titlePlace);
+      expect(placeInFocus(tester), textPlace);
 
       await tabTo(tester, folderOfNotePlace);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -81,18 +81,18 @@ void main() {
 
   testWidgets(
     '‹ goes to the first row too, and the panel that opens again on a '
-    'note, to its title',
+    'note, to its text',
     (tester) async {
       await pumpNotes(tester);
       await clickOn(tester, listPart('note:gifts', 'name'));
       await tester.pump();
-      expect(placeInFocus(tester), titlePlace);
+      expect(placeInFocus(tester), textPlace);
 
       await clickOn(tester, notesButton);
       await tester.pump();
       await clickOn(tester, notesButton);
       await settleLayer(tester);
-      expect(placeInFocus(tester), titlePlace);
+      expect(placeInFocus(tester), textPlace);
 
       await tabTo(tester, backPlace);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -103,7 +103,7 @@ void main() {
   );
 
   testWidgets('a note that opens before it is saved gets the focus on its '
-      'title when it is, and the first row gets it when the note goes', (
+      'text when it is, and the first row gets it when the note goes', (
     tester,
   ) async {
     final container = await pumpNotes(tester);
@@ -115,7 +115,7 @@ void main() {
     unawaited(notes.add(NewNote(id: 'late')));
     await waitForDatabase(tester);
     await tester.pump();
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
 
     unawaited(notes.delete('late'));
     await waitForDatabase(tester);

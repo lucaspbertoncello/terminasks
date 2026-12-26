@@ -153,7 +153,7 @@ void main() {
     final container = await _pumpRenamed(tester);
     container.read(notesPanelProvider.notifier).openNote('wine');
     await waitForWrite(tester);
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
 
     await onDatabase(
       tester,

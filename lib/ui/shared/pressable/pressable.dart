@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/shared/focus/focus_ring_painter.dart';
+import 'package:terminasks/ui/shared/keys/is_enter.dart';
+import 'package:terminasks/ui/shared/keys/typed_character.dart';
 import 'package:terminasks/ui/shared/pressable/pressable_semantics.dart';
 import 'package:terminasks/ui/shared/pressable/tap_inside.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
@@ -26,6 +28,8 @@ class Pressable extends StatefulWidget {
     this.hasFocusRing = true,
     this.focusNode,
     this.cornerRadius = TerminalCorners.block,
+    this.isLink = false,
+    this.isInside,
     super.key,
   });
 
@@ -71,17 +75,19 @@ class Pressable extends StatefulWidget {
   /// follows.
   final double cornerRadius;
 
+  /// Whether it is a link to the screen reader, and not a button. Only Enter
+  /// presses a link: Space goes on to who is around it.
+  final bool isLink;
+
+  /// Where a release still counts, from the corner of what [builder] draws; null
+  /// when it is all of it.
+  final bool Function(Offset local)? isInside;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
 
 class _PressableState extends State<Pressable> {
-  static final Set<LogicalKeyboardKey> _pressKeys = {
-    LogicalKeyboardKey.enter,
-    LogicalKeyboardKey.numpadEnter,
-    LogicalKeyboardKey.space,
-  };
-
   final FocusNode _ownFocus = FocusNode();
   bool _isHovered = false;
 
@@ -109,6 +115,7 @@ class _PressableState extends State<Pressable> {
       isToggled: widget.isToggled,
       isExpanded: widget.isExpanded,
       isChosen: widget.isChosen,
+      isLink: widget.isLink,
       child: TapRegion(
         // As in a browser: a click anywhere else takes the focus away.
         onTapOutside: (_) => _focus.unfocus(),
@@ -116,15 +123,16 @@ class _PressableState extends State<Pressable> {
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
-          onKeyEvent: _stopRepeats,
+          onKeyEvent: _hear,
           child: FocusableActionDetector(
             focusNode: _focus,
             enabled: isEnabled && widget.isFocusable,
             autofocus: widget.hasInitialFocus,
             actions: {
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) => widget.onPressed?.call(),
-              ),
+              if (!widget.isLink)
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) => widget.onPressed?.call(),
+                ),
             },
             onShowFocusHighlight: (isOn) =>
                 setState(() => _isFocusShown = isOn),
@@ -163,13 +171,29 @@ class _PressableState extends State<Pressable> {
     },
   };
 
-  GestureRecognizerFactory get _click =>
-      tapInside(context, (_) => widget.onPressed?.call());
+  GestureRecognizerFactory get _click => tapInside(
+    context,
+    (_) => widget.onPressed?.call(),
+    isInside: widget.isInside,
+  );
 
-  /// Takes the repeats of a held key. One that is only ignored goes up to the
-  /// shortcuts of the WidgetsApp, which press again.
-  KeyEventResult _stopRepeats(FocusNode node, KeyEvent event) =>
-      event is KeyRepeatEvent && _pressKeys.contains(event.logicalKey)
-      ? KeyEventResult.handled
-      : KeyEventResult.ignored;
+  /// Takes the repeats of a held key that presses. One that is only ignored goes
+  /// up to the shortcuts of the WidgetsApp, which press again. They would also
+  /// press a link with Space: its Enter is heard here.
+  KeyEventResult _hear(FocusNode node, KeyEvent event) {
+    final isSpace = event.logicalKey == LogicalKeyboardKey.space;
+    if (!isEnter(event) && (widget.isLink || !isSpace)) {
+      return KeyEventResult.ignored;
+    }
+    final presses =
+        widget.isLink &&
+        event is KeyDownEvent &&
+        !hasCommandKey(HardwareKeyboard.instance.logicalKeysPressed);
+    if (presses) {
+      widget.onPressed?.call();
+    }
+    return presses || event is KeyRepeatEvent
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
 }

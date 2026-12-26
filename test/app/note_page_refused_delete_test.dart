@@ -27,6 +27,7 @@ Future<ProviderContainer> _pumpKept(WidgetTester tester) async {
       "BEGIN SELECT RAISE(ABORT, 'refused'); END",
     ),
   );
+  await tabTo(tester, titlePlace);
   await writeText(tester, 'presentes');
   return container;
 }

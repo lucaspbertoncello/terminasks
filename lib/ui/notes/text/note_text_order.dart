@@ -1,0 +1,73 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:terminasks/ui/board/cursor/reveal_card.dart';
+
+/// Takes Tab from the text of a note to its links and boxes, in the order in
+/// which they are written. The one to which a key takes the focus comes into
+/// sight, also from out of the text. A click scrolls nothing.
+class NoteTextOrder extends StatefulWidget {
+  /// Creates the order around the text, which is [child].
+  const NoteTextOrder({required this.child, super.key});
+
+  /// The text, and everything in it that has a `FocusTraversalOrder`.
+  final Widget child;
+
+  @override
+  State<NoteTextOrder> createState() => _NoteTextOrderState();
+}
+
+class _NoteTextOrderState extends State<NoteTextOrder> {
+  // The room of the ring.
+  static const EdgeInsets _around = EdgeInsets.all(4);
+
+  // Who had the focus last, here or not.
+  FocusNode? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_showFocused);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_showFocused);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: widget.child,
+    );
+  }
+
+  /// On its own, Flutter scrolls only in the way of the Tab.
+  void _showFocused() {
+    final FocusManager(:primaryFocus, :rootScope, :highlightMode) =
+        FocusManager.instance;
+    // The root has it while the window does not, and then gives it back: the
+    // text stays where the person left it.
+    if (primaryFocus == rootScope || primaryFocus == _last) {
+      return;
+    }
+    _last = primaryFocus;
+    final focused = primaryFocus?.context;
+    if (focused != null &&
+        highlightMode == FocusHighlightMode.traditional &&
+        _isHere(focused)) {
+      unawaited(revealCard(focused, duration: Duration.zero, margin: _around));
+    }
+  }
+
+  bool _isHere(BuildContext focused) {
+    var isHere = false;
+    focused.visitAncestorElements((above) {
+      isHere = above == context;
+      return !isHere;
+    });
+    return isHere;
+  }
+}

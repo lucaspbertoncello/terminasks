@@ -29,6 +29,9 @@ Map<String, Color> _today(Tone tone) {
     'createBorder': accent.withValues(alpha: 0.55),
     'createGround': accent.withValues(alpha: 0.13),
     'litCellLine': colors.fg.withValues(alpha: 0.26),
+    'struckNote': colors.fg3.withValues(alpha: 0.6),
+    'linkLine': accent.withValues(alpha: 0.55),
+    'linkGround': accent.withValues(alpha: 0.12),
   };
 }
 
@@ -64,5 +67,8 @@ Map<String, Color> _byName(TerminalTints tints) {
     'createBorder': tints.createBorder,
     'createGround': tints.createGround,
     'litCellLine': tints.litCellLine,
+    'struckNote': tints.struckNote,
+    'linkLine': tints.linkLine,
+    'linkGround': tints.linkGround,
   };
 }

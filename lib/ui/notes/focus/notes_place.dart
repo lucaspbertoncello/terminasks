@@ -56,14 +56,17 @@ typedef NotesPlace = ({NotesSpot spot, String? id});
 /// `+ nota` of the head.
 const NotesPlace newNotePlace = (spot: NotesSpot.addNote, id: null);
 
-/// The title, where the focus is on an open note.
-const NotesPlace openNotePlace = (spot: NotesSpot.title, id: null);
+/// The text, where the focus is on an open note.
+const NotesPlace openNotePlace = (spot: NotesSpot.text, id: null);
+
+/// The title of the open note, where the focus is on a new one.
+const NotesPlace noteTitlePlace = (spot: NotesSpot.title, id: null);
 
 /// The places of the page of a note, which every note has the same.
 const Set<NotesPlace> notePagePlaces = {
   openNotePlace,
+  noteTitlePlace,
   (spot: NotesSpot.folderOfNote, id: null),
   (spot: NotesSpot.deleteOpenNote, id: null),
   (spot: NotesSpot.keep, id: null),
-  (spot: NotesSpot.text, id: null),
 };

@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/notes/state/note_text_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
+import 'package:terminasks/ui/shared/text_areas/text_with_areas.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../support/input/click_on.dart';
 import '../support/notes/notes_list_scene.dart';
+import '../support/notes/notes_places.dart';
 import '../support/pixels/style_of.dart';
 import '../support/platform/on_windows.dart';
 import '../support/pump/pump_choice_list.dart';
@@ -53,6 +55,7 @@ void main() {
       ],
     );
 
+    await tabTo(tester, titlePlace);
     await writeText(tester, 'presentes');
     await tester.pump(const Duration(milliseconds: 700));
     await clickOn(tester, noteFolder);
@@ -84,7 +87,9 @@ void main() {
     );
     final written = find.descendant(
       of: noteTextPlace,
-      matching: find.byType(RichText),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is RichText || widget is TextWithAreas,
+      ),
     );
     expect(written, findsNothing);
 

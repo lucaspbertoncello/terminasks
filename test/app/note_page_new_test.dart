@@ -84,7 +84,7 @@ void main() {
     await tester.pump();
     await clickOn(tester, find.text('ideias de presente'));
     await settleLayer(tester);
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
 
     turn.complete();
     await waitForWrite(tester);
@@ -109,7 +109,7 @@ void main() {
     await clickOn(tester, find.text('ideias de presente'));
     await settleLayer(tester);
 
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
     expect(titleText(tester).selection.isCollapsed, isTrue);
   }, variant: onWindows);
 }

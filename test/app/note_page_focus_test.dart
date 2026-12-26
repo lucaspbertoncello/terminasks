@@ -20,14 +20,13 @@ import '../support/pump/pump_open_note.dart';
 const NotesPlace _firstRow = (spot: NotesSpot.folder, id: 'archive');
 
 void main() {
-  testWidgets('Tab goes through ‹, ×, the title, the folder and excluir', (
-    tester,
-  ) async {
+  testWidgets('Tab goes through ‹, ×, the title, the folder, excluir '
+      'and the text', (tester) async {
     await pumpOpenNote(tester);
     await tabTo(tester, backPlace);
 
     final places = [placeInFocus(tester)];
-    for (var tab = 0; tab < 4; tab++) {
+    for (var tab = 0; tab < 5; tab++) {
       await pressTab(tester);
       places.add(placeInFocus(tester));
     }
@@ -38,6 +37,7 @@ void main() {
       titlePlace,
       folderOfNotePlace,
       deleteOpenPlace,
+      textPlace,
     ]);
   }, variant: onWindows);
 
@@ -90,15 +90,15 @@ void main() {
     }, variant: onWindows);
   }
 
-  testWidgets('from a note right to another one the focus goes to the title '
+  testWidgets('from a note right to another one the focus goes to the text '
       'of the new one, and Esc on its folder is heard', (tester) async {
     final container = await pumpOpenNote(tester);
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
 
     container.read(notesPanelProvider.notifier).openNote('recipes');
     await settleLayer(tester);
     expect(titleText(tester).text, notesScene().book.find('recipes')?.title);
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
 
     await tabTo(tester, folderOfNotePlace);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -109,6 +109,7 @@ void main() {
   testWidgets('the panel that closes and opens is on the same note, with '
       'nothing said of the saving', (tester) async {
     await pumpOpenNote(tester);
+    await tabTo(tester, titlePlace);
     await writeText(tester, 'presentes');
 
     await clickOn(tester, notesButton);
@@ -117,7 +118,7 @@ void main() {
     await settleLayer(tester);
 
     expect(titleText(tester).text, 'presentes');
-    expect(placeInFocus(tester), titlePlace);
+    expect(placeInFocus(tester), textPlace);
     expect(find.text('salvo'), findsNothing);
     expect(find.text('editando…'), findsNothing);
   }, variant: onWindows);

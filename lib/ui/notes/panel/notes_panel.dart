@@ -100,8 +100,13 @@ class _NotesPanelState extends ConsumerState<NotesPanel> {
         _giveBack();
       }
     } else if (!_isToStay(from, to)) {
-      if (placeAfter(from, to) case final place?) {
-        _focus.currentState?.give(place);
+      final focus = _focus.currentState;
+      final place = placeAfter(from, to);
+      final isNewNote =
+          place == openNotePlace && focus?.awaited.value == noteTitlePlace;
+      // A new note is written from its title, which who created it asked for.
+      if (place != null && !isNewNote) {
+        focus?.give(place);
       }
     }
   }

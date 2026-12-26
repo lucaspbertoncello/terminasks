@@ -5,6 +5,7 @@ import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../support/look/look_differences.dart';
+import '../support/look/text_look.dart';
 import '../support/look/today_look.dart';
 import '../support/notes/notes_list_scene.dart';
 import '../support/pixels/style_of.dart';
@@ -54,6 +55,7 @@ void main() {
       );
 
       expect(differences, isEmpty);
+      expect(textDifferences(tester, look, tone: tone), isEmpty);
     }, variant: onWindows);
 
     testWidgets('the app is the one of today in stateEditing, in '
