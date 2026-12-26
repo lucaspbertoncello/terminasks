@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
@@ -20,7 +21,7 @@ const List<String> _behind = ['Dias da semana', 'Resumo do dia', 'minimizar'];
 
 void main() {
   for (final (layer, name) in [
-    (const TaskFormLayer(), 'Nova tarefa'),
+    (const TaskFormLayer(NewTaskTarget()), 'Nova tarefa'),
     (const HelpLayer(), 'Atalhos'),
   ]) {
     testWidgets('with $name open, the screen reader finds nothing behind it', (
@@ -59,7 +60,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pump();
 
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
 
     expect(filterOption(0), findsNothing);

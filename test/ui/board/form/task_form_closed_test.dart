@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 
 import '../../../support/database/form_scene.dart';
@@ -11,7 +12,7 @@ import '../../../support/tasks/sample_task.dart';
 const String _refused = 'o banco recusou a gravação; a mudança foi desfeita';
 
 Future<FormScene> _openEdited() {
-  return FormScene.of([sampleTask()], taskId: 't1');
+  return FormScene.of([sampleTask()], target: const TaskTarget('t1'));
 }
 
 void main() {
@@ -55,7 +56,10 @@ void main() {
 
     final outcome = scene.form.save();
     scene.close();
-    final screen = container.listen(taskFormProvider('t1'), (_, _) {});
+    final screen = container.listen(
+      taskFormProvider(const TaskTarget('t1')),
+      (_, _) {},
+    );
     await outcome;
 
     expect(screen.read().failure, _refused);

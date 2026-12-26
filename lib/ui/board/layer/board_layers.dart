@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/layer/edited_card_focus.dart';
 import 'package:terminasks/ui/board/layer/help_layer_view.dart';
 import 'package:terminasks/ui/board/layer/layer_focus.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -76,8 +77,8 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
 
   Widget _viewOf(_Shown shown) {
     return switch (shown.layer) {
-      TaskFormLayer(:final taskId) => TaskFormView(
-        taskId: taskId,
+      TaskFormLayer(:final target) => TaskFormView(
+        target: target,
         isLeaving: shown != _open,
         onClose: () => _close(shown),
         onGone: () => setState(() => _leaving.remove(shown)),
@@ -102,10 +103,10 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
     if (!isCalendarClosing || _isFocusInCalendar()) {
       releaseFocus(FocusScope.of(context, createDependency: false));
     }
-    if (to case TaskFormLayer(:final taskId)) {
+    if (to case TaskFormLayer(:final target)) {
       // What was saved before cannot be saved again, and the form before this
       // one may not have been let go yet.
-      ref.invalidate(taskFormProvider(taskId));
+      ref.invalidate(taskFormProvider(target));
     }
     final takesTime =
         TerminalTheme.of(context).motion.backdropOut > Duration.zero;
@@ -130,10 +131,12 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   /// The calendar gives the focus by itself: it depends on how it closed.
   void _giveFocusBack(BoardLayer? closed) {
     switch (closed) {
-      case TaskFormLayer(taskId: null):
+      case TaskFormLayer(target: NewTaskTarget(isRepeated: false)):
         giveFocus(ref.read(newTaskFocusProvider));
-      case TaskFormLayer(:final taskId?):
-        _editedCard.give(taskId);
+      case TaskFormLayer(target: TaskTarget(:final id)):
+        _editedCard.give(id);
+      // These two open from the list of the routines, which is closed by then.
+      case TaskFormLayer(target: NewTaskTarget() || RoutineTarget()):
       case HelpLayer():
         if (ref.read(selectedCardProvider) case final task?) {
           giveFocus(ref.read(cardFocusProvider(task.id)));

@@ -32,4 +32,16 @@ final class TaskDraft {
 
   /// The category, or null.
   final String? categoryId;
+
+  /// This draft with its deadline on [day].
+  TaskDraft onDay(Day day) {
+    return TaskDraft(
+      title: title,
+      description: description,
+      day: day,
+      times: times,
+      priority: priority,
+      categoryId: categoryId,
+    );
+  }
 }

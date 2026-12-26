@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/has_focus.dart';
@@ -88,7 +89,7 @@ void main() {
     await openTask(tester, 't1');
     layersOf(tester)
       ..close()
-      ..open(const TaskFormLayer());
+      ..open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
 
     await _saveAsToDo(tester);

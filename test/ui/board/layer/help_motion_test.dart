@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/opacity_around.dart';
@@ -66,7 +67,7 @@ void main() {
   }, variant: onWindows);
 
   for (final (name, layer, box) in [
-    ('form', const TaskFormLayer(), formBox),
+    ('form', const TaskFormLayer(NewTaskTarget()), formBox),
     ('help', const HelpLayer(), helpBox),
   ]) {
     testWidgets('with less motion, the $name is in its place at once, and gone '

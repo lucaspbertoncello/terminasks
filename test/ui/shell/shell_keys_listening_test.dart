@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/new_task_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 
 import '../../support/input/has_focus.dart';
@@ -52,7 +53,7 @@ void main() {
   }, variant: onWindows);
 
   for (final layer in const [
-    TaskFormLayer(),
+    TaskFormLayer(NewTaskTarget()),
     HelpLayer(),
     MonthCalendarLayer(),
   ]) {
@@ -91,7 +92,7 @@ void main() {
 
       final layer = container.read(openLayerProvider);
       expect(layer, isA<TaskFormLayer>());
-      expect((layer as TaskFormLayer?)?.taskId, isNull);
+      expect((layer as TaskFormLayer?)?.target, const NewTaskTarget());
       expect(_isIn(TaskStatus.doing, 'task1'), isTrue);
     }, variant: _systemOf(key));
   }

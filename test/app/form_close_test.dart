@@ -7,6 +7,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/form/task_form_view.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../support/input/click_on.dart';
 import '../support/input/show_tooltip.dart';
@@ -87,7 +88,7 @@ void main() {
       'closes the form', (tester) async {
     await pumpDay(tester);
     // The mouse of a click would be another one.
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
     final hint = find.textContaining(' às ');
     expect(hint, findsNothing);
@@ -140,10 +141,13 @@ void main() {
     final container = await pumpDay(tester, tasks: [sampleTask()]);
     await openTask(tester, 't1');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
     final views = tester.widgetList<TaskFormView>(find.byType(TaskFormView));
-    expect([for (final view in views) view.taskId], ['t1', null]);
+    expect(
+      [for (final view in views) view.target],
+      const [TaskTarget('t1'), NewTaskTarget()],
+    );
 
     // As when its save ends.
     views.first.onClose();
@@ -163,7 +167,7 @@ void main() {
     // In the same frame, before what was written is let go.
     layersOf(tester)
       ..close()
-      ..open(const TaskFormLayer());
+      ..open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
 
     expect(formBox, findsOneWidget);

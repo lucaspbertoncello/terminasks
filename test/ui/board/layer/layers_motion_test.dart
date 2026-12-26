@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 
 import '../../../support/pixels/opacity_around.dart';
@@ -38,7 +39,7 @@ void main() {
   testWidgets('the ground of the form darkens evenly in 260 ms, and clears in '
       '220 ms', (tester) async {
     await pumpDay(tester);
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
     expect(_darkness(tester), 0);
     await _wait(tester, 130);
@@ -67,7 +68,7 @@ void main() {
     tester,
   ) async {
     await pumpDay(tester);
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
     final start = tester.getRect(formBox);
     expect(opacityAround(tester, formBox), 0);
@@ -95,7 +96,7 @@ void main() {
     tester,
   ) async {
     await pumpDay(tester);
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
     final place = tester.getRect(formBox);
 
@@ -128,7 +129,7 @@ void main() {
     tester,
   ) async {
     await pumpDay(tester);
-    layersOf(tester).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
     await _wait(tester, 30);
     final rect = tester.getRect(formBox);

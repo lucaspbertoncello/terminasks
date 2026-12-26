@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/form/dialog/task_form_dialog.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/layer/layer_frame.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/shared/keys/is_command_pressed.dart';
 import 'package:terminasks/ui/shared/keys/is_enter.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -17,17 +18,17 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 /// On its way out it is drawn as it was, without its provider: the next form of
 /// a new task may be open by then.
 class TaskFormView extends ConsumerStatefulWidget {
-  /// Creates the form of the task [taskId].
+  /// Creates the form of [target].
   const TaskFormView({
-    required this.taskId,
+    required this.target,
     required this.isLeaving,
     required this.onClose,
     required this.onGone,
     super.key,
   });
 
-  /// The task to edit, or null for a new one.
-  final String? taskId;
+  /// What the form opened on.
+  final TaskFormTarget target;
 
   /// Whether it is on its way out.
   final bool isLeaving;
@@ -81,7 +82,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
   }
 
   TaskFormDialog _watchDialog() {
-    final form = taskFormProvider(widget.taskId);
+    final form = taskFormProvider(widget.target);
     return TaskFormDialog(
       form: ref.watch(form),
       changes: ref.watch(form.notifier),
@@ -111,7 +112,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
     Future<TaskFormOutcome> Function(TaskFormNotifier form) save,
   ) async {
     final outcome = await save(
-      ref.read(taskFormProvider(widget.taskId).notifier),
+      ref.read(taskFormProvider(widget.target).notifier),
     );
     if (mounted && outcome == TaskFormOutcome.saved) {
       widget.onClose();
@@ -124,7 +125,7 @@ class _TaskFormViewState extends ConsumerState<TaskFormView> {
     Future<bool> Function(TaskFormNotifier form) remove,
   ) async {
     final isGone = await remove(
-      ref.read(taskFormProvider(widget.taskId).notifier),
+      ref.read(taskFormProvider(widget.target).notifier),
     );
     if (mounted && isGone) {
       widget.onClose();

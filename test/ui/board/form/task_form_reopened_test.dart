@@ -5,6 +5,7 @@ import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 
 import '../../../support/database/form_scene.dart';
@@ -19,7 +20,7 @@ Completer<void> _reopenDuring(FormScene scene, void Function() act) {
   final ahead = Completer<void>();
   unawaited(container.read(writeQueueProvider).run(() => ahead.future));
   act();
-  container.invalidate(taskFormProvider(null));
+  container.invalidate(taskFormProvider(const NewTaskTarget()));
   return ahead;
 }
 

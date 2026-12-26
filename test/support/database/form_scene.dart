@@ -12,21 +12,22 @@ import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_state.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import 'actions_scene.dart';
 import 'board_container.dart';
 
 /// The form of a task open over a board that has loaded.
 final class FormScene {
-  FormScene._(this.board, this._taskId, this._screen);
+  FormScene._(this.board, this._target, this._screen);
 
-  /// Opens the form of the task [taskId], or of a new one without it, over a
-  /// board with [tasks], some of them [removed] from their day, and the routines
+  /// Opens the form of [target], a new task when it is not given, over a board
+  /// with [tasks], some of them [removed] from their day, and the routines
   /// that have [parts]. The [categories] take the place of the five of a new
   /// database, and [openDay] the place of today.
   static Future<FormScene> of(
     List<Task> tasks, {
-    String? taskId,
+    TaskFormTarget target = const NewTaskTarget(),
     List<RoutinePart> parts = const [],
     Set<String> removed = const {},
     List<Category>? categories,
@@ -45,14 +46,14 @@ final class FormScene {
       container.read(openDayProvider.notifier).open(openDay);
     }
     await boardLoaded(container);
-    final screen = container.listen(taskFormProvider(taskId), (_, _) {});
-    return FormScene._(board, taskId, screen);
+    final screen = container.listen(taskFormProvider(target), (_, _) {});
+    return FormScene._(board, target, screen);
   }
 
   /// The board under the form.
   final ActionsScene board;
 
-  final String? _taskId;
+  final TaskFormTarget _target;
   final ProviderSubscription<TaskFormState> _screen;
 
   /// What the form shows.
@@ -60,7 +61,7 @@ final class FormScene {
 
   /// What the person may do in the form.
   TaskFormNotifier get form =>
-      board.container.read(taskFormProvider(_taskId).notifier);
+      board.container.read(taskFormProvider(_target).notifier);
 
   /// Every category the board knows.
   List<Category> get categories =>
@@ -77,7 +78,7 @@ final class FormScene {
     final ended = act();
     close();
     await pumpEventQueue();
-    expect(board.container.read(taskFormProvider(_taskId).exists), isFalse);
+    expect(board.container.read(taskFormProvider(_target).exists), isFalse);
     ahead.complete();
     return ended;
   }

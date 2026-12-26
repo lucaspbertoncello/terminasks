@@ -4,7 +4,7 @@ import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
-import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/motion/day_scene.dart';
 import '../../../support/motion/flying_cards.dart';
@@ -13,6 +13,7 @@ import '../../../support/motion/trip_scene.dart';
 import '../../../support/platform/window_visibility.dart';
 import '../../../support/pump/pump_cards.dart';
 import '../../../support/pump/pump_day.dart';
+import '../../../support/pump/pump_layers.dart';
 
 const Duration _soon = Duration(milliseconds: 60);
 
@@ -122,7 +123,7 @@ void main() {
     container.open(friday);
     await tester.pump();
 
-    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump(dayInDelay);
     await tester.pump(const Duration(seconds: 1));
 

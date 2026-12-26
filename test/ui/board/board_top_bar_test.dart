@@ -8,6 +8,7 @@ import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
@@ -72,7 +73,11 @@ void main() {
 
     expect(
       container.read(openLayerProvider),
-      isA<TaskFormLayer>().having((form) => form.taskId, 'taskId', isNull),
+      isA<TaskFormLayer>().having(
+        (form) => form.target,
+        'target',
+        const NewTaskTarget(),
+      ),
     );
   });
 

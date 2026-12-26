@@ -6,6 +6,7 @@ import 'package:terminasks/ui/agenda/grid/now_line.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_block.dart';
 import 'package:terminasks/ui/agenda/item/agenda_task_box_face.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../support/clock/running_clock.dart';
 import '../support/pump/pump_agenda_day.dart';
@@ -87,7 +88,7 @@ void main() {
     expect(_isOverdue(tester, 't1'), isFalse);
     final before = _lineTop(tester);
 
-    layersOf(tester).open(const TaskFormLayer(taskId: null));
+    layersOf(tester).open(const TaskFormLayer(NewTaskTarget()));
     await settleLayer(tester);
     await tester.pump(const Duration(minutes: 15));
 

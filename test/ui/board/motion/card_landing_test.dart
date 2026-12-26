@@ -6,6 +6,7 @@ import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/focus/card_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -116,7 +117,8 @@ void main() {
     await waitForDatabase(tester);
     container
       ..select('task1')
-      ..read(openLayerProvider.notifier).open(const TaskFormLayer());
+      ..read(openLayerProvider.notifier)
+          .open(const TaskFormLayer(NewTaskTarget()));
 
     await tester.pump(wholeFlight);
     await tester.pump();

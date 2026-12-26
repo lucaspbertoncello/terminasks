@@ -5,6 +5,7 @@ import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 import 'package:terminasks/ui/window/window_button.dart';
@@ -27,7 +28,7 @@ Future<void> _drag(WidgetTester tester, Offset from) async {
 
 void main() {
   for (final (name, layer) in [
-    ('form', const TaskFormLayer()),
+    ('form', const TaskFormLayer(NewTaskTarget())),
     ('help', const HelpLayer()),
   ]) {
     testWidgets('under the $name, the bar at the top only moves the window', (

@@ -21,6 +21,9 @@ const String removedOnlyThisDayText = 'removida só deste dia';
 /// Said when a routine stopped.
 const String routineStoppedText = 'a tarefa fixa parou de repetir';
 
+/// Said when a routine stopped from the list of them.
+const String stoppedFromListText = 'tarefa fixa parada';
+
 /// Said when a routine stopped and the open day kept an ordinary task.
 const String repetitionEndedText =
     'a repetição parou; este dia ficou como tarefa normal';

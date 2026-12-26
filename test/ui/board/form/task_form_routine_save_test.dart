@@ -7,6 +7,7 @@ import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/routines/weekdays.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 
 import '../../../support/database/form_scene.dart';
@@ -43,7 +44,7 @@ void main() {
   final tomorrow = Day(2026, 12, 25);
 
   test('a new one with no repetition is an ordinary task', () async {
-    final scene = await routineFormScene(taskId: null);
+    final scene = await routineFormScene(target: const NewTaskTarget());
 
     expect(await _saveAs(scene, RepetitionKind.none), TaskFormOutcome.saved);
 
@@ -57,7 +58,7 @@ void main() {
   });
 
   test('a new one that repeats is a routine', () async {
-    final scene = await routineFormScene(taskId: null);
+    final scene = await routineFormScene(target: const NewTaskTarget());
 
     expect(
       await _saveAs(scene, RepetitionKind.workdays),
@@ -71,7 +72,7 @@ void main() {
   });
 
   test('an ordinary one with no repetition stays so', () async {
-    final scene = await routineFormScene(taskId: 't1');
+    final scene = await routineFormScene(target: const TaskTarget('t1'));
 
     expect(await _saveAs(scene, RepetitionKind.none), TaskFormOutcome.saved);
 
@@ -81,7 +82,7 @@ void main() {
   });
 
   test('an ordinary one that repeats becomes the first of a routine', () async {
-    final scene = await routineFormScene(taskId: 't1');
+    final scene = await routineFormScene(target: const TaskTarget('t1'));
 
     expect(
       await _saveAs(scene, RepetitionKind.everyDay),
@@ -119,12 +120,16 @@ void main() {
     expect(await scene.tasksOf(tomorrow), isEmpty);
   });
 
-  for (final taskId in [null, 't1', todayRoutineId]) {
-    testWidgets('with the days to be chosen and none marked, $taskId is not '
+  for (final target in const [
+    NewTaskTarget(),
+    TaskTarget('t1'),
+    TaskTarget(todayRoutineId),
+  ]) {
+    testWidgets('with the days to be chosen and none marked, $target is not '
         'saved, and the status bar says why for 2,6 s', (tester) async {
       final scene = await pumpUntilDone(
         tester,
-        () => routineFormScene(taskId: taskId),
+        () => routineFormScene(target: target),
       );
       scene.form
         ..setTitle('Podar')
@@ -153,7 +158,7 @@ void main() {
 
   test('the title is missed before the days, and the days may be put '
       'right', () async {
-    final scene = await routineFormScene(taskId: null);
+    final scene = await routineFormScene(target: const NewTaskTarget());
     scene.form
       ..chooseRepetition(RepetitionKind.chosen)
       ..toggleWeekday(DateTime.thursday);

@@ -12,6 +12,7 @@ import 'package:terminasks/ui/agenda/agenda_provider.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/database/form_scene.dart';
 import '../../../support/tasks/sample_task.dart';
@@ -66,7 +67,7 @@ void main() {
     );
     final scene = await FormScene.of(
       [task],
-      taskId: 't1',
+      target: const TaskTarget('t1'),
       categories: [garden, kitchen],
     );
 
@@ -83,7 +84,7 @@ void main() {
 
   test('a task with no time opens from 08:00 to 23:59', () async {
     final task = sampleTask().copyWith(hasNoTime: true, startTime: () => null);
-    final scene = await FormScene.of([task], taskId: 't1');
+    final scene = await FormScene.of([task], target: const TaskTarget('t1'));
 
     expect(scene.state.start, ClockTime(8, 0));
     expect(scene.state.end, ClockTime(23, 59));
@@ -91,7 +92,7 @@ void main() {
 
   test('a task with only a deadline opens with no start', () async {
     final task = sampleTask().copyWith(startTime: () => null);
-    final scene = await FormScene.of([task], taskId: 't1');
+    final scene = await FormScene.of([task], target: const TaskTarget('t1'));
 
     expect(scene.state.start, isNull);
     expect(scene.state.end, ClockTime(10, 0));
@@ -99,7 +100,7 @@ void main() {
 
   test('a task of another day of the open week opens too', () async {
     final task = sampleTask().copyWith(day: _saturday, dueDay: _saturday);
-    final scene = await FormScene.of([task], taskId: 't1');
+    final scene = await FormScene.of([task], target: const TaskTarget('t1'));
 
     expect(scene.state.task, task);
   });
@@ -107,7 +108,11 @@ void main() {
   test('a task of the open week opens when that is not the week of '
       'today', () async {
     final task = sampleTask().copyWith(day: _nextWeek, dueDay: _nextWeek);
-    final scene = await FormScene.of([task], taskId: 't1', openDay: _nextWeek);
+    final scene = await FormScene.of(
+      [task],
+      target: const TaskTarget('t1'),
+      openDay: _nextWeek,
+    );
 
     expect(scene.state.task, task);
   });
@@ -116,7 +121,7 @@ void main() {
       'so', () async {
     final scene = await FormScene.of(
       [sampleTask().copyWith(categoryId: () => 'c2')],
-      taskId: 't1',
+      target: const TaskTarget('t1'),
       categories: [garden, kitchen],
       overrides: [
         categoriesProvider.overrideWith((ref) => Stream.value([garden])),
@@ -130,7 +135,9 @@ void main() {
   });
 
   test('nothing that changes behind it touches what was written', () async {
-    final scene = await FormScene.of([sampleTask()], taskId: 't1');
+    final scene = await FormScene.of([
+      sampleTask(),
+    ], target: const TaskTarget('t1'));
     final container = scene.board.container;
     scene.form.setTitle('Podar a roseira');
     final written = scene.state;
@@ -158,7 +165,7 @@ void main() {
       ..read(openDayProvider.notifier).open(_lastWeek);
     await pumpEventQueue();
 
-    expect(container.read(taskFormProvider('t1')).task, late);
+    expect(container.read(taskFormProvider(const TaskTarget('t1'))).task, late);
   });
 
   test('opening a task that is not in the open week is a mistake in the '
@@ -169,7 +176,7 @@ void main() {
 
     for (final id in ['t1', 'gone']) {
       expect(
-        () => scene.board.container.read(taskFormProvider(id)),
+        () => scene.board.container.read(taskFormProvider(TaskTarget(id))),
         throwsA(
           isA<ProviderException>().having(
             (error) => error.exception,

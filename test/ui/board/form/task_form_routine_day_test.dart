@@ -5,6 +5,7 @@ import 'package:terminasks/domain/routines/occurrence.dart';
 import 'package:terminasks/domain/routines/repetition.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
 import 'package:terminasks/ui/board/form/task_form_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/database/form_scene.dart';
 import '../../../support/database/oracle_store_rows.dart';
@@ -142,7 +143,10 @@ void main() {
         '${save.name}', () async {
       final scene = await FormScene.of(
         [for (final (:task, isRemoved: _) in save.before.tasks) task],
-        taskId: save.open?.id,
+        target: switch (save.open) {
+          final open? => TaskTarget(open.id),
+          null => const NewTaskTarget(),
+        },
         parts: save.before.parts,
         removed: {
           for (final (:task, :isRemoved) in save.before.tasks)
@@ -179,7 +183,7 @@ void main() {
       (form) => form.saveOnlyThisDay(),
       (form) => form.stopRepeating(),
     ]) {
-      final scene = await routineFormScene(taskId: 't1');
+      final scene = await routineFormScene(target: const TaskTarget('t1'));
 
       await expectLater(act(scene.form), throwsStateError);
     }

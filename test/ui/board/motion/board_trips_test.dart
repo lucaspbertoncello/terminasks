@@ -6,6 +6,7 @@ import 'package:terminasks/domain/tasks/task_status.dart';
 import 'package:terminasks/ui/board/filters/board_filter_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 
 import '../../../support/motion/change_board.dart';
@@ -130,7 +131,9 @@ void main() {
   testWidgets('a trip saved under the form ends where a later edit took the '
       'card', (tester) async {
     final container = await pumpTwoTasks(tester);
-    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    container
+        .read(openLayerProvider.notifier)
+        .open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
 
     await pumpUntilDone(tester, () => container.toggle('t1'));
@@ -172,7 +175,9 @@ void main() {
   testWidgets('a write that comes while the form is open flies when it '
       'closes', (tester) async {
     final container = await pumpTwoTasks(tester);
-    container.read(openLayerProvider.notifier).open(const TaskFormLayer());
+    container
+        .read(openLayerProvider.notifier)
+        .open(const TaskFormLayer(NewTaskTarget()));
     await tester.pump();
     final place = tester.getRect(cardPart('t1'));
 

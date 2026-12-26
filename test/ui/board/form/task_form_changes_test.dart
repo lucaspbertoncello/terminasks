@@ -5,6 +5,7 @@ import 'package:terminasks/domain/tasks/form/day_preset.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/tasks/task_priority.dart';
 import 'package:terminasks/ui/board/form/task_form_changes.dart';
+import 'package:terminasks/ui/board/layer/task_form_target.dart';
 
 import '../../../support/database/form_scene.dart';
 import '../../../support/database/refused_writes.dart';
@@ -15,7 +16,7 @@ final Day _friday = Day(2026, 12, 25);
 /// The form of a task that goes from [start] to [end].
 Future<FormScene> _sceneFrom(ClockTime? start, ClockTime end) {
   final Task task = sampleTask().copyWith(startTime: () => start, endTime: end);
-  return FormScene.of([task], taskId: 't1');
+  return FormScene.of([task], target: const TaskTarget('t1'));
 }
 
 void main() {
@@ -132,7 +133,9 @@ void main() {
     ('the category', (form) => form.setCategory(null)),
   ]) {
     test('a change of $name takes the failure away', () async {
-      final scene = await FormScene.of([sampleTask()], taskId: 't1');
+      final scene = await FormScene.of([
+        sampleTask(),
+      ], target: const TaskTarget('t1'));
       await refuseWrites(scene.board.database, 'tasks');
       await scene.form.save();
       expect(scene.state.failure, isNotNull);
