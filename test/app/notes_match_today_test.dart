@@ -1,126 +1,157 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/domain/notes/book/note_book.dart';
 import 'package:terminasks/domain/settings/tone.dart';
-import 'package:terminasks/domain/tasks/task_status.dart';
-import 'package:terminasks/ui/theme/clay_palette.dart';
 
+import '../support/look/expect_note_text.dart';
 import '../support/look/look_differences.dart';
-import '../support/look/notes_scene.dart';
+import '../support/look/look_part.dart';
+import '../support/look/notes_exceptions.dart';
+import '../support/look/text_look.dart';
 import '../support/look/today_look.dart';
-import '../support/pixels/capture_pixels.dart';
-import '../support/pixels/compare_colors.dart';
+import '../support/oracle/oracle_file.dart';
 import '../support/pixels/with_shadows.dart';
 import '../support/platform/on_windows.dart';
-import '../support/pump/pump_notes.dart';
-import '../support/tasks/tasks_in_a_row.dart';
+import '../support/pump/notes_steps.dart';
+import '../support/pump/pump_writing.dart';
 
-// Ours has a date, which cuts it before: `notes_list_test.dart` looks at it.
-const String _cutByTheDate = 'note:recipes/name';
-
-// It was measured beside `escuro`. The color of the mark in the light was taken
-// where it is there, and is looked at apart.
-const String _markPath = 'notesButton/mark';
-const double _letterOfTheTone = 7.8;
-
-// Read in `list-dark.png` and `list-light.png` at (1650, 38), over the panel.
-const Map<Tone, Color> _shadeToday = {
-  Tone.dark: Color(0xFF232321),
-  Tone.light: Color(0xFFEDEBE2),
+/// The states of what is under the mouse: where it goes, by the middle of a
+/// part, and the parts that were measured with it there.
+const Map<String, Map<String, String>> _stops = {
+  'hover': {
+    'note:gifts/name': 'note:gifts(/icon|/name)?',
+    'note:gifts/action:delete': 'note:gifts/action:delete',
+    'folder:trip/row/name': 'folder:trip.*',
+    'folder:house/row': 'folder:house.*',
+    'newNote': 'newNote',
+    'close': 'close',
+    'notesButton': 'notesButton.*',
+  },
+  'noteHover': {
+    'title': 'title',
+    'folder': 'folder',
+    'delete': 'delete',
+    'link': 'link',
+    'box': 'box',
+    'back': 'back',
+  },
+  'editingHover': {'arrow': 'arrow', 'link': 'link'},
+  'askHover': {'ask/confirm': 'ask/confirm', 'ask/keep': 'ask|ask/keep'},
+  'foldersHover': {'folders/option:2': 'folders.*'},
+  'linkMenuHover': {'linkMenu/item:copy': 'linkMenu.*'},
 };
 
-Future<List<String>> _differences(
-  WidgetTester tester,
-  TodayLook look, {
-  required Tone tone,
-  required bool Function(String path) covers,
-}) {
-  final isLight = tone == Tone.light;
-  return lookDifferences(
-    tester,
-    look,
-    tone: tone,
-    covers: (path) =>
-        covers(path) &&
-        path != _cutByTheDate &&
-        !(isLight && path == _markPath),
-    shiftOf: (path) => Offset(
-      isLight && path.startsWith('notesButton') ? _letterOfTheTone : 0,
-      0,
-    ),
-  );
+/// What is not in the panel, or floats over it. The rest is only looked for in
+/// the panel: a card has a `title` too.
+const Set<String> _ofWindow = {
+  'mode',
+  'clock',
+  'notesButton',
+  'folders',
+  'linkMenu',
+};
+
+TodayLook _lookOf(String state) {
+  return TodayLook.read(state, file: 'notes_look.json');
 }
 
-void main() {
-  final scene = notesScene();
-  for (final tone in Tone.values) {
-    for (final (state, book) in [
-      ('list', scene.book),
-      ('listEmpty', NoteBook.empty),
-      ('listScrolled', scene.many),
-    ]) {
-      testWidgets('the app is the one of today in $state, in ${tone.code}', (
-        tester,
-      ) async {
-        final look = TodayLook.read(state, file: 'notes_look.json');
-        await pumpNotes(
-          tester,
-          book: book,
-          // A column with no task has a part with a name of the list.
-          tasks: [
-            for (final status in TaskStatus.values)
-              ...tasksInARow(status, 1, name: status.code),
-          ],
-          tone: tone,
-          physicalSize: look.window,
-        );
-
-        final differences = await _differences(
+/// All that differs in the parts [paths] of [state].
+Future<List<String>> _differences(
+  WidgetTester tester,
+  String state,
+  Set<String> paths,
+  Tone tone,
+) async {
+  final own = _lookOf(state);
+  // The question is not a part of the state in which its buttons light up.
+  final look = state == 'askHover' ? own.over(_lookOf('noteAsk')) : own;
+  bool isOfWindow(String path) => _ofWindow.contains(path.split('/').first);
+  return [
+    for (final (within, some) in [
+      (null, paths.where(isOfWindow).toSet()),
+      (
+        const ValueKey('notes'),
+        paths.where((path) => !isOfWindow(path)).toSet(),
+      ),
+    ])
+      if (some.isNotEmpty)
+        ...await lookDifferences(
           tester,
           look,
           tone: tone,
-          covers: (_) => true,
-        );
+          covers: some.contains,
+          shiftOf: (path) =>
+              notesShiftOf(state, path, look.parts[path]!.rect, tone),
+          within: within,
+        ),
+  ];
+}
 
-        expect(differences, isEmpty);
+/// Looks at the parts that have no key, which `notes_exceptions.dart` leaves
+/// out.
+Future<void> _expectByHand(
+  WidgetTester tester,
+  String path,
+  LookPart part,
+  Tone tone,
+) async {
+  switch (path) {
+    case 'link' || 'box' || 'arrow':
+      await expectPieceOfNote(tester, path, part, tone: tone);
+    case 'hint':
+      expectHintOfNote(tester, part, tone: tone);
+    case 'placeholder':
+      expectPlaceholderOfNote(tester, part, tone: tone);
+  }
+}
+
+void main() {
+  test('there is a way to every state that was measured', () {
+    final file = readOracleFile('notes_look.json') as Map<String, Object?>;
+    final states = (file['states']! as Map<String, Object?>).keys.toSet();
+
+    expect(states, hasLength(31));
+    expect(statesOfNotes, states);
+  });
+
+  for (final tone in Tone.values) {
+    for (final state in statesOfNotes) {
+      testWidgets('the app is the one of today in $state, in ${tone.code}', (
+        tester,
+      ) async {
+        await withShadows(() async {
+          final look = _lookOf(state);
+          final mouse = await goToNotes(tester, state, tone: tone);
+
+          final compared = <String>{};
+          final differences = <String>[];
+          for (final MapEntry(key: at, value: parts)
+              in (_stops[state] ?? const {'': '.*'}).entries) {
+            if (look.parts[at]?.rect.center case final place?) {
+              await mouse.moveTo(place);
+              await tester.pumpAndSettle();
+            }
+            final pattern = RegExp('^($parts)\$');
+            final paths = look.parts.keys.where(pattern.hasMatch).toSet();
+            compared.addAll(paths);
+            differences.addAll(await _differences(tester, state, paths, tone));
+            for (final path in paths) {
+              await _expectByHand(tester, path, look.parts[path]!, tone);
+            }
+          }
+
+          expect(compared, look.parts.keys.toSet());
+          expect(
+            unexplainedDifferences(differences, notesExceptionsOf(state, tone)),
+            isEmpty,
+          );
+          if (look.lines.isNotEmpty) {
+            expect(textDifferences(tester, look, tone: tone), isEmpty);
+          }
+          if (state == 'stateEditing') {
+            await letSave(tester);
+          }
+        });
       }, variant: onWindows);
     }
-
-    testWidgets('with the panel closed, the status bar is the one of today, in '
-        '${tone.code}', (tester) async {
-      await pumpNotes(tester, isOpen: false, tone: tone);
-
-      final differences = await _differences(
-        tester,
-        TodayLook.read('board'),
-        tone: tone,
-        covers: (path) =>
-            path == 'mode' || path == 'clock' || path.startsWith('notesButton'),
-      );
-
-      expect(differences, isEmpty);
-      // Where today's app has the middle of the mark.
-      final photo = await capturePixels(tester);
-      expect(
-        photo.at(tone == Tone.dark ? 1795 : 1803, 1063),
-        clayPalette(tone).accent,
-      );
-    }, variant: onWindows);
-
-    testWidgets('the shadow of the panel falls on the bar at the top, and not '
-        'on the status bar, in ${tone.code}', (tester) async {
-      await withShadows(() async {
-        await pumpNotes(tester, tone: tone);
-
-        final photo = await capturePixels(tester);
-        final shade = photo.at(1650, 38);
-        expect(
-          isCloseColor(shade, _shadeToday[tone] ?? shade, 2),
-          isTrue,
-          reason: colorCode(shade),
-        );
-        expect(photo.at(1650, 1047), clayPalette(tone).bg1);
-      });
-    }, variant: onWindows);
   }
 }

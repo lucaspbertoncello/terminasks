@@ -6,6 +6,7 @@ import 'package:terminasks/ui/theme/terminal_tints.dart';
 
 import '../support/cursor/drawn_cursor.dart';
 import '../support/pixels/capture_pixels.dart';
+import '../support/pixels/clean_lines.dart';
 import '../support/pixels/compare_colors.dart';
 import '../support/pixels/rows_of.dart';
 import '../support/pixels/with_shadows.dart';
@@ -55,16 +56,18 @@ void main() {
       ]) {
         final cardBox = tester.getRect(cardPart(card));
         final y = (cardBox.center.dy * _pixelRatio).round();
-        _expectCleanSides(
+        expectCleanSides(
           pixels,
           tester.getRect(find.byKey(ValueKey('column:$column'))),
           y: y,
+          pixelRatio: _pixelRatio,
           colors: (outside: colors.bg, border: colors.line2, inside: colors.bg),
         );
-        _expectCleanSides(
+        expectCleanSides(
           pixels,
           cardBox,
           y: y,
+          pixelRatio: _pixelRatio,
           colors: (outside: colors.bg, border: colors.line, inside: colors.bg2),
         );
       }
@@ -76,9 +79,10 @@ void main() {
         () => pumpBoard(tester, 'formNew', tone: tone, pixelRatio: _pixelRatio),
       );
 
-      _expectCleanBorder(
+      expectCleanBorder(
         await capturePixels(tester),
         tester.getRect(formBox),
+        pixelRatio: _pixelRatio,
         colors: (
           outside: isNot(anyOf(colors.line2, colors.bg1)),
           border: colors.line2,
@@ -95,9 +99,10 @@ void main() {
         TerminalTints(colors, tone).cursorRing,
         colors.bg,
       );
-      _expectCleanBorder(
+      expectCleanBorder(
         await capturePixels(tester),
         drawnCursor(tester)!.border,
+        pixelRatio: _pixelRatio,
         colors: (
           outside: predicate<Color>(
             (found) => isCloseColor(found, ring, _ringSlack),
@@ -125,64 +130,4 @@ void main() {
       expect(block.last - block.first, 24);
     });
   }
-}
-
-/// What is outside of a border, the border and what is inside: colors, or what
-/// says of one whether it is right.
-typedef _BorderColors = ({Object outside, Object border, Object inside});
-
-/// Expects the border of [box] to be one pixel at its four sides, in the middle
-/// of each one.
-void _expectCleanBorder(
-  ScreenPixels pixels,
-  Rect box, {
-  required _BorderColors colors,
-}) {
-  final Offset(:dx, :dy) = box.center * _pixelRatio;
-  _expectCleanSides(pixels, box, y: dy.round(), colors: colors);
-  _expectCleanEnds(
-    pixels.column(dx.round()),
-    (from: box.top, to: box.bottom),
-    colors: colors,
-    reason: 'top and bottom of $box',
-  );
-}
-
-/// Expects the border of [box] to be one pixel at the left and at the right, in
-/// the row [y].
-void _expectCleanSides(
-  ScreenPixels pixels,
-  Rect box, {
-  required int y,
-  required _BorderColors colors,
-}) {
-  _expectCleanEnds(
-    [for (var x = 0; x < pixels.width; x++) pixels.at(x, y)],
-    (from: box.left, to: box.right),
-    colors: colors,
-    reason: 'left and right of $box',
-  );
-}
-
-/// Expects one pixel of border at each end of [box] in [line], a row or a
-/// column of the screen.
-void _expectCleanEnds(
-  List<Color> line,
-  ({double from, double to}) box, {
-  required _BorderColors colors,
-  required String reason,
-}) {
-  final first = (box.from * _pixelRatio).round();
-  final end = (box.to * _pixelRatio).round();
-  final (:outside, :border, :inside) = colors;
-  expect(line.sublist(first - 1, first + 2), [
-    outside,
-    border,
-    inside,
-  ], reason: reason);
-  expect(line.sublist(end - 2, end + 1), [
-    inside,
-    border,
-    outside,
-  ], reason: reason);
 }

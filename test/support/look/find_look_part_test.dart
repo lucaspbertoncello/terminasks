@@ -74,6 +74,45 @@ void main() {
     expect(found.single.rect.width, 1);
   });
 
+  testWidgets('a part is looked for only within a key, also when it is the '
+      'part itself', (tester) async {
+    final note = TodayLook.read('note', file: 'notes_look.json');
+    await _pump(tester, [
+      _keyed(['card:essay', 'title'], width: 1),
+      _keyed(['notes', 'title'], width: 2),
+    ]);
+
+    List<double> widthsOf(String path, {Key? within}) => [
+      for (final found in findLookPart(tester, note, path, within: within))
+        found.rect.width,
+    ];
+
+    expect(widthsOf('title'), [1, 2]);
+    expect(widthsOf('title', within: const ValueKey('notes')), [2]);
+    expect(widthsOf('notes', within: const ValueKey('notes')), [2]);
+    expect(widthsOf('title', within: const ValueKey('gone')), isEmpty);
+  });
+
+  testWidgets('a piece of a text is looked for only within a key', (
+    tester,
+  ) async {
+    final text = look.parts['card:filter/extra']!.text!;
+    Widget due(String card) => KeyedSubtree(
+      key: ValueKey(card),
+      child: Text(text, key: const ValueKey('due')),
+    );
+    await _pump(tester, [
+      due('card:filter'),
+      KeyedSubtree(key: const ValueKey('copy'), child: due('card:filter')),
+    ]);
+
+    int placesOf({Key? within}) =>
+        findLookPart(tester, look, 'card:filter/extra', within: within).length;
+
+    expect(placesOf(), 2);
+    expect(placesOf(within: const ValueKey('copy')), 1);
+  });
+
   testWidgets('every place of a part is found, but not offstage', (
     tester,
   ) async {

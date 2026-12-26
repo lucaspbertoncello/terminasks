@@ -27,6 +27,8 @@ const int _photoSlack = 3;
 /// more or one less differs. It says null when their row tells nothing. What
 /// comes after other words in a line may be more to a side, or wider:
 /// [sideSlackOf] says how many pixels beyond what any part may.
+///
+/// With [within], the parts are only looked for in what has this key.
 /// The screen has to be inside [capturedKey], with one physical pixel in each
 /// logical one. The radius of the corners is not compared.
 ///
@@ -39,6 +41,7 @@ Future<List<String>> lookDifferences(
   Offset Function(String path)? shiftOf,
   int? Function(String path)? lettersDownOf,
   double Function(String path)? sideSlackOf,
+  Key? within,
 }) async {
   final covered = [
     for (final MapEntry(key: path, value: part) in look.parts.entries)
@@ -51,7 +54,12 @@ Future<List<String>> lookDifferences(
   final lines = <String>[];
   for (final (path, part) in covered) {
     final shift = shiftOf?.call(path) ?? Offset.zero;
-    final differences = switch (findLookPart(tester, look, path)) {
+    final differences = switch (findLookPart(
+      tester,
+      look,
+      path,
+      within: within,
+    )) {
       [] => ['is not on the screen'],
       [final found] => [
         ..._placeDifferences(
