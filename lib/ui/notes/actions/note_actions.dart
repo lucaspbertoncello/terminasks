@@ -6,6 +6,7 @@ import 'package:terminasks/domain/notes/new_note.dart';
 import 'package:terminasks/domain/notes/note_name.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
+import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
@@ -71,10 +72,21 @@ class NoteActions {
     );
   }
 
-  /// Deletes the note [id]. Gives false when it was refused.
+  /// Deletes the note [id], and what was written in it and is not saved yet.
+  /// Gives false when it was refused, and then that still waits.
   Future<bool> deleteNote(String id) {
     final notes = _ref.read(notesRepositoryProvider);
-    return _write(() => notes.delete(id), saved: true, refused: false);
+    return _write(
+      () async {
+        await notes.delete(id);
+        // Before its turn in the queue ends: the next one may be to save it.
+        if (_ref.mounted) {
+          _ref.read(noteWritesProvider.notifier).forget(id);
+        }
+      },
+      saved: true,
+      refused: false,
+    );
   }
 
   /// Deletes the folder [id], whose notes go to the root. Gives false when it

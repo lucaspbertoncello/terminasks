@@ -11,8 +11,9 @@ import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/panel/notes_head.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel_frame.dart';
 import 'package:terminasks/ui/notes/panel/open_new_note.dart';
+import 'package:terminasks/ui/notes/state/last_book_provider.dart';
+import 'package:terminasks/ui/notes/state/note_writes_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
-import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
 
 /// What the open panel shows: the list, or the open note while it is saved.
@@ -30,13 +31,15 @@ class NotesPanelView extends ConsumerWidget {
     final panel = ref.watch(notesPanelProvider.notifier);
     final state = ref.watch(notesPanelProvider);
     final note = ref.watch(
-      savedBookProvider.select((book) => shownNoteOf(state, book.value)),
+      lastBookProvider.select((book) => shownNoteOf(state, book)),
     );
+    final status = ref.watch(noteWritesProvider.select((it) => it.status));
     // The note itself is still to come: only its head is there.
     if (note != null) {
       return NotesPanelFrame(
         head: NotesHead(
           title: _noteTitle,
+          status: status,
           onBack: panel.back,
           onClose: panel.close,
         ),
@@ -46,6 +49,7 @@ class NotesPanelView extends ConsumerWidget {
     return NotesPanelFrame(
       head: NotesHead(
         title: _listTitle,
+        status: status,
         onClose: panel.close,
         actions: [
           NotesFocusSpot(

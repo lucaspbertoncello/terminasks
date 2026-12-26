@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/notes/keys/is_scroll_key.dart';
+import 'package:terminasks/ui/notes/state/last_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
-import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/notes/state/shown_note.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/keys/typed_character.dart';
@@ -47,7 +47,7 @@ class NotesPanelKeys extends ConsumerWidget {
     final state = ref.read(notesPanelProvider);
     if (state.prompt != null) {
       panel.ask(null);
-    } else if (shownNoteOf(state, ref.read(savedBookProvider).value) != null) {
+    } else if (shownNoteOf(state, ref.read(lastBookProvider)) != null) {
       panel.back();
     } else {
       panel.close();

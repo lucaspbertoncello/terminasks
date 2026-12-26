@@ -10,6 +10,7 @@ import 'package:terminasks/ui/notes/list/notes_list_area.dart';
 import 'package:terminasks/ui/notes/list/notes_message.dart';
 import 'package:terminasks/ui/notes/list/reveal_focused_row.dart';
 import 'package:terminasks/ui/notes/list/view_list_actions.dart';
+import 'package:terminasks/ui/notes/state/note_book_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/saved_book_provider.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
@@ -47,7 +48,7 @@ class _NotesListViewState extends ConsumerState<NotesListView> {
         (_, _) => _naming.drop(),
       );
     final panel = ref.watch(notesPanelProvider);
-    return switch (ref.watch(savedBookProvider)) {
+    return switch (ref.watch(noteBookProvider)) {
       AsyncData(:final value) => HearKeys(
         onKey: _hear,
         child: RevealFocusedRow(
