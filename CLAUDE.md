@@ -29,6 +29,6 @@ flutter test --concurrency=2
 After changing `tool/`, which only GitHub runs from end to end:
 
 ```
-bash -n tool/ci/report.sh
+for f in tool/ci/*.sh $(git ls-files -co --exclude-standard 'tool/release/*.sh' 'tool/release/**/*.sh' 'tool/smoke/*.sh'); do bash -n "$f" || exit 1; done
 powershell -NoProfile -Command 'Get-ChildItem tool/smoke/*.ps1 | ForEach-Object { $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e); if ($e) { $e; exit 1 } }'
 ```

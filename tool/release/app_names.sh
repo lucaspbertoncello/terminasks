@@ -12,8 +12,8 @@
 #                   on the Mac, the app itself: two with one name would not fit
 #                   in the same folder
 #   DATA_NAME       the folder of the data
-#   APPLICATION_ID  what tells its windows on Linux. On the Mac, both versions
-#                   have the one of the published app
+#   APPLICATION_ID  what tells its windows on Linux, and the app itself on the Mac:
+#                   tool/release/build_app.sh gives it to a build for tests
 # shellcheck shell=bash disable=SC2034
 
 case ${1:?expected the version of the app} in

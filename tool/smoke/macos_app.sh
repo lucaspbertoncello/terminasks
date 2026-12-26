@@ -3,8 +3,8 @@
 # macos_window.sh, WORK, a folder for what it writes, and photos, the one of the
 # photos. Bash 3.2, the one of the Mac, runs it.
 #
-# The two versions have the same name inside and the same identifier: the app is
-# found by the path of its program.
+# The two versions have the same name inside: the app is found by the path of its
+# program.
 #
 # Usage: . tool/smoke/macos_app.sh
 # shellcheck shell=bash

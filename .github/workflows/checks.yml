@@ -1,10 +1,13 @@
 name: checks
 
 # The pull request shows the checks of its last commit, so it does not run them
-# again.
+# again. A tag is a version to publish. The ones that start with a number are here
+# only to be refused by tool/ci/version.sh: with no answer, a tag without its v
+# would look like one still being published.
 on:
   push:
     branches: ['**']
+    tags: ['v*', '[0-9]*']
 
 concurrency:
   group: checks-${{ github.ref }}
@@ -39,7 +42,13 @@ jobs:
             installer: macos-universal.dmg
             packager: tool/release/macos/build_dmg.sh
     steps:
+      # Only the last commit: tool/ci/published_schema.sh brings by itself the one
+      # tag that it compares with, and nothing else here reads the history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Before the tests, that take long: a tag written wrong is refused at once.
+      - name: Refuse a tag that is not the one of a version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: GITHUB_ENV=/dev/null bash tool/ci/version.sh
       # Pinned, but it calls actions/cache by a tag that may change: accepted.
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
@@ -76,6 +85,18 @@ jobs:
           bash tool/ci/report.sh "format generated" dart format .
           bash tool/ci/report.sh "outdated generated files" \
             bash -c 'git status --porcelain; test -z "$(git status --porcelain)"'
+      # After the one above: what it compares is what the code really makes.
+      - name: Check that the format of a published database is the same
+        if: matrix.system == 'linux'
+        run: >-
+          bash tool/ci/report.sh "published schema"
+          bash tool/ci/published_schema.sh
+      # It makes tags only in repositories of its own, in a temporary folder.
+      - name: Test the scripts that publish a version
+        if: matrix.system == 'linux'
+        run: >-
+          bash tool/ci/report.sh "release scripts"
+          bash test/tool/release/release_scripts_test.sh
 
       # GitHub runs in UTC, where a day read in the wrong zone still looks
       # right. New York is behind it and has daylight saving time.
@@ -128,7 +149,7 @@ jobs:
       - name: Build
         run: >-
           bash tool/ci/report.sh "build (${{ matrix.system }})"
-          flutter build ${{ matrix.system }} --release $BUILD_NAME
+          bash tool/release/build_app.sh ${{ matrix.system }}
 
       # In the sandbox of Apple the data would go to a folder that only this app
       # sees, and a new version could lose the right to read it.
@@ -223,7 +244,7 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: >-
           bash tool/ci/report.sh "build 9.9.9"
-          flutter build ${{ matrix.system }} --release $BUILD_NAME
+          bash tool/release/build_app.sh ${{ matrix.system }}
       - name: Open the published version
         if: matrix.system == 'windows' && !startsWith(github.ref, 'refs/tags/')
         timeout-minutes: 10
@@ -283,3 +304,67 @@ jobs:
           name: terminasks-shots-${{ matrix.system }}
           path: build/shots
           if-no-files-found: ignore
+
+  # All of publishing that a common push can prove: that the three installers come
+  # down together, with the names that they should have.
+  installers:
+    name: installers
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Only for the scripts: the last commit is enough.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Tell which version this is
+        run: bash tool/ci/report.sh "version" bash tool/ci/version.sh
+      - name: Take the three installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: terminasks-installer-*
+          merge-multiple: true
+          path: dist
+      - name: Check the three installers
+        run: >-
+          bash tool/ci/report.sh "three installers"
+          bash tool/release/ready_to_publish.sh files dist "$FILE_NAME"
+
+  # Only a tag runs this one: what is here is seen for the first time on the day of
+  # a version. Whatever a push can prove goes above.
+  publish:
+    name: publish
+    needs: installers
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The only one that writes in the repository: the page of the version.
+    permissions:
+      contents: write
+    steps:
+      # The whole history, unlike the one of the checks: without it there is no main
+      # here, nor the commits between it and the one of the tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Check that the version is in main
+        run: >-
+          bash tool/ci/report.sh "in main"
+          bash tool/release/ready_to_publish.sh main
+      - name: Take the three installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: terminasks-installer-*
+          merge-multiple: true
+          path: dist
+      - name: Write the title and the text of the page
+        run: >-
+          bash tool/ci/report.sh "release notes"
+          bash tool/release/release_notes.sh "$GITHUB_REF_NAME" build/release
+      # The page only shows after the last file is there.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          bash tool/ci/report.sh "publish"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag
+          --title "$(cat build/release/title.txt)"
+          --notes-file build/release/notes.md
