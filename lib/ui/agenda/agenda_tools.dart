@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/ui/agenda/agenda_restore_button.dart';
-import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
+import 'package:terminasks/ui/shared/bar_text/bar_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 
@@ -55,16 +55,20 @@ class AgendaTools extends StatelessWidget {
         height: rowHeight,
         child: Row(
           children: [
-            _Text(weekText, color: colors.fg2, key: const ValueKey('weekText')),
+            BarText(
+              weekText,
+              color: colors.fg2,
+              key: const ValueKey('weekText'),
+            ),
             const Spacer(),
             if (hasFailed)
-              _Text(
+              BarText(
                 readFailureText,
                 color: colors.red,
                 key: const ValueKey('failure'),
               )
             else
-              _Text(
+              BarText(
                 _sizeHint,
                 color: colors.fg3,
                 key: const ValueKey('sizeHint'),
@@ -73,26 +77,6 @@ class AgendaTools extends StatelessWidget {
             AgendaRestoreButton(onPressed: onRestore),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// A text of the bar, in one line.
-class _Text extends StatelessWidget {
-  const _Text(this.text, {required this.color, super.key});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final typography = TerminalTheme.of(context).typography;
-    return WholeWidth(
-      child: Text(
-        text,
-        softWrap: false,
-        style: typography.small.copyWith(color: color),
       ),
     );
   }

@@ -14,6 +14,7 @@ class ArrowButton extends StatelessWidget {
     required this.semanticLabel,
     required this.onPressed,
     this.focusNode,
+    this.textStyle,
     super.key,
   }) : shape = null;
 
@@ -24,13 +25,17 @@ class ArrowButton extends StatelessWidget {
     required this.onPressed,
     this.focusNode,
     super.key,
-  }) : glyph = null;
+  }) : glyph = null,
+       textStyle = null;
 
   /// What is written on it; null when it is drawn.
   final String? glyph;
 
   /// What is drawn on it; null when it is written.
   final TerminalGlyphShape? shape;
+
+  /// The style of what is written on it; null takes the one of the body.
+  final TextStyle? textStyle;
 
   /// What the screen reader says in place of the glyph.
   final String semanticLabel;
@@ -64,7 +69,7 @@ class ArrowButton extends StatelessWidget {
           child: AnimatedDefaultTextStyle(
             duration: motion.button,
             curve: motion.soft,
-            style: theme.typography.body.copyWith(
+            style: (textStyle ?? theme.typography.body).copyWith(
               fontWeight: FontWeight.w600,
               color: isHovered ? colors.fg : colors.fg3,
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
+import 'package:terminasks/ui/theme/terminal_corners.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 import '../../../support/pump/pump_themed.dart';
@@ -43,5 +44,36 @@ void main() {
     );
 
     expect(tester.getSize(find.byType(FilterBox)), const Size(42, 36));
+  });
+
+  testWidgets('a lower one has its own height and corner, and its line in the '
+      'middle', (tester) async {
+    late double inset;
+    await pumpThemed(
+      tester,
+      Builder(
+        builder: (context) {
+          final metrics = TerminalTheme.of(context).metrics;
+          inset = FilterBox.insetOf(metrics, boxHeight: 28);
+          return const Align(
+            alignment: Alignment.topLeft,
+            child: FilterBox(
+              border: _ink,
+              padding: EdgeInsets.zero,
+              boxHeight: 28,
+              corner: TerminalCorners.control,
+              child: SizedBox(width: 40),
+            ),
+          );
+        },
+      ),
+    );
+
+    final box = tester.widget<DecoratedBox>(find.byType(DecoratedBox));
+    final decoration = box.decoration as BoxDecoration;
+
+    expect(tester.getSize(find.byType(FilterBox)), const Size(42, 28));
+    expect(decoration.borderRadius, BorderRadius.circular(4));
+    expect(inset, 3);
   });
 }

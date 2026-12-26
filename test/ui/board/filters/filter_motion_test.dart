@@ -5,6 +5,7 @@ import 'package:terminasks/domain/board/filter_facet.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
+import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 import '../../../support/input/add_mouse.dart';
 import '../../../support/pixels/ground_of.dart';
@@ -12,6 +13,31 @@ import '../../../support/pixels/style_of.dart';
 import '../../../support/pump/pump_filter_bar.dart';
 
 void main() {
+  testWidgets('a choice lights the button of its facet in the time of a '
+      'hover', (tester) async {
+    final shown = await pumpFilterBar(tester);
+    final colors = clayPalette(Tone.dark);
+    final category = filterButton(FilterFacet.category);
+    final tints = TerminalTheme.of(tester.element(category)).tints;
+    Color? border() => borderOf(tester, category);
+    Color? ground() => groundOf(tester, category);
+
+    shown.filter.value = BoardFilter.empty.toggled(FilterFacet.category, 'cli');
+    await tester.pump();
+    expect(border(), colors.line);
+    expect(ground(), isNot(tints.activeFilterGround));
+
+    for (final time in [70, 60]) {
+      await tester.pump(Duration(milliseconds: time));
+      expect(border(), isNot(colors.line), reason: 'after $time more');
+      expect(border(), isNot(tints.activeFilterBorder));
+      expect(ground(), isNot(tints.activeFilterGround));
+    }
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(border(), tints.activeFilterBorder);
+    expect(ground(), tints.activeFilterGround);
+  });
+
   testWidgets('with reduced motion, all that changes in the line is there at '
       'once', (tester) async {
     final shown = await pumpFilterBar(tester, isMotionReduced: true);
