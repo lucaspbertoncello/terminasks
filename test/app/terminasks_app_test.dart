@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
@@ -98,6 +99,7 @@ TerminalThemeData _theme(
 }) {
   return TerminalThemeData(
     tone: tone,
+    font: AppFont.geist,
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );

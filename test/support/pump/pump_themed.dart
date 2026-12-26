@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/focus/keyboard_focus_ring.dart';
 import 'package:terminasks/ui/shared/tooltip/escape_through_tooltips.dart';
@@ -26,11 +27,13 @@ void useScreen(
 /// Escape goes through the tooltips, and the focus ring follows the keyboard.
 ///
 /// The [child] is given the size of the whole screen. The screen goes back to
-/// normal when the test ends.
+/// normal when the test ends. Who asks for a [font] other than Geist Mono loads
+/// it first, with `loadAppFonts`.
 Future<void> pumpThemed(
   WidgetTester tester,
   Widget child, {
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   bool isMotionReduced = false,
@@ -39,6 +42,7 @@ Future<void> pumpThemed(
 
   final theme = TerminalThemeData(
     tone: tone,
+    font: font,
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
 import 'package:terminasks/domain/agenda/build_agenda_week.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -11,7 +12,7 @@ import '../../support/oracle/oracle_file.dart';
 
 TerminalMetrics _metrics(double pixelRatio) => TerminalMetrics(
   pixelRatio: pixelRatio,
-  typography: const TerminalTypography(),
+  typography: TerminalTypography(font: AppFont.geist),
 );
 
 /// The weights of a week whose Thursday is open.

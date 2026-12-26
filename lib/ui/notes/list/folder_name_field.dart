@@ -80,8 +80,6 @@ class _FolderNameFieldState extends State<FolderNameField> {
       FolderNameField.height,
       size: TerminalTypography.bodyLine,
     );
-    // A browser has the letters of its input one pixel below the middle.
-    final lower = metrics.hairline;
     // Not `onSubmitted`, which takes the focus away from the field.
     return HearKeys(
       onKey: _hear,
@@ -95,12 +93,12 @@ class _FolderNameFieldState extends State<FolderNameField> {
           borderColor: colors.accent,
           padding: EdgeInsets.symmetric(horizontal: metrics.snap(_side)),
           child: Padding(
-            padding: EdgeInsets.only(top: inset + lower, bottom: inset - lower),
+            padding: EdgeInsets.symmetric(vertical: inset),
             child: TerminalTextField(
               controller: _controller,
               focusNode: widget.focusNode,
               semanticLabel: _label,
-              style: typography.body.copyWith(color: colors.fg),
+              style: typography.field.copyWith(color: colors.fg),
               hint: _hint,
               maxLength: maxNoteNameLength,
             ),

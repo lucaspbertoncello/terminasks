@@ -2,13 +2,19 @@ import 'dart:ui' show PictureRecorder;
 
 import 'package:flutter/painting.dart';
 
-/// How much ink [style] spends to write `terminasks` at 60 px: the sum of the
-/// opacity of every pixel. The size of [style] does not count.
-Future<int> inkOf(TextStyle style) async {
+/// How much ink [style] spends to write `terminasks` at 60 px. The size of
+/// [style] does not count.
+Future<int> inkOf(TextStyle style) {
+  return inkAsWritten('terminasks', style.copyWith(fontSize: 60));
+}
+
+/// How much ink [style] spends to write [text]: the sum of the opacity of every
+/// pixel.
+Future<int> inkAsWritten(String text, TextStyle style) async {
   final painter = TextPainter(
     text: TextSpan(
-      text: 'terminasks',
-      style: style.copyWith(fontSize: 60, color: const Color(0xFF000000)),
+      text: text,
+      style: style.copyWith(color: const Color(0xFF000000)),
     ),
     textDirection: TextDirection.ltr,
   )..layout();

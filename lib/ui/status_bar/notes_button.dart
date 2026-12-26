@@ -57,17 +57,19 @@ class _Mark extends StatelessWidget {
   static const double _gap = 6;
   static const double _radius = 1;
 
-  // Above it: 2 px over the row of the letters, as today.
-  static const double _top = 9;
+  // How much higher it starts than the letters stand in their own line: as that
+  // line is 2 px down in the button, it ends 2 px above their row.
+  static const double _rise = 5;
 
   @override
   Widget build(BuildContext context) {
     final theme = TerminalTheme.of(context);
     final metrics = theme.metrics;
+    final typography = theme.typography;
     return Padding(
       padding: EdgeInsets.only(
         left: metrics.snap(_gap),
-        top: metrics.snap(_top),
+        top: metrics.snap(typography.rowOf(typography.small) - _rise),
       ),
       child: SizedBox.square(
         key: const ValueKey('mark'),

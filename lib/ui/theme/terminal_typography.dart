@@ -1,12 +1,30 @@
 import 'package:flutter/painting.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
+import 'package:terminasks/ui/theme/font_measures.dart';
 
-/// The sizes of text of the app, in its monospaced font.
+/// The sizes of text of the app, in one of its fonts.
 ///
 /// The styles bring no color. The weight changes with `copyWith(fontWeight:)`;
-/// a `fontVariations` here would override it.
+/// a `wght` among the `fontVariations` would override it.
 final class TerminalTypography {
-  /// Creates the type scale.
-  const TerminalTypography();
+  /// Creates the type scale in [font].
+  factory TerminalTypography({required AppFont font}) {
+    final plain = TextStyle(
+      fontFamily: font.label,
+      // It has the arrows and the lines that some of the others lack.
+      fontFamilyFallback: font == AppFont.geist ? null : [AppFont.geist.label],
+      fontFeatures: _features,
+      // By itself it opens wider than in the app of today.
+      fontVariations: font == AppFont.martian
+          ? const [FontVariation.width(100)]
+          : null,
+      leadingDistribution: TextLeadingDistribution.even,
+      fontWeight: FontWeight.w400,
+    );
+    return TerminalTypography._(plain, fontMeasures(plain));
+  }
+
+  TerminalTypography._(this._plain, this._measures);
 
   /// The line of [body] and of [title].
   static const double bodyLine = 24;
@@ -20,19 +38,14 @@ final class TerminalTypography {
   /// The size of the small text.
   static const double smallSize = 13;
 
-  // The line of [notice].
-  static const double _noticeLine = 17.55;
+  static const double _bodySize = 15;
+  static const double _titleSize = 16;
 
-  // A browser rounds the height of the letters before it puts them in the
-  // middle of the line, and Flutter only rounds at the end: at the full height
-  // of the line, the letters of [small] and [title] would stand 1 px lower than
-  // today.
-  // The engine rounds the line up again, so its box keeps the whole height.
-  static const double _browserRounding = 0.45;
+  // How far the height given to the engine may be from the line: it rounds it,
+  // and the box keeps the height of the line.
+  static const double _heightSlack = 0.45;
 
-  static const String _family = 'Geist Mono';
-
-  // As in the app of today. Geist Mono has no slashed zero, and ignores it.
+  // As in the app of today. A font without a slashed zero ignores it.
   static const List<FontFeature> _features = [
     FontFeature.disable('liga'),
     FontFeature.disable('clig'),
@@ -40,78 +53,107 @@ final class TerminalTypography {
     FontFeature.enable('zero'),
   ];
 
-  /// Running text and controls: 15 px on a line of 24.
-  TextStyle get body => const TextStyle(
-    fontFamily: _family,
-    fontFeatures: _features,
-    fontSize: 15,
-    height: (bodyLine - _browserRounding) / 15,
-    leadingDistribution: TextLeadingDistribution.even,
-    fontWeight: FontWeight.w400,
-  );
-
-  /// Descriptions, labels and the status bar: 13 px on a line of 20.
-  TextStyle get small => const TextStyle(
-    fontFamily: _family,
-    fontFeatures: _features,
-    fontSize: smallSize,
-    height: (smallLine - _browserRounding) / smallSize,
-    leadingDistribution: TextLeadingDistribution.even,
-    fontWeight: FontWeight.w400,
-  );
-
-  /// What is written in a field, at the size of [small].
-  ///
-  /// A browser lets the letters of such a field stand 1 px lower than those of
-  /// a line of [small]: nothing is taken from its line.
-  TextStyle get smallField => small.copyWith(height: smallLine / 13);
-
-  /// A notice that floats over the app: [small] on a line of 17.55.
-  TextStyle get notice {
-    return small.copyWith(height: (_noticeLine - _browserRounding) / 13);
-  }
-
-  /// The text of a block and of a chip of the agenda: [small] on a line of 18.
-  TextStyle get block {
-    return small.copyWith(height: (blockLine - _browserRounding) / 13);
-  }
-
-  /// The title of a card or of a screen: 16 px on a line of 24, semibold.
-  TextStyle get title => const TextStyle(
-    fontFamily: _family,
-    fontFeatures: _features,
-    fontSize: 16,
-    height: (bodyLine - _browserRounding) / 16,
-    leadingDistribution: TextLeadingDistribution.even,
-    fontWeight: FontWeight.w600,
-  );
-
-  /// A number of the summary of the heatmap: 18 px on a line of 24, semibold,
-  /// with digits of the same width.
-  TextStyle get figure {
-    return title.copyWith(
-      fontSize: 18,
-      height: (bodyLine - _browserRounding) / 18,
-      fontFeatures: _numberFeatures,
-    );
-  }
-
-  /// The year in the bar of the heatmap: [title] on a line of 20 px, with digits
-  /// of the same width.
-  TextStyle get compactTitle {
-    return title.copyWith(
-      height: (smallLine - _browserRounding) / 16,
-      fontFeatures: _numberFeatures,
-    );
-  }
-
-  /// Text of the size of [small] on a line of 24 px.
-  TextStyle get spacedSmall {
-    return small.copyWith(height: (bodyLine - _browserRounding) / 13);
-  }
-
   static const List<FontFeature> _numberFeatures = [
     ..._features,
     FontFeature.tabularFigures(),
   ];
+
+  // What all the styles have.
+  final TextStyle _plain;
+
+  final FontMeasures _measures;
+
+  /// Running text and controls: 15 px on a line of 24.
+  late final TextStyle body = _styleOf(_bodySize, bodyLine);
+
+  /// What is written in a field of one line, at the size of [body].
+  late final TextStyle field = _styleOf(_bodySize, bodyLine, isField: true);
+
+  /// Descriptions, labels and the status bar: 13 px on a line of 20.
+  late final TextStyle small = _styleOf(smallSize, smallLine);
+
+  /// What is written in a field of one line, at the size of [small].
+  late final TextStyle smallField = _styleOf(
+    smallSize,
+    smallLine,
+    isField: true,
+  );
+
+  /// A notice that floats over the app: [small] on a line of 17.55.
+  late final TextStyle notice = _styleOf(smallSize, 17.55);
+
+  /// The text of a block and of a chip of the agenda: [small] on a line of 18.
+  late final TextStyle block = _styleOf(smallSize, blockLine);
+
+  /// Text of the size of [small] on a line of 24 px.
+  late final TextStyle spacedSmall = _styleOf(smallSize, bodyLine);
+
+  /// The name of a key on its cap: 13 px on a line of 13, medium.
+  late final TextStyle keyName = _styleOf(
+    smallSize,
+    smallSize,
+  ).copyWith(fontWeight: FontWeight.w500);
+
+  /// The title of a card or of a screen: 16 px on a line of 24, semibold.
+  late final TextStyle title = _styleOf(
+    _titleSize,
+    bodyLine,
+  ).copyWith(fontWeight: FontWeight.w600);
+
+  /// The hour beside the date: 22 px on a line of 28, semibold, with its
+  /// letters a little closer.
+  late final TextStyle hour = _styleOf(
+    22,
+    28,
+  ).copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.22);
+
+  /// A number of the summary of the heatmap: 18 px on a line of 24, semibold,
+  /// with digits of the same width.
+  late final TextStyle figure = _styleOf(
+    18,
+    bodyLine,
+  ).copyWith(fontWeight: FontWeight.w600, fontFeatures: _numberFeatures);
+
+  /// The year in the bar of the heatmap: [title] on a line of 20 px, with digits
+  /// of the same width.
+  late final TextStyle compactTitle = _styleOf(
+    _titleSize,
+    smallLine,
+  ).copyWith(fontWeight: FontWeight.w600, fontFeatures: _numberFeatures);
+
+  /// From the top of its line, the row on which the letters of [style], one of
+  /// these styles, stand on a screen at 100%.
+  double rowOf(TextStyle style) {
+    final TextStyle(:fontSize, :height) = style;
+    if (fontSize == null || height == null) {
+      throw ArgumentError.value(style, 'style', 'It has no size or no line');
+    }
+    final (:ascent, :descent) = _lettersAt(fontSize);
+    final room = fontSize * height - (ascent + descent);
+    return (room / 2 + ascent).roundToDouble();
+  }
+
+  /// The style of letters of [size] on a [line], which stand where a browser
+  /// puts them. In a field of one line, what is left of an odd room goes above
+  /// them, and not below.
+  ///
+  /// The browser rounds the font before it centers the letters, and the engine
+  /// only rounds at the end: it is given the height that takes it to the same
+  /// row, as far as the box keeps the height of the line.
+  TextStyle _styleOf(double size, double line, {bool isField = false}) {
+    final (:ascent, :descent) = _lettersAt(size);
+    final above = (line - (ascent.round() + descent.round())) / 2;
+    final row = (isField ? above.ceil() : above.floor()) + ascent.round();
+    final box = line.round();
+    final height = (2 * row - ascent + descent).clamp(
+      box - _heightSlack,
+      box + _heightSlack,
+    );
+    return _plain.copyWith(fontSize: size, height: height / size);
+  }
+
+  FontMeasures _lettersAt(double size) {
+    final (:ascent, :descent) = _measures;
+    return (ascent: ascent * size, descent: descent * size);
+  }
 }

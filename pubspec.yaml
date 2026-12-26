@@ -30,8 +30,57 @@ dev_dependencies:
 flutter:
   assets:
     - assets/fonts/geist_mono/OFL.txt
+    - assets/fonts/jetbrains_mono/OFL.txt
+    - assets/fonts/ibm_plex_mono/OFL.txt
+    - assets/fonts/fira_code/OFL.txt
+    - assets/fonts/source_code_pro/OFL.txt
+    - assets/fonts/roboto_mono/OFL.txt
+    - assets/fonts/space_mono/OFL.txt
+    - assets/fonts/inconsolata/OFL.txt
+    - assets/fonts/ubuntu_mono/UFL.txt
+    - assets/fonts/martian_mono/OFL.txt
     - assets/sounds/
   fonts:
     - family: Geist Mono
       fonts:
         - asset: assets/fonts/geist_mono/GeistMono-Variable.ttf
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/jetbrains_mono/JetBrainsMono-Variable.ttf
+    - family: IBM Plex Mono
+      fonts:
+        - asset: assets/fonts/ibm_plex_mono/IBMPlexMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ibm_plex_mono/IBMPlexMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/ibm_plex_mono/IBMPlexMono-Bold.ttf
+          weight: 700
+    - family: Fira Code
+      fonts:
+        - asset: assets/fonts/fira_code/FiraCode-Variable.ttf
+    - family: Source Code Pro
+      fonts:
+        - asset: assets/fonts/source_code_pro/SourceCodePro-Variable.ttf
+    - family: Roboto Mono
+      fonts:
+        - asset: assets/fonts/roboto_mono/RobotoMono-Variable.ttf
+    - family: Space Mono
+      fonts:
+        - asset: assets/fonts/space_mono/SpaceMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/space_mono/SpaceMono-Bold.ttf
+          weight: 700
+    - family: Inconsolata
+      fonts:
+        - asset: assets/fonts/inconsolata/Inconsolata-Variable.ttf
+    - family: Ubuntu Mono
+      fonts:
+        - asset: assets/fonts/ubuntu_mono/UbuntuMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ubuntu_mono/UbuntuMono-Bold.ttf
+          weight: 700
+    - family: Martian Mono
+      fonts:
+        - asset: assets/fonts/martian_mono/MartianMono-Variable.ttf

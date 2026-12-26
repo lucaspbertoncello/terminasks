@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -99,6 +100,6 @@ void main() {
 TerminalMetrics _metricsAt(double scale) {
   return TerminalMetrics(
     pixelRatio: scale,
-    typography: const TerminalTypography(),
+    typography: TerminalTypography(font: AppFont.geist),
   );
 }

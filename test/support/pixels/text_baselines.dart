@@ -4,9 +4,16 @@ import 'package:flutter/painting.dart';
 
 /// The first row of pixels without ink under each line of [text] written in
 /// [style].
-Future<List<int>> textBaselines(TextStyle style, String text) async {
+Future<List<int>> textBaselines(TextStyle style, String text) {
+  return spanBaselines(TextSpan(text: text, style: style));
+}
+
+/// The first row of pixels without ink under each line of [span], as high as
+/// [strut] wants them. A transparent stretch has no ink.
+Future<List<int>> spanBaselines(TextSpan span, {StrutStyle? strut}) async {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: span,
+    strutStyle: strut,
     textDirection: TextDirection.ltr,
   )..layout();
   final recorder = PictureRecorder();

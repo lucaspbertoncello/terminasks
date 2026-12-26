@@ -84,7 +84,7 @@ class _TitleFieldState extends State<TitleField> {
                 controller: _controller,
                 focusNode: widget.focusNode,
                 semanticLabel: 'Título',
-                style: typography.body.copyWith(color: colors.fg),
+                style: typography.field.copyWith(color: colors.fg),
                 hint: 'o que precisa ser feito',
                 maxLength: maxTaskTitleLength,
                 onChanged: widget.onChanged,

@@ -69,6 +69,12 @@ class EmptyColumnNote extends StatelessWidget {
                 ),
                 softWrap: false,
                 style: style,
+                // An arrow may come from another font, which would make its
+                // line higher.
+                strutStyle: StrutStyle.fromTextStyle(
+                  style,
+                  forceStrutHeight: true,
+                ),
               );
             },
           ),

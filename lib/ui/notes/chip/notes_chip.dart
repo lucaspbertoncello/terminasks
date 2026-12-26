@@ -65,8 +65,13 @@ class NotesChip extends StatelessWidget {
     final isHead = kind == NotesChipKind.head;
     final tall = isHead ? headHeight : height;
     final time = isHead ? motion.button : motion.option;
-    // A browser has the letters of the small buttons one pixel below the middle.
-    final lower = isHead ? 0 : metrics.hairline;
+    final typography = theme.typography;
+    final style = isHead ? typography.small : typography.spacedSmall;
+    // The line of a small button is as high as the whole button: a browser
+    // starts it right below the border.
+    final top = isHead
+        ? metrics.insetIn(tall, size: TerminalTypography.smallLine)
+        : 0.0;
     return Pressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel ?? label,
@@ -82,7 +87,7 @@ class NotesChip extends StatelessWidget {
           // The container adds the border to this.
           padding: EdgeInsets.fromLTRB(
             metrics.snap(isHead ? _headSide : _side),
-            metrics.insetIn(tall, size: TerminalTypography.smallLine) + lower,
+            top,
             metrics.snap(isHead ? _headSide : _side),
             0,
           ),
@@ -91,7 +96,7 @@ class NotesChip extends StatelessWidget {
             border: Border.all(color: border, width: metrics.hairline),
             borderRadius: BorderRadius.circular(TerminalCorners.control),
           ),
-          // The line keeps its own height, at the top of the room.
+          // The line starts at the top of the room, even when it is higher.
           child: Align(
             alignment: Alignment.topLeft,
             widthFactor: 1,
@@ -99,7 +104,7 @@ class NotesChip extends StatelessWidget {
               child: AnimatedDefaultTextStyle(
                 duration: time,
                 curve: motion.soft,
-                style: theme.typography.small.copyWith(color: ink),
+                style: style.copyWith(color: ink),
                 child: Text(label, softWrap: false),
               ),
             ),

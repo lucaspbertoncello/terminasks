@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -131,7 +132,7 @@ class DrawnPart extends StatelessWidget {
   TextStyle get _style {
     final part = _part;
     final weight = part.weight;
-    return const TerminalTypography().body.copyWith(
+    return TerminalTypography(font: AppFont.geist).body.copyWith(
       fontSize: fontSize ?? part.size,
       fontWeight: this.weight ?? (weight == null ? null : FontWeight(weight)),
       color: ink ?? part.inkIn(tone),

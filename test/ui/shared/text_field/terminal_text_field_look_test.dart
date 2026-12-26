@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
@@ -9,7 +10,7 @@ import '../../../support/look/pump_and_compare.dart';
 import '../../../support/look/today_look.dart';
 import '../../../support/platform/on_windows.dart';
 
-const TerminalTypography _typography = TerminalTypography();
+final TerminalTypography _typography = TerminalTypography(font: AppFont.geist);
 
 void main() {
   for (final (state, path, name, style) in [

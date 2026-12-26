@@ -72,21 +72,22 @@ class DaySummary extends StatelessWidget {
 class _ProgressLine extends StatelessWidget {
   const _ProgressLine(this.progress);
 
-  // Above the bar, and between it and the percentage.
-  static const double _barTop = 8;
+  // From the top of the bar to the row of the percentage, below which it ends
+  // 1 px, and between the two.
+  static const double _barRise = 9;
   static const double _barGap = 6;
 
   final DayProgress progress;
 
   @override
   Widget build(BuildContext context) {
-    final metrics = TerminalTheme.of(context).metrics;
+    final TerminalThemeData(:metrics, :typography) = TerminalTheme.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.only(
-            top: metrics.snap(_barTop),
+            top: metrics.snap(typography.rowOf(typography.body) - _barRise),
             right: metrics.snap(_barGap),
           ),
           child: ProgressCells(progress: progress, key: const ValueKey('bar')),

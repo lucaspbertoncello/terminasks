@@ -27,6 +27,16 @@ List<OracleQuickLine> oracleQuickLines() {
   ];
 }
 
+/// The fonts of today's app, in its order: what is typed for each one, and its
+/// name.
+List<({String code, String name})> oracleFonts() {
+  final file = readOracleFile('command_rules.json') as Map<String, Object?>;
+  return [
+    for (final entry in oracleEntries(file['fonts']))
+      (code: entry['code'] as String, name: entry['name'] as String),
+  ];
+}
+
 Object _task(Object? json) {
   final fields = json as Map<String, Object?>;
   return (

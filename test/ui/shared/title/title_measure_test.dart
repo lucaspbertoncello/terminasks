@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
@@ -14,9 +15,8 @@ const Color _red = Color(0xFFFF0000);
 const String _title = 'Fechar o orçamento da reforma da cozinha';
 const List<double> _widths = [60, 118, 164, 283, 600];
 
-final TextStyle _style = const TerminalTypography().title.copyWith(
-  color: _black,
-);
+final TextStyle _style = TerminalTypography(font: AppFont.geist).title
+    .copyWith(color: _black);
 
 void main() {
   for (final (name, title) in [
@@ -154,6 +154,7 @@ Widget _in(double width, Widget title) {
     child: TerminalTheme(
       data: TerminalThemeData(
         tone: Tone.light,
+        font: AppFont.geist,
         pixelRatio: 1,
         isMotionReduced: false,
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -134,7 +135,7 @@ void main() {
   });
 }
 
-final TextStyle _style = const TerminalTypography().small;
+final TextStyle _style = TerminalTypography(font: AppFont.geist).small;
 
 Future<void> _pump(WidgetTester tester, Widget child) {
   return pumpThemed(

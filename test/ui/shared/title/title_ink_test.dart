@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/shared/title/title_text.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -72,7 +73,8 @@ void main() {
 }
 
 List<_Case> _cards() {
-  final style = const TerminalTypography().title.copyWith(color: _letters);
+  final style = TerminalTypography(font: AppFont.geist).title
+      .copyWith(color: _letters);
   return [
     for (final (index, entry) in _entries('card').indexed)
       _case(
@@ -86,7 +88,7 @@ List<_Case> _cards() {
 
 List<_Case> _blocks() {
   const lineHeight = 18.0;
-  final small = const TerminalTypography().small;
+  final small = TerminalTypography(font: AppFont.geist).small;
   final style = small.copyWith(
     color: _letters,
     fontWeight: FontWeight.w500,

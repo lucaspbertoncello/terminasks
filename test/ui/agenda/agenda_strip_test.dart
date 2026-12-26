@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/agenda/agenda_day.dart';
 import 'package:terminasks/domain/agenda/agenda_week.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/agenda/agenda_geometry.dart';
 import 'package:terminasks/ui/agenda/agenda_strip.dart';
 import 'package:terminasks/ui/theme/terminal_metrics.dart';
@@ -18,7 +19,7 @@ import '../../support/tasks/untimed.dart';
 Future<void> _pumpFullStrip(WidgetTester tester, int count, double ratio) {
   final metrics = TerminalMetrics(
     pixelRatio: ratio,
-    typography: const TerminalTypography(),
+    typography: TerminalTypography(font: AppFont.geist),
   );
   final chips = <AgendaChip>[
     for (var at = 0; at < count; at++)

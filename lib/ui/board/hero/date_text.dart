@@ -17,10 +17,6 @@ class DateText extends StatelessWidget {
   });
 
   static const double _todayGap = 10;
-
-  // How far `hoje` comes down to stand on the line of the weekday, as today's
-  // app places it.
-  static const double _todayDrop = 1;
   static const double _clockTop = 10;
 
   /// The day that is written.
@@ -37,6 +33,12 @@ class DateText extends StatelessWidget {
     final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
       context,
     );
+    // `hoje` comes down to stand on the row of the weekday: its small line is
+    // in the middle of one as high as that of the title.
+    final todayDrop =
+        typography.rowOf(typography.title) -
+        typography.rowOf(typography.small) -
+        (TerminalTypography.bodyLine - TerminalTypography.smallLine) / 2;
     // The three lines are as wide as the widest of them.
     return IntrinsicWidth(
       child: Column(
@@ -56,7 +58,7 @@ class DateText extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.only(
                     left: metrics.snap(_todayGap),
-                    top: metrics.snap(_todayDrop),
+                    top: metrics.snap(todayDrop),
                   ),
                   child: const _TodayWord(),
                 ),

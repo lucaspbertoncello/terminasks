@@ -175,7 +175,7 @@ class _HourFieldState extends State<HourField> {
               controller: _controller,
               focusNode: _focus,
               semanticLabel: widget.semanticLabel,
-              style: typography.body.copyWith(color: colors.fg),
+              style: typography.field.copyWith(color: colors.fg),
               hint: 'hh:mm',
               maxLength: _letters,
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
@@ -29,7 +30,7 @@ void main() {
             focusNode: focus,
             scrollController: scroll,
             semanticLabel: 'descrição',
-            style: const TerminalTypography().body,
+            style: TerminalTypography(font: AppFont.geist).body,
             isMultiline: true,
           ),
         ),

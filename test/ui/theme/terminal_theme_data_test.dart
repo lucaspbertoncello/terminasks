@@ -1,17 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_tints.dart';
 
 void main() {
-  test('is equal when the three inputs are equal', () {
+  test('is equal when the four inputs are equal', () {
     expect(_theme(), _theme());
     expect(_theme().hashCode, _theme().hashCode);
   });
 
   test('is different when any of the inputs is different', () {
     expect(_theme(tone: Tone.light), isNot(_theme()));
+    expect(_theme(font: AppFont.fira), isNot(_theme()));
     expect(_theme(pixelRatio: 1.25), isNot(_theme()));
     expect(_theme(isMotionReduced: true), isNot(_theme()));
   });
@@ -25,6 +27,13 @@ void main() {
         TerminalTints(clayPalette(tone), tone).primaryHover,
       );
     }
+  });
+
+  test('writes in the font that it is given', () {
+    final theme = _theme(font: AppFont.fira);
+
+    expect(theme.font, AppFont.fira);
+    expect(theme.typography.body.fontFamily, 'Fira Code');
   });
 
   test('takes the metrics from the scale of the screen', () {
@@ -45,11 +54,13 @@ void main() {
 
 TerminalThemeData _theme({
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
   double pixelRatio = 1,
   bool isMotionReduced = false,
 }) {
   return TerminalThemeData(
     tone: tone,
+    font: font,
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );

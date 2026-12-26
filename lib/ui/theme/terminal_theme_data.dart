@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
@@ -9,19 +10,22 @@ import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 /// Everything a component needs to draw itself.
 ///
-/// Two themes are equal when they were made from the same three inputs.
+/// Two themes are equal when they were made from the same four inputs.
 @immutable
 final class TerminalThemeData {
-  /// Creates the theme for a [tone], a screen with [pixelRatio] physical pixels
-  /// in each logical one, and the choice of the person about motion.
+  /// Creates the theme for a [tone], a [font], a screen with [pixelRatio]
+  /// physical pixels in each logical one, and the choice of the person about
+  /// motion.
   factory TerminalThemeData({
     required Tone tone,
+    required AppFont font,
     required double pixelRatio,
     required bool isMotionReduced,
   }) {
-    const typography = TerminalTypography();
+    final typography = TerminalTypography(font: font);
     return TerminalThemeData._(
       tone: tone,
+      font: font,
       pixelRatio: pixelRatio,
       isMotionReduced: isMotionReduced,
       typography: typography,
@@ -31,6 +35,7 @@ final class TerminalThemeData {
 
   TerminalThemeData._({
     required this.tone,
+    required this.font,
     required this._pixelRatio,
     required this._isMotionReduced,
     required this.typography,
@@ -44,6 +49,9 @@ final class TerminalThemeData {
 
   /// Whether the theme is dark or light.
   final Tone tone;
+
+  /// The font of all the text.
+  final AppFont font;
 
   /// The colors of [tone].
   final TerminalColors colors;
@@ -64,10 +72,11 @@ final class TerminalThemeData {
   bool operator ==(Object other) {
     return other is TerminalThemeData &&
         other.tone == tone &&
+        other.font == font &&
         other._pixelRatio == _pixelRatio &&
         other._isMotionReduced == _isMotionReduced;
   }
 
   @override
-  int get hashCode => Object.hash(tone, _pixelRatio, _isMotionReduced);
+  int get hashCode => Object.hash(tone, font, _pixelRatio, _isMotionReduced);
 }

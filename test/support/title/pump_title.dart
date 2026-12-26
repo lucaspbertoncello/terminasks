@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
 import '../pixels/capture_pixels.dart';
@@ -12,9 +13,8 @@ const Size titleScreen = Size(320, 240);
 const Color titleGround = Color(0xFFFFFFFF);
 
 /// The title of a card, in black.
-final TextStyle blackTitle = const TerminalTypography().title.copyWith(
-  color: const Color(0xFF000000),
-);
+final TextStyle blackTitle = TerminalTypography(font: AppFont.geist).title
+    .copyWith(color: const Color(0xFF000000));
 
 /// Shows [title] in the corner of a white screen, [width] wide, ready to be
 /// captured.

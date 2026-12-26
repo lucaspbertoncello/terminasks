@@ -8,14 +8,6 @@ class DayClock extends StatelessWidget {
   /// Creates the clock that shows [now].
   const DayClock({required this.now, super.key});
 
-  static const double _timeSize = 22;
-  static const double _timeLine = 28;
-  static const double _timeSpacing = -0.22;
-
-  // How far the seconds come down to stand on the line of the hour, as today's
-  // app places them.
-  static const double _secondsDrop = 5;
-
   /// The moment that is shown.
   final DateTime now;
 
@@ -24,6 +16,9 @@ class DayClock extends StatelessWidget {
     final TerminalThemeData(:colors, :metrics, :typography) = TerminalTheme.of(
       context,
     );
+    // The seconds come down to stand on the row of the hour.
+    final secondsDrop =
+        typography.rowOf(typography.hour) - typography.rowOf(typography.body);
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,15 +27,10 @@ class DayClock extends StatelessWidget {
           ClockTime(now.hour, now.minute).code,
           key: const ValueKey('time'),
           softWrap: false,
-          style: typography.title.copyWith(
-            fontSize: _timeSize,
-            height: _timeLine / _timeSize,
-            letterSpacing: _timeSpacing,
-            color: colors.fg,
-          ),
+          style: typography.hour.copyWith(color: colors.fg),
         ),
         Padding(
-          padding: EdgeInsets.only(top: metrics.snap(_secondsDrop)),
+          padding: EdgeInsets.only(top: metrics.snap(secondsDrop)),
           child: Text(
             ':${'${now.second}'.padLeft(2, '0')}',
             key: const ValueKey('seconds'),

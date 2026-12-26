@@ -3,6 +3,7 @@ import 'package:terminasks/ui/shared/floating/floating_box.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph.dart';
 import 'package:terminasks/ui/shared/glyph/terminal_glyph_shape.dart';
 import 'package:terminasks/ui/shared/shadow/browser_shadow.dart';
+import 'package:terminasks/ui/shared/whole_width/whole_height.dart';
 import 'package:terminasks/ui/shared/whole_width/whole_width.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
@@ -92,10 +93,12 @@ class _Notice extends StatelessWidget {
         children: [
           TerminalGlyph(TerminalGlyphShape.check, color: colors.green),
           Flexible(
-            child: WholeWidth(
-              child: Text(
-                text,
-                style: theme.typography.notice.copyWith(color: colors.fg),
+            child: WholeHeight(
+              child: WholeWidth(
+                child: Text(
+                  text,
+                  style: theme.typography.notice.copyWith(color: colors.fg),
+                ),
               ),
             ),
           ),

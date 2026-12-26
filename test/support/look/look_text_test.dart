@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
@@ -85,9 +86,8 @@ void main() {
           child: EditableText(
             controller: controller,
             focusNode: focusNode,
-            style: const TerminalTypography().small.copyWith(
-              color: clayPalette(Tone.dark).fg,
-            ),
+            style: TerminalTypography(font: AppFont.geist).small
+                .copyWith(color: clayPalette(Tone.dark).fg),
             cursorColor: clayPalette(Tone.dark).accent,
             backgroundCursorColor: clayPalette(Tone.dark).accent,
           ),
@@ -116,7 +116,7 @@ Widget _dueOf({
   (FontWeight, FontWeight) weights = (FontWeight.w600, FontWeight.w600),
 }) {
   final colors = clayPalette(Tone.dark);
-  final small = const TerminalTypography().small;
+  final small = TerminalTypography(font: AppFont.geist).small;
   return KeyedSubtree(
     key: const ValueKey('card:essay'),
     child: Text.rich(

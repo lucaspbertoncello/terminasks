@@ -133,6 +133,12 @@ class _Title extends StatelessWidget {
               ),
               softWrap: false,
               style: faint,
+              // The dash may come from another font, which would make the line
+              // higher.
+              strutStyle: StrutStyle.fromTextStyle(
+                faint,
+                forceStrutHeight: true,
+              ),
             ),
           ),
         ),

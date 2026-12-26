@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/notes/chip/notes_chip.dart';
 import 'package:terminasks/ui/theme/clay_palette.dart';
 import 'package:terminasks/ui/theme/terminal_colors.dart';
 
+import '../../../support/fonts/letters_row.dart';
 import '../../../support/input/add_mouse.dart';
 import '../../../support/oracle/layout_expectations.dart';
 import '../../../support/pixels/ground_of.dart';
@@ -112,9 +114,11 @@ void main() {
       // The side and the border of 1.
       expect(word.left - chip.left, side + 1);
       expect(chip.right - word.right, moreOrLessEquals(side + 1, epsilon: 1));
-      // Today's browser has the letters of the small ones 1 px lower.
-      final lower = kind == NotesChipKind.head ? 0 : 1;
-      expect(word.center.dy, chip.center.dy + lower);
+      // The line of a small one starts right below its border.
+      expect(
+        lettersRow(tester, find.text('excluir'), AppFont.geist),
+        chip.top + (kind == NotesChipKind.head ? 18 : 17),
+      );
       expect(styleOf(tester, 'excluir')?.fontSize, 13);
       expect(styleOf(tester, 'excluir')?.fontWeight, FontWeight.w400);
     });
