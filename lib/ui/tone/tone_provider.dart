@@ -24,13 +24,16 @@ class ToneNotifier extends Notifier<Tone> {
   @override
   Tone build() => ref.watch(initialToneProvider);
 
-  /// Turns dark into light and back, says so and saves the choice.
+  /// Turns dark into light and back, as [use] does.
+  Future<void> toggle() => use(state.opposite);
+
+  /// Puts the app in [tone], says so and saves the choice, also when it is the
+  /// one already in use.
   ///
   /// The screen changes at once. When the choice cannot be saved, it stays in
   /// the new tone and the status bar says so, unless a newer choice is already
   /// on its way: only the last one matters.
-  Future<void> toggle() async {
-    final tone = state.opposite;
+  Future<void> use(Tone tone) async {
     state = tone;
     ref.read(playSoundProvider)(AppSound.navigate);
     ref

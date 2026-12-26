@@ -51,7 +51,8 @@ void main() {
       await openCommandLine(tester);
       expect(commandLine, findsOne);
       expect(sounds.asked, [AppSound.open]);
-      await writeText(tester, 'ajuda');
+      // It says something, in silence.
+      await writeText(tester, 'tema');
       await close(tester);
       await settleLayer(tester);
 

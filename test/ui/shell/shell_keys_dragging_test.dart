@@ -23,7 +23,7 @@ void main() {
     final container = await pumpCursor(tester);
     final hand = await CardInHand.take(tester, 'task1');
 
-    for (final character in ['j', 'x', 'n', 'd', ']', '?', '/', 'f']) {
+    for (final character in ['j', 'x', 'n', 'd', ']', '?', '/', 'f', ':']) {
       final wasTaken = await pressCharacter(tester, character);
       expect(wasTaken, isTrue, reason: character);
     }

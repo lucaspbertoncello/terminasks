@@ -6,6 +6,7 @@ import 'package:terminasks/ui/board/drag/card_drag.dart';
 import 'package:terminasks/ui/board/drag/card_drag_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
+import 'package:terminasks/ui/board/motion/arriving_card_focus.dart';
 import 'package:terminasks/ui/board/motion/board_change.dart';
 import 'package:terminasks/ui/board/motion/board_flights.dart';
 import 'package:terminasks/ui/board/motion/board_picture.dart';
@@ -65,6 +66,7 @@ class _BoardMotionState extends ConsumerState<BoardMotion> {
   @override
   void initState() {
     super.initState();
+    ArrivingCardFocus(ref).start();
     final flights = BoardFlights(ref, _land);
     _beforeFrame = BeforeFrame(_catchUp);
     _window = HiddenWindow(onHide: _hide);

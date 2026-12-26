@@ -60,13 +60,20 @@ class TaskLanding {
   void ofCreation(Task task, Day openDay) {
     if (task.day != openDay) {
       _tellDay(task.day, createdNotice(task.day));
-    } else if (!landsInAgenda(_ref) &&
-        _isDayOpen(task) &&
-        !_ref.read(filterMatchProvider)(task)) {
+    } else if (isLeftOut(task, openDay)) {
       _ref
           .read(statusMessageProvider.notifier)
           .show(createdOutsideFilterText, duration: _outsideFilterNotice);
     }
+  }
+
+  /// Whether the filter leaves out the new [task], of [openDay], and the board
+  /// with that day is on screen. The agenda has no filter.
+  bool isLeftOut(Task task, Day openDay) {
+    return task.day == openDay &&
+        _ref.read(openDayProvider) == openDay &&
+        !landsInAgenda(_ref) &&
+        !_ref.read(filterMatchProvider)(task);
   }
 
   /// Tells the day of the edited [task] when it is not [openDay].
@@ -80,6 +87,4 @@ class TaskLanding {
     _ref.read(toastProvider.notifier).show(notice);
     _ref.read(dayPulseProvider.notifier).pulse(day);
   }
-
-  bool _isDayOpen(Task task) => _ref.read(openDayProvider) == task.day;
 }

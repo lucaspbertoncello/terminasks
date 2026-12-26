@@ -40,7 +40,7 @@ void main() {
     container.read(searchFocusProvider).requestFocus();
     await tester.pump();
 
-    for (final character in ['j', 'x', 'n', 'd', ']', '?', '/']) {
+    for (final character in ['j', 'x', 'n', 'd', ']', '?', '/', ':']) {
       final wasTaken = await pressCharacter(tester, character);
       expect(wasTaken, isFalse, reason: character);
     }
@@ -64,7 +64,7 @@ void main() {
       layersOf(tester).open(layer);
       await settleLayer(tester);
 
-      for (final character in ['j', 'x', 'n', 'd', ']', '/']) {
+      for (final character in ['j', 'x', 'n', 'd', ']', '/', ':']) {
         await pressCharacter(tester, character);
       }
       await settleLayer(tester);

@@ -153,6 +153,12 @@ final class ShowHelp extends BoardCommand {
   const ShowHelp();
 }
 
+/// Opens the command line.
+final class OpenCommandLine extends BoardCommand {
+  /// Creates the command.
+  const OpenCommandLine();
+}
+
 /// Leaves no card selected.
 final class LetGo extends BoardCommand {
   /// Creates the command.

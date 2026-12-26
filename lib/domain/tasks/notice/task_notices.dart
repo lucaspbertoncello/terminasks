@@ -36,6 +36,9 @@ String deleteQuestionText(Task task) {
 /// always tells the date, today too.
 String createdNotice(Day day) => 'tarefa marcada para ${noticeDate(day)}';
 
+/// Says that a command created the task with this [title].
+String createdByCommandText(String title) => 'criada: $title';
+
 /// Says that an edited task is now on [day], which is not the one on screen.
 String movedByEditNotice(Day day) => 'tarefa movida para ${noticeDate(day)}';
 

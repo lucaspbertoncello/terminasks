@@ -41,6 +41,7 @@ const Map<String, BoardCommand> _byCharacter = {
   'c': SwitchTone(),
   'm': SwitchSound(),
   '?': ShowHelp(),
+  ':': OpenCommandLine(),
 };
 
 final Map<LogicalKeyboardKey, BoardCommand> _byKey = {
@@ -58,6 +59,7 @@ final Map<LogicalKeyboardKey, BoardCommand> _byKey = {
 final Map<LogicalKeyboardKey, BoardCommand> _byKeyWithShift = {
   LogicalKeyboardKey.arrowLeft: const MoveTask(isForward: false),
   LogicalKeyboardKey.arrowRight: const MoveTask(isForward: true),
+  LogicalKeyboardKey.semicolon: const OpenCommandLine(),
 };
 
 /// What [event] asks of the board with the [pressed] keys down and [view] on

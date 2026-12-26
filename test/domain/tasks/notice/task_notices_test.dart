@@ -99,6 +99,10 @@ void main() {
     );
   });
 
+  test('createdByCommandText tells the title', () {
+    expect(createdByCommandText('Comprar pão'), 'criada: Comprar pão');
+  });
+
   test('movedByEditNotice tells the date', () {
     expect(
       movedByEditNotice(Day(2026, 12, 25)),

@@ -31,7 +31,8 @@ void main() {
       'nobody, and after it they work', (tester) async {
     final container = await _pumpTurning(tester);
 
-    for (final character in ['j', 'x', 'n', 'd', ']', '?', '/', 'f', 'v']) {
+    const characters = ['j', 'x', 'n', 'd', ']', '?', '/', 'f', 'v', ':'];
+    for (final character in characters) {
       final wasTaken = await pressCharacter(tester, character);
       expect(wasTaken, isTrue, reason: character);
     }

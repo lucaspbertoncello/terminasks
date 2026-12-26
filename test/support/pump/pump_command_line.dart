@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../input/press_character.dart';
 import '../sound/play_nothing.dart';
 import '../tasks/sample_task.dart';
 import 'pump_layers.dart';
@@ -62,6 +64,20 @@ List<String?> _hintTexts(WidgetTester tester, String part) {
 /// Opens the command line of the app on the screen.
 Future<void> openCommandLine(WidgetTester tester) async {
   layersOf(tester).open(const CommandLineLayer());
+  await settleLayer(tester);
+}
+
+/// Opens the command line by its key and writes [text] in it.
+Future<void> writeCommand(WidgetTester tester, String text) async {
+  await pressCharacter(tester, ':');
+  await settleLayer(tester);
+  await writeText(tester, text);
+}
+
+/// Types [text] in the command line, presses Enter, and waits for what it does.
+Future<void> runCommand(WidgetTester tester, String text) async {
+  await writeCommand(tester, text);
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
   await settleLayer(tester);
 }
 

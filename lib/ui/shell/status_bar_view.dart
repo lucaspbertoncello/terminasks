@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/ui/board/command/command_line.dart';
+import 'package:terminasks/ui/board/command/command_runner_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
@@ -24,7 +27,12 @@ class StatusBarView extends ConsumerWidget {
     return StatusBar(
       mode: ref.watch(appModeProvider),
       message: ref.watch(statusLineProvider),
-      line: isLineOpen ? CommandLine(onRun: (_) {}) : null,
+      line: isLineOpen
+          ? CommandLine(
+              onRun: (text) =>
+                  unawaited(ref.read(commandRunnerProvider).run(text)),
+            )
+          : null,
       notesButton: NotesButton(
         isOpen: ref.watch(notesPanelProvider.select((panel) => panel.isOpen)),
         hasNotes: ref.watch(
