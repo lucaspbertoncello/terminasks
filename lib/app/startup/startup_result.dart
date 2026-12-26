@@ -28,6 +28,7 @@ final class StartupReady extends StartupResult {
     required this.filter,
     required this.view,
     required this.agendaSize,
+    required this.isSoundOn,
     required this.today,
     required this.movedCount,
     required this.rolloverFailure,
@@ -53,6 +54,9 @@ final class StartupReady extends StartupResult {
 
   /// The size the agenda opens in.
   final AgendaSize agendaSize;
+
+  /// Whether the app opens with its sounds on.
+  final bool isSoundOn;
 
   /// The day it was when the data opened, and to which the tasks left open
   /// before it were taken.

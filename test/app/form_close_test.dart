@@ -146,7 +146,7 @@ void main() {
     expect([for (final view in views) view.taskId], ['t1', null]);
 
     // As when its save ends.
-    views.first.onClose();
+    views.first.onDone();
     await settleLayer(tester);
 
     expect(container.read(openLayerProvider), isA<TaskFormLayer>());

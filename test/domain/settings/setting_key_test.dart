@@ -10,6 +10,10 @@ void main() {
     expect(SettingKey.boardFilter.code, 'board_filter');
   });
 
+  test('the sound is saved under "sound"', () {
+    expect(SettingKey.sound.code, 'sound');
+  });
+
   test('the view and the size of the agenda are saved under names of their '
       'own', () {
     expect(SettingKey.view.code, 'view');

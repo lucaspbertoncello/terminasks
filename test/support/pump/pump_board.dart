@@ -9,11 +9,13 @@ import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
 import '../input/add_mouse.dart';
 import '../input/press_character.dart';
 import '../look/today_look.dart';
 import '../look/today_scene.dart';
+import '../sound/play_nothing.dart';
 import 'pump_day.dart';
 import 'pump_filter_bar.dart';
 import 'pump_layers.dart';
@@ -23,12 +25,16 @@ import 'pump_layers.dart';
 const Duration _stillness = Duration(seconds: 1);
 
 /// Shows the whole app as today's app was when the [state] of `board_look.json`
-/// was measured, with its window and its tasks. Gives the providers of the app.
+/// was measured, with its window and its tasks. The sounds go to [playSound]
+/// while the sound is on, as [isSoundOn] says that it starts. Gives the
+/// providers of the app.
 Future<ProviderContainer> pumpBoard(
   WidgetTester tester,
   String state, {
   Tone tone = Tone.dark,
   double pixelRatio = 1,
+  SoundPlayer playSound = playNothing,
+  bool isSoundOn = true,
 }) async {
   final scene = todayScene();
   final container = await pumpDay(
@@ -40,6 +46,8 @@ Future<ProviderContainer> pumpBoard(
     tone: tone,
     physicalSize: TodayLook.read(state).window * pixelRatio,
     pixelRatio: pixelRatio,
+    playSound: playSound,
+    isSoundOn: isSoundOn,
   );
   switch (state) {
     case 'emptyDay':

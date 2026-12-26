@@ -25,6 +25,7 @@ class TaskCard extends StatefulWidget {
     required this.onToggle,
     required this.onMoveOn,
     required this.onSelect,
+    required this.onTap,
     required this.onEdit,
     this.isLifted = false,
     this.boxPops = 0,
@@ -59,6 +60,10 @@ class TaskCard extends StatefulWidget {
   /// The mouse pressed on the card, a finger tapped it, or the focus came to it
   /// or to one of its buttons. It may tell of a card that is already selected.
   final VoidCallback onSelect;
+
+  /// A whole click on the card, or a tap of a finger, outside of its buttons.
+  /// Not a press that goes away from it.
+  final VoidCallback onTap;
 
   /// Two clicks on the card, outside of its buttons.
   final VoidCallback onEdit;
@@ -161,6 +166,7 @@ class _TaskCardState extends State<TaskCard> {
     if (details.kind != PointerDeviceKind.mouse) {
       _select();
     }
+    widget.onTap();
     if (_clicks.release()) {
       widget.onEdit();
     }

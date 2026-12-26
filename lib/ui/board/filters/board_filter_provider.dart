@@ -10,6 +10,8 @@ import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -48,10 +50,14 @@ class BoardFilterNotifier extends Notifier<BoardFilter> {
   /// Chooses the option [code] of [facet], or no longer when it was chosen.
   void toggle(FilterFacet facet, String code) {
     _change(state.toggled(facet, code));
+    ref.read(playSoundProvider)(AppSound.tick);
   }
 
   /// Leaves nothing chosen in [facet].
-  void clear(FilterFacet facet) => _change(state.cleared(facet));
+  void clear(FilterFacet facet) {
+    _change(state.cleared(facet));
+    ref.read(playSoundProvider)(AppSound.tick);
+  }
 
   /// Leaves nothing chosen and no words to look for, and says so. It does
   /// nothing when the filter already keeps every task.
@@ -60,6 +66,7 @@ class BoardFilterNotifier extends Notifier<BoardFilter> {
       return;
     }
     _change(BoardFilter.empty);
+    ref.read(playSoundProvider)(AppSound.close);
     ref
         .read(statusMessageProvider.notifier)
         .show(

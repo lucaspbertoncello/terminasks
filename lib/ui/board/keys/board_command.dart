@@ -141,6 +141,12 @@ final class SwitchTone extends BoardCommand {
   const SwitchTone();
 }
 
+/// Turns the sound on, and off.
+final class SwitchSound extends BoardCommand {
+  /// Creates the command.
+  const SwitchSound();
+}
+
 /// Opens the help.
 final class ShowHelp extends BoardCommand {
   /// Creates the command.

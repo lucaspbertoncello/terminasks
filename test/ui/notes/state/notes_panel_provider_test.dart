@@ -5,7 +5,10 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/notes/list/notes_prompt.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_state.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../../../support/sound/recorded_sounds.dart';
 import '../../../support/tasks/sample_task.dart';
 
 const NotesPrompt _prompt = AskingAboutNote('n1');
@@ -13,10 +16,14 @@ const NotesPrompt _prompt = AskingAboutNote('n1');
 void main() {
   late ProviderContainer container;
   late NotesPanelNotifier panel;
+  late RecordedSounds sounds;
   NotesPanelState state() => container.read(notesPanelProvider);
 
   setUp(() {
-    container = ProviderContainer.test();
+    sounds = RecordedSounds();
+    container = ProviderContainer.test(
+      overrides: [soundPlayerProvider.overrideWithValue(sounds.play)],
+    );
     panel = container.read(notesPanelProvider.notifier);
   });
 
@@ -136,12 +143,13 @@ void main() {
     ('a note', (NotesPanelNotifier panel) => panel.openNote('n1')),
   ]) {
     test('opening $name closes the question of whether to delete a task, and '
-        'no other layer', () {
+        'no other layer, without the sound of who gives up', () {
       final layers = container.read(openLayerProvider.notifier)
         ..open(DeleteQuestionLayer(sampleTask()));
 
       open(panel);
       expect(container.read(openLayerProvider), isNull);
+      expect(sounds.asked, isNot(contains(AppSound.close)));
 
       panel.close();
       layers.open(const MonthCalendarLayer());

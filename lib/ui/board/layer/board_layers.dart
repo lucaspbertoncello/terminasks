@@ -80,6 +80,7 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
         taskId: taskId,
         isLeaving: shown != _open,
         onClose: () => _close(shown),
+        onDone: () => _finish(shown),
         onGone: () => setState(() => _leaving.remove(shown)),
       ),
       HelpLayer() => HelpLayerView(onClose: () => _close(shown)),
@@ -91,6 +92,13 @@ class _BoardLayersState extends ConsumerState<BoardLayers> {
   void _close(_Shown shown) {
     if (shown == _open) {
       ref.read(openLayerProvider.notifier).close();
+    }
+  }
+
+  /// Closes [shown], which did what it was for, unless it is closed already.
+  void _finish(_Shown shown) {
+    if (shown == _open) {
+      ref.read(openLayerProvider.notifier).finish();
     }
   }
 

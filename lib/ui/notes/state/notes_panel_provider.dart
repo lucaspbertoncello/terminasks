@@ -65,7 +65,7 @@ class NotesPanelNotifier extends Notifier<NotesPanelState> {
   void _makeRoom() {
     closeFilterList(ref);
     if (ref.read(openLayerProvider) is DeleteQuestionLayer) {
-      ref.read(openLayerProvider.notifier).close();
+      ref.read(openLayerProvider.notifier).finish();
     }
   }
 

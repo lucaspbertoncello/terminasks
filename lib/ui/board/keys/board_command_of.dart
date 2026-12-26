@@ -39,6 +39,7 @@ const Map<String, BoardCommand> _byCharacter = {
   'v': SwitchView(isForward: true),
   'V': SwitchView(isForward: false),
   'c': SwitchTone(),
+  'm': SwitchSound(),
   '?': ShowHelp(),
 };
 

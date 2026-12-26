@@ -42,7 +42,7 @@ class TaskDeletion {
   Future<void> confirm(Task task) async {
     final walk = _ref.read(cursorWalkProvider);
     final heir = walk.heirOf(task.id);
-    _layers.close();
+    _layers.finish();
     final failure = await _ref.read(taskActionsProvider).remove(task.id);
     if (!_ref.mounted) {
       return;

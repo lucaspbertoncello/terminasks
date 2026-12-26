@@ -14,13 +14,15 @@ import 'package:terminasks/ui/shell/close_guard.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/status_bar_view.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 /// The app once its data opened: the board in the frame of the window, the
-/// status bar, the keys and the notices that float over everything. It does not
-/// end before saving.
+/// status bar, the keys and the notices that float over everything. What fails
+/// is also heard. It does not end before saving.
 class AppShell extends ConsumerStatefulWidget {
   /// Creates the shell, which tells once what happened while the data opened.
   const AppShell({
@@ -44,9 +46,14 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  // The failures that were heard. One that another cut short comes back to the
+  // bar, and is not new.
+  final Expando<bool> _heard = Expando();
+
   @override
   void initState() {
     super.initState();
+    ref.listenManual(statusMessageProvider, (_, message) => _hear(message));
     // A provider cannot change while the screen is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) => _tellOpening());
   }
@@ -67,6 +74,16 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
       ),
     );
+  }
+
+  void _hear(StatusMessage? message) {
+    if (message == null ||
+        message.kind != StatusMessageKind.failure ||
+        _heard[message] != null) {
+      return;
+    }
+    _heard[message] = true;
+    ref.read(playSoundProvider)(AppSound.error);
   }
 
   void _tellOpening() {

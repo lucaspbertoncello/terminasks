@@ -10,6 +10,8 @@ import 'package:terminasks/ui/board/motion/card_flights_provider.dart';
 import 'package:terminasks/ui/board/motion/task_trips_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
 import 'package:terminasks/ui/shared/setting_saver/setting_saver.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 import 'package:terminasks/ui/status_bar/brief_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
@@ -44,6 +46,7 @@ class ViewNotifier extends Notifier<AppView> {
     }
     _endWhatIsUnderWay();
     state = view;
+    ref.read(playSoundProvider)(AppSound.navigate);
     ref
         .read(statusMessageProvider.notifier)
         .show(
@@ -73,7 +76,7 @@ class ViewNotifier extends Notifier<AppView> {
     ref.read(selectedTaskProvider.notifier).clear();
     ref.read(openFacetProvider.notifier).close();
     if (ref.read(openLayerProvider) is DeleteQuestionLayer) {
-      ref.read(openLayerProvider.notifier).close();
+      ref.read(openLayerProvider.notifier).finish();
     }
     // The board also does it as it leaves. That is only in the next frame, and
     // a card that landed until then would be selected.

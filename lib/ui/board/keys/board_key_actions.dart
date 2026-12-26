@@ -17,11 +17,14 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_card_provider.dart';
 import 'package:terminasks/ui/notes/state/notes_panel_provider.dart';
 import 'package:terminasks/ui/shared/text_field/select_whole_line.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
+import 'package:terminasks/ui/sound/sound_on_provider.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
-/// Does what the keys ask of the board. What acts on a task does nothing while
-/// no task on the screen is selected.
+/// Does what the keys ask of the board. What acts on a task is only heard while
+/// no task on the screen is selected, and editing not even that.
 class BoardKeyActions {
   /// Creates the actions over the providers of the app.
   const BoardKeyActions(this._ref);
@@ -43,6 +46,8 @@ class BoardKeyActions {
       case TaskCommand():
         if (_ref.read(selectedCardProvider) case final task?) {
           _runOn(task, command);
+        } else if (command is! EditTask) {
+          _tick();
         }
       case NewTask():
         _ref.read(openLayerProvider.notifier).open(const TaskFormLayer());
@@ -62,6 +67,8 @@ class BoardKeyActions {
         _ref.read(viewProvider.notifier).step(isForward: isForward);
       case SwitchTone():
         _ref.read(toneProvider.notifier).toggle();
+      case SwitchSound():
+        _ref.read(soundOnProvider.notifier).toggle();
       case LetGo():
         _ref.read(cursorWalkProvider).letGo();
     }
@@ -71,9 +78,11 @@ class BoardKeyActions {
     switch (command) {
       case MoveTask(:final isForward):
         final status = isForward ? task.status.next : task.status.previous;
-        if (status != null) {
-          _ref.read(taskActionsProvider).move(task.id, status);
+        if (status == null) {
+          _tick();
+          return;
         }
+        _ref.read(taskActionsProvider).move(task.id, status);
       case ToggleTask():
         _ref.read(taskActionsProvider).toggle(task.id);
       case EditTask():
@@ -84,6 +93,9 @@ class BoardKeyActions {
         _ref.read(taskDeletionProvider).ask(task);
     }
   }
+
+  /// The key was heard, and there was nothing for it to do.
+  void _tick() => _ref.read(playSoundProvider)(AppSound.tick);
 
   void _open(Day day) => _ref.read(openDayProvider.notifier).open(day);
 

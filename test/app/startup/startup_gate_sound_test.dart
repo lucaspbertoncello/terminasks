@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
 
+import '../../support/input/press_tone_key.dart';
+import '../../support/pump/pump_day.dart';
 import '../../support/pump/pump_gate.dart';
 
 void main() {
@@ -17,6 +20,24 @@ void main() {
 
     expect(played, [AppSound.tick]);
   });
+
+  for (final isOn in [true, false]) {
+    testWidgets('opens the app with the sound ${isOn ? 'on' : 'off'}, as it '
+        'was left', (tester) async {
+      await pumpGate(
+        tester,
+        first: readyStartup(isSoundOn: isOn),
+        playSound: played.add,
+      );
+      await waitForDatabase(tester);
+
+      await pressToneKey(tester);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(tester.container().read(soundOnProvider), isOn);
+      expect(played, [if (isOn) AppSound.navigate]);
+    });
+  }
 
   testWidgets('trying again keeps who plays the sounds', (tester) async {
     await pumpGate(

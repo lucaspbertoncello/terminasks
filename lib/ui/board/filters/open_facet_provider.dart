@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/domain/board/filter_facet.dart';
+import 'package:terminasks/ui/sound/app_sound.dart';
+import 'package:terminasks/ui/sound/play_sound_provider.dart';
 
 /// The facet whose list is open. One opened by the keyboard takes the focus.
 typedef OpenFacet = ({FilterFacet facet, bool isByKeyboard});
@@ -16,8 +18,9 @@ class OpenFacetNotifier extends Notifier<OpenFacet?> {
   /// Opens the list of [facet] in place of the one that was open.
   void open(FilterFacet facet, {bool isByKeyboard = false}) {
     state = (facet: facet, isByKeyboard: isByKeyboard);
+    ref.read(playSoundProvider)(AppSound.open);
   }
 
-  /// Leaves no list open.
+  /// Leaves no list open, without a sound.
   void close() => state = null;
 }
