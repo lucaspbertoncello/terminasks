@@ -47,6 +47,22 @@ void main() {
     ]);
   });
 
+  test('of files joined in a program, tells the one that the name has', () {
+    final lines = [
+      _suite(
+        0,
+        '/Users/runner/terminasks/build/joined_tests/program_0_test.dart',
+      ),
+      _start(1, '[ui/card_test.dart] the card has a ground'),
+      _told(1, {'type': 'error', 'error': 'Expected: <1>'}),
+      _done(1, 'failure'),
+    ];
+
+    expect(failedTests(lines), [
+      '[ui/card_test.dart] the card has a ground\n   Expected: <1>',
+    ]);
+  });
+
   test('goes over the lines that are not of the tests', () {
     final lines = ['', 'Downloading…', '[{"event":"test.startedProcess"}]'];
 
