@@ -9,9 +9,11 @@ import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/database/open_app_database.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
+import 'package:terminasks/domain/version/app_build.dart';
 
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_backup_folder.dart';
+import '../fakes/fake_secret_store.dart';
 import '../fakes/recorded_errors.dart';
 
 /// Opens the app over the database in [file], as `main` does.
@@ -38,6 +40,8 @@ Future<StartupReady> openSavedApp(WidgetTester tester, File file) async {
       window: FakeAppWindow(),
       report: errors.report,
       playSound: (_) {},
+      vault: FakeSecretStore(),
+      appBuild: const AppBuild.test(),
     ),
   );
   await tester.pump();

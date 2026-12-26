@@ -30,4 +30,7 @@ final class AppBuild {
 
   /// The name under which this build keeps its data.
   String get dataName => isTest ? 'terminasks-teste' : 'terminasks';
+
+  /// Where this build keeps its copies in the bucket, up to the last `/`.
+  String get bucketFolder => isTest ? 'terminasks/teste/' : 'terminasks/';
 }

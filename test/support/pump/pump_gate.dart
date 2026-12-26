@@ -3,11 +3,13 @@ import 'package:terminasks/app/startup/startup_gate.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
 import 'package:terminasks/data/database/app_database.dart';
+import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
+import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -15,6 +17,7 @@ import 'package:terminasks/ui/sound/sound_player_provider.dart';
 import '../database/screen_connection.dart';
 import '../fakes/fake_app_window.dart';
 import '../fakes/fake_backup_folder.dart';
+import '../fakes/fake_secret_store.dart';
 import '../fakes/recorded_errors.dart';
 import '../oracle/measured_moment.dart';
 import 'pump_themed.dart';
@@ -31,7 +34,8 @@ StartupFailed get failedStartup => StartupFailed(
 /// The clock stands at [measuredMoment]. The system does not ask for less
 /// motion, whatever the computer says, unless [asksForLessMotion] does. What
 /// the app reports goes to [errors], when they are given. The sounds go to
-/// [playSound], which is silent by default.
+/// [playSound], which is silent by default. The [vault] is empty when it is not
+/// given: with no key, nothing asks for the network.
 Future<FakeAppWindow> pumpGate(
   WidgetTester tester, {
   required StartupResult first,
@@ -39,6 +43,8 @@ Future<FakeAppWindow> pumpGate(
   bool Function()? asksForLessMotion,
   RecordedErrors? errors,
   SoundPlayer playSound = _playNothing,
+  SecretStore? vault,
+  AppBuild appBuild = const AppBuild.test(),
 }) async {
   useScreen(tester);
   final window = FakeAppWindow();
@@ -51,6 +57,8 @@ Future<FakeAppWindow> pumpGate(
       window: window,
       report: (errors ?? RecordedErrors()).report,
       playSound: playSound,
+      vault: vault ?? FakeSecretStore(),
+      appBuild: appBuild,
     ),
   );
   return window;

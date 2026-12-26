@@ -1,4 +1,5 @@
 import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/backup/backup_refusal.dart';
 
 /// A copy that found the disk full.
 const BackupFailure diskFull = BackupFailure(
@@ -11,6 +12,12 @@ const BackupFailure noFolder = BackupFailure(
   BackupProblem.folder,
   cause: 'gone',
 );
+
+/// S3 does not know the id of the key.
+const BackupRefusal unknownKey = BackupRefusal(RefusalCause.unknownKey);
+
+/// S3 does not let the key do what was asked.
+const BackupRefusal noPermission = BackupRefusal(RefusalCause.noPermission);
 
 /// What the person is told of [diskFull].
 const String diskFullText =

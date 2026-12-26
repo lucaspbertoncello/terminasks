@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/domain/calendar/day.dart';
 import 'package:terminasks/ui/backup/backups_provider.dart';
-import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../support/backup/backup_container.dart';
 import '../../support/backup/copy_named.dart';
 import '../../support/backup/day_copies.dart';
+import '../../support/backup/expect_copies.dart';
 import '../../support/fakes/fake_backup_folder.dart';
 import '../../support/pump/pump_until_done.dart';
 
@@ -26,10 +26,7 @@ void main() {
     await pumpUntilDone(tester, container.read(backupsProvider.notifier).run);
 
     expect(folder.written, [copyMadeNow]);
-    expect(
-      container.read(backupsProvider),
-      BackupsState(onDisk: [copyMadeNow, copyOfYesterday]),
-    );
+    expectCopies(container, [copyMadeNow, copyOfYesterday]);
     expect(container.read(statusMessageProvider), isNull);
   });
 
@@ -43,10 +40,7 @@ void main() {
 
     expect(folder.written, isEmpty);
     expect(folder.tidied, 1);
-    expect(
-      container.read(backupsProvider),
-      BackupsState(onDisk: [copyOfToday, copyOfYesterday]),
-    );
+    expectCopies(container, [copyOfToday, copyOfYesterday]);
   });
 
   testWidgets('the one made before a restore is not the one of the day', (
@@ -90,10 +84,7 @@ void main() {
 
     expect(folder.written, isEmpty);
     expect(folder.tidied, 0);
-    expect(
-      container.read(backupsProvider),
-      BackupsState(onDisk: [copyOfYesterday]),
-    );
+    expectCopies(container, [copyOfYesterday]);
   });
 
   testWidgets('the day is the one of the clock, and not the one on screen', (

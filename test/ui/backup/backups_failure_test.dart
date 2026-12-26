@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/backup/backup_failure.dart';
 import 'package:terminasks/ui/backup/backups_provider.dart';
-import 'package:terminasks/ui/backup/backups_state.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 
 import '../../support/backup/backup_scene.dart';
 import '../../support/backup/day_copies.dart';
+import '../../support/backup/expect_copies.dart';
 import '../../support/backup/sample_failures.dart';
 import '../../support/fakes/fake_backup_folder.dart';
 
@@ -21,10 +21,9 @@ void main() {
 
     await scene.run(tester);
 
-    expect(
-      scene.container.read(backupsProvider),
-      BackupsState(onDisk: [copyOfYesterday], problem: BackupProblem.diskFull),
-    );
+    expectCopies(scene.container, [
+      copyOfYesterday,
+    ], problem: BackupProblem.diskFull);
     final message = scene.container.read(statusMessageProvider);
     expect(message?.text, diskFullText);
     expect(message?.kind, StatusMessageKind.failure);
@@ -60,13 +59,10 @@ void main() {
 
     await scene.run(tester);
 
-    expect(
-      scene.container.read(backupsProvider),
-      BackupsState(
-        onDisk: [copyMadeNow, copyOfYesterday],
-        problem: BackupProblem.folder,
-      ),
-    );
+    expectCopies(scene.container, [
+      copyMadeNow,
+      copyOfYesterday,
+    ], problem: BackupProblem.folder);
     expect(scene.container.read(statusMessageProvider)?.text, noFolderText);
     expect(scene.errors.errors, [noFolder]);
 
@@ -99,10 +95,7 @@ void main() {
 
       await scene.run(tester);
 
-      expect(
-        scene.container.read(backupsProvider),
-        BackupsState(onDisk: [copyMadeNow, copyOfYesterday]),
-      );
+      expectCopies(scene.container, [copyMadeNow, copyOfYesterday]);
       expect(scene.container.read(statusMessageProvider), isNull);
       expect(scene.errors.errors, [noFolder]);
       // Not disposed: a timer that was left would fail the test.

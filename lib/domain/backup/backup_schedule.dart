@@ -4,6 +4,10 @@ import 'package:terminasks/domain/calendar/day.dart';
 /// How many copies of each kind stay on the computer.
 const int _keptOfEachKind = 14;
 
+/// The age at which the bucket deletes a copy: an older one would go up again
+/// every day.
+const int _daysInBucket = 30;
+
 /// Whether the copy of [today] is still to be made. The ones made before a
 /// restore do not count.
 bool isBackupDue(List<BackupCopy> copies, {required Day today}) {
@@ -20,4 +24,20 @@ List<BackupCopy> expiredBackups(List<BackupCopy> copies) {
           .where((copy) => copy.isBeforeRestore == isBeforeRestore)
           .skip(_keptOfEachKind),
   ];
+}
+
+/// Those of [onDisk] to send, the newest first: not [inBucket], not from before
+/// a restore, less than 30 days old on [today].
+List<BackupCopy> pendingBackups({
+  required List<BackupCopy> onDisk,
+  required List<BackupCopy> inBucket,
+  required Day today,
+}) {
+  return [
+    for (final copy in onDisk)
+      if (!copy.isBeforeRestore &&
+          !inBucket.contains(copy) &&
+          copy.day.daysUntil(today) < _daysInBucket)
+        copy,
+  ]..sort();
 }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/app/logs/report_errors.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion.dart';
+import 'package:terminasks/app/secrets/system_secret_store.dart';
 import 'package:terminasks/app/sound/start_sound_player.dart';
 import 'package:terminasks/app/startup/load_startup.dart';
 import 'package:terminasks/app/startup/startup_gate.dart';
@@ -11,6 +12,7 @@ import 'package:terminasks/app/startup/startup_result.dart';
 import 'package:terminasks/app/window/window_manager_app_window.dart';
 import 'package:terminasks/data/database/app_database_file.dart';
 import 'package:terminasks/data/logs/error_log.dart';
+import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/domain/version/app_build.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 
@@ -26,6 +28,12 @@ final ErrorLog _log = ErrorLog(
   folder: () => _databaseFile().parent,
   version: _build.version?.toString() ?? 'teste',
   now: _now,
+);
+
+/// Where the key of the bucket of the copies is.
+final SecretStore _vault = systemSecretStore(
+  operatingSystem: Platform.operatingSystem,
+  name: _build.dataName,
 );
 
 /// Opens the window and the data, and only then draws: the first frame is
@@ -56,6 +64,8 @@ Future<void> main() async {
       window: window,
       report: _log.write,
       playSound: playSound,
+      vault: _vault,
+      appBuild: _build,
     ),
   );
 }

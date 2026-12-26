@@ -7,3 +7,10 @@ const BucketKey exampleKey = BucketKey(
   id: 'AKIAIOSFODNN7EXAMPLE',
   secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
 );
+
+/// The same one, for another bucket.
+final BucketKey otherKey = BucketKey(
+  bucket: 'otherbucket',
+  id: exampleKey.id,
+  secret: exampleKey.secret,
+);
