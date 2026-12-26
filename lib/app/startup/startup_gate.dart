@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:terminasks/app/backup/backup_watch.dart';
 import 'package:terminasks/app/logs/provider_failures.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion_provider.dart';
+import 'package:terminasks/app/startup/startup_failure_view.dart';
 import 'package:terminasks/app/startup/startup_overrides.dart';
 import 'package:terminasks/app/startup/startup_restore.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
@@ -22,7 +23,6 @@ import 'package:terminasks/ui/backup/restore_backup_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
-import 'package:terminasks/ui/startup/startup_failure_screen.dart';
 import 'package:terminasks/ui/window/app_window.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
 
@@ -122,16 +122,11 @@ class _StartupGateState extends State<StartupGate> {
             ),
           ),
           StartupSwapping() => const WindowFrame(body: SizedBox.expand()),
-          // The scope keeps the keyboard here after a click outside a button.
-          StartupFailed(:final location, :final reason) => FocusScope(
-            child: WindowFrame(
-              body: StartupFailureScreen(
-                location: location,
-                reason: reason,
-                onRetry: _retry,
-                onClose: widget.window.close,
-              ),
-            ),
+          StartupFailed() => StartupFailureView(
+            failure: result,
+            isLoading: _isLoading,
+            onRetry: _retry,
+            onClose: widget.window.close,
           ),
         },
       ),
@@ -144,7 +139,7 @@ class _StartupGateState extends State<StartupGate> {
     if (_isLoading) {
       return;
     }
-    _isLoading = true;
+    setState(() => _isLoading = true);
     await _loadAgain();
   }
 

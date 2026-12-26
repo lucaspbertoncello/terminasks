@@ -2,27 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminasks/app/startup/startup_restore.dart';
 import 'package:terminasks/app/startup/startup_result.dart';
-import 'package:terminasks/data/backup/backup_bucket_provider.dart';
-import 'package:terminasks/data/backup/backup_folder_provider.dart';
-import 'package:terminasks/data/clock/read_now_provider.dart';
 import 'package:terminasks/data/database/app_database.dart';
-import 'package:terminasks/data/database/app_database_provider.dart';
-import 'package:terminasks/data/logs/report_error_provider.dart';
-import 'package:terminasks/data/secrets/secret_store_provider.dart';
 import 'package:terminasks/data/shared/write_queue/write_queue_provider.dart';
 import 'package:terminasks/data/tasks/tasks_repository.dart';
-import 'package:terminasks/domain/settings/app_font.dart';
-import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/backup/backups_provider.dart';
-import 'package:terminasks/ui/backup/restore_backup_provider.dart';
-import 'package:terminasks/ui/font/initial_font_provider.dart';
-import 'package:terminasks/ui/tone/initial_tone_provider.dart';
 
 import '../../support/backup/copies_place.dart';
 import '../../support/backup/day_copies.dart';
 import '../../support/backup/example_key.dart';
+import '../../support/backup/restoring_container.dart';
 import '../../support/backup/titled_data.dart';
 import '../../support/backup/titles_at_startup.dart';
 import '../../support/backup/vault_with.dart';
@@ -49,32 +38,11 @@ void main() {
     bucket = FakeBackupBucket();
     await saveData(place.database);
     app = await startWith(place.database) as StartupReady;
-    final vault = await vaultWith(exampleKey);
-    container = ProviderContainer.test(
-      retry: (_, _) => null,
-      overrides: [
-        appDatabaseProvider.overrideWithValue(app.database),
-        backupFolderProvider.overrideWithValue(app.backups),
-        readNowProvider.overrideWithValue(() => measuredMoment),
-        reportErrorProvider.overrideWithValue(errors.report),
-        secretStoreProvider.overrideWithValue(vault),
-        backupBucketProvider.overrideWithValue(bucket),
-        initialToneProvider.overrideWithValue(Tone.dark),
-        initialFontProvider.overrideWithValue(AppFont.geist),
-        restoreBackupProvider.overrideWithValue((
-          copy, {
-          required tone,
-          required font,
-        }) async {
-          container.dispose();
-          await StartupRestore(copy).swap(
-            app.backups,
-            close: app.database.close,
-            moment: measuredMoment,
-            report: errors.report,
-          );
-        }),
-      ],
+    container = restoringContainer(
+      app,
+      errors: errors,
+      vault: await vaultWith(exampleKey),
+      bucket: bucket,
     );
   });
 

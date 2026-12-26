@@ -24,6 +24,11 @@ List<Override> startupOverrides(StartupResult result) {
       StartupReady(:final font) || StartupSwapping(:final font) => font,
       StartupFailed() => AppFont.geist,
     }),
+    // Only the app has sounds: the panel of the copies is silent over data that
+    // did not open.
+    initialSoundOnProvider.overrideWithValue(
+      result is StartupReady && result.isSoundOn,
+    ),
     if (result.backups case final backups?)
       backupFolderProvider.overrideWithValue(backups),
     if (result is StartupReady) ...[
@@ -33,7 +38,6 @@ List<Override> startupOverrides(StartupResult result) {
       initialViewProvider.overrideWithValue(result.view),
       initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
       initialHeatChoiceProvider.overrideWithValue(result.heatChoice),
-      initialSoundOnProvider.overrideWithValue(result.isSoundOn),
     ],
   ];
 }

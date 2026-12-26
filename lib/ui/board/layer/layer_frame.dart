@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:terminasks/ui/board/layer/layer_ground.dart';
 import 'package:terminasks/ui/board/layer/layer_transition.dart';
+import 'package:terminasks/ui/shared/panel/dark_ground.dart';
 
 /// What the form, the help and the panels have around their box: the dark
 /// ground, the way in and out, and the focus, which hears the keys also with no
@@ -65,7 +65,7 @@ class LayerFrame extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                LayerGround(
+                DarkGround(
                   fades: fadesGround,
                   isLeaving: isLeaving,
                   onPressed: onClose,

@@ -2,13 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/window/title_bar.dart';
 
-/// The dark ground between the board and a box in the middle of the window.
+/// The dark ground between what is on the screen and a box in the middle of the
+/// window.
 ///
 /// It darkens the whole window and closes the box with a click, but lets the
 /// mouse through on the bar at the top, which still moves the window.
-class LayerGround extends StatelessWidget {
+class DarkGround extends StatelessWidget {
   /// Creates the ground, which is there at once unless it [fades].
-  const LayerGround({
+  const DarkGround({
     required this.fades,
     required this.isLeaving,
     required this.onPressed,

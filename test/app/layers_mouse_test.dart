@@ -8,11 +8,11 @@ import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/layer/task_form_target.dart';
 import 'package:terminasks/ui/board/week/week_strip.dart';
 import 'package:terminasks/ui/window/app_window_provider.dart';
-import 'package:terminasks/ui/window/window_button.dart';
 
 import '../support/fakes/fake_app_window.dart';
 import '../support/input/click_on.dart';
 import '../support/platform/on_windows.dart';
+import '../support/platform/window_button_finder.dart';
 import '../support/pump/pump_day.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_week.dart';
@@ -62,7 +62,7 @@ void main() {
       await settleLayer(tester);
 
       for (final button in ['minimizar', 'maximizar', 'fechar']) {
-        await clickOn(tester, _windowButton(button));
+        await clickOn(tester, windowButton(button));
       }
       // The only edge that Windows leaves to the app.
       await _drag(tester, const Offset(960, 3));
@@ -126,12 +126,4 @@ void main() {
     expect(focus.hasFocus, isFalse);
     expect(container.read(openLayerProvider), isNull);
   }, variant: onWindows);
-}
-
-/// The button of the window named [label], which the ground hides from the
-/// screen reader.
-Finder _windowButton(String label) {
-  return find.byWidgetPredicate(
-    (widget) => widget is WindowButton && widget.label == label,
-  );
 }
