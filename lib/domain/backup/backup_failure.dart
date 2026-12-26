@@ -16,6 +16,20 @@ enum BackupProblem {
 
   const BackupProblem(this.text);
 
+  /// What [problem], found in a copy that was just made, says of making it.
+  ///
+  /// The copy has what the data have: when it is damaged, so are they. Anything
+  /// else is about its file, in the folder of the copies.
+  factory BackupProblem.ofNewCopy(RestoreProblem problem) => switch (problem) {
+    RestoreProblem.damaged || RestoreProblem.newer => damaged,
+    RestoreProblem.diskFull => diskFull,
+    RestoreProblem.gone ||
+    RestoreProblem.incomplete ||
+    RestoreProblem.unreachable ||
+    RestoreProblem.folder ||
+    RestoreProblem.inUse => folder,
+  };
+
   /// How the app tells it to the person.
   final String text;
 

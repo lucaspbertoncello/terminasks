@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:terminasks/data/backup/backup_folder.dart';
+import 'package:terminasks/data/backup/check_copy.dart';
 import 'package:terminasks/data/backup/guard_backup.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/backup/backup_copy.dart';
+import 'package:terminasks/domain/backup/backup_failure.dart';
+import 'package:terminasks/domain/backup/restore_failure.dart';
 
 /// Makes the copies of the database, with the app open.
 final class BackupRepository {
@@ -25,12 +30,21 @@ final class BackupRepository {
         return null;
       }
       final copy = await folder.newCopy(moment);
-      await folder.put(
-        copy,
-        (target) => _database.customStatement('VACUUM INTO ?', [target.path]),
-      );
+      await folder.put(copy, _copyTo);
       return copy;
     });
+  }
+
+  /// Writes the database in [target], and checks what was written: SQLite may
+  /// copy a damaged page without a word.
+  Future<void> _copyTo(File target) async {
+    await _database.customStatement('VACUUM INTO ?', [target.path]);
+    if (await checkCopy(target) case final problem?) {
+      throw BackupFailure(
+        BackupProblem.ofNewCopy(problem),
+        cause: RestoreFailure(problem),
+      );
+    }
   }
 
   /// Any row counts, also of a removed task and of a stopped routine.
