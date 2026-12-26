@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "window_limits.h"
 #include "window_placement.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -32,6 +33,8 @@ bool FlutterWindow::OnCreate() {
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([this, show_command]() {
+    // Only now has the app asked for its least size.
+    FitWindow(GetHandle());
     ::ShowWindow(GetHandle(), show_command);
   });
 
@@ -66,6 +69,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         flutter_controller_->HandleTopLevelWindowProc(hwnd, message, wparam,
                                                       lparam);
     if (result) {
+      if (message == WM_GETMINMAXINFO) {
+        LimitLeastSize(hwnd, reinterpret_cast<MINMAXINFO*>(lparam));
+      }
       return *result;
     }
   }

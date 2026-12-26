@@ -91,10 +91,8 @@ function Move-App($App, [int]$Left, [int]$Top, [int]$Width, [int]$Height) {
   Confirm-State 'restoring' $App 'normal'
 }
 
-# Asks for a window that is too small: the app keeps the least it needs, and not
-# much more.
-function Confirm-LeastSize($App) {
-  Move-App $App 20 30 300 300
+# The app has the least it needs, and not much more.
+function Confirm-LeastArea([string]$Case, $App) {
   $area = Get-AppArea $App.Window
   $width = ($area.Right - $area.Left) / $App.Scale
   $height = ($area.Bottom - $area.Top) / $App.Scale
@@ -102,9 +100,15 @@ function Confirm-LeastSize($App) {
     $height -ge $LeastHeight -and $height -le $LeastHeight + $LeastSlack
   if (-not $fits) {
     $expected = "${LeastWidth}x$LeastHeight and at most $LeastSlack more"
-    Confirm-Equal 'least size of the app' $expected "${width}x$height"
+    Confirm-Equal "${Case}, least size of the app" $expected "${width}x$height"
   }
-  $script:Seen += "least size: app at $area"
+}
+
+# Asks for a window that is too small.
+function Confirm-LeastSize($App) {
+  Move-App $App 20 30 300 300
+  Confirm-LeastArea 'asked for too little' $App
+  $script:Seen += "least size: app at $(Get-AppArea $App.Window)"
 }
 
 # Puts the window in a place of its own and returns where it ended up. All of it

@@ -11,6 +11,13 @@ static constexpr char kWindowTitle[] = "terminasks (teste)";
 static constexpr char kWindowTitle[] = "terminasks";
 #endif
 
+// What the app needs to draw itself, as in
+// lib/app/window/window_manager_app_window.dart. It is asked of GTK too: the
+// library asks only the window under it, and GTK undoes that when it shows the
+// window.
+static constexpr int kLeastWidth = 980;
+static constexpr int kLeastHeight = 640;
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -38,6 +45,7 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_default_size(window, 1280, 720);
+  gtk_widget_set_size_request(GTK_WIDGET(window), kLeastWidth, kLeastHeight);
   gtk_window_maximize(window);
 
   // If you want to use a header bar, uncomment the following lines.
