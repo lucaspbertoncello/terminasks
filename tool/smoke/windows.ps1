@@ -160,6 +160,7 @@ try {
   . "$PSScriptRoot/keyboard.ps1"
   . "$PSScriptRoot/missing_monitor.ps1"
   . "$PSScriptRoot/other_version.ps1"
+  . "$PSScriptRoot/refused_instance.ps1"
   . "$PSScriptRoot/saved_close.ps1"
   # Per monitor, version 2: sizes and photos come in real pixels.
   [void][Smoke.Native]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
@@ -173,6 +174,7 @@ try {
   Test-Window
   Test-MissingMonitor
   Test-BesideOtherVersion
+  Test-RefusedInstance
   Test-SavedClose
 } catch {
   Write-Stop $_

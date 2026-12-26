@@ -64,6 +64,13 @@ void main() {
             r'kWindowTitle\[\] = "(.+)"',
           )[place],
         );
+        expect(
+          names['DATA_NAME'],
+          namesIn(
+            'linux/runner/my_application.cc',
+            r'kDataFolder\[\] = "(.+)"',
+          )[place],
+        );
         const installer = 'tool/release/windows/terminasks.iss';
         expect(
           names['PACKAGE'],
