@@ -6,6 +6,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -37,6 +38,7 @@ Future<ProviderContainer> pumpDay(
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
   Tone tone = Tone.dark,
+  AppFont font = AppFont.geist,
   Size physicalSize = const Size(1920, 1080),
   double pixelRatio = 1,
   SoundPlayer playSound = playNothing,
@@ -60,6 +62,7 @@ Future<ProviderContainer> pumpDay(
   await pumpShell(
     tester,
     tone: tone,
+    font: font,
     physicalSize: physicalSize,
     pixelRatio: pixelRatio,
     readNow: now,

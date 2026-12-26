@@ -56,6 +56,8 @@ StartupReady _withCopyOfToday(StartupReady ready) {
     backups: FakeBackupFolder(copies: [BackupCopy.madeAt(DateTime.now())]),
     tone: ready.tone,
     unknownTone: ready.unknownTone,
+    font: ready.font,
+    unknownFont: ready.unknownFont,
     filter: ready.filter,
     view: ready.view,
     agendaSize: ready.agendaSize,

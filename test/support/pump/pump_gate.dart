@@ -7,6 +7,7 @@ import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/version/app_build.dart';
@@ -71,6 +72,8 @@ StartupReady readyStartup({
   BackupFolder? backups,
   Tone tone = Tone.dark,
   String? unknownTone,
+  AppFont font = AppFont.geist,
+  String? unknownFont,
   Day? today,
   BoardFilter filter = BoardFilter.empty,
   AppView view = AppView.board,
@@ -84,6 +87,8 @@ StartupReady readyStartup({
     backups: backups ?? FakeBackupFolder(),
     tone: tone,
     unknownTone: unknownTone,
+    font: font,
+    unknownFont: unknownFont,
     today: today ?? Day.of(measuredMoment),
     filter: filter,
     view: view,

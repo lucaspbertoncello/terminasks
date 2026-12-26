@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
+import 'package:terminasks/ui/font/font_provider.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/tone/tone_provider.dart';
@@ -36,6 +37,54 @@ void main() {
     await tester.pump();
 
     expect(_themeOfHome(tester), _theme(Tone.dark, pixelRatio: 1.25));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the theme follows the font, and nothing moves in the frame in '
+      'which it changes', (tester) async {
+    await pumpShell(tester, home: _home);
+    final notifier = tester.container().read(fontProvider.notifier);
+
+    for (final font in [AppFont.plex, AppFont.fira]) {
+      await notifier.use(font);
+      await tester.pump();
+      expect(
+        _themeOfHome(tester),
+        _theme(Tone.dark, font: font, isMotionReduced: true),
+      );
+
+      await tester.pump();
+      expect(_themeOfHome(tester), _theme(Tone.dark, font: font));
+    }
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('another font leaves the motion reduced for who asked for '
+      'it', (tester) async {
+    reduceMotion(tester);
+    await pumpShell(tester, home: _home);
+
+    await tester.container().read(fontProvider.notifier).use(AppFont.plex);
+
+    for (var frame = 0; frame < 3; frame++) {
+      await tester.pump();
+      expect(
+        _themeOfHome(tester),
+        _theme(Tone.dark, font: AppFont.plex, isMotionReduced: true),
+      );
+    }
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('the font already in use does not stop what moves', (
+    tester,
+  ) async {
+    await pumpShell(tester, home: _home);
+
+    await tester.container().read(fontProvider.notifier).use(AppFont.geist);
+    await tester.pump();
+
+    expect(_themeOfHome(tester), _theme(Tone.dark));
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -94,12 +143,13 @@ TerminalThemeData _themeOfHome(WidgetTester tester) {
 
 TerminalThemeData _theme(
   Tone tone, {
+  AppFont font = AppFont.geist,
   double pixelRatio = 1,
   bool isMotionReduced = false,
 }) {
   return TerminalThemeData(
     tone: tone,
-    font: AppFont.geist,
+    font: font,
     pixelRatio: pixelRatio,
     isMotionReduced: isMotionReduced,
   );

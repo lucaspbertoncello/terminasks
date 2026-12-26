@@ -12,6 +12,7 @@ import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/board/saved_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/saved_sound.dart';
 import 'package:terminasks/domain/settings/setting_key.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -42,23 +43,17 @@ Future<StartupResult> loadStartup({
     final today = Day.of(now());
     // Always the last step: a failure after it would lose the count, and the
     // next try would find nothing to move.
-    final (:movedCount, :failure) = await _rollOver(
+    final rollover = await _rollOver(
       TasksRepository(database, now: now),
       today,
       report,
     );
-    return StartupReady(
+    return _readyWith(
+      saved,
       database: database,
       backups: copies,
-      tone: saved.tone,
-      unknownTone: saved.unknownTone,
-      filter: saved.filter,
-      view: saved.view,
-      agendaSize: saved.agendaSize,
-      isSoundOn: saved.isSoundOn,
       today: today,
-      movedCount: movedCount,
-      rolloverFailure: failure,
+      rollover: rollover,
     );
   } on Object catch (error, stackTrace) {
     report(error, stackTrace);
@@ -67,23 +62,60 @@ Future<StartupResult> loadStartup({
   }
 }
 
+/// How the app looked when it was last used.
+typedef _Saved = ({
+  Tone tone,
+  String? unknownTone,
+  AppFont font,
+  String? unknownFont,
+  BoardFilter filter,
+  AppView view,
+  AgendaSize agendaSize,
+  bool isSoundOn,
+});
+
+/// How many tasks went to the late ones, or why none did.
+typedef _Rollover = ({int movedCount, WriteFailure? failure});
+
+/// Puts together what the app opens with.
+StartupReady _readyWith(
+  _Saved saved, {
+  required AppDatabase database,
+  required BackupFolder backups,
+  required Day today,
+  required _Rollover rollover,
+}) {
+  return StartupReady(
+    database: database,
+    backups: backups,
+    tone: saved.tone,
+    unknownTone: saved.unknownTone,
+    font: saved.font,
+    unknownFont: saved.unknownFont,
+    filter: saved.filter,
+    view: saved.view,
+    agendaSize: saved.agendaSize,
+    isSoundOn: saved.isSoundOn,
+    today: today,
+    movedCount: rollover.movedCount,
+    rolloverFailure: rollover.failure,
+  );
+}
+
 /// Reads how the app looked when it was last used. What was never saved, or
 /// cannot be read, is the default.
-Future<
-  ({
-    Tone tone,
-    String? unknownTone,
-    BoardFilter filter,
-    AppView view,
-    AgendaSize agendaSize,
-    bool isSoundOn,
-  })
->
-_readSaved(SettingsRepository settings) async {
-  final (:tone, :unknown) = toneFromSaved(await settings.read(SettingKey.mode));
+Future<_Saved> _readSaved(SettingsRepository settings) async {
+  final (:tone, unknown: unknownTone) = toneFromSaved(
+    await settings.read(SettingKey.mode),
+  );
+  final (:font, unknown: unknownFont) = fontFromSaved(
+    await settings.read(SettingKey.font),
+  );
   return (
     tone: tone,
-    unknownTone: unknown,
+    unknownTone: unknownTone,
+    font: font,
+    unknownFont: unknownFont,
     filter: filterFromSaved(await settings.read(SettingKey.boardFilter)),
     view: appViewFromSaved(await settings.read(SettingKey.view)),
     agendaSize: AgendaSize.fromSaved(
@@ -96,7 +128,7 @@ _readSaved(SettingsRepository settings) async {
 
 /// Takes to [today] what was left open before it, or tells why nothing moved:
 /// the app opens all the same.
-Future<({int movedCount, WriteFailure? failure})> _rollOver(
+Future<_Rollover> _rollOver(
   TasksRepository tasks,
   Day today,
   ReportError report,

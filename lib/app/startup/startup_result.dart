@@ -3,6 +3,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
 import 'package:terminasks/domain/views/app_view.dart';
@@ -25,6 +26,8 @@ final class StartupReady extends StartupResult {
     required this.backups,
     required this.tone,
     required this.unknownTone,
+    required this.font,
+    required this.unknownFont,
     required this.filter,
     required this.view,
     required this.agendaSize,
@@ -45,6 +48,12 @@ final class StartupReady extends StartupResult {
 
   /// What was saved as the tone, when the app does not know it.
   final String? unknownTone;
+
+  /// The font in which the app starts.
+  final AppFont font;
+
+  /// What was saved as the font, when the app does not know it.
+  final String? unknownFont;
 
   /// The filter the board opens with.
   final BoardFilter filter;

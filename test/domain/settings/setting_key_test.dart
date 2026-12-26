@@ -6,6 +6,10 @@ void main() {
     expect(SettingKey.mode.code, 'mode');
   });
 
+  test('the font is saved under "font"', () {
+    expect(SettingKey.font.code, 'font');
+  });
+
   test('the filter of the board is saved under "board_filter"', () {
     expect(SettingKey.boardFilter.code, 'board_filter');
   });

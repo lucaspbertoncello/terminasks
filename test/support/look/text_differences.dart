@@ -29,13 +29,15 @@ final RegExp _brackets = RegExp(r'[\[\]()]');
 final RegExp _missingLetters = RegExp('[▾✓]');
 
 /// What differs in the text of [part], which is [shift] away from its place in
-/// today's app: in its letters, in the row on which they stand and in how much
-/// of it is seen.
+/// today's app: in its letters, in the row on which they stand, which is
+/// [lettersDown] rows below today's or, when it is null, tells nothing, and in
+/// how much of it is seen.
 List<String> textDifferences(
   LookPart part,
   FoundPart found,
   ScreenPixels photo, {
   required Offset shift,
+  required int? lettersDown,
   required Tone tone,
 }) {
   final text = part.text;
@@ -55,11 +57,13 @@ List<String> textDifferences(
       if (letters.isEmpty) ?_opacityDifference(part, found.box),
       for (final run in letters) ?_opacityDifference(part, run.box),
     },
-    if (written.isNotEmpty && _standsAsToday(written.first))
+    if (lettersDown != null &&
+        written.isNotEmpty &&
+        _standsAsToday(written.first))
       ?_baselineDifference(
         part,
         lettersBaseline(photo, written.first),
-        shift: shift,
+        down: shift.dy + lettersDown,
         partMoved: found.rect.top - part.rect.shift(shift).top,
       ),
   ];
@@ -71,13 +75,13 @@ bool _standsAsToday(WrittenRun run) {
   return Platform.isWindows || !run.text.contains(_brackets);
 }
 
-/// What differs in the row on which the letters of [part] stand, now that it is
-/// [partMoved] pixels lower: neither in the window nor in the part are they
-/// where they are today.
+/// What differs in the row on which the letters of [part] stand, which had to be
+/// [down] pixels below today's, now that the part is [partMoved] pixels lower
+/// than it had to be: neither in the window nor in the part are they there.
 String? _baselineDifference(
   LookPart part,
   int? row, {
-  required Offset shift,
+  required double down,
   required double partMoved,
 }) {
   final baseline = part.baseline;
@@ -85,14 +89,14 @@ String? _baselineDifference(
   if (baseline == null || (row == null && !Platform.isWindows)) {
     return null;
   }
-  final today = baseline + shift.dy;
+  final expected = baseline + down;
   if (row != null) {
-    final moved = row - today;
+    final moved = row - expected;
     if (min(moved.abs(), (moved - partMoved).abs()) <= _baselineSlack) {
       return null;
     }
   }
-  return 'letters stand on row ${row ?? 'none'}, not ${today.round()}';
+  return 'letters stand on row ${row ?? 'none'}, not ${expected.round()}';
 }
 
 List<String> _letterDifferences(LookPart part, WrittenRun run, Tone tone) {

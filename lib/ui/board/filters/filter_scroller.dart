@@ -2,17 +2,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
 import 'package:terminasks/ui/board/filters/release_list_focus.dart';
-import 'package:terminasks/ui/board/filters/shown_whole.dart';
-import 'package:terminasks/ui/shared/scroll/scroll_by_wheel.dart';
-import 'package:terminasks/ui/shared/scroll/whole_pixel_physics.dart';
+import 'package:terminasks/ui/shared/scroll/shown_whole.dart';
+import 'package:terminasks/ui/shared/scroll/sideways_scroll.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
-/// Rolls the line of the filters sideways when it does not fit in its room,
-/// with two fingers or with the wheel, with or without Shift.
+/// Rolls the line of the filters sideways when it does not fit in its room.
 ///
-/// It has no scrollbar, which makes it the one exception to
-/// `TerminalScrollArea`. What scrolls is cut at the right side of the room, and
-/// a ring of the focus away from the others.
+/// What scrolls is cut at the right side of the room, and a ring of the focus
+/// away from the others.
 ///
 /// Tab goes through all of it before what is around: by the places alone, what
 /// is past the side of the room would come after what stands there.
@@ -60,28 +57,12 @@ class _FilterScrollerState extends State<FilterScroller> {
               top: -ring,
               right: 0,
               bottom: -ring,
-              // It comes after the scroll of Flutter, which takes what
-              // already goes sideways.
-              child: Listener(
-                onPointerSignal: (event) => scrollByWheel(
-                  event,
-                  position: _controller.position,
-                  axis: Axis.horizontal,
-                  metrics: metrics,
-                ),
-                child: NotificationListener<UserScrollNotification>(
-                  onNotification: _hearScroll,
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(context)
-                        .copyWith(scrollbars: false, overscroll: false),
-                    child: SingleChildScrollView(
-                      controller: _controller,
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.all(ring),
-                      physics: WholePixelPhysics(metrics),
-                      child: widget.child,
-                    ),
-                  ),
+              child: NotificationListener<UserScrollNotification>(
+                onNotification: _hearScroll,
+                child: SidewaysScroll(
+                  controller: _controller,
+                  padding: EdgeInsets.all(ring),
+                  child: widget.child,
                 ),
               ),
             ),

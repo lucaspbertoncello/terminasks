@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
@@ -27,6 +28,7 @@ Future<ProviderContainer> pumpAgendaDay(
   List<Task> tasks = const [],
   Day? openDay,
   DateTime Function()? readNow,
+  AppFont font = AppFont.geist,
   Size physicalSize = const Size(1920, 1080),
   SoundPlayer playSound = playNothing,
   List<Override> overrides = const [],
@@ -35,6 +37,7 @@ Future<ProviderContainer> pumpAgendaDay(
     tester,
     tasks: tasks,
     readNow: readNow,
+    font: font,
     physicalSize: physicalSize,
     playSound: playSound,
     overrides: [

@@ -8,11 +8,11 @@ import 'package:terminasks/ui/board/filters/filter_button_face.dart';
 import 'package:terminasks/ui/board/filters/filter_list.dart';
 import 'package:terminasks/ui/board/filters/open_facet_provider.dart';
 import 'package:terminasks/ui/board/filters/release_list_focus.dart';
-import 'package:terminasks/ui/board/filters/shown_whole.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
 import 'package:terminasks/ui/shared/popover/popover.dart';
 import 'package:terminasks/ui/shared/popover/popover_close.dart';
 import 'package:terminasks/ui/shared/pressable/pressable.dart';
+import 'package:terminasks/ui/shared/scroll/shown_whole.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';
 
 /// The button of a facet, with the list of its options that hangs from it.

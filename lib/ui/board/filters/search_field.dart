@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/ui/board/filters/filter_box.dart';
-import 'package:terminasks/ui/board/filters/shown_whole.dart';
 import 'package:terminasks/ui/shared/field_box/field_box.dart';
 import 'package:terminasks/ui/shared/field_box/field_tap_area.dart';
 import 'package:terminasks/ui/shared/key_cap/key_cap.dart';
 import 'package:terminasks/ui/shared/keys/hear_keys.dart';
+import 'package:terminasks/ui/shared/scroll/shown_whole.dart';
 import 'package:terminasks/ui/shared/text_field/show_text.dart';
 import 'package:terminasks/ui/shared/text_field/terminal_text_field.dart';
 import 'package:terminasks/ui/theme/terminal_corners.dart';

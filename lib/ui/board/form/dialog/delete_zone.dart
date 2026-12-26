@@ -56,23 +56,20 @@ class _DeleteZoneState extends State<DeleteZone> {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: _isAsking
-          ? _Question(
-              confirmFocus: _confirmFocus,
-              onDelete: widget.onDelete,
-              onStop: widget.onStop,
-              onKeep: () => _ask(false),
-            )
-          : TerminalButton(
-              key: const ValueKey('delete'),
-              label: 'excluir',
-              kind: TerminalButtonKind.quiet,
-              focusNode: _deleteFocus,
-              onPressed: () => _ask(true),
-            ),
-    );
+    return _isAsking
+        ? _Question(
+            confirmFocus: _confirmFocus,
+            onDelete: widget.onDelete,
+            onStop: widget.onStop,
+            onKeep: () => _ask(false),
+          )
+        : TerminalButton(
+            key: const ValueKey('delete'),
+            label: 'excluir',
+            kind: TerminalButtonKind.quiet,
+            focusNode: _deleteFocus,
+            onPressed: () => _ask(true),
+          );
   }
 }
 

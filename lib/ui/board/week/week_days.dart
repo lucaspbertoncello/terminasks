@@ -11,6 +11,7 @@ import 'package:terminasks/ui/board/week/week_places.dart';
 import 'package:terminasks/ui/shared/motion/entrance.dart';
 import 'package:terminasks/ui/shared/motion/motion_place.dart';
 import 'package:terminasks/ui/shared/motion/sliding_fade.dart';
+import 'package:terminasks/ui/shared/scroll/shown_whole.dart';
 import 'package:terminasks/ui/theme/terminal_theme.dart';
 
 /// The tabs of the seven days of a week, with the marker behind the open one.
@@ -86,13 +87,15 @@ class WeekDays extends StatelessWidget {
                   child: TabJump(
                     day: day,
                     pulse: pulse,
-                    child: DayTab(
-                      day: day,
-                      mark: marks[day],
-                      isOpen: day == openDay,
-                      isToday: index == todayIndex,
-                      isCompact: isCompact,
-                      onPressed: () => onOpen(day),
+                    child: ShownWhole(
+                      child: DayTab(
+                        day: day,
+                        mark: marks[day],
+                        isOpen: day == openDay,
+                        isToday: index == todayIndex,
+                        isCompact: isCompact,
+                        onPressed: () => onOpen(day),
+                      ),
                     ),
                   ),
                 ),

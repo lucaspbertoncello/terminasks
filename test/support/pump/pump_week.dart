@@ -20,12 +20,13 @@ final Day measuredDay = Day.of(measuredMoment);
 /// The marks of the week that was measured.
 Map<Day, DayMark> measuredMarks() => dayMarks(todayScene().tasks);
 
-/// The strip as it was measured, with [openDay] open.
+/// The strip as it was measured, with [openDay] open, in a room of [maxWidth].
 WeekStrip measuredWeek({
   Day? openDay,
   Day? today,
   Map<Day, DayMark>? marks,
   bool isCompact = false,
+  double maxWidth = double.infinity,
   ValueChanged<Day>? onOpen,
 }) {
   return WeekStrip(
@@ -33,6 +34,7 @@ WeekStrip measuredWeek({
     today: today ?? measuredDay,
     marks: marks ?? measuredMarks(),
     isCompact: isCompact,
+    maxWidth: maxWidth,
     onOpen: onOpen ?? (_) {},
   );
 }
