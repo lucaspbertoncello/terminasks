@@ -17,8 +17,8 @@ typedef HeatRow = ({
 
 typedef _Counted = ({String name, CategoryColor? color, int count});
 
-// The steps of a full bar.
-const int _barSteps = 16;
+/// The steps of a full bar.
+const int heatBarSteps = 16;
 
 /// One row for each category with something in [doneByCategory], the largest
 /// first. A tie goes in the order of [categories], with no category last.
@@ -64,7 +64,7 @@ List<HeatRow> _withBars(List<_Counted> rows) {
         name: name,
         color: color,
         count: count,
-        sixteenths: largest == 0 ? 0 : (count / largest * _barSteps).round(),
+        sixteenths: largest == 0 ? 0 : (count / largest * heatBarSteps).round(),
       ),
   ]);
 }

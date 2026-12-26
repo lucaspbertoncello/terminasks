@@ -1,5 +1,5 @@
 /// The number of a version, as 1.2.0.
-final class AppVersion {
+final class AppVersion implements Comparable<AppVersion> {
   /// Creates the version `major.minor.patch`.
   const AppVersion(this.major, this.minor, this.patch);
 
@@ -31,6 +31,17 @@ final class AppVersion {
       ),
       _ => null,
     };
+  }
+
+  /// Number by number: 1.10.0 comes after 1.9.9.
+  @override
+  int compareTo(AppVersion other) {
+    final byPart = [
+      major.compareTo(other.major),
+      minor.compareTo(other.minor),
+      patch.compareTo(other.patch),
+    ];
+    return byPart.firstWhere((order) => order != 0, orElse: () => 0);
   }
 
   @override

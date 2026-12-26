@@ -6,12 +6,25 @@ import 'package:terminasks/ui/theme/terminal_theme.dart';
 import 'package:terminasks/ui/theme/terminal_theme_data.dart';
 import 'package:terminasks/ui/theme/terminal_typography.dart';
 
-/// The box of a text field of one line of the form.
+/// The box of a text field of one line.
 class LineFieldBox extends StatelessWidget {
-  /// Creates the box around [child], the field of [focusNode].
-  const LineFieldBox({required this.focusNode, required this.child, super.key});
+  /// Creates the box around [child], the field of [focusNode], in the form.
+  const LineFieldBox({required this.focusNode, required this.child, super.key})
+    : _height = _formHeight,
+      _isLettersLowered = true;
 
-  static const double _height = 36;
+  /// Creates the box of a panel: lower, with its letters in the middle.
+  const LineFieldBox.panel({
+    required this.focusNode,
+    required this.child,
+    super.key,
+  }) : _height = panelHeight,
+       _isLettersLowered = false;
+
+  /// How high the box of a panel is.
+  static const double panelHeight = 34;
+
+  static const double _formHeight = 36;
 
   /// The focus of the field, which the box shows.
   final FocusNode focusNode;
@@ -19,12 +32,17 @@ class LineFieldBox extends StatelessWidget {
   /// The field.
   final Widget child;
 
+  final double _height;
+
+  // A browser has the letters of the input of the form one pixel below the
+  // middle.
+  final bool _isLettersLowered;
+
   @override
   Widget build(BuildContext context) {
     final TerminalThemeData(:colors, :metrics) = TerminalTheme.of(context);
     final inset = metrics.insetIn(_height, size: TerminalTypography.bodyLine);
-    // A browser has the letters of its input one pixel below the middle.
-    final lower = metrics.hairline;
+    final lower = _isLettersLowered ? metrics.hairline : 0;
     return FieldTapArea(
       focusNode: focusNode,
       child: ListenableBuilder(

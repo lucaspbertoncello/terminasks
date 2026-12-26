@@ -9,8 +9,11 @@ import '../../../support/backup/bucket_replies.dart';
 import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/is_bucket_failure.dart';
-import '../../../support/backup/real_network.dart';
 import '../../../support/backup/sample_copy.dart';
+import '../../../support/http/half_answers.dart';
+import '../../../support/http/hold_after.dart';
+import '../../../support/http/real_network.dart';
+import '../../../support/http/reply.dart';
 
 /// Less than any wait of the app.
 const Duration _soon = Duration(seconds: 5);

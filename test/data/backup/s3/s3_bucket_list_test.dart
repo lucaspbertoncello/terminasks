@@ -7,7 +7,8 @@ import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/copy_named.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/is_bucket_failure.dart';
-import '../../../support/backup/real_network.dart';
+import '../../../support/http/hotel_page.dart';
+import '../../../support/http/real_network.dart';
 
 const String _older = '2026-12-23-094000-antes-de-restaurar.sqlite';
 const String _newer = '2026-12-24-081200.sqlite';

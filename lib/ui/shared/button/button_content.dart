@@ -14,11 +14,12 @@ class ButtonContent extends StatelessWidget {
     required this.ink,
     required this.isSmall,
     required this.isOnAccent,
+    this.height = defaultHeight,
     super.key,
   });
 
-  /// How high every button is, with its border.
-  static const double height = 30;
+  /// How high a button is, with its border, when nothing is said.
+  static const double defaultHeight = 30;
 
   // The space before the key, beyond one character.
   static const double _keyGap = 2;
@@ -37,6 +38,9 @@ class ButtonContent extends StatelessWidget {
 
   /// Whether the ground is the accent, which also makes the label bold.
   final bool isOnAccent;
+
+  /// How high the button is, with its border.
+  final double height;
 
   @override
   Widget build(BuildContext context) {

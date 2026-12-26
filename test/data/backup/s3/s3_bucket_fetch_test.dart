@@ -11,8 +11,11 @@ import '../../../support/backup/bucket_replies.dart';
 import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/is_bucket_failure.dart';
-import '../../../support/backup/real_network.dart';
 import '../../../support/backup/sample_copy.dart';
+import '../../../support/http/answer_bytes.dart';
+import '../../../support/http/hotel_page.dart';
+import '../../../support/http/real_network.dart';
+import '../../../support/http/reply.dart';
 
 /// Answers with a copy that has these [bytes]. S3 says the sum of [summed].
 Reply _copyWith(List<int> bytes, {List<int>? summed}) {

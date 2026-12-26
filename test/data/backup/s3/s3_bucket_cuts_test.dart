@@ -8,8 +8,12 @@ import '../../../support/backup/bucket_replies.dart';
 import '../../../support/backup/bucket_server.dart';
 import '../../../support/backup/example_key.dart';
 import '../../../support/backup/is_bucket_failure.dart';
-import '../../../support/backup/real_network.dart';
 import '../../../support/backup/sample_copy.dart';
+import '../../../support/http/answer_bytes.dart';
+import '../../../support/http/cut_after.dart';
+import '../../../support/http/hotel_page.dart';
+import '../../../support/http/real_network.dart';
+import '../../../support/http/reply.dart';
 
 /// What can be asked of a bucket. The file to send is big enough not to be
 /// gone before the cut.

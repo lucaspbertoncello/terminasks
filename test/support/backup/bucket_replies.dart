@@ -1,48 +1,6 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:flutter_test/flutter_test.dart';
-
-/// What the bucket of a test does with a request.
-final class Reply {
-  /// Creates a reply that does [act], after the whole body arrived when it
-  /// [readsBody].
-  const Reply(this.act, {this.readsBody = true});
-
-  /// What it does.
-  final Future<void> Function(HttpRequest request) act;
-
-  /// Whether it waits for the whole body before.
-  final bool readsBody;
-}
-
-/// Answers with [status], these [headers] and this [body].
-Reply answer(
-  int status, {
-  String body = '',
-  Map<String, String> headers = const {},
-}) {
-  return answerBytes(status, utf8.encode(body), headers: headers);
-}
-
-/// Answers with [status], these [headers] and these [bytes].
-Reply answerBytes(
-  int status,
-  List<int> bytes, {
-  Map<String, String> headers = const {},
-}) {
-  return Reply((request) async {
-    final response = request.response
-      ..statusCode = status
-      ..contentLength = request.method == 'HEAD' ? 0 : bytes.length;
-    headers.forEach(response.headers.set);
-    if (request.method != 'HEAD') {
-      response.add(bytes);
-    }
-    await response.close();
-  });
-}
+import '../http/answer.dart';
+import '../http/reply.dart';
+import '../http/socket_of.dart';
 
 /// Says where the bucket is.
 Reply regionIs(String region, {int status = 200}) {
@@ -80,69 +38,9 @@ String listText(List<String> keys, {String? nextToken}) {
       '</ListBucketResult>';
 }
 
-/// The page that a hotel puts in the place of what was asked for.
-Reply hotelPage(int status) {
-  return answer(
-    status,
-    body: '<!DOCTYPE html><html><body>Welcome to the hotel</body></html>',
-    headers: {'content-type': 'text/html', 'location': '/hotel'},
-  );
-}
-
-/// Writes [text], with nothing of HTTP around it, and cuts the connection.
-Reply cutAfter(String text) {
-  return Reply((request) async {
-    final socket = await _socketOf(request);
-    socket.write(text);
-    await socket.flush();
-    socket.destroy();
-  });
-}
-
-/// The start of an answer that does not get to its end, by what it says of its
-/// size.
-const Map<String, String> halfAnswers = {
-  'with its size': 'HTTP/1.1 200 OK\r\ncontent-length: 1000\r\n\r\nhalf',
-  'with no size': 'HTTP/1.1 200 OK\r\n\r\nhalf',
-};
-
-/// Writes [text], with nothing of HTTP around it, which completes [written],
-/// and says nothing else. The connection stays open until who asked gives up,
-/// which completes [abandoned].
-Reply holdAfter(
-  String text, {
-  Completer<void>? written,
-  Completer<void>? abandoned,
-}) {
-  return Reply((request) async {
-    final socket = await _socketOf(request);
-    socket.write(text);
-    try {
-      await socket.flush();
-      written?.complete();
-      await socket.drain<void>();
-    } finally {
-      abandoned?.complete();
-    }
-  });
-}
-
-/// Answers with [pieces], one each [pause].
-Reply slowAnswer(List<String> pieces, {required Duration pause}) {
-  return Reply((request) async {
-    final response = request.response..bufferOutput = false;
-    for (final piece in pieces) {
-      response.write(piece);
-      await response.flush();
-      await Future<void>.delayed(pause);
-    }
-    await response.close();
-  });
-}
-
 /// Cuts the connection with the body of the request still on its way.
 final Reply cutInBody = Reply((request) async {
-  final socket = await _socketOf(request);
+  final socket = await socketOf(request);
   await socket.first;
   // To stop reading is not a cut: Linux goes on taking what comes.
   socket.destroy();
@@ -150,12 +48,6 @@ final Reply cutInBody = Reply((request) async {
 
 /// Stops reading with the body of the request still on its way.
 final Reply stopReading = Reply((request) async {
-  final socket = await _socketOf(request);
+  final socket = await socketOf(request);
   socket.listen((_) {}).pause();
 }, readsBody: false);
-
-Future<Socket> _socketOf(HttpRequest request) async {
-  final socket = await request.response.detachSocket(writeHeaders: false);
-  addTearDown(socket.destroy);
-  return socket;
-}
