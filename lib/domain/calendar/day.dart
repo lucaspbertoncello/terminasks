@@ -37,6 +37,11 @@ final class Day implements Comparable<Day> {
       return null;
     }
     final [year, month, day] = text.split('-').map(int.parse).toList();
+    return tryFrom(year, month, day);
+  }
+
+  /// The day of these numbers, or null when it does not exist.
+  static Day? tryFrom(int year, int month, int day) {
     return _exists(year, month, day) ? Day._(year, month, day) : null;
   }
 

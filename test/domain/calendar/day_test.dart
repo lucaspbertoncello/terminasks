@@ -22,6 +22,12 @@ void main() {
       });
     }
 
+    test('is made from its numbers, or not at all', () {
+      expect(Day.tryFrom(2028, 2, 29), Day(2028, 2, 29));
+      expect(Day.tryFrom(2026, 2, 29), isNull);
+      expect(Day.tryFrom(10000, 1, 1), isNull);
+    });
+
     test('is equal to another one of the same day', () {
       expect(Day(2026, 12, 24), Day(2026, 12, 24));
       expect(Day(2026, 12, 24).hashCode, Day(2026, 12, 24).hashCode);

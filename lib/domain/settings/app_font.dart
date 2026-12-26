@@ -56,6 +56,9 @@ AppFont? fontStartingWith(String typed) {
       .firstOrNull;
 }
 
+/// What the screen tells of a font that was [typed], or saved, and is none.
+String unknownFontText(String typed) => 'E186: fonte não encontrada: $typed';
+
 /// Reads the font that was [saved], by its whole code.
 ///
 /// The font is Geist Mono when nothing was saved and when the code is not
