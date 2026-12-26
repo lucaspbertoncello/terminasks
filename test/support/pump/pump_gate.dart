@@ -7,6 +7,7 @@ import 'package:terminasks/data/secrets/secret_store.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
@@ -80,6 +81,7 @@ StartupReady readyStartup({
   BoardFilter filter = BoardFilter.empty,
   AppView view = AppView.board,
   AgendaSize agendaSize = AgendaSize.standard,
+  HeatChoice heatChoice = const HeatChoice(),
   bool isSoundOn = true,
   int movedCount = 0,
   WriteFailure? rolloverFailure,
@@ -95,6 +97,7 @@ StartupReady readyStartup({
     filter: filter,
     view: view,
     agendaSize: agendaSize,
+    heatChoice: heatChoice,
     isSoundOn: isSoundOn,
     movedCount: movedCount,
     rolloverFailure: rolloverFailure,

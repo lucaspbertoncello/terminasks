@@ -6,7 +6,7 @@ import 'package:terminasks/domain/tasks/task.dart';
 import 'package:terminasks/ui/board/categories/categories_provider.dart';
 import 'package:terminasks/ui/board/day/open_day_provider.dart';
 import 'package:terminasks/ui/board/day/today_provider.dart';
-import 'package:terminasks/ui/board/routines/routine_parts_provider.dart';
+import 'package:terminasks/ui/board/routines/routine_parts_arrival_provider.dart';
 import 'package:terminasks/ui/board/tasks/week_tasks_provider.dart';
 
 /// The agenda of the open week.
@@ -23,10 +23,7 @@ final Provider<AsyncValue<AgendaWeek>> agendaProvider = Provider.autoDispose((
   final own = ref.watch(weekTasksProvider(monday));
   final late = _lateTasks(ref, monday: monday, today: today);
   final categories = ref.watch(categoriesProvider);
-  // Whether they came or failed: a part that changes does not touch the agenda.
-  final parts = ref.watch(
-    routinePartsProvider.select((parts) => parts.whenData((_) => null)),
-  );
+  final parts = ref.watch(routinePartsArrivalProvider);
   return switch ((own, late, categories, parts)) {
     (AsyncError(:final error, :final stackTrace), _, _, _) ||
     (_, AsyncError(:final error, :final stackTrace), _, _) ||

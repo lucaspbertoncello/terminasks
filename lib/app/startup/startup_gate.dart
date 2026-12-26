@@ -21,6 +21,7 @@ import 'package:terminasks/ui/agenda/initial_agenda_size_provider.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/font/initial_font_provider.dart';
+import 'package:terminasks/ui/heatmap/initial_heat_choice_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
@@ -125,6 +126,7 @@ class _StartupGateState extends State<StartupGate> {
           initialFilterProvider.overrideWithValue(result.filter),
           initialViewProvider.overrideWithValue(result.view),
           initialAgendaSizeProvider.overrideWithValue(result.agendaSize),
+          initialHeatChoiceProvider.overrideWithValue(result.heatChoice),
           initialSoundOnProvider.overrideWithValue(result.isSoundOn),
         ],
       ],

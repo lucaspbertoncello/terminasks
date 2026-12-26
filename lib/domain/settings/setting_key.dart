@@ -19,7 +19,16 @@ enum SettingKey {
   sound('sound'),
 
   /// The font of all the text.
-  font('font');
+  font('font'),
+
+  /// What the color of a day of the heatmap measures.
+  heatMeasure('heat_measure'),
+
+  /// What a click on the heatmap chooses.
+  heatUnit('heat_unit'),
+
+  /// The categories that count in the heatmap.
+  heatCategories('heat_categories');
 
   const SettingKey(this.code);
 

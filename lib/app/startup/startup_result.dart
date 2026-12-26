@@ -3,6 +3,7 @@ import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/agenda/agenda_size.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
@@ -31,6 +32,7 @@ final class StartupReady extends StartupResult {
     required this.filter,
     required this.view,
     required this.agendaSize,
+    required this.heatChoice,
     required this.isSoundOn,
     required this.today,
     required this.movedCount,
@@ -63,6 +65,9 @@ final class StartupReady extends StartupResult {
 
   /// The size the agenda opens in.
   final AgendaSize agendaSize;
+
+  /// The choice the heatmap opens with.
+  final HeatChoice heatChoice;
 
   /// Whether the app opens with its sounds on.
   final bool isSoundOn;
