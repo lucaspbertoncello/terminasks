@@ -1,9 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:terminasks/domain/settings/app_font.dart';
-import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/shared/write_failure/write_failure.dart';
-import 'package:terminasks/domain/tasks/notice/task_notices.dart';
 import 'package:terminasks/domain/version/new_version_text.dart';
 import 'package:terminasks/ui/board/board_screen.dart';
 import 'package:terminasks/ui/board/board_top_bar.dart';
@@ -15,7 +12,6 @@ import 'package:terminasks/ui/board/layer/board_layers.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/motion/card_flights_layer.dart';
 import 'package:terminasks/ui/notes/panel/notes_panel.dart';
-import 'package:terminasks/ui/notice/toast_provider.dart';
 import 'package:terminasks/ui/notice/toast_stack_view.dart';
 import 'package:terminasks/ui/shared/motion/motion_places.dart';
 import 'package:terminasks/ui/shared/tooltip/quiet_tooltips.dart';
@@ -23,11 +19,11 @@ import 'package:terminasks/ui/shell/close_guard.dart';
 import 'package:terminasks/ui/shell/dragging_provider.dart';
 import 'package:terminasks/ui/shell/shell_keys.dart';
 import 'package:terminasks/ui/shell/status_bar_view.dart';
+import 'package:terminasks/ui/shell/tell_opening.dart';
 import 'package:terminasks/ui/shell/window_cursor_layer.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/app_sound.dart';
 import 'package:terminasks/ui/sound/play_sound_provider.dart';
-import 'package:terminasks/ui/status_bar/failure_notice.dart';
 import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/version/new_version_provider.dart';
@@ -69,9 +65,6 @@ class AppShell extends ConsumerStatefulWidget {
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
 }
-
-/// How long the news stay when they are not a failure.
-const Duration _newsNotice = Duration(seconds: 6);
 
 class _AppShellState extends ConsumerState<AppShell> {
   // The failures that were heard. One that another cut short comes back to the
@@ -154,37 +147,14 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (!mounted) {
       return;
     }
-    final messages = ref.read(statusMessageProvider.notifier);
-    if (widget.unknownTone case final unknownTone?) {
-      messages.show(
-        unknownToneText(unknownTone),
-        kind: StatusMessageKind.failure,
-      );
-    }
-    // Each one takes the place of the one before: the bar holds one message, and
-    // what is unknown is still there to be told the next time.
-    if (widget.unknownFont case final unknownFont?) {
-      messages.show(
-        unknownFontText(unknownFont),
-        kind: StatusMessageKind.failure,
-      );
-    }
-    if (widget.rolloverFailure case final failure?) {
-      messages.showFailure(writeFailureText(failure));
-    }
-    if (widget.movedCount > 0) {
-      ref.read(toastProvider.notifier).show(rolloverNotice(widget.movedCount));
-    }
-    if (widget.news case StatusMessage(:final text, :final kind)) {
-      // After what the opening has to tell, and not in its place.
-      messages.showWhenFree(
-        text,
-        kind: kind,
-        duration: kind == StatusMessageKind.failure
-            ? failureNotice
-            : _newsNotice,
-      );
-    }
+    tellOpening(
+      ref,
+      unknownTone: widget.unknownTone,
+      unknownFont: widget.unknownFont,
+      rolloverFailure: widget.rolloverFailure,
+      movedCount: widget.movedCount,
+      news: widget.news,
+    );
     _tellNewVersion();
   }
 
@@ -199,7 +169,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         final news = _versionNews = newVersionText(published);
         ref
             .read(statusMessageProvider.notifier)
-            .showWhenFree(news, duration: _newsNotice);
+            .showWhenFree(news, duration: newsNotice);
       }
     });
   }
