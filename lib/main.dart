@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:terminasks/app/logs/report_errors.dart';
+import 'package:terminasks/app/menu/mac_menu.dart';
 import 'package:terminasks/app/motion/asks_for_less_motion.dart';
 import 'package:terminasks/app/secrets/system_secret_store.dart';
 import 'package:terminasks/app/sound/start_sound_player.dart';
@@ -44,6 +45,7 @@ final SecretStore _vault = systemSecretStore(
 /// app open.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  listenToMacMenu();
   // Before the window: one that does not open leaves a trace too.
   reportErrorsTo(_log);
   final window = await _openWindow();
