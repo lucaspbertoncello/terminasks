@@ -9,6 +9,7 @@ import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../../support/input/press_character.dart';
 import '../../support/pump/pump_agenda_day.dart';
+import '../../support/pump/pump_heatmap.dart';
 import '../../support/pump/pump_saved_app.dart';
 import '../../support/pump/pump_themed.dart';
 
@@ -22,23 +23,31 @@ void main() {
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
-  testWidgets('the view that was on screen is there when the app opens '
-      'again', (tester) async {
-    useScreen(tester);
+  for (final (view, key, pane) in [
+    (AppView.agenda, 'v', agendaPane),
+    (AppView.heatmap, 'V', heatmapBox),
+  ]) {
+    testWidgets(
+      'the ${view.name} that was on screen is there when the app opens '
+      'again',
+      (tester) async {
+        useScreen(tester);
 
-    // The database answers from another isolate, in real time.
-    await tester.runAsync(() async {
-      final first = await openSavedApp(tester, file);
-      expect(find.byType(BoardColumnsView), findsOneWidget);
-      await pressCharacter(tester, 'v');
-      await waitForSaved(file, SettingKey.view, 'agenda');
-      await closeSavedApp(tester, first);
+        // The database answers from another isolate, in real time.
+        await tester.runAsync(() async {
+          final first = await openSavedApp(tester, file);
+          expect(find.byType(BoardColumnsView), findsOneWidget);
+          await pressCharacter(tester, key);
+          await waitForSaved(file, SettingKey.view, view.code);
+          await closeSavedApp(tester, first);
 
-      final second = await openSavedApp(tester, file);
-      expect(tester.container().read(viewProvider), AppView.agenda);
-      expect(agendaPane, findsOneWidget);
-      expect(find.byType(BoardColumnsView), findsNothing);
-      await closeSavedApp(tester, second);
-    });
-  });
+          final second = await openSavedApp(tester, file);
+          expect(tester.container().read(viewProvider), view);
+          expect(pane, findsOneWidget);
+          expect(find.byType(BoardColumnsView), findsNothing);
+          await closeSavedApp(tester, second);
+        });
+      },
+    );
+  }
 }

@@ -69,7 +69,7 @@ BoardCommand? boardCommandOf(
 }) {
   if (_byCharacter[typedCharacter(event, pressed: pressed)]
       case final command?) {
-    return command.isOfFilters && view == AppView.agenda ? null : command;
+    return command.isOfFilters && view != AppView.board ? null : command;
   }
   if (hasCommandKey(pressed)) {
     return null;

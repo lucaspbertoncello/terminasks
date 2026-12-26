@@ -4,7 +4,10 @@ enum AppView {
   board(code: 'status', label: 'quadro'),
 
   /// The open week, in hours.
-  agenda(code: 'agenda', label: 'agenda');
+  agenda(code: 'agenda', label: 'agenda'),
+
+  /// The year of the open day, with a cell for each day.
+  heatmap(code: 'heatmap', label: 'heatmap');
 
   const AppView({required this.code, required this.label});
 

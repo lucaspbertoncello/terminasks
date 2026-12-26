@@ -10,11 +10,13 @@ import 'package:terminasks/data/database/app_database_provider.dart';
 import 'package:terminasks/data/settings/settings_repository_provider.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/calendar/day.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/ui/board/day/initial_today_provider.dart';
 import 'package:terminasks/ui/board/filters/initial_filter_provider.dart';
 import 'package:terminasks/ui/font/initial_font_provider.dart';
+import 'package:terminasks/ui/heatmap/initial_heat_choice_provider.dart';
 import 'package:terminasks/ui/shell/app_shell.dart';
 import 'package:terminasks/ui/sound/initial_sound_on_provider.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
@@ -48,6 +50,7 @@ Future<FakeAppWindow> pumpShell(
   DateTime Function()? readNow,
   AppDatabase? database,
   BoardFilter filter = BoardFilter.empty,
+  HeatChoice heatChoice = const HeatChoice(),
   bool Function()? asksForLessMotion,
   SoundPlayer playSound = playNothing,
   bool isSoundOn = true,
@@ -69,6 +72,7 @@ Future<FakeAppWindow> pumpShell(
         initialFontProvider.overrideWithValue(font),
         initialTodayProvider.overrideWithValue(Day.of(now())),
         initialFilterProvider.overrideWithValue(filter),
+        initialHeatChoiceProvider.overrideWithValue(heatChoice),
         readNowProvider.overrideWithValue(now),
         asksForLessMotionProvider.overrideWithValue(
           asksForLessMotion ?? () => false,

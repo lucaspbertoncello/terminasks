@@ -14,8 +14,8 @@ final _scene = oracleCommandScene();
 void main() {
   final runs = oracleRuns();
 
-  test('there are 96 commands of today app to compare with', () {
-    expect(runs, hasLength(96));
+  test('there are 106 commands of today app to compare with', () {
+    expect(runs, hasLength(106));
   });
 
   for (final (index, run) in runs.indexed) {
@@ -35,17 +35,6 @@ void main() {
       };
 
       expect(isLeft, isTrue);
-    });
-  }
-
-  for (final typed in ['heatmap', 'h', 'mapa', 'ano']) {
-    test('"ver $typed" is refused while there is no heatmap', () {
-      final request = _read('ver $typed');
-
-      expect(
-        (request as RefusedRequest).text,
-        'E475: visualização desconhecida: $typed',
-      );
     });
   }
 
@@ -145,8 +134,7 @@ Object? _answerOf(CommandRequest? request, OracleRun run) {
     CategoriesRequest() => ('openCategories', null),
     NotesRequest() => ('toggleNotes', null),
     RoutinesRequest() => ('openRoutines', null),
-    // The app starts on the board, so the next view is the agenda.
-    ViewRequest(:final view) => ('showView', (view ?? AppView.agenda).name),
+    ViewRequest(:final view) => ('showView', (view ?? _after(run.view)).name),
     FontRequest(:final font) => ('setFont', (font ?? run.font.next).code),
     ToneRequest(:final tone) => (
       'setTone',
@@ -154,6 +142,10 @@ Object? _answerOf(CommandRequest? request, OracleRun run) {
     ),
     HelpRequest() => ('openHelp', null),
   };
+}
+
+AppView _after(AppView view) {
+  return AppView.values[(view.index + 1) % AppView.values.length];
 }
 
 Object _taskOf(Map<String, Object?> value) {

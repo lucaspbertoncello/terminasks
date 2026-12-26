@@ -31,6 +31,12 @@ Future<void> _press(WidgetTester tester, String character) async {
   await settleLayer(tester);
 }
 
+/// Clicks on the option of [view], and waits for what it changes.
+Future<void> _choose(WidgetTester tester, AppView view) async {
+  await clickOn(tester, viewOption(view));
+  await settleLayer(tester);
+}
+
 /// The whole app on the board, with `t1` selected and with the focus.
 Future<ProviderContainer> _pumpOnCard(WidgetTester tester) async {
   final container = await pumpDay(tester, tasks: [sampleTask()]);
@@ -41,24 +47,23 @@ Future<ProviderContainer> _pumpOnCard(WidgetTester tester) async {
 }
 
 void main() {
-  for (final (name, change) in [
-    ('v', (WidgetTester tester) => _press(tester, 'v')),
+  for (final (name, go, comeBack) in [
+    (
+      'v, and then V,',
+      (WidgetTester tester) => _press(tester, 'v'),
+      (WidgetTester tester) => _press(tester, 'V'),
+    ),
     (
       'a click on the switcher',
-      (WidgetTester tester) async {
-        final container = tester.container();
-        const views = AppView.values;
-        final next = views[1 - container.read(viewProvider).index];
-        await clickOn(tester, viewOption(next));
-        await settleLayer(tester);
-      },
+      (WidgetTester tester) => _choose(tester, AppView.agenda),
+      (WidgetTester tester) => _choose(tester, AppView.board),
     ),
   ]) {
     testWidgets('$name lets the selected task and its focus go, there and '
         'back, and the keys still work', (tester) async {
       final container = await _pumpOnCard(tester);
 
-      await change(tester);
+      await go(tester);
 
       expect(container.read(viewProvider), AppView.agenda);
       expect(container.read(selectedTaskProvider), isNull);
@@ -67,7 +72,7 @@ void main() {
       await focusTask(tester, 't1');
       container.read(selectedTaskProvider.notifier).select('t1');
       expect(hasFocus(tester, agendaBlock('t1')), isTrue);
-      await change(tester);
+      await comeBack(tester);
 
       expect(container.read(viewProvider), AppView.board);
       expect(container.read(selectedTaskProvider), isNull);
@@ -85,8 +90,7 @@ void main() {
     await _press(tester, 'd');
     expect(find.text(question), findsOneWidget);
 
-    await clickOn(tester, viewOption(AppView.agenda));
-    await settleLayer(tester);
+    await _choose(tester, AppView.agenda);
 
     expect(container.read(viewProvider), AppView.agenda);
     expect(container.read(openLayerProvider), isNull);
@@ -111,7 +115,7 @@ void main() {
     expect(container.read(openFacetProvider), isNull);
     expect(isWithFrame(), isTrue);
 
-    await _press(tester, 'v');
+    await _press(tester, 'V');
     expect(container.read(viewProvider), AppView.board);
     expect(filterList, findsNothing);
     expect(isWithFrame(), isTrue);
@@ -131,6 +135,8 @@ void main() {
 
     expect(container.read(viewProvider), AppView.agenda);
     expect(hasFocus(tester, agenda), isTrue);
+    await pressTab(tester);
+    expect(hasFocus(tester, viewOption(AppView.heatmap)), isTrue);
     await pressTab(tester);
     final focused = FocusManager.instance.primaryFocus?.context;
     expect(

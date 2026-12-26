@@ -19,7 +19,7 @@ import 'package:terminasks/ui/status_bar/status_message.dart';
 import 'package:terminasks/ui/status_bar/status_message_provider.dart';
 import 'package:terminasks/ui/views/initial_view_provider.dart';
 
-/// What is on screen now: the board or the agenda.
+/// What is on screen now: the board, the agenda or the heatmap.
 final NotifierProvider<ViewNotifier, AppView> viewProvider = NotifierProvider(
   ViewNotifier.new,
 );

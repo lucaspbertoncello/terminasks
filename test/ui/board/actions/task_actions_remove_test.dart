@@ -31,6 +31,7 @@ void main() {
   for (final (view, selected, left) in [
     (AppView.agenda, 't1', null),
     (AppView.agenda, 't2', 't2'),
+    (AppView.heatmap, 't1', null),
     (AppView.board, 't1', 't1'),
   ]) {
     test('in ${view.label}, with $selected selected, removing t1 leaves $left '

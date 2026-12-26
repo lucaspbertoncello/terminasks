@@ -51,7 +51,11 @@ enum CommandName {
   ),
 
   /// Changes what the app shows of the tasks.
-  view(code: 'ver', usage: 'ver <quadro|agenda>', note: 'troca a visualização'),
+  view(
+    code: 'ver',
+    usage: 'ver <quadro|agenda|heatmap>',
+    note: 'troca a visualização',
+  ),
 
   /// Changes the font.
   font(

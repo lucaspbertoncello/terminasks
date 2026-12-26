@@ -30,7 +30,7 @@ void main() {
     expect(motion.boxFill, const Duration(milliseconds: 180));
     expect(motion.gripIn, const Duration(milliseconds: 140));
     expect(motion.viewSlide, const Duration(milliseconds: 340));
-    expect(motion.agendaIn, const Duration(milliseconds: 300));
+    expect(motion.viewIn, const Duration(milliseconds: 300));
     expect(motion.cursorSlide, const Duration(milliseconds: 200));
     expect(motion.cursorFade, const Duration(milliseconds: 160));
     expect(motion.keyScroll, const Duration(milliseconds: 100));
@@ -97,7 +97,7 @@ void main() {
     expect(motion.boxFill, Duration.zero);
     expect(motion.gripIn, Duration.zero);
     expect(motion.viewSlide, Duration.zero);
-    expect(motion.agendaIn, Duration.zero);
+    expect(motion.viewIn, Duration.zero);
     expect(motion.cursorSlide, Duration.zero);
     expect(motion.cursorFade, Duration.zero);
     expect(motion.keyScroll, Duration.zero);

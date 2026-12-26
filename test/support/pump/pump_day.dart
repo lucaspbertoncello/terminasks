@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminasks/data/database/app_database.dart';
 import 'package:terminasks/domain/board/board_filter.dart';
 import 'package:terminasks/domain/categories/category.dart';
+import 'package:terminasks/domain/heatmap/heat_choice.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/settings/app_font.dart';
 import 'package:terminasks/domain/settings/tone.dart';
@@ -38,6 +39,7 @@ Future<ProviderContainer> pumpDay(
   Future<void> Function(AppDatabase database)? fill,
   DateTime Function()? readNow,
   BoardFilter filter = BoardFilter.empty,
+  HeatChoice heatChoice = const HeatChoice(),
   Tone tone = Tone.dark,
   AppFont font = AppFont.geist,
   Size physicalSize = const Size(1920, 1080),
@@ -70,6 +72,7 @@ Future<ProviderContainer> pumpDay(
     readNow: now,
     database: database,
     filter: filter,
+    heatChoice: heatChoice,
     playSound: playSound,
     isSoundOn: isSoundOn,
     home: home,

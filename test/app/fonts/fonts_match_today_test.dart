@@ -122,8 +122,12 @@ void main() {
       expect(leftOut, switch (state) {
         'jetbrains' => {..._hints, 'date'},
         // There today's app has `clearFilters` under the view switcher, out of
-        // sight.
-        'martianSmallest' => {...bar}..remove('clearFilters'),
+        // sight, and part of the status.
+        'martianSmallest' => {
+          ...bar.where((group) => group != 'clearFilters'),
+          'filter:status',
+          for (final part in ['name', 'value', 'arrow']) 'filter:status/$part',
+        },
         'inconsolataSmallest' => {...bar, ..._lateCards},
         _ => _hints,
       }, reason: state);

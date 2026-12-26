@@ -47,6 +47,7 @@ void main() {
 
     for (final (view, text) in [
       (AppView.agenda, 'ver: agenda'),
+      (AppView.heatmap, 'ver: heatmap'),
       (AppView.board, 'ver: status'),
     ]) {
       container.read(viewProvider.notifier).show(view);

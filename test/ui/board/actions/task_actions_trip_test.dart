@@ -68,18 +68,20 @@ void main() {
     expect(changes, isEmpty);
   });
 
-  test('with the agenda on screen, which has no card to fly, nothing begins a '
-      'trip', () async {
-    final scene = await ActionsScene.of(
-      [sampleTask()],
-      overrides: [initialViewProvider.overrideWithValue(AppView.agenda)],
-    );
-    final changes = _follow(scene);
+  for (final view in [AppView.agenda, AppView.heatmap]) {
+    test('with the ${view.name} on screen, which has no card to fly, nothing '
+        'begins a trip', () async {
+      final scene = await ActionsScene.of(
+        [sampleTask()],
+        overrides: [initialViewProvider.overrideWithValue(view)],
+      );
+      final changes = _follow(scene);
 
-    await scene.actions.move('t1', TaskStatus.doing);
-    await scene.actions.toggle('t1');
+      await scene.actions.move('t1', TaskStatus.doing);
+      await scene.actions.toggle('t1');
 
-    expect(scene.saved, hasLength(2));
-    expect(changes, isEmpty);
-  });
+      expect(scene.saved, hasLength(2));
+      expect(changes, isEmpty);
+    });
+  }
 }

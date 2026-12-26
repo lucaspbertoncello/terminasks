@@ -54,14 +54,14 @@ final List<Task> lastTasks = [
 
 /// Shows the whole app at [lastMinute], or at the [start], with [tasks], which
 /// are [lastTasks] when they are not given, and the clock that the test moves.
-/// It is on the board, unless it [isOnAgenda].
+/// It is on [view].
 Future<(ProviderContainer, MovedClock)> pumpLastMinute(
   WidgetTester tester, {
   List<Task>? tasks,
   List<RoutinePart> parts = const [],
   List<Category>? categories,
   DateTime? start,
-  bool isOnAgenda = false,
+  AppView view = AppView.board,
   List<Override> overrides = const [],
 }) async {
   final clock = MovedClock(start ?? lastMinute);
@@ -71,10 +71,7 @@ Future<(ProviderContainer, MovedClock)> pumpLastMinute(
     parts: parts,
     categories: categories,
     readNow: clock.read,
-    overrides: [
-      if (isOnAgenda) initialViewProvider.overrideWithValue(AppView.agenda),
-      ...overrides,
-    ],
+    overrides: [initialViewProvider.overrideWithValue(view), ...overrides],
   );
   return (container, clock);
 }

@@ -28,6 +28,9 @@ final class FontExceptions {
     'clearFilters',
   ];
 
+  // In the widest font, also what comes before the search is under it.
+  static const String _outWhenWidest = 'filter:status';
+
   // How wide the buttons of the window are: today's app does not have them.
   static const double _windowButtons = 138;
 
@@ -59,6 +62,7 @@ final class FontExceptions {
     }
     return !isSmallest ||
         !_outWhenSmallest.any(path.startsWith) &&
+            !(font == AppFont.martian && path.startsWith(_outWhenWidest)) &&
             !(font == AppFont.inconsolata && _lateCards.hasMatch(path));
   }
 

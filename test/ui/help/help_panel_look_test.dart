@@ -52,7 +52,7 @@ void main() {
       await turnWheel(tester, box.center, const Offset(0, 2000));
       await tester.pumpAndSettle();
 
-      final last = tester.getRect(helpPart('line:37'));
+      final last = tester.getRect(helpPart('line:38'));
       expect(last.top, greaterThan(box.top));
       expect(last.bottom, lessThan(box.bottom));
     }, variant: onWindows);

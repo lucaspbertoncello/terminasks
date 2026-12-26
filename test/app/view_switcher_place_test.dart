@@ -24,7 +24,7 @@ import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_view_switcher.dart';
 import '../support/tasks/sample_task.dart';
 
-final Finder _status = filterButton(FilterFacet.status);
+final Finder _shift = filterButton(FilterFacet.shift);
 
 /// The app in the smallest window, with two categories chosen: the line of the
 /// filters does not fit before the switcher.
@@ -36,7 +36,7 @@ Future<ProviderContainer> _pumpSmallest(WidgetTester tester) {
     physicalSize: const Size(980, 640),
     filter: BoardFilter.empty
         .toggled(FilterFacet.category, 'cli')
-        .toggled(FilterFacet.category, 'pes'),
+        .toggled(FilterFacet.category, 'tra'),
   );
 }
 
@@ -61,13 +61,13 @@ void main() {
     }, variant: onWindows);
   }
 
-  testWidgets('in the smallest window, a click on what is seen of status opens '
+  testWidgets('in the smallest window, a click on what is seen of turno opens '
       'its list and shows the whole button', (tester) async {
     final container = await _pumpSmallest(tester);
     // The line ends 20 px before the switcher.
     final end = tester.getRect(find.byKey(const ValueKey('views'))).left - 20;
-    expect(end, 770);
-    final button = tester.getRect(_status);
+    expect(end, 677);
+    final button = tester.getRect(_shift);
     expect(button.left, lessThan(end - 8));
     expect(button.right, greaterThan(end));
 
@@ -77,9 +77,9 @@ void main() {
     );
     await settleLayer(tester);
 
-    expect(container.read(openFacetProvider)?.facet, FilterFacet.status);
+    expect(container.read(openFacetProvider)?.facet, FilterFacet.shift);
     expect(filterList, findsOneWidget);
-    expect(tester.getRect(_status).right, lessThanOrEqualTo(end - 4));
+    expect(tester.getRect(_shift).right, lessThanOrEqualTo(end - 4));
   }, variant: onWindows);
 
   testWidgets('in the smallest window, Tab goes through the filters, the '
@@ -91,6 +91,7 @@ void main() {
       filterPart('clearFilters'),
       viewOption(AppView.board),
       viewOption(AppView.agenda),
+      viewOption(AppView.heatmap),
     ];
     for (final stop in stops) {
       expect(stop, findsOneWidget);

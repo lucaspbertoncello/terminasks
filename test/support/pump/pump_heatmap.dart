@@ -10,12 +10,13 @@ import 'package:terminasks/domain/heatmap/heatmap.dart';
 import 'package:terminasks/domain/routines/routine_part.dart';
 import 'package:terminasks/domain/settings/tone.dart';
 import 'package:terminasks/domain/tasks/task.dart';
+import 'package:terminasks/domain/views/app_view.dart';
 import 'package:terminasks/ui/heatmap/heatmap_view.dart';
-import 'package:terminasks/ui/heatmap/initial_heat_choice_provider.dart';
 import 'package:terminasks/ui/heatmap/map/heatmap_map.dart';
 import 'package:terminasks/ui/heatmap/tools/heatmap_tools.dart';
 import 'package:terminasks/ui/shell/window_frame.dart';
 import 'package:terminasks/ui/sound/sound_player_provider.dart';
+import 'package:terminasks/ui/views/initial_view_provider.dart';
 
 import '../heatmap/shown_heatmap.dart';
 import '../input/click_on.dart';
@@ -24,6 +25,11 @@ import 'pump_day.dart';
 
 // What the app has above and below its views, with the bar at the top apart.
 const EdgeInsets _aroundView = EdgeInsets.only(top: 172, bottom: 34);
+
+/// Has the app open on the heatmap.
+final Override opensOnHeatmap = initialViewProvider.overrideWithValue(
+  AppView.heatmap,
+);
 
 /// The box of the heatmap.
 final Finder heatmapBox = find.byKey(const ValueKey('heatmap'));
@@ -55,13 +61,11 @@ Future<ProviderContainer> pumpHeatmap(
     tone: tone,
     physicalSize: physicalSize,
     playSound: playSound,
+    heatChoice: choice,
     home: const WindowFrame(
       body: Padding(padding: _aroundView, child: HeatmapView()),
     ),
-    overrides: [
-      initialHeatChoiceProvider.overrideWithValue(choice),
-      ...overrides,
-    ],
+    overrides: overrides,
   );
 }
 

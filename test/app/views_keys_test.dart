@@ -7,6 +7,7 @@ import 'package:terminasks/ui/board/filters/search_focus_provider.dart';
 import 'package:terminasks/ui/board/layer/board_layer.dart';
 import 'package:terminasks/ui/board/layer/open_layer_provider.dart';
 import 'package:terminasks/ui/board/selection/selected_task_provider.dart';
+import 'package:terminasks/ui/views/initial_view_provider.dart';
 import 'package:terminasks/ui/views/view_provider.dart';
 
 import '../support/input/press_character.dart';
@@ -15,6 +16,7 @@ import '../support/pump/pump_agenda_day.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
 import '../support/pump/pump_filter_bar.dart';
+import '../support/pump/pump_heatmap.dart';
 import '../support/pump/pump_layers.dart';
 import '../support/pump/pump_view_switcher.dart';
 import '../support/tasks/sample_task.dart';
@@ -28,19 +30,27 @@ Future<void> _press(WidgetTester tester, String character) async {
 }
 
 void main() {
-  testWidgets('v and V go to the other view and back', (tester) async {
+  testWidgets('v goes through the three views and around them, and V the '
+      'other way', (tester) async {
     final container = await pumpDay(tester, tasks: [sampleTask()]);
+    final panes = {
+      AppView.board: cardPart('t1'),
+      AppView.agenda: agendaPane,
+      AppView.heatmap: heatmapBox,
+    };
 
-    for (final character in ['v', 'V']) {
-      await _press(tester, character);
-      expect(container.read(viewProvider), AppView.agenda);
-      expect(agendaPane, findsOneWidget);
-      expect(cardPart('t1'), findsNothing);
+    for (final (character, views) in [
+      ('v', [AppView.agenda, AppView.heatmap, AppView.board]),
+      ('V', [AppView.heatmap, AppView.agenda, AppView.board]),
+    ]) {
+      for (final view in views) {
+        await _press(tester, character);
 
-      await _press(tester, character);
-      expect(container.read(viewProvider), AppView.board);
-      expect(agendaPane, findsNothing);
-      expect(cardPart('t1'), findsOneWidget);
+        expect(container.read(viewProvider), view);
+        for (final MapEntry(key: other, value: pane) in panes.entries) {
+          expect(pane, other == view ? findsOneWidget : findsNothing);
+        }
+      }
     }
   }, variant: onWindows);
 
@@ -49,10 +59,11 @@ void main() {
     await pumpDay(tester);
     double optionLeft(AppView view) => tester.getRect(viewOption(view)).left;
 
-    // To the agenda and back: the switcher is the same one on both.
+    // Around the three: the switcher is the same one on all of them.
     for (final (from, to) in [
       (AppView.board, AppView.agenda),
-      (AppView.agenda, AppView.board),
+      (AppView.agenda, AppView.heatmap),
+      (AppView.heatmap, AppView.board),
     ]) {
       await pressCharacter(tester, 'v');
       await tester.pump();
@@ -101,40 +112,52 @@ void main() {
     expect(container.read(viewProvider), AppView.agenda);
   }, variant: onWindows);
 
-  testWidgets('with the agenda on screen the line of the filters leaves, and '
-      'the filter is the same when the board is back', (tester) async {
-    final container = await pumpDay(tester, tasks: [sampleTask()]);
-    container.read(boardFilterProvider.notifier).search('plantas');
-    await tester.pump();
-    final filter = container.read(boardFilterProvider);
+  for (final (view, go, comeBack) in [
+    (AppView.agenda, 'v', 'V'),
+    (AppView.heatmap, 'V', 'v'),
+  ]) {
+    testWidgets('with the ${view.name} on screen the line of the filters '
+        'leaves, and the filter is the same when the board is back', (
+      tester,
+    ) async {
+      final container = await pumpDay(tester, tasks: [sampleTask()]);
+      container.read(boardFilterProvider.notifier).search('plantas');
+      await tester.pump();
+      final filter = container.read(boardFilterProvider);
 
-    await _press(tester, 'v');
+      await _press(tester, go);
 
-    expect(filterPart('filterLabel'), findsNothing);
-    expect(filterPart('search'), findsNothing);
+      expect(container.read(viewProvider), view);
+      expect(filterPart('filterLabel'), findsNothing);
+      expect(filterPart('search'), findsNothing);
 
-    await _press(tester, 'v');
+      await _press(tester, comeBack);
 
-    expect(container.read(boardFilterProvider), filter);
-    expect(find.text('plantas'), findsOneWidget);
-    expect(cardPart('t1'), findsOneWidget);
-  }, variant: onWindows);
+      expect(container.read(boardFilterProvider), filter);
+      expect(find.text('plantas'), findsOneWidget);
+      expect(cardPart('t1'), findsOneWidget);
+    }, variant: onWindows);
 
-  testWidgets('with the agenda on screen, /, f and F do nothing', (
-    tester,
-  ) async {
-    final container = await pumpAgendaDay(tester, tasks: [sampleTask()]);
-    container.read(boardFilterProvider.notifier).search('plantas');
-    await tester.pump();
-    final filter = container.read(boardFilterProvider);
+    testWidgets('with the ${view.name} on screen, /, f and F do nothing', (
+      tester,
+    ) async {
+      final container = await pumpDay(
+        tester,
+        tasks: [sampleTask()],
+        overrides: [initialViewProvider.overrideWithValue(view)],
+      );
+      container.read(boardFilterProvider.notifier).search('plantas');
+      await tester.pump();
+      final filter = container.read(boardFilterProvider);
 
-    for (final character in ['/', 'f', 'F']) {
-      expect(await pressCharacter(tester, character), isFalse);
-      await settleLayer(tester);
-    }
+      for (final character in ['/', 'f', 'F']) {
+        expect(await pressCharacter(tester, character), isFalse);
+        await settleLayer(tester);
+      }
 
-    expect(container.read(boardFilterProvider), filter);
-    expect(container.read(openFacetProvider), isNull);
-    expect(container.read(searchFocusProvider).hasFocus, isFalse);
-  }, variant: onWindows);
+      expect(container.read(boardFilterProvider), filter);
+      expect(container.read(openFacetProvider), isNull);
+      expect(container.read(searchFocusProvider).hasFocus, isFalse);
+    }, variant: onWindows);
+  }
 }

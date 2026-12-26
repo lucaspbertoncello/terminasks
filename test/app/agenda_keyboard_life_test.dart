@@ -75,7 +75,7 @@ void main() {
     await _press(tester, '{');
     await _expectWalks(tester, next: 'c');
 
-    await _press(tester, 'v');
+    await _press(tester, 'V');
     expect(agendaPane, findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _press(tester, 'j');

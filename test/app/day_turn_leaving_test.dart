@@ -13,6 +13,7 @@ import '../support/platform/on_windows.dart';
 import '../support/pump/pump_agenda_day.dart';
 import '../support/pump/pump_cards.dart';
 import '../support/pump/pump_day.dart';
+import '../support/pump/pump_heatmap.dart';
 import '../support/tasks/day_of.dart';
 
 void main() {
@@ -32,7 +33,7 @@ void main() {
     expect(container.openCode, friday.code);
     expect(await dayOf(tester, container, 'old0'), friday);
     expect(container.toasts, [turnText]);
-    await pressCharacter(tester, 'v');
+    await pressCharacter(tester, 'V');
     await waitForDatabase(tester);
     await settleTurn(tester);
     expect(cardsIn(tester, TaskStatus.late), hasLength(2));
@@ -82,19 +83,25 @@ void main() {
     await letNoticesLeave(tester);
   });
 
-  testWidgets('with the agenda on the screen the day turns with nothing in the '
-      'air, and the new today opens', (tester) async {
-    final (container, clock) = await pumpLastMinute(tester, isOnAgenda: true);
-    expect(agendaPane, findsOneWidget);
+  for (final (view, pane) in [
+    (AppView.agenda, agendaPane),
+    (AppView.heatmap, heatmapBox),
+  ]) {
+    testWidgets('with the ${view.name} on the screen the day turns with '
+        'nothing in the air, and the new today opens', (tester) async {
+      final (container, clock) = await pumpLastMinute(tester, view: view);
+      expect(pane, findsOneWidget);
 
-    await strike(tester, clock);
-    await waitForDatabase(tester);
+      await strike(tester, clock);
+      await waitForDatabase(tester);
 
-    expect(flyingCopy('old0'), findsNothing);
-    expect(container.read(todayProvider), friday);
-    expect(container.openCode, friday.code);
-    expect(container.isTurning, isFalse);
-    expect(container.toasts, [turnText]);
-    await letNoticesLeave(tester);
-  });
+      expect(flyingCopy('old0'), findsNothing);
+      expect(container.read(todayProvider), friday);
+      expect(container.openCode, friday.code);
+      expect(container.isTurning, isFalse);
+      expect(container.toasts, [turnText]);
+      expect(await dayOf(tester, container, 'old0'), friday);
+      await letNoticesLeave(tester);
+    });
+  }
 }
