@@ -101,7 +101,7 @@ void main() {
         'macos/Runner/Configs/AppInfo.xcconfig',
         '^PRODUCT_COPYRIGHT = (.+)',
       ),
-      ['© 2026 terminasks'],
+      ['© 2026 Lucas Bertoncello. MIT License.'],
     );
   });
 }
