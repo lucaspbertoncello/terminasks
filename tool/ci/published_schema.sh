@@ -4,8 +4,8 @@
 # number and a file of its own in drift_schemas/. It compares this commit with the
 # greatest tag of a version, without the one of this push. It cannot tell a tag that
 # was refused from a published one: left there, it becomes what is compared, in
-# place of the version that people have. So a refused tag is deleted, as README.md
-# says in "Release a version".
+# place of the version that people have. So a refused tag is deleted, as
+# docs/releasing.md says in "If the checks refuse it".
 #
 # Usage: bash tool/ci/published_schema.sh, in a step of the checks, from the root
 #        of the project, with the ref of the push in GITHUB_REF
@@ -66,8 +66,8 @@ if [ -n "$changed" ]; then
   echo "$changed"
   echo "The format of a published version never changes: a new one has a number" \
     "of its own. If this branch is behind $published, bring main into it." \
-    "If $published has no page in the releases, delete that tag: README.md," \
-    "\"Release a version\"."
+    "If $published has no page in the releases, delete that tag:" \
+    "docs/releasing.md, \"If the checks refuse it\"."
   exit 1
 fi
 echo "the files of $SCHEMAS are as $published has them"
